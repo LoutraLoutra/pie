@@ -61,6 +61,8 @@ const NEWSV=161;function newsBody(){return`<h3>Thank you, Max (and Loutra)</h3><
 <li>Loutra (Odile's playtest): the look-back after each turn now opens with one diary entry, a sentence on each slice in your meeple's own words, with the biggest changes first.</li>
 <li>"How the pie changed" lists every slice, biggest change first. Tap one to see why, figure first, one reason per line.</li>
 <li>"How your budget has changed over time": two small charts of in, out, passive income, own, owe and net worth over this life.</li>
+<li>Loutra: payday on the money table now starts as one green bar of everything that came in. It is then sliced into living costs, the mortgage, other debts, and the rest down your money ladder, rung by rung, in your order.</li>
+<li>The money table is drawn to a plain scale: a jar twice as tall holds twice as much.</li>
 <li>Taken off the screen: the long story paragraph, the spill-over notes, the "Money: what happened and why" list, the old diary list at the bottom and the life pie beside the look-back. The line-by-line money table and the story now fold away under "Money in and out, line by line".</li>
 <li>Loutra (Odile's playtest): Billy wears his round gold "B" collar at the grave, his head is never hidden behind the keepsakes, and he gives a soft, sad whine. His collar no longer lies beside the stone while he is still there to wear it.</li>
 <li>Every choice is unlocked from the start, for now. You can still pick "Unlock as you learn" in the setup.</li>
