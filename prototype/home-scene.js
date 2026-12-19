@@ -80,7 +80,7 @@ function sceneState(m,ctx={}){
   s.ptFit=s.pt?(s.pt.fit||(s.pt.track?fitOf(s.pt.track,s.pt.lvl||0):'casual')):'casual';s.ptFace=s.pt?s.pt.faceSVG||'':'';s.ptSad=mood(s.pt);s.ptBond=s.pt&&s.pt.bond!=null?s.pt.bond:null;s.ptTip=s.pt?s.pt.tip||'':'';
   if(pk.length){const sh=pk.filter(q=>q.age==null||q.age<20);s.kids=s.kids.map((k,i)=>sh[i]?{...k,bond:sh[i].bond??null,tip:sh[i].tip||''}:k)}
   s.slices=ctx.slices||null;s.homeFrom=m.homeFrom||'';s.hName=m.hName||'';s.th=ctx.th||null;s.quiet=!!ctx.quiet;  s.meTip=ctx.meTip||'';s.petTip=ctx.petTip||'';
-  s.ev=ctx.ev||null;
+  s.ev=ctx.ev||null;s.mortFree=ctx.mortFree??null;
   // things in the house follow spending and Wealth (Loutra, 19 Dec): 0 plain .. 4 full; cutting back keeps it plain
   {const lv={frugal:0,normal:1,comfortable:2,lavish:3}[s.life]??1;s.stuff=s.bankrupt||lv===0?0:Math.min(4,lv+(s.wealth>=.6?1:0))}
   return s;
@@ -312,6 +312,7 @@ function dollhouse(s,id){
     for(let i=0;i<Math.min(chairs,5);i++){const cx=tx-10+i*22,empty=(s.partnerGone||s.dead)&&i===1;o+=`<path d="M${cx} ${ty+20} v-28 h4 v16 h10 v12" stroke="${empty?'#a89a8a':'#5a3a22'}" stroke-width="2.6" fill="none" ${empty?`transform="rotate(-7 ${cx} ${ty+20})"`:''}/>`}
     o+=s.health<.35?`<g><title>Pill bottles on the table</title><rect x="${tx+40}" y="${ty-8}" width="5" height="8" fill="#f4ecd8"/><rect x="${tx+47}" y="${ty-7}" width="5" height="7" fill="#e9a0a0"/></g>`:`<g><title>Fresh fruit on the table: Health is holding up</title><path d="M${tx+20} ${ty} q8 6 16 0Z" fill="#c08a4a"/><circle cx="${tx+24}" cy="${ty-2}" r="2.5" fill="#e0453a"/><circle cx="${tx+30}" cy="${ty-2}" r="2.5" fill="#f2c23b"/></g>`;
     if(s.stuff>=2&&!bk)o+=`<g><title>A dishwasher: ${stuffWhy(s)}</title><rect x="${D.x+3}" y="${D.y+D.h-21}" width="12" height="16" fill="#eef1f4" stroke="#9aa3ad" stroke-width=".8"/><rect x="${D.x+5}" y="${D.y+D.h-19}" width="8" height="1.6" fill="#9aa3ad"/><circle cx="${D.x+13}" cy="${D.y+D.h-16}" r=".9" fill="#2e9e5b"/></g>`;
+    if(s.mortFree!=null&&s.own&&!s.mortgage&&!bk){const fx=D.x+D.w-15,fy=D.y+D.h-38;o+=`<g><title>The last mortgage statement, balance ◕0, stuck on the fridge: the home was paid off at ${s.mortFree}</title><rect x="${fx}" y="${fy}" width="13" height="33" rx="1.5" fill="#f4f6f8" stroke="#9aa3ad" stroke-width=".8"/><line x1="${fx}" y1="${fy+12}" x2="${fx+13}" y2="${fy+12}" stroke="#9aa3ad" stroke-width=".8"/><rect x="${fx+2.5}" y="${fy+2}" width="8" height="9" fill="#fff" stroke="#c9b08a" stroke-width=".5" transform="rotate(-5 ${fx+6} ${fy+6})"/><text x="${fx+6.5}" y="${fy+9}" text-anchor="middle" style="font:700 5px Nunito,sans-serif" fill="#2e9e5b">0</text><circle cx="${fx+6.5}" cy="${fy+2.5}" r="1.4" fill="#e0453a"/></g>`}
     if(s.takeaway)o+=`<g><title>Takeaway again: food spending is high</title><rect x="${tx+50}" y="${ty-8}" width="10" height="8" fill="#fff" stroke="#c0392b"/></g>`;
     o+=`</g>`;
     if(s.day>.68)o+=`<g style="pointer-events:none"><circle cx="${D.x+D.w-22}" cy="${D.y+20}" r="44" fill="url(#${id}l)"/><path d="M${D.x+D.w-30} ${D.y+16} h16 l-4 -10 h-8Z" fill="#f2c23b"/><line x1="${D.x+D.w-22}" y1="${D.y+16}" x2="${D.x+D.w-22}" y2="${D.y+D.h-4}" stroke="#555" stroke-width="2"/></g>`;
@@ -467,7 +468,7 @@ function diff(a,b,extra=[]){
   const sl=k=>b.slices&&b.slices[k]!=null?Math.round(b.slices[k]):null,LIFE={frugal:'cutting back',normal:'spending normally',comfortable:'spending comfortably',lavish:'spending lavishly'};
   if(a.weather!==b.weather&&b.weather!=='fair')add(['weather','flood'],'sky',b.weather==='storm'?'A storm over the house.':b.weather==='rain'?'Grey years.':'Clear skies.',b.flood?'A flood hit the street this turn.':b.weather==='storm'?'A storm hit this turn.':b.weather==='rain'?'Hard times in the economy.':'Good times in the economy.');
   if(a.home!==b.home||a.own!==b.own)add(['home','own','mortgage','mortLeft','homeValue','cond'],'house',b.own&&!a.own?'A home of their own.':b.home==='family'&&a.home!=='family'?'A bigger house.':b.home==='flat'?'Back to a single room.':'A new place to live.',b.own&&!a.own?(b.homeFrom==='parents'?'They moved into the house they grew up in.':`They bought a home${b.mortgage?' with a mortgage':''}.`):b.own?'They moved house.':'They moved to a new rented place.');
-  if(a.mortgage&&!b.mortgage&&b.own)add(['mortgage','mortLeft'],'door','The house is theirs. The bank’s sign is gone.','The mortgage is paid off.');
+  if(a.mortgage&&!b.mortgage&&b.own)add(['mortgage','mortLeft','mortFree'],'door','The house is theirs. The bank’s sign is gone.','The mortgage is paid off.');
   if(b.partner&&!a.partner)add(['partner','coats','pt','ptFace','ptSad','ptBond','ptTip','ptFit'],'family','Someone moved in.','They moved in together.');
   if(a.partner&&!b.partner&&!b.partnerGone)add(['partner','coats','pt','ptFace','ptSad','ptBond','ptTip','ptFit'],'family','One coat fewer on the hooks.','They separated.');
   if(b.partnerGone&&!a.partnerGone)add(['partnerGone','partner','coats'],'hall','Their coat stays on its hook.','Their partner died.');
