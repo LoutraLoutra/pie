@@ -440,6 +440,7 @@ const ACTS=[
 /* v70.68 (Loutra): for someone living alone, a lodger is a bit of company as well as income */
 /* v70.69 (Loutra): gifts are offered and given in round thousands */
 const g1k=x=>Math.max(1000,Math.round(x/1000)*1000);
+const docHab=m=>{const A=(typeof FofM==='function'&&(FofM(m)||{}).acts)||{};return(A.gym?1:0)+(A.cook?1:0)},docSw=m=>[10,6,3][docHab(m)];
 const lodgeAlone=m=>!(m.pt&&m.pt.on)&&!m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<18});
 const okR=m=>!!(m.pt&&m.pt.on)&&(m.age>=60||(typeof FofM==='function'&&(FofM(m)||{}).work==='stop'));
 const SLN={h:'Health',r:'People',p:'Purpose',f:'Fun',w:'Wealth',pi:'Passive income engine'},SLC={h:'#2e9e5b',r:'#ef7d3c',p:'#5b5bd6',f:'#19a7c9',w:'#f2a93b',pi:'#b8285a'};
@@ -767,9 +768,10 @@ const CARDS=[...OFFERS.map(offerCard),
 {id:'carer',ty:'Milestone',st:'P',t:'Caring for a parent',x:()=>'An elderly parent needs help.',c:[
  {l:'Cut my hours',s:'20% less pay for five years; people and purpose up',tag:'family',f:m=>{m.chMult*=.8;m.lv.r+=12;m.lv.p+=8;return'Time well given.'}},
  {l:'Pay for a carer',s:'◕3,000 a year for five years',tag:'smart',f:m=>{m.tmp.push({a:3000,y:5});m.lv.r+=3;return'Help is arranged.'}}]},
-{id:'doctor',ty:'Shock',st:'PSF',t:'Doctor\'s warning',x:()=>'"Your heart needs looking after."',c:[
- {l:'Gym and veg',s:'◕800 a year for 10 years; health up',tag:'smart',f:m=>{m.tmp.push({a:800,y:10});m.lv.h+=15;return'Getting fitter.'},ck:'body'},
- {l:'Ignore it',tag:'fun',f:m=>{m.lv.h-=15;return'Hmm.'}}]},
+/* v70.70 (Loutra): the doctor's warning fits the life lived. It comes from 35, mostly when Health is low or habits are thin, and the swing is smaller for someone who already exercises and cooks fresh */
+{id:'doctor',ty:'Shock',st:'PSF',t:'Doctor\'s warning',ok:m=>m.age>=35&&(m.lv.h<65||docHab(m)<2),x:m=>docHab(m)>=2?`"Your blood pressure is up a little. Keep doing what you're doing, and do a bit more of it."`:`"Your heart needs looking after."${docHab(m)?' The doctor nods at what you already do. "That helps. It isn\'t quite enough."':''}`,c:[
+ {l:'Gym and veg',s:'◕800 a year for 10 years (less if you already exercise and cook); Health up',tag:'smart',f:m=>{m.tmp.push({a:docHab(m)>=2?300:800,y:10});m.lv.h+=docSw(m);return docHab(m)?'More of the same, a bit more often.':'Getting fitter.'},ck:'body'},
+ {l:'Ignore it',tag:'fun',f:m=>{m.lv.h-=docSw(m);return docHab(m)>=2?'Habits like yours soften it. Mostly.':'Hmm.'}}]},
 {id:'rental',ty:'Opportunity',st:'PS',t:'Cheap rental flat',x:()=>'A small flat for ◕60,000. Rent would pay about 5% a year.',ok:m=>liquid(m)>=60000,c:[
  {l:'Buy it',s:'◕60,000 from your savings and funds',tag:'smart',f:m=>{take(m,60000,null);addA(m,'flat',60000);return'Landlord! Rent arrives every year.'}},
  {l:'Pass',tag:'safe',f:()=>'Not for you.'}]},
@@ -867,7 +869,7 @@ function newGrand(m){m.grand={name:pick(m,NAMES.filter(n=>n!==m.name&&n!==m.kids
 const kidAge=(m,k)=>m.age-k.born;
 const REC={on:()=>store.get('pie-rec',1)===1};
 function runLog(F){if(!F.human)return;const m=F.m,cs=F.cs,b=budget(F),r=x=>Math.round(x||0);(S.rlog??=[]).push({f:S.fam.indexOf(F),ch:S.ch,age:m.age,job:m.job,work:F.work,plan:F.plan,acts:Object.keys(F.acts||{}).filter(k=>F.acts[k]),bud:m.bud||{},life:F.life,dec:Object.keys(F.dec||{}).filter(k=>F.dec[k]).map(k=>k+':'+String(F.dec[k]).slice(0,12)),ins:F.ins,pen:!!F.pen,In:r(b.In),Out:r(b.Out),inc:r(cs.inc),cost:r(cs.cost),fun:r(cs.fun),gain:r(cs.gain),sold:r(cs.sold),card:r(m.d.card),mort:r(m.d.mort),liq:r(liquid(m)),shel:r(m.shel),home:r(m.home),nw:r(nw(m)),pas:r(passive(m)),lv:{...m.lv},kids:m.kids.length,pt:m.pt&&m.pt.on?1:0,relief:r(cs.hr),cut:r(cs.cutBack),claim:r(cs.claim),ev:(cs.ev||[]).slice(0,6).map(x=>String(x).replace(/<[^>]*>/g,'').slice(0,140)),bump:(F.bumpMsg||'').replace(/<[^>]*>/g,'').slice(0,200),card2:F.cardMsg?String(F.cardMsg).replace(/<[^>]*>/g,'').slice(0,160):''})}
-const PIEV='v70.69';
+const PIEV='v70.70';
 function runDoc(){const hs=S.fam.filter(f=>f.human);return{v:PIEV,at:new Date().toISOString(),gens:S.gens,diff:S.su.diff||'normal',mode:S.mode,humans:hs.length,plays:store.get('pie-plays',0),flk:(()=>{const L=store.get('pie-flk',{});return{shown:L.shown,quiet:L.quiet,fired:L.fired||0,missed1:L.missed1||0,missed2:L.missed2||0}})(),fams:S.fam.map(f=>({id:f.id,human:!!f.human,score:Math.round(famScore(f)*10)/10,gens:(f.gens||[]).map(g=>({score:Math.round(g.score*10)/10,dAge:g.dAge||null,free:g.free||null})),free:f.m.freeAge||null,bk:f.m.bkAge||null,nw:Math.round(nw(f.m))})),turns:S.rlog||[],bones:S.bones||[],crier:S.crier||{}}}
 async function saveRun(){const d=runDoc();store.set('pie-lastrun',d);if(!REC.on())return;try{const db=await window.claude?.use?.('db');if(!db)return;const id=d.at.replace(/[^0-9]/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,7);store.set('pie-lastrunid',id);await db.doc('runs/'+id).set({...d,turns:JSON.stringify(d.turns),bones:JSON.stringify(d.bones||[])})}catch(e){console.warn('run not saved',e)}}
 function exportRun(){const d=store.get('pie-lastrun',null)||runDoc(),t=JSON.stringify(d);const ov=document.createElement('div');ov.className='mo';ov.innerHTML='<div class="mocard" style="max-width:640px"><h2>Last run</h2><p class="mut">Copy this and paste it into the chat.</p><textarea readonly style="width:100%;height:220px;font:12px monospace"></textarea><p><button class="go" id="rcopy">Copy</button> <button class="alt" id="rclose">Close</button></p></div>';document.body.appendChild(ov);const ta=ov.querySelector('textarea');ta.value=t;ov.querySelector('#rcopy').onclick=()=>{ta.select();try{navigator.clipboard.writeText(t)}catch(e){document.execCommand('copy')}ov.querySelector('#rcopy').textContent='Copied'};ov.querySelector('#rclose').onclick=()=>ov.remove()}
@@ -3080,11 +3082,10 @@ return{wl,adults:ad,child:{fs:h.fs},pets:Math.min(2,(m.pets||[]).length),hl:a('h
 function tableHTML(c,who,carer,id,cur,lean,leanL){return`<div class="ftw">${tableSVG(c)}<p class="ftl">${who}'s seventh birthday${c.yr?`, ${c.yr} AC`:''}. ${carer} brings in the ${RPIE[c.reg]||'apple pie'}, cuts it into six, and sets a seventh, smaller slice on the windowsill: “For people we'll never meet.”<br><b>“Birthday child chooses first. Which slice do you want?”</b></p>${leanL?`<p class="leanl">${leanL}</p>`:''}<div class="ftp">${SL.map(([k,n])=>`<button class="chip ${cur===SLMODE[k]?'on':''} ${lean===k?'sug':''}" data-slm="${id}:${SLMODE[k]}" style="--k:${SLC[k]}"><svg viewBox="-12 -12 24 24" width="18" height="18" fill="${SLC[k]}" stroke="${SLC[k]}" stroke-width="${k==='pi'?2:0}">${PICO[k]||''}</svg> ${n}</button>`).join('')}<button class="chip ${cur==='Balanced'?'on':''}" data-slm="${id}:Balanced">“Can I have a little of each?”</button><button class="chip ${cur==='secret'?'on':''}" data-slm="${id}:secret">“You choose for me”</button></div>${cur?`<p class="mdesc">${cur==='secret'?'A secret choice, revealed at the end.':modeDesc(cur)}</p>`:''}</div>`}
 
 /* v37: thank-you and what's new, for Max and other playtesters. Bump NEWSV to show it again. */
-const NEWSV=133;function newsBody(){return`<h3>Thank you, Max (and Loutra)</h3><p>What changed in this build (${PIEV}):</p><ul>
-<li>Gifts to charity and to a foundation are now offered in round thousands, and the gift is exactly the amount shown.</li>
-<li>From v70.68: a lodger is company if you live alone (small People lift).</li>
-<li>From v70.67: foundations are started once and topped up later, with a small mark on their home region.</li>
-<li>Simpler: no more odd amounts like ◕57,340 on the giving buttons.</li>
+const NEWSV=134;function newsBody(){return`<h3>Thank you, Max (and Loutra)</h3><p>What changed in this build (${PIEV}):</p><ul>
+<li>The doctor's warning now fits the life you've lived. It comes from 35, mostly when Health is low or you don't exercise or cook fresh. The swing is ±10 if you do neither, ±6 if you do one, and ±3 if you already do both (it was ±15 for everyone).</li>
+<li>From v70.69: giving amounts in round thousands. From v70.68: a lodger is company if you live alone.</li>
+<li>Simpler: no doctor's scare for a healthy 25-year-old who goes to the gym and cooks.</li>
 </ul>`}
 function newsHTML(){return''}
 function devRep(){const o=document.getElementById('devrep');if(o){o.remove();return}store.set('pie-news',NEWSV);devDot();const d=document.createElement('div');d.id='devrep';d.className='newsc devrep';d.setAttribute('role','dialog');d.setAttribute('aria-label','Dev team report');d.innerHTML=newsBody()+'<button class="alt" id="devx">Close</button>';{const r=document.getElementById('devb').getBoundingClientRect();d.style.top=Math.max(8,r.bottom+8)+'px'}document.body.appendChild(d);d.querySelector('#devx').onclick=devRep}
