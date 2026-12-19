@@ -1,4 +1,4 @@
-const {JSDOM}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.env.HTML||require('path').join(__dirname,'..','prototype','index.html'),'utf8');
+const {JSDOM}=require('jsdom');const fs=require('fs');const html=require('./page.js')();
 const N=+process.argv[2]||4,G=+(process.env.G||3);const agg={};let errs=0,games=0;const add=(k,ex)=>{agg[k]=agg[k]||{n:0,ex};agg[k].n++};
 for(let g=0;g<N;g++){
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}};w.onerror=e=>{errs++;console.log('ERR',e)}}});

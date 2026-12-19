@@ -6,21 +6,32 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 - `prototype/` in this repo's default branch is the source of truth for the game. The shared folder copy (`/mnt/project-files/pie-prototype/`) is a mirror for threads that have not switched yet.
 - Bump the version string in `index.html` (`vNN.NN`) on every published change and add a "what changed" entry (thank Max; name one thing removed or simplified).
 
+## Where the game code lives
+- `prototype/index.html` holds the page, styles and markup. The game script is in `prototype/js/`, loaded in order by `<script src>` tags at the end of index.html:
+  - `00-money.js`: the money engine (tax, pay, costs, pensions, ISAs, benefits, debts, the yearly `year()` loop, moving money, selling up).
+  - `01-…` to `19-…`: the rest by topic (core helpers, rules, cards, dreams, plan, events, turns, recap, panels, scenes, save, plan UI, extras, jobs and Mira, start).
+  - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
+  - `tips.js`: tooltips, after the game.
+- All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
+- Syntax check: `for f in prototype/js/*.js; do node --check $f; done`.
+- After a refactor, prove nothing changed: `G=3 node tools/same-play.js 2` on the old and new build (set `HTML=`) must print the same fingerprints.
+
 ## Workflow for a build
 1. Work on a branch (`claude/<topic>`), never directly on the default branch.
 2. Make the change in `prototype/`.
 3. If money logic changed, run the quick audit locally (`tools/README.md`). The same audit and a bot smoke test also run automatically on every pull request (`.github/workflows/checks.yml`). Both must pass before merging or publishing.
 4. Commit with a message that starts with the version, e.g. `v70.46: ...`, open a PR and merge it (or have Loutra merge it).
 5. Publish the merged `prototype/` to the live artifact (below).
-6. Mirror `prototype/index.html` and `prototype/home-scene.js` to `/mnt/project-files/pie-prototype/` while other threads still read from there.
+6. Mirror `prototype/index.html`, `prototype/home-scene.js` and `prototype/js/` to `/mnt/project-files/pie-prototype/` while other threads still read from there.
 
 ## Publishing to the live artifact
 - Artifact: https://claude.ai/artifact/KJVXUPLBxv4Wto9HSSmkDz (multi-file: `index.html`, `home-scene.js`, `sounds/keepsake-funeral.mp3`, `sounds/keepsake-life.mp3`).
 - Call `get_artifact` for the live `version`, then `publish_files` with that slug and `base_version`, mode patch, files:
   - `index.html` from `<repo>/prototype/index.html`
   - `home-scene.js` from `<repo>/prototype/home-scene.js`
+  - every changed file in `prototype/js/`, served as `js/<name>.js`
   - only add the `sounds/` files if they changed.
-- Check the published sha256 (`list_files`) matches `sha256sum prototype/index.html`.
+- Check the published sha256s (`list_files`) match `sha256sum prototype/index.html prototype/js/*.js`.
 - Never publish from a branch that has not been merged, so the live game and the default branch stay the same.
 
 ## Rules that matter most
