@@ -59,7 +59,7 @@ function tableHTML(c,who,carer,id,cur,lean,leanL){return`<div class="ftw">${tabl
 /* v37: thank-you and what's new, for Max and other playtesters. Bump NEWSV to show it again. */
 const NEWSV=158;function newsBody(){return`<h3>Thank you, Max (and Loutra)</h3><p>What changed in this build (${PIEV}):</p><ul>
 <li>Max: some meeples are simply happy alone, about 1 in 12. Single, they enjoy their own company: a little People and Fun each turn. A breakup hurts them less, love comes along less often, and loneliness takes longer to bite. You'll see "Happy alone" at 18 when your meeple has it.</li>
-<li>Taken off the screen: nothing this time. The trait shows as one quiet line, and only for meeples who have it.</li>
+<li>Taken off the screen: nothing this time. The trait adds one quiet line, and only for meeples who have it.</li>
 <li>Graduation day: the new job offers come first, with the best-paid one highlighted, and "Stay as…" moves to the end. Before, staying in the job you had before university was the highlighted button.</li>
 <li>Retired and drawing on savings at about 4% a year or less? The money panel now says "Drawn from savings, as planned" in grey, not a red "Short". Before you stop work, or above that rate, it stays red.</li>
 <li>Next to any gap, the panel now shows what the pots you draw on really did over the last five years: what the markets added or took, what was taken out, and what they're worth now. Past figures only, no forecasts.</li>
