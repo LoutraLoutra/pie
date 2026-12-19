@@ -308,6 +308,8 @@ function dollhouse(s,id){
   // roof and chimney
   o+=`<path d="M${hx-18} ${top} L${hx+hw/2} ${top-(s.home==='family'?78:96)} L${hx+hw+18} ${top}Z" fill="${roof}"/><path d="M${hx-18} ${top} L${hx+hw/2} ${top-(s.home==='family'?78:96)} L${hx+hw/2} ${top}Z" fill="#fff" opacity=".12"/>`;
   o+=`<rect x="${hx+hw*.72}" y="${top-(s.home==='family'?66:84)}" width="22" height="48" fill="#8a5a44"/>`+(s.lit>1||s.day>.7?`<g class="ph-smoke"><circle cx="${hx+hw*.72+11}" cy="${top-(s.home==='family'?72:90)}" r="7" fill="#ddd"/></g>`:'');
+  // v0.27 (Loutra): a named home wears its name on a hand-painted wooden sign hung on the front gable
+  if(s.homeName&&!bk&&s.home!=='flat'){const nm=s.homeName.length>24?s.homeName.slice(0,23)+'…':s.homeName,W=Math.max(46,nm.length*5+18),cx=hx+hw/2,sy=top-(s.home==='family'?30:36);o+=`<g><title>${esc(s.homeName)}: the name the family gave this home</title><line x1="${cx-W/2+8}" y1="${sy-9}" x2="${cx-W/2+8}" y2="${sy}" stroke="#4a3a2a" stroke-width="1"/><line x1="${cx+W/2-8}" y1="${sy-9}" x2="${cx+W/2-8}" y2="${sy}" stroke="#4a3a2a" stroke-width="1"/><circle cx="${cx-W/2+8}" cy="${sy-9}" r="1.4" fill="#4a3a2a"/><circle cx="${cx+W/2-8}" cy="${sy-9}" r="1.4" fill="#4a3a2a"/><rect x="${cx-W/2}" y="${sy}" width="${W}" height="15" rx="7" fill="#8a5a34" stroke="#5e3a1e" stroke-width="1.2"/><rect x="${cx-W/2+2}" y="${sy+2}" width="${W-4}" height="2" rx="1" fill="#fff" opacity=".15"/><text x="${cx}" y="${sy+10.6}" text-anchor="middle" style="font:italic 700 8.5px Georgia,serif;stroke:none;paint-order:normal;fill:#f6e3c4">${esc(nm)}</text><circle cx="${cx-W/2+5}" cy="${sy+7.5}" r="1.8" fill="#e8a0b4"/><circle cx="${cx+W/2-5}" cy="${sy+7.5}" r="1.8" fill="#e8a0b4"/></g>`}
   if(cond<.3)o+=`<rect x="${hx+hw*.28}" y="${top-36}" width="16" height="11" fill="#6b8aa0" transform="rotate(-14 ${hx+hw*.28} ${top-36})"><title>A tarp over the leaking roof</title></rect>`;
   if(s.home==='rent')o+=`<rect x="${hx-60}" y="${top}" width="52" height="${by-top}" fill="#c9b49a" opacity=".9"/><rect x="${hx+hw+8}" y="${top}" width="52" height="${by-top}" fill="#c9b49a" opacity=".9"/>`;
   // shell and rooms
@@ -379,8 +381,6 @@ ${s.cert?`<rect x="${A.x+A.w-60}" y="${A.y+10}" width="24" height="17" fill="#ff
   // front step and nameplate
   o+=`<rect x="${hx-6}" y="${by-3}" width="${hw+12}" height="6" fill="#7a6a5a"/>`;
   if(own)o+=`<g><title>${esc((s.homeName?s.homeName+'. ':'')+'They own this home')}</title><rect x="${hx-4}" y="${by-fh+14}" width="8" height="${fh-18}" fill="#b8285a"/><circle cx="${hx}" cy="${by-fh/2}" r="1.6" fill="#f2c23b"/></g>`;
-  // v0.26 (Loutra): a named home shows its name on a little board by the front step
-  if(s.homeName&&!bk){const nm=s.homeName.length>26?s.homeName.slice(0,25)+'…':s.homeName,W=Math.max(40,nm.length*4.6+12),cx=hx+hw/2;o+=`<g><title>${esc(s.homeName)}: the name the family gave this home</title><rect x="${cx-W/2}" y="${by+2}" width="${W}" height="11" rx="2" fill="#f4ecd8" stroke="#7a5233" stroke-width="1"/><text x="${cx}" y="${by+10}" text-anchor="middle" style="font:600 7.5px Nunito,sans-serif" fill="#5a3a22">${esc(nm)}</text></g>`}
   if(s.flood)o+=`<rect x="${hx-60}" y="${by-22}" width="${hw+240}" height="24" fill="#6a8aa0" opacity=".55"><title>Flood water</title></rect>`;
   else if(s.floodLine)o+=`<line x1="${hx}" y1="${by-20}" x2="${hx+hw}" y2="${by-20}" stroke="#6a5a4a" stroke-width="1.2" opacity=".45"><title>The flood line, still on the wall</title></line>`;
   return{o,hx,hw,by,top,rooms};
