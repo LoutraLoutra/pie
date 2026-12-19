@@ -45,7 +45,9 @@ jobs:
       # Random bots play whole games to catch crashes, stuck screens and
       # impossible money states. This is a smoke test, not a balance playtest:
       # full playtests still wait for milestones and Loutra's go.
-      - name: One life (12 games)
-        run: G=1 tools/ci-check.sh "Bot smoke, one life" node tools/audit.js 12
-      - name: Three generations (4 games)
-        run: G=3 tools/ci-check.sh "Bot smoke, three generations" node tools/audit3.js 4
+      # Games run in batches of 3 (one fresh process each): the audit scripts
+      # keep every game's page in memory, and 12 in one process runs out.
+      - name: One life (4 x 3 games)
+        run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
+      - name: Three generations (2 x 2 games)
+        run: for i in 1 2; do G=3 tools/ci-check.sh "Bot smoke, three generations, batch $i" node tools/audit3.js 2 || exit 1; done
