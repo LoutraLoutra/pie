@@ -1,0 +1,58 @@
+name: PIE checks
+
+# Runs on every pull request and on every push to the default branch.
+# Both jobs must pass before a change is merged and published.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Each audit game keeps a whole jsdom page in memory. Node 20's default heap
+# (about 2 GB) runs out on three-generation games, so allow 5 GB.
+env:
+  NODE_OPTIONS: --max-old-space-size=5120
+
+jobs:
+  money-audit:
+    name: Money audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      - name: One life (3 games)
+        run: G=1 tools/ci-check.sh "Money audit, one life" node tools/audit.js 3
+      - name: Three generations (3 games)
+        run: G=3 tools/ci-check.sh "Money audit, three generations" node tools/audit3.js 3
+      - name: Endless (1 game)
+        run: tools/ci-check.sh "Money audit, endless" node tools/auditE.js 1
+
+  bot-smoke:
+    name: Bot smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      # Random bots play whole games to catch crashes, stuck screens and
+      # impossible money states. This is a smoke test, not a balance playtest:
+      # full playtests still wait for milestones and Loutra's go.
+      # Games run in batches of 3 (one fresh process each): the audit scripts
+      # keep every game's page in memory, and 12 in one process runs out.
+      - name: One life (4 x 3 games)
+        run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
+      - name: Three generations (2 x 2 games)
+        run: for i in 1 2; do G=3 tools/ci-check.sh "Bot smoke, three generations, batch $i" node tools/audit3.js 2 || exit 1; done

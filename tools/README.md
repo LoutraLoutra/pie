@@ -12,3 +12,8 @@ G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | 
 - "fortune #m" lines in audit3 are informational (known runaway estates), not failures.
 - The scripts read `prototype/index.html` by default. Set `HTML=/path/to/index.html` to audit another copy.
 - `home-scene.js` must sit next to index.html (jsdom loads it; errors are harmless if it's missing).
+
+## Automatic checks
+
+Every pull request runs the money audit and a bot smoke test on GitHub (`.github/workflows/checks.yml`).
+`tools/ci-check.sh` wraps each audit command and fails on unfinished games, script errors or any "bad" line. `fortune #m` lines don't count as failures.
