@@ -379,6 +379,8 @@ ${s.cert?`<rect x="${A.x+A.w-60}" y="${A.y+10}" width="24" height="17" fill="#ff
   // front step and nameplate
   o+=`<rect x="${hx-6}" y="${by-3}" width="${hw+12}" height="6" fill="#7a6a5a"/>`;
   if(own)o+=`<g><title>${esc((s.homeName?s.homeName+'. ':'')+'They own this home')}</title><rect x="${hx-4}" y="${by-fh+14}" width="8" height="${fh-18}" fill="#b8285a"/><circle cx="${hx}" cy="${by-fh/2}" r="1.6" fill="#f2c23b"/></g>`;
+  // v0.26 (Loutra): a named home shows its name on a little board by the front step
+  if(s.homeName&&!bk){const nm=s.homeName.length>26?s.homeName.slice(0,25)+'…':s.homeName,W=Math.max(40,nm.length*4.6+12),cx=hx+hw/2;o+=`<g><title>${esc(s.homeName)}: the name the family gave this home</title><rect x="${cx-W/2}" y="${by+2}" width="${W}" height="11" rx="2" fill="#f4ecd8" stroke="#7a5233" stroke-width="1"/><text x="${cx}" y="${by+10}" text-anchor="middle" style="font:600 7.5px Nunito,sans-serif" fill="#5a3a22">${esc(nm)}</text></g>`}
   if(s.flood)o+=`<rect x="${hx-60}" y="${by-22}" width="${hw+240}" height="24" fill="#6a8aa0" opacity=".55"><title>Flood water</title></rect>`;
   else if(s.floodLine)o+=`<line x1="${hx}" y1="${by-20}" x2="${hx+hw}" y2="${by-20}" stroke="#6a5a4a" stroke-width="1.2" opacity=".45"><title>The flood line, still on the wall</title></line>`;
   return{o,hx,hw,by,top,rooms};
