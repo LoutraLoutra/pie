@@ -44,6 +44,8 @@ function sceneState(m,ctx={}){
   s.cashV=m.cash||0;s.barrel=lg(s.cashV,300,1.5e5);s.bondV=m.bond||0;s.bondT=lg(s.bondV,1000,5e5);
   s.pensV=m.shel||0;s.oak=lg(s.pensV,1500,1.5e6);s.dbp=m.dbp||0;s.pensLock=age<58;
   s.name=m.name||'';s.ins=ctx.ins||[];s.fnd=ctx.fnd||null;s.trips=Math.min(8,ctx.trips||0);
+  // v0.28 (Loutra): gifts to the next generations. A named sapling per child gifted to (grows with the value), a tiny walled bed for a grandchild's Walled Garden, a loaf on the gatepost for gifts to strangers
+  {const G=ctx.gifts||{};s.sap=(G.kids||[]).slice(0,3).map(n=>({n,v:(G.heir||0)/Math.max(1,(G.kids||[]).length)})).filter(x=>x.v>500);s.sapT=lg(G.heir||0,1000,5e5);s.gkV=G.gk||0;s.gkN=G.gkName||'';s.given=G.given||0;s.loaf=lg(s.given,500,1e6)}
   s.invest=inv;s.tree=lg(inv,1500,1.2e6);
   s.income=ctx.passive!=null?ctx.passive:inv*.04;
   s.fruit=Math.round(lg(s.income,600,60000)*12);
@@ -248,8 +250,11 @@ function umbrella(s,x,gy){
   if(!s.ins.length)return'';const L=s.ins.map(k=>INSW[k]||k);
   return`<g><title>An umbrella by the door: insured (${L.join(', ')}). Cover for the storms nobody plans for.</title><path d="M${x} ${gy} L${x+3} ${gy-26}" stroke="#333" stroke-width="1.6"/><path d="M${x-6} ${gy-22} Q ${x+3} ${gy-40} ${x+12} ${gy-22} Q ${x+3} ${gy-27} ${x-6} ${gy-22}Z" fill="#c0392b"/><path d="M${x} ${gy} q-3 0 -3 -3" stroke="#333" fill="none" stroke-width="1.4"/>${s.ins.includes('big')?`<rect x="${x+8}" y="${gy-9}" width="9" height="9" fill="#e9eef2" stroke="#7e8a99" stroke-width=".8"/><path d="M${x+9.5} ${gy-6} l3 3 l3 -5" stroke="#2f8a14" fill="none" stroke-width="1.3"/>`:''}</g>`;
 }
+function saplings(s,x,gy){if(!s.sap||!s.sap.length)return'';return s.sap.map((q,i)=>{const h=12+lg(q.v,500,3e5)*26,X=x+i*15;return`<g><title>${esc(q.n)}'s sapling: ${C(q.v)} given to ${esc(q.n)} while you're alive to see it help. It grows as the gift grows.</title><line x1="${X}" y1="${gy}" x2="${X}" y2="${gy-h}" stroke="#7a5233" stroke-width="2"/><ellipse cx="${X}" cy="${gy-h}" rx="${4+h*.18}" ry="${3+h*.15}" fill="#5fae4e"/><rect x="${X-5}" y="${gy-7}" width="10" height="5" rx="1" fill="#f4ecd8" stroke="#a08560" stroke-width=".5"/><text x="${X}" y="${gy-3.4}" text-anchor="middle" style="font:600 3.2px Nunito,sans-serif;stroke:none" fill="#5a4630">${esc(q.n.slice(0,7))}</text></g>`}).join('')}
+function walledBed(s,x,gy){if(!(s.gkV>500))return'';const h=4+lg(s.gkV,500,1e5)*10;return`<g><title>${esc(s.gkN||'A grandchild')}'s Walled Garden: ${C(s.gkV)}, growing until they start their own life.</title><path d="M${x} ${gy-2} q4 -${h} 1 -${h+3} M${x+8} ${gy-2} q-3 -${h*.8} 1 -${h*.8+3}" stroke="#3f9a4a" stroke-width="1.6" fill="none"/><circle cx="${x+1}" cy="${gy-h-4}" r="2" fill="#f2c23b"/><rect x="${x-6}" y="${gy-5}" width="20" height="5" fill="#b5553a"/>${[0,1,2,3].map(i=>`<line x1="${x-6+i*5}" y1="${gy-5}" x2="${x-6+i*5}" y2="${gy}" stroke="#7d3a26" stroke-width=".5"/>`).join('')}<line x1="${x-6}" y1="${gy-2.5}" x2="${x+14}" y2="${gy-2.5}" stroke="#7d3a26" stroke-width=".5"/></g>`}
+function gateLoaf(s,x,y){if(!(s.given>500))return'';const r=5+s.loaf*5;return`<g><title>A loaf on the gatepost for whoever passes: ${C(s.given)} given to people you'll never meet. Return a slice to the table.</title><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="#d39a4e" stroke="#8a5a26" stroke-width=".7"/><path d="M${x-r*.5} ${y-r*.25}l${r*.25} -${r*.3}M${x} ${y-r*.3}l${r*.25} -${r*.3}" stroke="#f2d39a" stroke-width=".9"/></g>`}
 function plaque(s,x,y){
-  const F=s.fnd;if(!F)return'';return`<g><title>A brass plaque: the ${esc(F.by)} ${esc(F.cf)} Foundation${F.by===s.name?', which you started':`, started by ${esc(F.by)}`}. It still helps people in ${esc(F.reg)}.</title><rect x="${x}" y="${y}" width="22" height="13" rx="1.5" fill="#c9a23a" stroke="#8a6a1a" stroke-width=".8"/><line x1="${x+4}" y1="${y+5}" x2="${x+18}" y2="${y+5}" stroke="#8a6a1a" stroke-width=".8"/><line x1="${x+6}" y1="${y+8.5}" x2="${x+16}" y2="${y+8.5}" stroke="#8a6a1a" stroke-width=".8"/></g>`;
+  const F=s.fnd;if(!F)return'';return`<g><title>A brass plaque: the ${esc(F.by)} ${esc(F.cf)} Foundation${(F.fdr||F.by)===s.name?', which you started':`, started by ${esc(F.fdr||F.by)}`}${F.fdr&&F.fdr!==F.by?`, named for ${esc(F.by)}`:''}. It still helps people in ${esc(F.reg)}.</title><rect x="${x}" y="${y}" width="22" height="13" rx="1.5" fill="#c9a23a" stroke="#8a6a1a" stroke-width=".8"/><line x1="${x+4}" y1="${y+5}" x2="${x+18}" y2="${y+5}" stroke="#8a6a1a" stroke-width=".8"/><line x1="${x+6}" y1="${y+8.5}" x2="${x+16}" y2="${y+8.5}" stroke="#8a6a1a" stroke-width=".8"/></g>`;
 }
 function tree(s,x,gy){
   const se=SEAS[s.season];
@@ -308,7 +313,7 @@ function dollhouse(s,id){
   // roof and chimney
   o+=`<path d="M${hx-18} ${top} L${hx+hw/2} ${top-(s.home==='family'?78:96)} L${hx+hw+18} ${top}Z" fill="${roof}"/><path d="M${hx-18} ${top} L${hx+hw/2} ${top-(s.home==='family'?78:96)} L${hx+hw/2} ${top}Z" fill="#fff" opacity=".12"/>`;
   o+=`<rect x="${hx+hw*.72}" y="${top-(s.home==='family'?66:84)}" width="22" height="48" fill="#8a5a44"/>`+(s.lit>1||s.day>.7?`<g class="ph-smoke"><circle cx="${hx+hw*.72+11}" cy="${top-(s.home==='family'?72:90)}" r="7" fill="#ddd"/></g>`:'');
-  // v0.27 (Loutra): a named home wears its name on a hand-painted wooden sign hung on the front gable
+  // v0.28: saplings, walled bed and gatepost loaf for gifts. v0.27 (Loutra): a named home wears its name on a hand-painted wooden sign hung on the front gable
   if(s.homeName&&!bk&&s.home!=='flat'){const nm=s.homeName.length>24?s.homeName.slice(0,23)+'…':s.homeName,W=Math.max(46,nm.length*5+18),cx=hx+hw/2,sy=top-(s.home==='family'?30:36);o+=`<g><title>${esc(s.homeName)}: the name the family gave this home</title><line x1="${cx-W/2+8}" y1="${sy-9}" x2="${cx-W/2+8}" y2="${sy}" stroke="#4a3a2a" stroke-width="1"/><line x1="${cx+W/2-8}" y1="${sy-9}" x2="${cx+W/2-8}" y2="${sy}" stroke="#4a3a2a" stroke-width="1"/><circle cx="${cx-W/2+8}" cy="${sy-9}" r="1.4" fill="#4a3a2a"/><circle cx="${cx+W/2-8}" cy="${sy-9}" r="1.4" fill="#4a3a2a"/><rect x="${cx-W/2}" y="${sy}" width="${W}" height="15" rx="7" fill="#8a5a34" stroke="#5e3a1e" stroke-width="1.2"/><rect x="${cx-W/2+2}" y="${sy+2}" width="${W-4}" height="2" rx="1" fill="#fff" opacity=".15"/><text x="${cx}" y="${sy+10.6}" text-anchor="middle" style="font:italic 700 8.5px Georgia,serif;stroke:none;paint-order:normal;fill:#f6e3c4">${esc(nm)}</text><circle cx="${cx-W/2+5}" cy="${sy+7.5}" r="1.8" fill="#e8a0b4"/><circle cx="${cx+W/2-5}" cy="${sy+7.5}" r="1.8" fill="#e8a0b4"/></g>`}
   if(cond<.3)o+=`<rect x="${hx+hw*.28}" y="${top-36}" width="16" height="11" fill="#6b8aa0" transform="rotate(-14 ${hx+hw*.28} ${top-36})"><title>A tarp over the leaking roof</title></rect>`;
   if(s.home==='rent')o+=`<rect x="${hx-60}" y="${top}" width="52" height="${by-top}" fill="#c9b49a" opacity=".9"/><rect x="${hx+hw+8}" y="${top}" width="52" height="${by-top}" fill="#c9b49a" opacity=".9"/>`;
@@ -446,7 +451,7 @@ function render(s,opt={}){
   if(s.parcels&&!s.bankrupt)o+=`<g><title>Parcels on the step: the more spent on small things, the more parcels</title>${[...Array(s.parcels)].map((_,i)=>`<rect x="${hs.hx+hs.hw-34+i*10}" y="${GY-14-(i%2)*6}" width="10" height="8" fill="#c9a26b" stroke="#8a6a3a" stroke-width=".6"/>`).join('')}</g>`;
   if(!s.dead&&s.home!=='flat')o+=waterButt(s,hs.hx+hs.hw-1,GY-6);
   if(!s.dead)o+=umbrella(s,hs.hx-8,GY-6);
-  o+=plaque(s,gx-4,gy-34);
+  o+=plaque(s,gx-4,gy-34)+gateLoaf(s,gx-5,gy-38)+saplings(s,Math.min(gx+118,640),gy)+walledBed(s,gx+66,gy);
   // v0.23: garden things at the back of the grass sit behind the people (they used to show through them)
   o+=extrasFront(s,gx,gy,hs);
   if(s.car==='bike'&&!s.dead)o+=bikeLean(hs.hx+34,GY+2,1.5,'#19a7c9','Walk, bike and bus: the bike leans by the door');
@@ -527,6 +532,9 @@ function diff(a,b,extra=[]){
   if(Math.abs((b.barrel||0)-(a.barrel||0))>.12)add(['barrel','cashV'],'house',b.barrel>a.barrel?'The water butt filled up.':'The water butt ran low.',`Cash savings: ${C(a.cashV||0)} to ${C(b.cashV||0)}.`);
   if((b.ins||[]).length&&!(a.ins||[]).length)add(['ins'],'door','An umbrella by the door.','Insurance taken out.');
   if(b.fnd&&!a.fnd)add(['fnd'],'garden','A brass plaque on the fence.','A foundation was started.');
+  if((b.sap||[]).length>(a.sap||[]).length||(b.sapT||0)-(a.sapT||0)>.05)add(['sap','sapT'],'garden','A sapling grew.','A gift to the children, while you are alive to see it help.');
+  if((b.gkV||0)>500&&!((a.gkV||0)>500))add(['gkV'],'garden','A tiny walled bed.',`A Walled Garden for ${b.gkN||'a grandchild'}.`);
+  if((b.loaf||0)-(a.loaf||0)>.04)add(['loaf','given'],'garden','A loaf on the gatepost.','Money given to people you will never meet.');
   if(b.cert&&!a.cert)add(['cert','medal'],'attic','A certificate on the wall.',b.purpose>.6?`Purpose is strong${sl('p')!=null?` (${sl('p')})`:''}.`:'They qualified.');
   if(b.friends!==a.friends)add(['friends','people','post'],'street',b.friends>a.friends?'Friends round.':'Fewer friends call round.',`People ${b.friends>a.friends?'rose':'fell'}${sl('r')!=null?` to ${sl('r')}`:''}: time given to friends and family${b.friends>a.friends?' shows':' was missed'}.`);
   if(Math.abs(b.health-a.health)>.15)add(['health','sad'],'bed',b.health>a.health?'Feeling stronger.':'The curtains stay drawn.',`Health ${b.health>a.health?'rose':'fell'}${sl('h')!=null?` to ${sl('h')}`:''}.`);
