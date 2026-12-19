@@ -3,7 +3,7 @@
    99-boot.js holds every statement that runs while the page loads, in its original order, and must load last. */
 
 function newGame(setup){const seed=1+Math.floor(Math.random()*2147483000),o={rs:seed};
-const su=setup||{humans:['You'],bots:['sam','hal','cass','sita'],gens:3,mode:'Balanced',secret:false,depth:'simple',hard:false,same:true,diff:'normal'};
+const su=setup||{humans:['You'],bots:['sam','hal','cass','sita'],gens:3,mode:'Balanced',secret:false,depth:'full',hard:false,same:true,diff:'normal'};
 const fam=[...su.humans.map((n,i)=>family('h'+i,o,true,n||('Player '+(i+1)),HUMCOL[i])),...su.bots.map(id=>family(id,o,false))];
 if(su.same&&fam.length>1){const base=fam[0].m;fam.slice(1).forEach(f=>{f.m=JSON.parse(JSON.stringify(base))})}
 su.diff=su.diff||(su.hard?'hard':'normal');su.hard=su.diff==='hard';fam.forEach(f=>{const m=f.m;if(su.diff==='easy'){addA(m,'cash',8000);m.d.card=0;m.d.student=0;m.lv.h=Math.min(90,m.lv.h+8);m.lv.r=Math.min(90,m.lv.r+8);m.start='A comfortable start: ◕8,000 of family savings'}else if(su.diff==='hard'){m.d.card+=3000;m.cost+=1500;m.lv.r=Math.max(15,m.lv.r-10);m.lv.h=Math.max(15,m.lv.h-6);m.scar=6;m.start='A hard start: grew up poor, ◕3,000 on a card, and sends money home'}});

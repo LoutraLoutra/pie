@@ -25,9 +25,10 @@ h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;letter-spacing:-.01em;line-h
 .top h1{font-size:clamp(26px,4vw,38px)}
 .top p{margin:0;opacity:.92;flex:1 1 260px}
 button{font:600 16px/1.1 Nunito,sans-serif;min-height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:6px 14px;color:inherit;background:var(--panel)}
+@media (pointer:coarse){input:not([type]),input[type=text],select,textarea{font-size:16px!important}}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
-input[type=text]{font:16px Nunito,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:not([type]),input[type=text]{font:16px Nunito,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .ghost{background:transparent;border-color:#ffffffaa;color:#fff}
 .go{background:var(--berry);color:#fff;font-family:Fredoka,sans-serif;font-size:18px}
 .go:hover:not(:disabled){background:var(--berryd)}
