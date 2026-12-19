@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Life reel demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style id="phcss"></style><style>body{margin:0;background:#fbf4ea;font:16px Nunito,sans-serif;color:#2a211b}main{max-width:1000px;margin:0 auto;padding:16px}#st{border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.15)}#st svg{display:block;width:100%;height:auto}button{font:600 16px Nunito;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#b8285a;color:#fff;margin:12px 0;cursor:pointer}h1{font:600 30px Fredoka;margin:8px 0}</style></head><body><main>
+<h1>The life reel</h1><p>End of a life: the home from 18 to the last turn, then night falls and the funeral begins. Tap to skip.</p>
+<div id="st"></div><button id="go" type="button">Play the life</button>
+<script src="./home-scene.js"></script><script>{
+document.getElementById('phcss').textContent=PIEHome.CSS;
+const S=(age,x={})=>PIEHome.sceneState({age,lv:{h:60,r:x.r||50,p:50,f:50},d:{card:x.card||0},bud:{},kids:x.kids||[],partner:x.pt||0,idx:x.idx||0,home:x.home||0,homeType:x.ht,pet:x.pet},{slices:x.sl,billy:true,wealth:x.w});
+const L=[
+ [18,{card:0,idx:0,w:10,sl:{w:10,pi:0,h:70,r:55,p:30,f:60}}],
+ [23,{card:5000,idx:1000,w:20,sl:{w:20,pi:5,h:65,r:50,p:40,f:45}}],
+ [28,{card:3000,idx:3000,pt:1,r:65,w:30,sl:{w:30,pi:10,h:60,r:62,p:45,f:40}}],
+ [33,{idx:14000,pt:1,r:70,kids:[{b:32}],home:200000,ht:'starter',w:45,pet:{k:'dog',name:'Billy'},sl:{w:45,pi:20,h:60,r:72,p:50,f:30}}],
+ [38,{idx:30000,pt:1,r:72,kids:[{b:32},{b:36}],home:200000,ht:'starter',w:50,pet:{k:'dog',name:'Billy'},sl:{w:50,pi:28,h:58,r:75,p:55,f:28}}],
+ [43,{idx:60000,pt:1,r:74,kids:[{b:32},{b:36}],home:330000,ht:'family',w:58,pet:{k:'dog',name:'Billy'},sl:{w:58,pi:35,h:55,r:76,p:60,f:32}}],
+ [48,{idx:110000,pt:1,r:74,kids:[{b:32},{b:36}],home:330000,ht:'family',w:64,pet:{k:'dog',name:'Billy'},sl:{w:64,pi:45,h:52,r:74,p:62,f:40}}],
+ [53,{idx:180000,pt:1,r:70,kids:[{b:36}],home:330000,ht:'family',w:70,pet:{k:'dog',name:'Billy'},sl:{w:70,pi:55,h:50,r:70,p:62,f:48}}],
+ [58,{idx:260000,pt:1,r:70,home:330000,ht:'family',w:74,pet:{k:'dog',name:'Billy'},sl:{w:74,pi:62,h:48,r:68,p:58,f:58}}],
+ [63,{idx:320000,pt:1,r:72,home:330000,ht:'family',w:76,pet:{k:'dog',name:'Billy'},sl:{w:76,pi:66,h:45,r:72,p:55,f:65}}],
+ [68,{idx:340000,pt:1,r:75,home:330000,ht:'family',w:75,pet:{k:'dog',name:'Billy'},sl:{w:75,pi:66,h:42,r:75,p:55,f:66}}],
+ [73,{idx:330000,pt:0,r:55,home:330000,ht:'family',w:72,pet:{k:'dog',name:'Billy'},sl:{w:72,pi:64,h:38,r:55,p:50,f:50}}],
+ [78,{idx:300000,pt:0,r:60,home:330000,ht:'family',w:68,pet:{k:'dog',name:'Billy'},sl:{w:68,pi:60,h:32,r:60,p:48,f:45}}]];
+const fr=L.map(([age,x])=>({age,scene:S(age,x)}));fr[11].line='Alone at the table now.';
+const el=document.getElementById('st');el.innerHTML=PIEHome.render(fr[0].scene,{id:'d'});
+let busy=false;const go=async()=>{if(busy)return;busy=true;await PIEHome.lifeReel(el,fr,{title:'Ama Oduya, 388 to 448 AC'});busy=false};
+document.getElementById('go').onclick=go;if(location.hash==='#auto')go();
+}</script></main></body></html>

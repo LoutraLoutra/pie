@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIE intro text: A vs C</title>
+<meta name="claude:search" content="A rough animated mock-up of the PIE game's first-time intro, played twice so two caption styles can be compared: wordless with a title, or short story captions. Simple shapes stand in for the final art: an oven, a long table, an island map, a house, a kitchen and a sliced pie on a windowsill that a dog runs off with.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6efe4,#1d1712);--ink:light-dark(#2b2118,#f3e9dc);--acc:#e0892f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px 40px}
+h1{font:700 clamp(28px,5vw,42px)/1.05 Fredoka,sans-serif;margin:0 0 6px}
+p{max-width:68ch;margin:6px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--acc);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage{position:relative;aspect-ratio:16/9;background:#140e0a;border-radius:14px;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:6%;right:6%;bottom:7%;text-align:center;color:#fff8ec;font:700 clamp(15px,2.6vw,24px)/1.3 Nunito,sans-serif;text-shadow:0 2px 6px #000a;transition:opacity .6s}
+.cap small{display:block;font-weight:400;font-size:.72em;opacity:.85;margin-top:4px}
+.ttl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff8ec;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.ttl b{font:700 clamp(54px,13vw,120px)/1 Fredoka,sans-serif;letter-spacing:.04em;text-shadow:0 4px 18px #0008}
+.ttl span{font:400 clamp(14px,2.4vw,22px) Nunito,sans-serif;margin-top:6px}
+.time{font-size:13px;opacity:.7;margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px}
+td,th{border-bottom:1px solid #8884;padding:8px 6px;text-align:left;vertical-align:top}
+@media (prefers-reduced-motion:reduce){.cap,.ttl{transition:none}}
+</style></head><body><main>
+<h1>Two ways to caption the first-time intro</h1>
+<p>Rough shapes stand in for the final art. The only difference between the two plays is the words on screen.</p>
+<p><b>A</b> has no words until the title.
+<b>C</b> keeps the approved opening captions, so a new player learns what Hearthmere is and why the coin has a slice missing.</p>
+<div class="bar" role="group" aria-label="Caption style">
+<button id="bA" aria-pressed="false">Play A: wordless</button>
+<button id="bC" aria-pressed="true">Play C: story captions</button>
+<button id="bR">Replay</button>
+</div>
+<div class="stage">
+<svg id="sv" viewBox="0 0 1600 900" role="img" aria-label="Intro animation"></svg>
+<div class="cap" id="cap"></div>
+<div class="ttl" id="ttl"><b>PIE</b><span>How will you slice your life?</span></div>
+</div>
+<div class="time" id="tm"></div>
+<table><thead><tr><th>Time</th><th>Picture</th><th>A: wordless</th><th>C: story captions</th></tr></thead><tbody id="tb"></tbody></table>
+</main>
+<script>
+{
+const B=[
+ {t:0,d:6,pic:'An oven glows in the dark',c:'Long ago, on an island called Hearthmere, people grabbed everything they could, and nearly starved.'},
+ {t:6,d:6,pic:'Bakers share bread at a long table',c:'The bakers made a promise: keep back the seed, feed the oven, return a slice to the table.',s:'Save some. Invest some. Give some.'},
+ {t:12,d:8,pic:'The island map, then a dive into one town',c:'388 years later, the island still keeps the promise, mostly.'},
+ {t:20,d:10,pic:'One house, then into the busy kitchen',c:'This is where your story starts.'},
+ {t:30,d:8,pic:'Pie on the sill; a hand, then Billy, takes a slice',c:''},
+ {t:38,d:7,pic:'Six slices and a gap, seen from above',c:'Its money is the Pie Coin.'}];
+const sv=document.getElementById('sv'),cap=document.getElementById('cap'),ttl=document.getElementById('ttl'),tm=document.getElementById('tm');
+document.getElementById('tb').innerHTML=B.map(b=>`<tr><td>0:${String(b.t).padStart(2,'0')}</td><td>${b.pic}</td><td>${b.t===38?'Title: PIE, with tagline':'(none)'}</td><td>${b.c||'(none)'}${b.s?' / '+b.s:''}</td></tr>`).join('');
+const P=(cx,cy,r,a0,a1,f)=>{const R=Math.PI/180,x0=cx+r*Math.cos(a0*R),y0=cy+r*Math.sin(a0*R),x1=cx+r*Math.cos(a1*R),y1=cy+r*Math.sin(a1*R);return`<path d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#7a3f12" stroke-width="5"/>`};
+const meeple=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-60a22 22 0 1 1 .1 0M-40 60L-28-10Q0-30 28-10L40 60Z" fill="${c}"/><circle cx="0" cy="-82" r="22" fill="${c}"/></g>`;
+// pie: 7 slices, gap centred up-left (-135deg), like the coin glyph
+const pie=(cx,cy,r,gone,gx=0,gy=0)=>{let s='';const w=360/7;for(let i=0;i<7;i++){const a=-135-w/2+i*w;if(i===0){if(gone)continue;s+=`<g transform="translate(${gx} ${gy})">${P(cx,cy,r,a,a+w,'#e8a54b')}</g>`;continue}s+=P(cx,cy,r,a,a+w,'#e8a54b')}return s+`<circle cx="${cx}" cy="${cy}" r="${r*.28}" fill="#b8452f" opacity=".5"/>`};
+function frame(t,mode){
+ let s='',k;
+ if(t<6){k=t/6;s=`<rect width="1600" height="900" fill="#140e0a"/><circle cx="800" cy="470" r="${120+60*k}" fill="#ff8a2a" opacity="${.25+.4*k}"/><rect x="620" y="380" width="360" height="260" rx="40" fill="#3a2516"/><rect x="680" y="450" width="240" height="140" rx="70" fill="#ffb347" opacity="${.5+.5*k}"/>`}
+ else if(t<12){k=(t-6)/6;s=`<rect width="1600" height="900" fill="#2b1c12"/><rect x="200" y="560" width="1200" height="40" rx="12" fill="#8a5a33"/>`;['#8d5524','#f1c27d','#c68642','#e0ac69','#5a3825','#ffdbac'].forEach((c,i)=>s+=meeple(300+i*200,520,1.1,c));s+=`<ellipse cx="${800-300*k}" cy="550" rx="60" ry="22" fill="#d9a05b"/><ellipse cx="${800+300*k}" cy="550" rx="60" ry="22" fill="#d9a05b"/>`}
+ else if(t<20){k=(t-12)/8;const z=1+k*k*5;s=`<rect width="1600" height="900" fill="#7cc3e8"/><g transform="translate(800 450) scale(${z}) translate(-800 -450)"><path d="M520 200Q820 120 1080 230Q1220 420 1080 650Q800 760 520 660Q380 450 520 200Z" fill="#9ccb72" stroke="#6b9a4a" stroke-width="8"/><path d="M700 260Q760 450 880 640" stroke="#4aa3d8" stroke-width="10" fill="none"/>${[...Array(14)].map((_,i)=>`<rect x="${860+(i%4)*18}" y="${470+Math.floor(i/4)*16}" width="12" height="12" fill="#d7745b"/>`).join('')}<rect x="895" y="505" width="14" height="14" fill="#ffd36b"/></g>`}
+ else if(t<30){k=(t-20)/10;const open=Math.min(1,Math.max(0,(k-.25)/.2));s=`<rect width="1600" height="900" fill="${k<.3?'#bfe3f5':'#f7e2c4'}"/><rect x="0" y="760" width="1600" height="140" fill="#9ccb72"/>`;
+  s+=`<rect x="450" y="260" width="700" height="500" fill="#f3d9b1"/><path d="M420 270L800 60L1180 270Z" fill="#b85c3c"/>`;
+  s+=`<rect x="480" y="300" width="640" height="440" fill="#fff3df"/><rect x="980" y="340" width="110" height="90" fill="#bfe3f5" stroke="#8a5a33" stroke-width="6"/>`+pie(1035,420,30,false);
+  [['#8d5524',580],['#f1c27d',700],['#5a3825',820],['#e0ac69',920]].forEach(([c,x],i)=>s+=meeple(x+Math.sin(t*2+i)*14,680,.9-.1*(i%2),c));
+  s+=`<g transform="translate(${450-open*0} 260)"><rect width="${700*(1-open)}" height="500" fill="#e9c896" stroke="#8a5a33" stroke-width="4"/>${open<.9?`<rect x="${120*(1-open)}" y="140" width="${120*(1-open)}" height="100" fill="#ffe6a8" stroke="#8a5a33" stroke-width="6"/><rect x="${460*(1-open)}" y="140" width="${120*(1-open)}" height="100" fill="#ffe6a8" stroke="#8a5a33" stroke-width="6"/>`:''}</g>`}
+ else if(t<38){k=(t-30)/8;const hand=k<.45?Math.sin(Math.min(1,k/.4)*Math.PI):0;const dog=k>.38&&k<.62?(k-.38)/.24:-1;
+  s=`<rect width="1600" height="900" fill="#ffe9b8"/><rect x="200" y="80" width="1200" height="560" fill="#bfe3f5" stroke="#8a5a33" stroke-width="14"/><circle cx="1200" cy="220" r="80" fill="#fff6c8"/><rect x="120" y="640" width="1360" height="90" fill="#c98c55"/>`+pie(800,560,230,k>.3,0,k<.3?0:0);
+  if(k<.45&&hand>0){const hx=200+hand*380,hy=420-hand*120;s+=`<g transform="translate(${hx-200} ${hy-420})">${k>.2?`<g transform="translate(-220 -60)">${P(800,560,230,-135-25.7,-135+25.7,'#e8a54b')}</g>`:''}<rect x="-80" y="390" width="260" height="70" rx="35" fill="#5a3825"/><circle cx="200" cy="425" r="48" fill="#5a3825"/></g>`}
+  if(dog>=0){const dx=-300+dog*2200;s+=`<g opacity=".9"><ellipse cx="${dx}" cy="500" rx="220" ry="90" fill="#151515"/><circle cx="${dx+200}" cy="430" r="70" fill="#151515"/><path d="M${dx-220} 480L${dx-330} 420" stroke="#151515" stroke-width="26" stroke-linecap="round"/><circle cx="${dx+230}" cy="415" r="9" fill="#fff"/><rect x="${dx+150}" y="470" width="50" height="14" rx="6" fill="#d33"/><circle cx="${dx+175}" cy="495" r="10" fill="#f2c94c"/></g>`;
+   for(let i=0;i<9;i++)s+=`<rect x="${dx-200-i*90}" y="${480+((i*37)%60)-30}" width="${70-i*6}" height="6" fill="#151515" opacity="${.3-i*.03}"/>`}
+  if(k>.6)for(let i=0;i<10;i++)s+=`<circle cx="${640-i*60}" cy="${520+((i*53)%50)}" r="${9-i*.6}" fill="${i%3?'#e8a54b':'#b8452f'}"/>`}
+ else{k=Math.min(1,(t-38)/2);s=`<rect width="1600" height="900" fill="#ffe9b8"/><rect x="0" y="0" width="1600" height="900" fill="#c98c55"/>`+pie(800,450,330,true);for(let i=0;i<10;i++)s+=`<circle cx="${560-i*55}" cy="${260-i*28+((i*41)%30)}" r="${10-i*.6}" fill="${i%3?'#e8a54b':'#b8452f'}"/>`;
+  s+=`<rect width="1600" height="900" fill="#000" opacity="${.35*k}"/>`}
+ sv.innerHTML=s;
+ const b=[...B].reverse().find(b=>t>=b.t)||B[0];
+ if(mode==='C'){cap.innerHTML=b.c?(b.c+(b.s?`<small>${b.s}</small>`:'')):'';cap.style.opacity=b.c&&t-b.t<b.d-.6?1:0}else{cap.innerHTML='';}
+ ttl.style.opacity=t>39.5?1:0;
+ tm.textContent=`0:${String(Math.floor(Math.min(t,45))).padStart(2,'0')} of 0:45 · ${mode==='C'?'C: story captions':'A: wordless'}`;
+}
+let mode='C',t0=performance.now(),raf;
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){const t=(now-t0)/1000;frame(red?Math.floor(t/3)*3:t,mode);if(t<45)raf=requestAnimationFrame(loop)}
+function play(m){mode=m;bA.setAttribute('aria-pressed',m==='A');bC.setAttribute('aria-pressed',m==='C');cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(loop)}
+const bA=document.getElementById('bA'),bC=document.getElementById('bC');
+bA.onclick=()=>play('A');bC.onclick=()=>play('C');document.getElementById('bR').onclick=()=>play(mode);
+play('C');
+}
+</script></body></html>

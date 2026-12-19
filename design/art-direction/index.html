@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIE art and sound direction</title>
+<meta name="claude:search" content="An art and sound direction board for PIE, a family life game about money and a six-slice life pie. It shows a pie with an icon on every slice, a palette, a varied cast of meeples whose faces change with mood and age, coin, jar and fortune cookie sketches, and a sound plan with a family theme that ages across a life, funeral and grave cues, eight recorded music directions, including a folk-jazz family band, and two tunes to compare, money sounds and playable synth samples. Like a game studio style guide or mood board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b0d14);--ink:light-dark(#24121b,#f8eaf0);--mut:light-dark(#6b5561,#c7adb9);--berry:light-dark(#b8285a,#ff5d8f);--deep:#3d0f24;--felt:light-dark(#f6e7d3,#2f1b16);--panel:light-dark(#fdf3f6,#28131e);--line:light-dark(#efdbe3,#3d2432);--gold:#f2a93b;--crust:#f2b04d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0 0 .4em;font-weight:600}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--deep);color:#fbe9f0}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#f0cfdc}.hero b{color:#fff}
+.hero .note{font-size:14px;color:#d9aabd}
+@media(max-width:760px){.hero .in{grid-template-columns:1fr}}
+#bigpie{width:100%;max-width:520px;display:block;margin:auto}
+.nav{display:flex;gap:6px 18px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);font-weight:800;font-size:15px}
+.nav a{color:var(--berry);text-decoration:none;flex:none;padding:6px 0}
+.felt{background:var(--felt)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--bg);border-radius:18px;padding:18px;box-shadow:0 2px 0 var(--line)}
+.felt .card{box-shadow:none}
+.pick{outline:3px solid var(--berry)}
+.tag{display:inline-block;background:var(--berry);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;margin-bottom:6px}
+.icons{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.ic{display:flex;gap:12px;align-items:center}
+.ic .b{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:4px solid var(--crust)}
+.ic svg{width:32px;height:32px}
+.ic small,.mut{color:var(--mut)}
+.sw{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sw div{border-radius:14px;padding:44px 12px 10px;color:#fff;font-weight:800;font-size:14px;line-height:1.3}
+.sw div span{display:block;font-weight:600;opacity:.9}
+.cast{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));margin-bottom:10px}.cast svg{width:100%;max-width:110px;display:block;margin:auto}
+.meeps{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px;align-items:center;text-align:center}
+.meeps b{font-family:Fredoka;font-weight:600;font-size:15px}
+.meeps svg{width:100%;max-width:130px;margin:auto;display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+.snd{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.snd button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:flex-start;background:var(--bg);border-radius:16px;padding:14px;min-height:44px;box-shadow:0 2px 0 var(--line)}
+.snd button:focus-visible{outline:3px solid var(--berry)}
+.snd button:active{transform:translateY(1px)}
+.snd i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--berry);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+.snd b{display:block;font-family:Fredoka;font-weight:600;font-size:17px}
+.snd small{color:var(--mut);font-size:14px}
+.cap{position:sticky;top:8px;z-index:2;background:var(--deep);color:#fbe9f0;border-radius:14px;padding:12px 16px;font-weight:700;margin:10px 0;min-height:48px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px;font-weight:800}
+.tg{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--berry);background:var(--bg);color:var(--berry);cursor:pointer}
+.tg.on{background:var(--berry);color:#fff}.tg.stop{border-color:var(--mut);color:var(--ink)}
+#sound h3{margin-top:26px}
+.dirs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.dir{background:var(--panel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}.dir p{color:var(--mut);margin:0 0 6px}.dir audio{width:100%;height:44px}.dir b{font-size:14px;margin-top:4px}.dir .tag{align-self:flex-start}
+ul{padding-left:1.2em;margin:0 0 .8em}li{margin-bottom:.35em;max-width:68ch}
+.qs li{margin-bottom:.7em}
+.steps{display:grid;gap:10px}
+.steps div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
+.steps b{color:var(--berry);font-family:Fredoka;font-weight:600}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="in">
+<div>
+<h1>PIE should look like a warm board game on the kitchen table</h1>
+<p>My recommendation: <b>“toy box”</b>. Chunky wooden meeples, glossy Pie Coins, glass jars and a baked pie with a crust, all drawn as soft rounded shapes with one light from the top left. It is friendly enough for a 10 year old, calm enough for a 70 year old, and it keeps the colours and Fredoka type the prototype already uses.</p>
+<p><b>Your ask, answered first:</b> each slice gets its own icon on a badge baked into the crust, so the pie reads without the legend. The badge stays put while the filling grows or shrinks towards it, so you can also see how much room each slice has left.</p>
+<p class="note">This is a proposal for you to react to. Nothing in the prototype has changed. The pie on the right shows a sample meeple at about age 45.</p>
+</div>
+<svg id="bigpie" viewBox="0 0 400 400" role="img" aria-label="Six-slice pie with an icon on each slice"></svg>
+</div></header>
+
+<nav class="nav scroll"><a href="#style">Style</a><a href="#icons">Slice icons</a><a href="#palette">Palette and type</a><a href="#meeple">Meeple</a><a href="#props">Coins, jars, cookies</a><a href="#motion">Motion</a><a href="#sound">Sound plan</a><a href="#react">Decisions</a></nav>
+
+<section class="band" id="style"><div class="in">
+<h2>Three styles, one recommended</h2>
+<p>Here is the same meeple drawn three ways. All three can be pure SVG, so the game stays one small file with no art downloads.</p>
+<div class="grid" id="styles"></div>
+</div></section>
+
+<section class="band felt" id="icons"><div class="in">
+<h2>Six slice icons that need no words</h2>
+<p>Each one is a single bold picture: white on its slice colour, a 2px round stroke at 24px, readable at 16px on a phone. The colour helps, but the shape carries the meaning, so colour-blind players can still tell Health from Fun and Wealth from People.</p>
+<div class="icons" id="iconset"></div>
+<p class="mut" style="margin-top:14px">The same icons go everywhere a slice shows up: the pie crust, the activity checkboxes, the “how each slice changed” recap and the meeple’s feelings strip. Then players learn them once.</p>
+</div></section>
+
+<section class="band" id="palette"><div class="in">
+<h2>Keep the prototype’s colours, add a table and a mood scale</h2>
+<p>The six slice colours already work and players have seen them, so I would keep them. Around them sit the “table” colours: berry for PIE itself, warm felt for the playing surface and a crust gold for coins and the pie edge.</p>
+<div class="sw" id="sw"></div>
+<h3 style="margin-top:26px">Mood scale for the meeple</h3>
+<div class="sw" id="moods"></div>
+<h3 style="margin-top:26px">Type</h3>
+<p><span style="font-family:Fredoka;font-size:28px;font-weight:600">Fredoka for titles, numbers and coins</span><br><span>Nunito for reading, recaps and the diary. Both are free Google Fonts with round ends that match the toy look. Numbers in jars use Fredoka with tabular figures so they don’t jiggle as they count.</span></p>
+</div></section>
+
+<section class="band felt" id="meeple"><div class="in">
+<h2>A meeple you feel for</h2>
+<div class="row">
+<div>
+<p>The meeple keeps the classic board-game silhouette in the player’s colour, with a big round head so the face can do the acting. Four moods set the face: brows, mouth, eyes and a tear. Low moods look sad and worried, never angry. Age changes hair, glasses and posture. The slices add small props so the player reads the life at a glance:</p>
+<ul>
+<li><b>Health:</b> rosy cheeks when fit, pale and a little hunched when unwell.</li>
+<li><b>People:</b> partner, kids and pet stand behind, each with their own face.</li>
+<li><b>Purpose:</b> a work badge or tool that changes with the career.</li>
+<li><b>Freedom and fun:</b> a kite or guitar when fun is high, a clock when there’s no time.</li>
+<li><b>Wealth:</b> the gold collar and crown from the prototype; patched elbows in debt.</li>
+</ul>
+<p>The anxiety rule: when money covers less than a few months of costs, the face goes “worried” even if the other slices are good. That is the feeling we want players to recognise.</p>
+</div>
+<div id="family"></div>
+</div>
+<h3 style="margin-top:22px">Every kind of meeple</h3>
+<p>Meeples come in a wide range of skin tones, hair textures and styles, genders, faiths and body details. Players can pick their meeple or roll a random one, and children mix features from both parents, so families look like families. Sample cast below; none of these traits change the game’s numbers.</p>
+<div class="cast" id="cast"></div>
+<h3 style="margin-top:22px">Moods across a life</h3>
+<div class="meeps" id="grid"></div>
+</div></section>
+
+<section class="band" id="props"><div class="in">
+<h2>Coins, jars, goblins and cookies</h2>
+<div class="grid" id="propset"></div>
+</div></section>
+
+<section class="band felt" id="motion"><div class="in">
+<h2>Motion: coins that feel heavy, faces that react</h2>
+<div class="steps">
+<div><b>Payday</b><span>Coins drop from the top, bounce once with a little squash and stack into jars. More pay means more coins, not just a bigger number.</span></div>
+<div><b>Growth</b><span>New coins sprout from the top of an invested pile with a green glint, so compounding is something you watch happen.</span></div>
+<div><b>Loss</b><span>Tax, fees and crashes lift coins out of the jar and fly them off the table. The debt goblin nibbles one coin a turn.</span></div>
+<div><b>Meeple</b><span>Hops for good news, wobbles for bad, and sags slowly when tired or anxious. Kids and pets wave from behind.</span></div>
+<div><b>Pie</b><span>Filling rises or sinks into each slice like jam. A slice that changes a lot gets a short pulse on its badge.</span></div>
+</div>
+<p class="mut" style="margin-top:12px">Every animation stays short (under a second), skippable with a tap, and turned off for players who ask for reduced motion.</p>
+</div></section>
+
+<section class="band" id="sound"><div class="in">
+<h2>Sound carries the feeling, numbers come one beat later</h2>
+<p>The plan takes its cue from games where the music lives inside the world: one theme heard in many places, music played by the characters themselves, and silence used on purpose. In PIE, a single family theme follows the meeple through life, ages with them, passes to their heir and gathers everyone who loved them at the end. Money sounds sit underneath, felt rather than noticed. Old Stoker is never a villain theme, only a pressure you hear before you can name it.</p>
+<h3>Newest: a folk-jazz family band, after Hadestown</h3>
+<div class="dirs">
+<div class="dir pick"><span class="tag">New</span><h3>Family band</h3><p>The family theme for a small folk-jazz band: banjo, fiddle, trombone, piano, upright bass, brushed drums and accordion, with a loose swing. The fiddle calls and the trombone answers, like family members talking. The trombone takes the middle section, and everyone plays together at the end before a raised-cup finish.</p><b>Everyday</b><audio controls preload="none" src="music/folkjazz-life.mp3"></audio></div>
+<div class="dir"><h3>The toast</h3><p>A short sting for weddings, births and big wins: a drum roll, a rising band line and a full chord as the cups go up, then a quick fiddle flourish. At a funeral the same toast could be played slowly by whoever is left.</p><b>Sting</b><audio controls preload="none" src="music/folkjazz-toast.mp3"></audio></div>
+</div>
+<h3>Round two: three new styles and a different tune</h3>
+<p>Keepsake stays as the sound for sentimental moments, since it worked for you there. These are new candidates for everything else, all in very different directions. The last one keeps the Keepsake sound but uses a new tune, to test whether the tune is part of what isn’t landing yet.</p>
+<div class="dirs">
+<div class="dir"><h3>Hearthmere island folk</h3><p>Fiddle, accordion, steel-string guitar, harp and a hand drum. Music that belongs to the island and its bakeries, so it gives PIE’s world its own sound. Warm, lively and communal.</p><audio controls preload="none" src="music/island-life.mp3"></audio></div>
+<div class="dir"><h3>Storybook orchestra</h3><p>Plucked strings, clarinet, bassoon, celesta and glockenspiel. Playful and a little mischievous, like a picture book, which suits the toy-box meeples. The playful spirit of Monkey Island 2, without the pirates.</p><audio controls preload="none" src="music/storybook-life.mp3"></audio></div>
+<div class="dir"><h3>Kitchen jazz trio</h3><p>Vibraphone, electric piano, upright bass and brushed drums, with a gentle swing. Grown-up and relaxed, like a radio on in the kitchen while the family talks money. Easy to have on for hours.</p><audio controls preload="none" src="music/jazz-life.mp3"></audio></div>
+<div class="dir"><h3>New tune, Keepsake sound</h3><p>A different family theme: in a minor-leaning mode, more mysterious and less sweet, with a lift in the middle. If this works better than the first tune, the tune was the problem rather than the instruments.</p><audio controls preload="none" src="music/themeb-life.mp3"></audio></div>
+</div>
+<p style="margin-top:14px"><b>If none of these is the one,</b> the next step is not more computer sketches. It is a one-page brief for a composer: the feelings we want, a playlist of reference tracks from the games you named, and the family theme system. A composer would then return two or three short demos on real instruments. This is how most indie games find their sound, and it would show what live playing adds.</p>
+<h3>Round one</h3>
+<h3>Four music directions to compare</h3>
+<p>Same family theme, four very different treatments, played on recorded instruments rather than the synth. Each has an everyday version (what you would hear for minutes on end while planning) and a funeral version where instruments join one by one. Listen to the everyday ones for a couple of minutes, since that is the real test of whether you would enjoy it on repeat.</p>
+<div class="dirs">
+<div class="dir"><h3>Campfire folk</h3><p>Fingerpicked guitar, tin whistle and acoustic bass. Intimate and outdoorsy; each family member could own a hand-held instrument. Closest in spirit to Outer Wilds.</p><b>Everyday</b><audio controls preload="none" src="music/folk-life.mp3"></audio><b>Funeral</b><audio controls preload="none" src="music/folk-funeral.mp3"></audio></div>
+<div class="dir"><h3>Parlour chamber</h3><p>Piano, cello, violin and viola. Warm, wistful and timeless, with a hint of mystery. Closest to the atmosphere of Obra Dinn and Blue Prince.</p><b>Everyday</b><audio controls preload="none" src="music/chamber-life.mp3"></audio><b>Funeral</b><audio controls preload="none" src="music/chamber-funeral.mp3"></audio></div>
+<div class="dir pick"><span class="tag">My pick for moments</span><h3>Keepsake</h3><p>Harp, oboe, clarinet, soft strings and glockenspiel. Melodic and openly sentimental, built for tears at a funeral. Closest to the character themes of Final Fantasy 7.</p><b>Everyday</b><audio controls preload="none" src="music/memory-life.mp3"></audio><b>Funeral</b><audio controls preload="none" src="music/memory-funeral.mp3"></audio></div>
+<div class="dir pick"><span class="tag">My pick for everyday</span><h3>Quiet hearth</h3><p>Soft piano fragments over a warm pad and distant voices, with lots of space. Made to sit under hours of play without tiring you. Closest to the stillness of Braid.</p><b>Everyday</b><audio controls preload="none" src="music/ambient-life.mp3"></audio><b>Funeral</b><audio controls preload="none" src="music/ambient-funeral.mp3"></audio></div>
+</div>
+<p style="margin-top:14px">My suggestion is to mix them: Quiet hearth for everyday planning, because it is easy to live with, and Keepsake for births, dreams and funerals, so that the big moments break through. That mixing is what the layered system below is built for.</p>
+<p class="mut">How these were made: the notes are played by the free MuseScore General sample set (MIT licence), so they sound like real instruments but are still played by a computer. What they cannot do yet is human phrasing (breath, vibrato, a guitarist’s touch), a believable choir, and strummed guitar. A composer with live players would be far warmer; treat these as a choice of direction, not of quality.</p>
+
+<h3>What PIE can take from the games you love</h3>
+<div class="steps">
+<div><b>Outer Wilds</b><span>Instruments that live in the world and play one tune together, so the family’s instruments are part of the home and join up at the funeral.</span></div>
+<div><b>Monkey Island 2</b><span>Music that changes smoothly as you move, without cuts. PIE’s layers should crossfade between moods and ages in the same seamless way.</span></div>
+<div><b>Final Fantasy 7</b><span>A theme for each character that returns at key moments. Each heir’s variation of the family theme does this job.</span></div>
+<div><b>Obra Dinn</b><span>A short, striking sting when a fate is revealed. That fits death cards and the inheritance reveal.</span></div>
+<div><b>Blue Prince</b><span>A calm, curious backdrop that suits slow thinking and puzzling, right for the planning screen.</span></div>
+<div><b>Braid</b><span>Warm, unhurried acoustic music that rewards long play and leaves room for reflection.</span></div>
+<div><b>Portal 1 and 2</b><span>Music that seems to come from the machinery itself and reacts to what you do, then a song at the end that pays off the whole game. Old Stoker’s hum could become the sound of the system around you, a low mechanical warmth that is felt before it is noticed. A closing song could serve the series finale.</span></div>
+<div><b>Hadestown</b><span>Folk and old-time jazz played as one band, songs the whole community sings together, toasts that turn hard times into shared ones, and a song where the system explains, persuasively, why its walls are needed. For PIE that suggests a folk-jazz family band for everyday play, raised-cup toasts at weddings, births and funerals, and Old Stoker’s logic sounding reasonable, even catchy, rather than sinister. Each generation retelling the family story fits too.</span></div>
+<div><b>Peter and the Wolf</b><span>Every character has an instrument, introduced one at a time so that listeners learn them, and the parts later weave together into a story. PIE can introduce each family member, friend and pet with their own instrument. Old Stoker can be the low, wolf-like voice, but one that the player only recognises late, not one that announces itself.</span></div>
+<div><b>Beyond Good &amp; Evil</b><span>A soundtrack that mixes instruments from many cultures. It could suit diverse meeples and family traditions, where a heir’s instrument might come from their family’s heritage.</span></div>
+</div>
+<p class="mut">These games are reference points for feel only. PIE’s music will be its own.</p>
+
+<h3>Quick synth sketches of each cue</h3>
+<p class="mut">Tap a cue to hear a sketch made live in your browser, with captions as they would appear in the game. These synth sketches only show where each cue happens and what it does. The music directions above are closer to how it would really sound.</p>
+<div class="cap" id="cap" aria-live="polite">Captions appear here.</div>
+<div class="ctl"><span>Life lived:</span><button type="button" class="tg on" data-life="1">Connected</button><button type="button" class="tg" data-life="0">Lonely</button><button type="button" class="tg stop" id="stop">Stop</button></div>
+
+<h3>1. The family theme across a life</h3>
+<p>One lullaby-like tune in three-time, owned by the family and kept in the home as an instrument. It is played lightly in youth, fully in midlife and sparsely in old age, with notes left out as if memory is thinning. The heir inherits the instrument and plays a variation in a new key and colour, so each generation sounds related but its own.</p>
+<div class="snd" id="s-theme"></div>
+
+<h3>2. Moments</h3>
+<p>Every big life moment quotes the family theme, so players learn to hear it as “us”. Before a death, the music stops. At the funeral, each person who loved the meeple joins in with their own instrument, one by one, and a lonely life gets a single music box. At the grave, every keepsake chimes once, while a bare stone has only wind. Switch between connected and lonely above to compare.</p>
+<div class="snd" id="s-mom"></div>
+
+<h3>3. Money you feel rather than notice</h3>
+<p>Coin sounds are soft and low in the mix, never louder than the music. Compounding is a slow, warm rise that you only notice once it has grown. Debt creaks, like a floorboard under weight.</p>
+<div class="snd" id="s-money"></div>
+
+<h3>4. Old Stoker and the seventh slice</h3>
+<p>A barely there low hum that rises when life squeezes: prices climb, friends show off new cars, the rules tighten. It is never explained, and it fades when players spot the pattern and push back. When the seventh slice flickers, the music glitches for a fraction of a second, then carries on as if nothing happened.</p>
+<div class="snd" id="s-stoker"></div>
+
+<div class="row" style="margin-top:28px;align-items:start">
+<div>
+<h3>How it fits together</h3>
+<ul>
+<li><b>Feeling first:</b> on a birth or death card, the music lands before any numbers appear, and slice changes show a beat later.</li>
+<li><b>Three generations, three instruments:</b> ukulele for youth, piano for midlife and a music box for the heir. By the third generation the family has a small band, and the final funeral can use all of them.</li>
+<li><b>Silence is a cue:</b> music drops out before a death card, a crash or a big decision, so the quiet itself says “this matters”.</li>
+<li><b>Music follows the pie (a brief requirement):</b> each slice and the meeple’s mood shape the music: thin health slows it, strong people adds voices, worry drops it into a minor key, and freedom opens it up. Because Old Stoker’s drift squeezes each generation a little more, the music tends to grow less sunny from one act to the next, unless the family pushes back. Players should hear the drift before they can name it.</li>
+<li><b>Old Stoker’s undertheme (a brief requirement):</b> a short motif of its own, like a slow bellows or pulse, woven under the family theme in the same key and tempo so it blends in. In Act 1 it is barely audible, a low bass figure. By Act 2 it moves into the inner parts. By Act 3 it starts bending the family theme’s chords, until its presence is unmistakable. It compounds as his effect compounds, and it recedes only when players spot the pattern and change the rules. It is never named or explained.</li>
+<li><b>Every voice beautiful alone and together (a brief requirement, after Outer Wilds):</b> each family member and close friend carries their own instrument line, written to sound complete on its own. Lines gather when people gather (meals, weddings, funerals) and come apart when people move away, fall out or die, so a missing line is heard as an absence. Lines can also be turned around in meaningful ways: a parent’s line comes back inverted or slowed in the heir’s music, and the last line left at a lonely end is still lovely by itself. The whole score adapts to game state, and its few themes keep coming back. As in Peter and the Wolf, each new person (and pet) is introduced with their instrument the first time they appear, at a birth, a wedding or a first meeting, so players learn to recognise every voice by ear.</li>
+<li><b>Layers, not tracks:</b> the theme is built from separate parts (tune, chords, bass, counter-melody) that fade in and out with mood, age and how many people are around the meeple.</li>
+<li><b>Fortune cookies</b> keep their slightly strange chime, the only sound that seems to come from outside the family.</li>
+</ul>
+</div>
+<div>
+<h3>Accessibility, classrooms and making it</h3>
+<ul>
+<li>Muted by default in classroom mode. At home, sound and music start on but quiet. This changes the earlier “music off” default, because music now carries so much of the feeling.</li>
+<li>Every sound has a caption, and the game must make complete sense with sound off.</li>
+<li>Separate sliders for music, effects and moments, so a player can keep the music without the coin sounds.</li>
+<li>Prototype with synthesised sketches like these. Then commission a composer for one theme in about ten arrangements, plus about 40 effects, with full rights so licensing stays simple. Royalty-free packs can fill gaps for coins and ambience.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band felt" id="react"><div class="in">
+<h2>Decided on 13 December</h2>
+<ul class="qs">
+<li><b>Style and sound:</b> the recommendations stand: toy box look, prototype colours and fonts, sound on but quiet. The sound plan below is now much fuller.</li>
+<li><b>Passive income engine icon:</b> an exponential growth curve, shown above.</li>
+<li><b>Struggling meeple:</b> sad and worried, never angry: brows tilt up in the middle and a tear replaces the frown lines.</li>
+<li><b>Fortune cookies:</b> rarer and less on the nose. No explanation and no named source, so players wonder and argue about them. The mystery is kept on purpose, in case PIE later grows into a wider world with its own lore.</li>
+<li><b>Meeple:</b> stays a meeple shape through life. Age shows through hair, glasses, posture and props.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const SL=[['w','Wealth','#f2a93b','Coins you own now'],['pi','Passive income engine','#b8285a','Growth that speeds up over time'],['h','Health','#2e9e5b','Body and energy'],['r','People','#ef7d3c','Family, friends, love'],['p','Purpose','#5b5bd6','Work and meaning'],['f','Freedom and fun','#19a7c9','Time that is yours']];
+const IC={
+w:'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+pi:'<path d="M3 3v18h18"/><path d="M5 18.5c6 0 9.5-1.5 12.5-12.5"/><path d="M14.5 7.5l3-2 1.5 3.3"/>',
+h:'<path d="M12 20.5s-8-4.8-8-10.6A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 8 2.6c0 5.8-8 10.6-8 10.6z"/><path d="M6.5 12h3l1.4-2.2 2.2 4.4 1.4-2.2h3"/>',
+r:'<circle cx="8.5" cy="8" r="3.2"/><circle cx="16.5" cy="9.2" r="2.6"/><path d="M2.8 19.5c0-3.4 2.6-6 5.7-6s5.7 2.6 5.7 6M14.2 14.2c.7-.4 1.5-.6 2.3-.6 2.6 0 4.7 2.2 4.7 5.2"/>',
+p:'<path d="M2 20.5 9.5 9l4 5.5 2.5-3.2 6 9.2z"/><path d="M9.5 9V2.8l5.5 2.2-5.5 2.2"/>',
+f:'<path d="M15 2.5 21 8.5 15 14.5 9 8.5z"/><path d="M9 8.5h12M15 2.5v12M15 14.5c-2 3-4.5 1.5-6 4s-3 2.5-6 2.5"/><path d="M9.5 18.5l-1.5-1.5M6 20.5l-.5-2"/>'};
+const icon=(k,c='#fff',w=2.2)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</g>`;
+const $=s=>document.querySelector(s);
+const P=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+function arc(cx,cy,r0,r1,a0,a1){const[x0,y0]=P(cx,cy,r1,a0),[x1,y1]=P(cx,cy,r1,a1),[x2,y2]=P(cx,cy,r0,a1),[x3,y3]=P(cx,cy,r0,a0);return`M${x3} ${y3}L${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}${r0?`A${r0} ${r0} 0 0 0 ${x3} ${y3}`:''}Z`}
+/* hero pie */
+{const v={w:62,pi:38,h:74,r:80,p:55,f:30},cx=200,cy=200,R=150;let s=`<defs><radialGradient id="cr" cx=".4" cy=".35"><stop offset=".8" stop-color="#f6c46b"/><stop offset="1" stop-color="#d98c2b"/></radialGradient></defs>
+<ellipse cx="206" cy="216" rx="190" ry="186" fill="#000" opacity=".25"/><circle cx="200" cy="200" r="192" fill="url(#cr)"/><circle cx="200" cy="200" r="${R+2}" fill="#2a0918"/>`;
+SL.forEach(([k,n,c],i)=>{const a0=-Math.PI/2+i*Math.PI/3+.03,a1=a0+Math.PI/3-.06,am=(a0+a1)/2;
+s+=`<path d="${arc(cx,cy,14,R,a0,a1)}" fill="${c}" opacity=".18"/><path d="${arc(cx,cy,14,14+(R-14)*v[k]/100,a0,a1)}" fill="${c}"/>`;
+const[bx,by]=P(cx,cy,R+18,am);s+=`<circle cx="${bx}" cy="${by}" r="27" fill="${c}" stroke="#fff3dc" stroke-width="4"/><g transform="translate(${bx-15} ${by-15}) scale(1.25)">${icon(k)}</g>`;
+const[tx,ty]=P(cx,cy,14+(R-14)*v[k]/100-22,am);s+=`<text x="${tx}" y="${ty+6}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" fill="#fff">${v[k]}</text>`});
+s+=`<circle cx="200" cy="200" r="16" fill="#f6c46b"/>`;$('#bigpie').innerHTML=s}
+/* icons */
+$('#iconset').innerHTML=SL.map(([k,n,c,d])=>`<div class="ic"><span class="b" style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon(k)}</svg></span><div><b>${n}</b><br><small>${d}</small></div></div>`).join('');
+/* palette */
+$('#sw').innerHTML=[...SL.map(([k,n,c])=>[n,c]),['PIE berry','#b8285a'],['Night berry','#3d0f24'],['Felt table','#c99b6d'],['Crust gold','#f2b04d']].map(([n,c])=>`<div style="background:${c}">${n}<span>${c}</span></div>`).join('');
+const MO=[['Thriving','#2f8a14'],['Content','#13846a'],['Worried','#c77700'],['Struggling','#c2362f']];
+$('#moods').innerHTML=MO.map(([n,c])=>`<div style="background:${c}">${n}<span>${c}</span></div>`).join('');
+/* meeple */
+let uid=0;
+function meeple({mood='content',age=45,col='#b8285a',style='toy',prop='',scale=1,sk='#f7d2b0',hs='short',hc='',beard=false,ear=false,scarf='#13846a'}){const id='m'+(uid++);
+const body='M37 62Q60 54 83 62L106 73Q114 79 108 89L88 87 95 129Q96 136 89 136H72L60 112 48 136H31Q24 136 25 129L32 87 12 89Q6 79 14 73Z';
+const skin=sk,old=age>=70,mid=age>=40&&!old;
+const hair=old?'#eeeeee':hc||(mid?'#6b4a33':'#3b2618'),grey=mid?'#b9b0a8':hair;
+let g='';
+if(style==='paper')g+=`<g transform="translate(5 5)" opacity=".28"><path d="${body}"/><circle cx="60" cy="38" r="27"/></g>`;
+const stroke=style==='doodle'?`stroke="#1d1d1d" stroke-width="3.2" stroke-linejoin="round"`:'';
+const bfill=style==='doodle'?'#fff':style==='toy'?`url(#g${id})`:col;
+g+=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".72"/></linearGradient></defs>`;
+if(style==='toy')g+=`<ellipse cx="62" cy="138" rx="40" ry="5" fill="#000" opacity=".18"/>`;
+g+=`<path d="${body}" fill="${bfill}" ${stroke}/>`;
+if(style==='toy')g+=`<path d="M40 66Q60 59 80 66" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>`;
+if(mood==='thriving'&&prop!=='none')g+=`<path d="M44 66l16 9 16-9" fill="none" stroke="#f2a93b" stroke-width="5" stroke-linejoin="round"/>`;
+{const hf=style==='doodle'?'#1d1d1d':hair;
+if(hs==='afro')g+=`<circle cx="60" cy="32" r="35" fill="${hf}"/>`;
+if(hs==='long')g+=`<path d="M30 36Q28 8 60 8Q92 8 90 36L92 66Q76 72 60 66Q44 72 28 66Z" fill="${hf}"/>`;
+if(hs==='braids')g+=`<path d="M33 34Q32 9 60 9Q88 9 87 34Z" fill="${hf}"/><path d="M34 40v34M86 40v34" stroke="${hf}" stroke-width="8" stroke-linecap="round" stroke-dasharray="7 2"/>`;
+if(hs==='bun')g+=`<circle cx="60" cy="9" r="11" fill="${hf}"/>`;
+if(hs==='scarf')g+=`<path d="M28 40Q26 6 60 6Q94 6 92 40L96 72Q60 82 24 72Z" fill="${scarf}"/>`;}
+g+=`<circle cx="60" cy="38" r="27" fill="${style==='doodle'?'#fff':skin}" ${stroke}/>`;
+if(style==='toy')g+=`<circle cx="50" cy="27" r="6" fill="#fff" opacity=".35"/>`;
+// hair
+{const hf=style==='doodle'?'#1d1d1d':hair;
+if(hs==='scarf')g+=`<path d="M33 30Q36 12 60 12Q84 12 87 30Q60 22 33 30Z" fill="${scarf}" opacity=".9"/>`;
+else if(hs==='bald'){if(old||mid)g+=`<path d="M34 34Q34 22 40 20M86 34Q86 22 80 20" stroke="${hf}" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+else if(hs==='afro')g+=`<path d="M34 30Q40 14 60 16Q80 14 86 30Q74 22 60 24Q46 22 34 30Z" fill="${hf}"/>`;
+else if(hs==='bun')g+=`<path d="M33 34Q32 11 60 11Q88 11 87 34Q76 20 60 20Q44 20 33 34Z" fill="${hf}"/>`;
+else if(old&&hs==='short')g+=`<path d="M34 34Q34 16 46 14Q40 22 42 26M86 34Q86 16 74 14Q80 22 78 26" fill="${hf}" stroke="${hf}" stroke-width="3"/>`;
+else g+=`<path d="M33 36Q32 11 60 11Q88 11 87 36Q80 22 66 20Q58 26 42 24Q36 28 33 36Z" fill="${hf}"/>`+(mid&&!hc?`<path d="M35 30Q36 24 40 22M85 30Q84 24 80 22" stroke="${grey}" stroke-width="3" fill="none"/>`:'');
+if(beard)g+=`<path d="M36 44Q40 66 60 66Q80 66 84 44Q78 56 70 56Q60 52 50 56Q42 56 36 44Z" fill="${hf}"/>`;
+if(ear)g+=`<circle cx="33" cy="48" r="2.6" fill="#f2a93b"/><circle cx="87" cy="48" r="2.6" fill="#f2a93b"/>`;}
+// cheeks
+if(mood==='thriving'||mood==='content')g+=`<circle cx="45" cy="47" r="4.5" fill="#ff8a8a" opacity=".55"/><circle cx="75" cy="47" r="4.5" fill="#ff8a8a" opacity=".55"/>`;
+// eyes, brows
+const ey=38;
+const brow={thriving:'M44 29q5-3 9 0M67 29q5-3 9 0',content:'M45 30h8M67 30h8',worried:'M45 30l8-2M75 30l-8-2',struggling:'M44 31l9-5M76 31l-9-5'}[mood];
+g+=`<path d="${brow}" stroke="#2a1a12" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+if(mood==='thriving')g+=`<path d="M45 ${ey}q4-5 8 0M67 ${ey}q4-5 8 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+else g+=`<circle cx="49" cy="${ey}" r="3.6" fill="#2a1a12"/><circle cx="71" cy="${ey}" r="3.6" fill="#2a1a12"/><circle cx="50.2" cy="${ey-1.2}" r="1.1" fill="#fff"/><circle cx="72.2" cy="${ey-1.2}" r="1.1" fill="#fff"/>`;
+if(age>=40)g+=`<g fill="none" stroke="#3a3a3a" stroke-width="2"><circle cx="49" cy="${ey}" r="7"/><circle cx="71" cy="${ey}" r="7"/><path d="M56 ${ey}h8"/></g>`;
+if(old)g+=`<path d="M38 44q3 2 4 0M82 44q-3 2-4 0" stroke="#c49a7a" stroke-width="1.6" fill="none"/>`;
+const mouth={thriving:'<path d="M48 49q12 13 24 0z" fill="#7a2230"/><path d="M52 52q8 5 16 0" fill="#ff9aa8"/>',content:'<path d="M50 50q10 8 20 0" stroke="#2a1a12" stroke-width="2.8" fill="none" stroke-linecap="round"/>',worried:'<path d="M50 53q5-4 10 0t10 0" stroke="#2a1a12" stroke-width="2.8" fill="none" stroke-linecap="round"/>',struggling:'<path d="M50 55q10-8 20 0" stroke="#2a1a12" stroke-width="2.8" fill="none" stroke-linecap="round"/>'}[mood];
+g+=mouth;
+if(mood==='struggling')g+=`<path d="M46 43q-2 6 1 8q3-2 1-8z" fill="#5fb8e8"/>`;
+if(mood==='worried')g+=`<path d="M86 30q3 5 0 7q-3-2 0-7z" fill="#5fb8e8" opacity=".8"/>`;
+return`<svg viewBox="0 0 120 142" role="img" aria-label="Meeple, ${mood}, age ${age}"><g>${g}</g></svg>`}
+/* styles */
+const ST=[['toy','Toy box','Soft shading, one light, a cast shadow. Feels like a real piece on a table. Recommended.',1],['paper','Paper cut','Flat colour with a dropped paper shadow. Cheerful and very easy to draw new things in.',0],['doodle','Doodle','Thick black outline on white, like a notebook. Very readable, but less warm.',0]];
+$('#styles').innerHTML=ST.map(([s,n,d,r])=>`<div class="card ${r?'pick':''}">${r?'<span class="tag">Recommended</span>':''}<div style="max-width:150px;margin:auto">${meeple({style:s,mood:'content',age:30})}</div><h3>${n}</h3><p class="mut" style="margin:0">${d}</p></div>`).join('');
+/* cast */
+const CAST=[{sk:'#f7d2b0',hs:'short',col:'#5b5bd6'},{sk:'#8d5a3b',hs:'afro',ear:true,col:'#ef7d3c'},{sk:'#c98e62',hs:'scarf',scarf:'#b8285a',col:'#19a7c9'},{sk:'#5a3520',hs:'bald',beard:true,col:'#2e9e5b',age:45},{sk:'#eab68f',hs:'long',hc:'#b5651d',ear:true,col:'#f2a93b'},{sk:'#6b4329',hs:'braids',col:'#5b5bd6'},{sk:'#f1c9a5',hs:'bun',hc:'#1a1a1a',col:'#ef7d3c'},{sk:'#a56b45',hs:'short',hc:'#1a1a1a',beard:true,col:'#13846a'},{sk:'#d9a27a',hs:'long',hc:'#2b1d14',col:'#b8285a',age:80},{sk:'#7a4a2c',hs:'afro',col:'#2e9e5b',age:80}];
+$('#cast').innerHTML=CAST.map(o=>meeple({mood:'content',age:30,...o})).join('');
+/* grid */
+const AG=[[22,'Age 22'],[50,'Age 50'],[80,'Age 80']];
+$('#grid').innerHTML='<span></span>'+MO.map(([n,c])=>`<b style="color:${c}">${n}</b>`).join('')+AG.map(([a,l])=>`<b>${l}</b>`+MO.map(([n])=>`<div>${meeple({mood:n.toLowerCase(),age:a})}</div>`).join('')).join('');
+/* family scene */
+{const kid=(x,y,s,c,m,o={})=>`<g transform="translate(${x} ${y}) scale(${s})">${meeple({col:c,mood:m,age:8,prop:'none',...o}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
+const dog=`<g transform="translate(210 196)"><ellipse cx="22" cy="28" rx="22" ry="4" fill="#000" opacity=".15"/><path d="M4 14q0-10 16-10h10q12 0 12 12v10h-6v-6h-20v6h-6v-6q-6-2-6-6z" fill="#a8723f"/><circle cx="38" cy="8" r="8" fill="#a8723f"/><path d="M36 2q-4-6 2-6" fill="#7a4f28"/><circle cx="41" cy="7" r="1.6" fill="#222"/><circle cx="46" cy="10" r="2" fill="#222"/><path d="M2 12q-6-6-2-10" stroke="#a8723f" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+const kite=`<g transform="translate(18 14) scale(2.4)">${icon('f','#19a7c9',2)}</g>`;
+$('#family').innerHTML=`<svg viewBox="0 0 280 240" role="img" aria-label="A thriving meeple with partner, two kids and a dog" style="width:100%;max-width:460px;display:block;margin:auto"><ellipse cx="140" cy="226" rx="135" ry="10" fill="#000" opacity=".1"/>${kite}${kid(150,40,1.05,'#ef7d3c','content',{sk:'#7a4a2c',hs:'afro',ear:true})}${kid(196,120,.62,'#5b5bd6','thriving',{sk:'#b98058',hs:'braids'})}${kid(20,128,.55,'#19a7c9','thriving',{sk:'#b98058',hs:'afro',hc:'#2b1d14'})}${dog}<g class="bob">${kid(60,58,1.2,'#b8285a','thriving')}</g></svg><p class="mut" style="text-align:center;font-size:14px">Thriving at 45: partner, two kids, a dog and a kite for fun.</p>`}
+/* props */
+const coin=`<svg viewBox="0 0 120 120" style="width:110px"><ellipse cx="62" cy="104" rx="40" ry="7" fill="#000" opacity=".15"/><circle cx="60" cy="58" r="44" fill="#d98c2b"/><circle cx="60" cy="54" r="44" fill="#f6c46b"/><circle cx="60" cy="54" r="34" fill="none" stroke="#d98c2b" stroke-width="4"/><path d="M60 30a24 24 0 1 0 0.1 0zM60 54V30a24 24 0 0 1 24 24z" fill="#d98c2b"/><path d="M60 54V30a24 24 0 0 1 24 24z" fill="#fff3dc"/><circle cx="44" cy="36" r="7" fill="#fff" opacity=".5"/></svg>`;
+const jar=`<svg viewBox="0 0 120 130" style="width:110px"><ellipse cx="60" cy="122" rx="44" ry="6" fill="#000" opacity=".15"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="60" cy="${110-i*11}" rx="28" ry="7" fill="#d98c2b"/><ellipse cx="60" cy="${107-i*11}" rx="28" ry="7" fill="#f6c46b"/>`).join('')}<path d="M64 42l4-8M70 46l7-5M58 41l-3-8" stroke="#7ed957" stroke-width="3" stroke-linecap="round"/><path d="M24 28h72v84q0 10-10 10H34q-10 0-10-10z" fill="#bfe6f5" opacity=".28" stroke="#8fc9e0" stroke-width="3"/><rect x="20" y="18" width="80" height="12" rx="5" fill="#13846a"/><path d="M32 40v60" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/></svg>`;
+const gob=`<svg viewBox="0 0 120 110" style="width:110px"><ellipse cx="60" cy="100" rx="40" ry="6" fill="#000" opacity=".15"/><path d="M14 40 2 18l24 12M106 40l12-22-24 12" fill="#4f8a2b"/><ellipse cx="60" cy="60" rx="46" ry="38" fill="#4f8a2b"/><circle cx="42" cy="50" r="10" fill="#fff"/><circle cx="78" cy="50" r="10" fill="#fff"/><circle cx="45" cy="52" r="4.5" fill="#222"/><circle cx="75" cy="52" r="4.5" fill="#222"/><path d="M34 38l16 6M86 38l-16 6" stroke="#2a4f16" stroke-width="4" stroke-linecap="round"/><path d="M40 74q20 12 40 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 77l3 6 3-5M66 78l3 5 3-6" fill="#fff"/><circle cx="96" cy="80" r="10" fill="#f6c46b" stroke="#d98c2b" stroke-width="3"/></svg>`;
+const cookie=`<svg viewBox="0 0 160 110" style="width:150px"><ellipse cx="80" cy="100" rx="60" ry="6" fill="#000" opacity=".15"/><path d="M20 70q10-50 50-50q-10 30 8 54q-30 12-58-4z" fill="#e7b25f"/><path d="M140 70q-10-50-50-50q10 30-8 54q30 12 58-4z" fill="#d79b42"/><rect x="60" y="56" width="70" height="18" rx="2" fill="#fff" transform="rotate(-8 95 65)"/><text x="64" y="70" font-family="Nunito" font-size="10" font-weight="800" fill="#b8285a" transform="rotate(-8 95 65)">The slow tree feeds many</text></svg>`;
+const card=`<svg viewBox="0 0 200 120" style="width:190px"><rect x="6" y="8" width="88" height="106" rx="10" fill="#fff3d6" stroke="#f2a93b" stroke-width="4"/><circle cx="50" cy="44" r="18" fill="#f2c94c"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4,[x0,y0]=P(50,44,23,a),[x1,y1]=P(50,44,30,a);return`<path d="M${x0} ${y0}L${x1} ${y1}" stroke="#f2a93b" stroke-width="3" stroke-linecap="round"/>`}).join('')}<text x="50" y="96" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="13" fill="#8a5a00">Pay rise!</text><rect x="106" y="8" width="88" height="106" rx="10" fill="#e6e9f2" stroke="#6b7590" stroke-width="4"/><path d="M128 52q0-14 14-14q6-10 18-6q12 0 12 12q8 2 8 9q0 7-8 7h-36q-8 0-8-8z" fill="#8892ab"/><path d="M146 64l-6 12h8l-5 12" stroke="#f2c94c" stroke-width="4" fill="none" stroke-linejoin="round"/><text x="150" y="104" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="13" fill="#3b4256">Job lost</text></svg>`;
+const PR=[[coin,'The Pie Coin','A thick gold coin stamped with the ◕ mark: a pie with one slice cut. Coins stack and shine; a stack is worth more at a glance than a number.'],[jar,'Jars on the table','Glass jars with a coloured lid per jar type (green for index fund, blue for safety, purple for Shelter). Growth coins sprout on top.'],[gob,'The debt goblin','Kept from the prototype and made a bit cuter: it sits next to your jars and grows fatter as debt grows, clutching one of your coins.'],[cookie,'Fortune cookie','Rare, and never explained: a cryptic line with no author. Players wonder and argue about who sends them. Found cookies go in a jar on the shelf across games.'],[card,'Event cards','Good luck is warm and sunny, bad luck is cool and stormy. The card shape tells you the news before you read it.']];
+$('#propset').innerHTML=PR.map(([s,n,d])=>`<div class="card" style="background:var(--panel)"><div style="height:130px;display:grid;place-items:center">${s}</div><h3>${n}</h3><p class="mut" style="margin:0">${d}</p></div>`).join('');
+/* sound */
+let AC,MST,REV,BUS,BREV,TO=[],LIFE=1;
+function ac(){if(AC)return AC;AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);MST=AC.createGain();MST.gain.value=.85;MST.connect(comp);
+const len=AC.sampleRate*2.8|0,b=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2.6}
+REV=AC.createConvolver();REV.buffer=b;REV.connect(MST);newBus();return AC}
+function newBus(){BUS=AC.createGain();BUS.connect(MST);BREV=AC.createGain();BREV.connect(REV)}
+function stopAll(){TO.forEach(clearTimeout);TO=[];if(!AC)return;const t=AC.currentTime;[BUS,BREV].forEach(g=>{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.15)});const o1=BUS,o2=BREV;setTimeout(()=>{o1.disconnect();o2.disconnect()},400);newBus()}
+const mf=m=>440*2**((m-69)/12);
+function sink(wet){const g=AC.createGain();g.connect(BUS);if(wet){const w=AC.createGain();w.gain.value=wet;g.connect(w).connect(BREV)}return g}
+function osc(type,f,T,end,dest,gain=1,det=0){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;g.gain.value=gain;o.connect(g).connect(dest);o.start(T);o.stop(end);return o}
+function note(kind,m,t,d=1,v=.2,wet=.3){const c=ac(),T=c.currentTime+t+.05,f=mf(m),g=sink(wet),G=g.gain;
+G.setValueAtTime(0,T);
+if(kind==='pluck'){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(f*7,T);lp.frequency.exponentialRampToValueAtTime(f*1.3,T+.5);lp.connect(g);
+osc('triangle',f,T,T+2,lp);osc('sawtooth',f,T,T+2,lp,.3,4);G.linearRampToValueAtTime(v,T+.004);G.exponentialRampToValueAtTime(.0001,T+Math.max(.9,d*1.4))}
+else if(kind==='piano'){osc('sine',f,T,T+4,g);osc('triangle',f*2,T,T+4,g,.18);osc('sine',f*3,T,T+4,g,.05);G.linearRampToValueAtTime(v,T+.006);G.exponentialRampToValueAtTime(v*.35,T+.3);G.exponentialRampToValueAtTime(.0001,T+Math.max(1.6,d*1.8))}
+else if(kind==='box'){osc('sine',f,T,T+4,g);osc('sine',f*2.76,T,T+4,g,.25);osc('sine',f*5.4,T,T+4,g,.08);G.linearRampToValueAtTime(v,T+.003);G.exponentialRampToValueAtTime(.0001,T+2.6)}
+else if(kind==='pad'){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(g);osc('sawtooth',f,T,T+d+2,lp,.5,-7);osc('sawtooth',f,T,T+d+2,lp,.5,7);G.linearRampToValueAtTime(v,T+Math.min(.6,d/2));G.setValueAtTime(v,T+d);G.linearRampToValueAtTime(0,T+d+1.2)}
+else if(kind==='bass'){osc('sine',f,T,T+d+1,g);osc('triangle',f,T,T+d+1,g,.3);G.linearRampToValueAtTime(v,T+.01);G.exponentialRampToValueAtTime(.0001,T+d+.6)}}
+function noise(t,d,v=.3,type='highpass',fr=2000,wet=0,a=.002,q=1){const c=ac(),T=c.currentTime+t+.05,b=c.createBuffer(1,c.sampleRate*d|0,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+const s=c.createBufferSource(),f=c.createBiquadFilter(),g=sink(wet);s.buffer=b;f.type=type;f.frequency.value=fr;f.Q.value=q;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+a);g.gain.linearRampToValueAtTime(0,T+d);s.connect(f).connect(g);s.start(T);return f}
+/* the family theme: 8 bars of 3/4 in D */
+const MEL=[[62,1],[66,1],[69,1],[71,1],[69,1],[66,1],[67,1],[66,1],[64,1],[62,3],[66,1],[69,1],[74,1],[73,1],[71,1],[69,1],[71,1],[67,1],[64,1],[69,3]];
+const CH=[[50,57,62,66],[47,54,59,62],[52,59,64,67],[50,57,62,66],[50,57,62,66],[45,57,61,64],[52,59,64,67],[45,57,61,64]];
+const VCH=[[50,57,62,65],[43,55,59,62],[48,55,60,64],[50,57,62,65],[50,57,62,65],[45,57,60,64],[52,59,64,67],[45,57,60,64]];
+const vary=m=>m===66?65:m===73?72:m;
+function theme(o){const b=o.beat,M=o.minor?MEL.map(([m,d])=>[vary(m),d]):MEL,C=o.minor?VCH:CH;let t=o.t||0,i=0;const bars=o.bars||[0,8];
+for(const[m,d]of M){const bar=Math.floor(i/3);if(bar>=bars[0]&&bar<bars[1]){const tt=t+(i-bars[0]*3)*b;
+if(!(o.sparse&&d===1&&i%3===1))note(o.inst,m+(o.oct||0),tt,d*b,o.v||.22,o.wet??.3);
+if(o.dup&&bar>=o.dup[1])note(o.dup[0],m+12,tt,d*b,.12,.4)}i+=d}
+for(let k=bars[0];k<bars[1];k++){const tt=t+(k-bars[0])*3*b,ch=C[k];
+if(o.pad)ch.slice(1).forEach(m=>note('pad',m,tt,3*b,o.pad,.4));
+if(o.bass)note('bass',ch[0]-12,tt,3*b*.9,o.bass,.1);
+if(o.strum)ch.slice(1).forEach((m,j)=>note('pluck',m+12,tt+b+j*.02,b,o.strum,.2)),ch.slice(1).forEach((m,j)=>note('pluck',m+12,tt+2*b+j*.02,b,o.strum*.8,.2));
+if(o.arp&&k>=o.arp[1])[1,2,3,2,1,2].forEach((j,n)=>note('pluck',ch[j]+12,tt+n*b/2,b/2,o.arp[0],.25))}
+return t+(bars[1]-bars[0])*3*b}
+function cap(lines){TO.forEach(clearTimeout);TO=[];const el=$('#cap');lines.forEach(([s,txt])=>TO.push(setTimeout(()=>el.textContent=txt,s*1000)))}
+const clink=(t,v=.07)=>{note('box',96+Math.floor(Math.random()*4),t,.1,v*.5,.1);noise(t,.04,v,'bandpass',3500,0,.001,3)};
+const CUES={
+youth:['Youth','Light and quick, on a ukulele.',()=>{theme({inst:'pluck',beat:.34,strum:.05,v:.24});cap([[0,'♪ The family theme, played lightly on a ukulele']])}],
+mid:['Midlife','Fuller: piano, warm chords, a bass line.',()=>{theme({inst:'piano',beat:.48,pad:.035,bass:.16,v:.24});cap([[0,'♪ The family theme, full and warm on piano']])}],
+old:['Old age','Slow and sparse, notes left out.',()=>{theme({inst:'piano',beat:.78,sparse:1,pad:.018,v:.18,wet:.6});cap([[0,'♪ The family theme, slow, with gaps, as memory thins']])}],
+heir:['The heir’s variation','Same tune, new key and colour, on a music box.',()=>{theme({inst:'box',beat:.42,minor:1,oct:12,v:.18,bass:.1,pad:.02});cap([[0,'♪ A variation of the family theme on the heir’s music box']])}],
+birth:['Birth','The theme’s first notes, high and new.',()=>{[[74,0],[78,.32],[81,.64],[86,1.2]].forEach(([m,t])=>note('box',m,t,1,.2,.5));[62,66,69].forEach(m=>note('pad',m,0,3,.03,.5));cap([[0,'♪ A new life: the first notes of the family theme, high and bright']])}],
+dream:['A dream comes true','The tune finally resolves home.',()=>{const e=theme({inst:'piano',beat:.5,bars:[6,8],pad:.03,bass:.15,v:.24});note('piano',74,e,3,.26,.5);note('box',86,e,3,.12,.6);[50,57,62,66,69].forEach(m=>note('pad',m,e,3,.035,.5));note('bass',38,e,3,.18);cap([[0,'♪ The family theme climbs…'],[e,'♪ …and resolves home: a dream come true']])}],
+death:['Death','The music stops. Silence, then an unfinished phrase.',()=>{cap([[0,'(the music stops)'],[1.9,'♪ A low note, and the family theme begins but does not finish']]);note('pad',38,1.9,4,.05,.6);note('pad',45,1.9,4,.04,.6);[[62,2.6],[66,3.5],[69,4.4],[71,5.4]].forEach(([m,t],i)=>note('piano',m,t,1.2,.2-i*.03,.6))}],
+funeral:['Funeral','Each person who loved them joins in.',()=>{if(LIFE){theme({inst:'piano',beat:.6,v:.2,wet:.45,pad:.02,bass:.13,arp:[.05,2],dup:['box',4]});cap([[0,'♪ The family theme on the partner’s piano'],[2.2,'♪ The children join on ukulele'],[7.2,'♪ A grandchild’s music box joins the tune']])}else{theme({inst:'box',beat:.66,v:.16,wet:.7,bars:[0,4]});noise(0,8,.05,'lowpass',500,0,2);cap([[0,'♪ A single music box plays the family theme. No one joins.']])}}],
+grave:['The grave','Keepsakes chime; a bare stone has only wind.',()=>{noise(0,7,.07,'lowpass',420,0,1.5);if(LIFE){[74,78,81,83,86,90,81].forEach((m,i)=>note('box',m,.8+i*.7+Math.random()*.2,1,.1,.6));cap([[0,'(wind over the hill)'],[.8,'♪ Each keepsake on the grave chimes once']])}else{note('bass',38,2,3,.08,.5);cap([[0,'(wind over a bare stone)']])}}],
+coin:['A coin','Soft, low in the mix.',()=>{clink(0);cap([[0,'(a coin settles in a jar)']])}],
+pay:['Payday','A short soft patter, not a jackpot.',()=>{for(let i=0;i<9;i++)clink(i*.07+Math.random()*.04,.05);cap([[0,'(coins patter into the jars)']])}],
+grow:['Compounding','A slow warm rise you notice late.',()=>{[62,66,69].forEach((m,j)=>{const c=ac(),T=c.currentTime+.05,g=sink(.4);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.05,T+3);g.gain.linearRampToValueAtTime(0,T+5);const o=osc('sawtooth',mf(m),T,T+5.2,g,.6);o.detune.linearRampToValueAtTime(200,T+4.5);const o2=osc('sine',mf(m+12),T,T+5.2,g,.5);o2.detune.linearRampToValueAtTime(200,T+4.5)});[81,83,86,88].forEach((m,i)=>note('box',m,1.6+i*.8,1,.04+i*.02,.5));cap([[0,'(a warm tone slowly rises as the money grows)']])}],
+tax:['Tax and fees','Coins lifted away.',()=>{noise(0,.5,.12,'bandpass',900,.2,.05,.8);for(let i=0;i<4;i++)clink(i*.06,.03);cap([[0,'(a whoosh as coins leave the table)']])}],
+debt:['Debt creak','Like a floorboard under weight.',()=>{const f=noise(0,1.6,.18,'bandpass',300,.1,.3,8);f.frequency.linearRampToValueAtTime(140,ac().currentTime+1.6);note('bass',33,0,1.4,.09,.1);note('bass',34,.05,1.4,.07,.1);cap([[0,'(a low creak, as debt grows heavier)']])}],
+hum:['Old Stoker’s hum','A pressure you feel before you can name it.',()=>{const c=ac(),T=c.currentTime+.05,g=sink(.2);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.22,T+3);g.gain.linearRampToValueAtTime(.26,T+5);g.gain.linearRampToValueAtTime(0,T+7);osc('sine',41,T,T+7.2,g);osc('sine',43.6,T,T+7.2,g,.8);osc('triangle',82,T,T+7.2,g,.12);noise(0,7,.03,'lowpass',120,0,3);theme({inst:'pluck',beat:.36,v:.12,bars:[0,4]});cap([[0,'♪ The family theme plays…'],[2,'(a low hum grows underneath it)']])}],
+glitch:['Seventh-slice glitch','A split-second fault, then nothing happened.',()=>{theme({inst:'pluck',beat:.34,strum:.05,v:.24,bars:[0,4]});const T=AC.currentTime+.05+2.1,G=BUS.gain;G.setValueAtTime(1,T);G.setValueAtTime(0,T+.01);G.setValueAtTime(1,T+.07);G.setValueAtTime(0,T+.11);G.setValueAtTime(1,T+.16);
+[0,.04,.08,.12].forEach(d=>{const g=sink(0);g.gain.value=.05;g.disconnect();g.connect(MST);osc('square',mf(98+Math.random()*12),T+d,T+d+.03,g)});cap([[0,'♪ The family theme plays'],[2.1,'(a split-second glitch)'],[2.4,'♪ The theme carries on']])}],
+cookie:['Fortune cookie','The one sound from outside the family.',()=>{noise(0,.08,.35,'highpass',1200);noise(.05,.06,.2,'highpass',2500);note('box',91,.25,1,.1,.7);note('box',97,.4,1,.06,.8);note('pad',73,.25,2,.02,.7);cap([[0,'(a cookie cracks; a strange, distant chime)']])}]};
+const G=[['s-theme',['youth','mid','old','heir']],['s-mom',['birth','dream','death','funeral','grave']],['s-money',['coin','pay','grow','tax','debt']],['s-stoker',['hum','glitch','cookie']]];
+G.forEach(([id,ks])=>{$('#'+id).innerHTML=ks.map(k=>`<button type="button" data-k="${k}"><i>▶</i><span><b>${CUES[k][0]}</b><small>${CUES[k][1]}</small></span></button>`).join('')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-life],#stop');if(!b)return;
+if(b.id==='stop'){stopAll();$('#cap').textContent='Stopped.';return}
+if(b.dataset.life){LIFE=+b.dataset.life;document.querySelectorAll('[data-life]').forEach(x=>x.classList.toggle('on',x===b));return}
+try{ac();AC.resume();stopAll();CUES[b.dataset.k][2]()}catch(err){$('#cap').textContent='Sound could not play in this browser.'}});
+}
+</script>
+</body>
+</html>

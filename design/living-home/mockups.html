@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living home directions</title>
+<meta name="claude:search" content="Three animated art-direction mock-ups for a game's always-on home scene: a dollhouse cut-away, a toy diorama on a pie-shaped plinth, and a long street panning through a life. Press play to watch one life from 18 to 88 and into the next generation, and flip budget, investing, debt and world settings to see the scene change. Soft-shaded toy-box SVG illustration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4ea,#1d1814);--ink:light-dark(#2a211b,#f3e9dc);--mute:light-dark(#6a5a4c,#bfae9c);--card:light-dark(#fff,#2a231d);--line:light-dark(#e6d8c6,#43382e);--acc:#b8285a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:clamp(22px,3vw,30px)}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header p{max-width:68ch;color:var(--mute);margin:.6em 0 0}
+.ctl{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-block:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+button{font:600 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #19a7c9;outline-offset:2px}
+#play{background:var(--acc);color:#fff;border-color:var(--acc);font-family:Fredoka;font-size:17px;min-width:150px}
+.seg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.seg span{font-size:14px;color:var(--mute);margin-right:4px}
+.seg button{min-height:40px;padding:0 12px;font-size:14px}
+.age{display:flex;align-items:center;gap:12px;flex:1 1 320px}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+#ageL{font:600 18px Fredoka;white-space:nowrap;min-width:9.5em}
+#ev{font-size:15px;color:var(--mute);min-height:1.5em;margin-top:6px}
+#ev b{color:var(--ink)}
+.dir{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center;margin-top:clamp(24px,4vw,48px)}
+@media(max-width:820px){.dir{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:760px){.ctl{position:sticky;top:0;z-index:5}}
+.scene{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(60,30,10,.18);background:#cfe9ff;line-height:0}
+.scene svg{width:100%;height:auto;display:block}
+.dir h2 small{display:block;font:600 15px Nunito;color:var(--acc);margin-bottom:6px}
+.dir p{margin:.6em 0}
+.dir ul{margin:.4em 0;padding-left:1.1em}
+.dir li{margin:.25em 0}
+.note{font-size:14px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){.anim{animation:none!important}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes glow{0%,100%{opacity:.15}50%{opacity:.6}}
+@keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(860px)}}
+@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(470px)}}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.6}100%{transform:translate(14px,-46px) scale(1.6);opacity:0}}
+.sway{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.bob{animation:bob 2.4s ease-in-out infinite}
+.glow{animation:glow 1.6s ease-in-out infinite}
+.cloud{animation:drift 70s linear infinite}
+.rain{animation:fall .7s linear infinite}
+.snow{animation:fall 6s linear infinite}
+.smk{animation:smoke 3.5s ease-out infinite;transform-box:fill-box}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>The living home: three directions</h1>
+<p>One life, three ways of drawing it. Press play to watch a meeple from 18 to 88 and on into the heir's first morning, then change how they live and how hard the times are. Near things are the meeple's choices; far things are the world's rules. Hover or tap an object for its number.</p>
+</div></header>
+
+<div class="ctl band"><div class="wrap">
+<div class="row">
+<button id="play" type="button">Play a life</button>
+<div class="age"><label for="age" id="ageL">Age 18</label><input id="age" type="range" min="18" max="93" step="1" value="18" aria-describedby="ev"></div>
+</div>
+<div class="row" style="margin-top:8px">
+<div class="seg" data-k="bud"><span>Budget</span><button type="button" data-v="0">Frugal</button><button type="button" data-v="1">Normal</button><button type="button" data-v="2">Lavish</button></div>
+<div class="seg" data-k="inv"><span>Invests</span><button type="button" data-v="1">From 22</button><button type="button" data-v="0">From 40</button></div>
+<div class="seg" data-k="debt"><span>Card debt</span><button type="button" data-v="0">None</button><button type="button" data-v="1">Some</button></div>
+<div class="seg" data-k="harsh"><span>Changing times</span><button type="button" data-v="0">Gentle</button><button type="button" data-v="1">Harsh</button></div>
+</div>
+<div id="ev" aria-live="polite"></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+
+<section class="dir">
+<div class="scene" id="sA"></div>
+<div>
+<h2><small>Direction A</small>The dollhouse</h2>
+<p>The front wall is lifted off, like a toy dollhouse. You see into the rooms: the coats on the hooks, the photo wall, the table and its chairs, the height marks on the door frame. The garden and the street sit beside it, the world behind.</p>
+<ul><li><b>Best at:</b> People, Purpose and loss. The empty chair and the coat on its hook live here.</li>
+<li><b>Risk:</b> the most detail to read on a phone; rooms need a strict layout.</li></ul>
+</div>
+</section>
+
+<section class="dir">
+<div class="scene" id="sB"></div>
+<div>
+<h2><small>Direction B</small>The pie diorama</h2>
+<p>The home is a toy set on its own slice of a big pie: the street. Neighbours' slices sit either side, so keeping up with them is something you see over the crust. The world rises behind like a painted backdrop.</p>
+<ul><li><b>Best at:</b> the PIE metaphor, neighbours and Stoker's pressure, and a clean read at thumbnail size.</li>
+<li><b>Risk:</b> less room for indoor life; it reads more like a board game than a home.</li></ul>
+</div>
+</section>
+
+<section class="dir">
+<div class="scene" id="sC"></div>
+<div>
+<h2><small>Direction C</small>The long street</h2>
+<p>Life is a walk down one long street. The camera moves along it as the meeple moves home: the shared flat, the rented terrace, the house of their own. Old homes stay behind on the left, so the whole life is one panorama.</p>
+<ul><li><b>Best at:</b> time and moving. The heir can walk back past where their parents started.</li>
+<li><b>Risk:</b> each home is seen from the street only; the most panning to build.</li></ul>
+</div>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">
+<p>Sample life for the mock-up: the meeple, partner, two children, a dog then a cat. Figures in the hover notes are made up to show the idea. Soft toy-box shading, light from the top left, as on the art board.</p>
+</div></footer>
+
+<script>
+{
+const O={bud:1,inv:1,debt:0,harsh:0};let AGE=18,timer=null;
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('')};
+const ramp=(stops,t)=>{for(let i=1;i<stops.length;i++)if(t<=stops[i][0]){const[a,ca]=stops[i-1],[b,cb]=stops[i];return mix(ca,cb,(t-a)/(b-a||1))}return stops[stops.length-1][1]};
+const C=v=>'◕'+(v>=1e6?(v/1e6).toFixed(1)+'m':Math.round(v/1e3)+'k');
+
+/* ---------- the state contract: one small object per turn ---------- */
+const SEASON=['spring','summer','summer','autumn','winter','spring','summer','autumn','summer','summer','winter','spring','summer','autumn','autumn','spring'];
+function state(age){
+  const act2=age>88,A=Math.min(age,88),t=(A-18)/70,turn=Math.floor((A-18)/5);
+  const s={age,act2,A,t};
+  s.day=act2?0.02:t; // time of day = age
+  s.season=act2?'spring':SEASON[Math.min(turn,14)];
+  s.storm=!act2&&A>=43&&A<48; // a flood turn
+  s.rain=!act2&&s.season==='winter';
+  const dr=(O.harsh?1.7:1)*(act2?1.35:t);
+  s.drift=cl(dr/1.7);s.towers=Math.round(cl(dr,0,1.7)*5);s.chain=dr>.75;s.tent=dr>1.2;s.wall=dr>.55;
+  s.home=act2?'semi':A<24?'flat':A<30?'terrace':'semi';
+  s.own=s.home==='semi';
+  const payoff=O.bud===2?62:55;s.mortgage=s.own&&A<payoff&&!act2;
+  // money
+  const plant=O.inv?22:40;s.plant=plant;
+  s.tree=act2?1:A<plant?0:cl((Math.pow(1.075,A-plant)-1)/12);
+  s.invest=A<plant?0:Math.round(3000*((Math.pow(1.075,A-plant+1)-1)/.075)*(O.bud===2?.5:O.bud===0?1.4:1));
+  if(act2)s.invest*=.55;
+  const clear=O.bud===2?56:44;
+  s.bram=O.debt&&!act2&&A>=24&&A<clear?cl((Math.pow(1.3,A-24)-1)/50):0;
+  s.card=s.bram?Math.round(4000*Math.pow(1.22,A-24)):0;
+  s.cleared=O.debt&&A>=clear&&A<clear+5;
+  s.envel=s.bram?Math.round(1+s.bram*7):0;
+  s.w=cl(.25+.55*t*(O.inv?1:.75)-s.bram*.5-(O.bud===2?.12:0)+(O.bud===0?.05:0)+(act2?.35:0));
+  // budget
+  s.car=A>=82&&!act2?'none':O.bud===0?'bike':O.bud===1?(A<28?'bike':'old'):(A<24?'bike':'shiny');
+  s.carNew=O.bud===2&&A>=45;s.finance=O.bud===2&&A>=24&&A<34;
+  s.lit=O.bud===0?1:O.bud===1?2:4;s.parcels=O.bud===2?3:O.bud===1?1:0;s.veg=O.bud===0;s.tub=O.bud===2&&A>=40&&!act2;
+  // people
+  s.partner=!act2&&A>=28&&A<84;s.partnerGone=!act2&&A>=84;
+  s.kids=act2?[]:[32,35].filter(b=>A>=b&&A<b+20).map(b=>A-b);
+  s.marks=A>=32||act2;s.swing=s.kids.some(k=>k<13);
+  s.dog=!act2&&A>=33&&A<48;s.dogGrave=act2||A>=48;s.cat=!act2&&A>=50&&A<67;
+  s.coats=act2?1:1+(s.partner||s.partnerGone?1:0)+s.kids.length;
+  s.friends=!act2&&A>=22&&A<80&&O.bud!==2?2:(!act2&&A>=22&&A<70?1:0);
+  s.shed=act2||(A>=30&&A<72);s.cert=A>=38||act2;
+  s.souv=act2?4:[26,40,58,66].filter(a=>A>=a).length;
+  s.kite=!act2&&O.bud!==2&&A>=26&&A<75;
+  s.retired=!act2&&A>=65;s.grey=!act2&&A>=58;s.stick=!act2&&A>=78;
+  s.dead=!act2&&A>=88;
+  s.slice=A>=40||act2;s.cards=act2?3:A>=40?Math.min(3,Math.floor((A-40)/12)+1):0;
+  s.neigh=cl((A-30)/30)*(O.harsh?1:.7)+(act2?.6:0);
+  s.clock=act2;s.photo=act2;
+  s.cond=s.w; // paint and roof
+  // the one glow per turn
+  const ev=[];
+  if(act2)ev.push(['house','Act 2 opens at dawn. Same house, one lifetime older. Gran’s clock came with it.']);
+  else{
+    if(A>=30&&A<35)ev.push(['door','Keys to the first home of their own. The door is theirs to paint.']);
+    if(s.cleared)ev.push(['bram','The last card bill paid. The brambles are cut back.']);
+    if(s.tree>.38&&s.tree<.62)ev.push(['tree','First fruit on the tree.']);
+    if(s.storm)ev.push(['sky','A flood year. The water line stays on the wall.']);
+    if(A>=48&&A<53)ev.push(['dogg','The dog is buried under the tree.']);
+    if(A>=55&&A<60&&!s.mortgage)ev.push(['door','Mortgage paid off. The bank’s sign leaves the gate.']);
+    if(A>=65&&A<70)ev.push(['chair','Retired. The deckchair comes out.']);
+    if(A>=84&&A<88)ev.push(['coat','Their partner’s coat stays on its hook.']);
+    if(s.dead)ev.push(['coat','The lamp is lit and the chair is empty.']);
+    if(s.bram>.5)ev.push(['bram','The brambles have reached the window.']);
+  }
+  s.ev=ev[0]||null;
+  return s;
+}
+
+/* ---------- shared drawing kit (toy box: soft shading, light top left) ---------- */
+const SK='#c98e62',HAIR='#2b1d14',SK2='#f1c9a5',HAIR2='#b5651d';
+function skyDefs(s,id){
+  const d=s.day,top=ramp([[0,'#f2a48f'],[.12,'#7fbbe8'],[.45,'#5fa8e4'],[.7,'#e7965a'],[.88,'#4b3d73'],[1,'#1f2147']],d),
+  bot=ramp([[0,'#fde3c3'],[.12,'#d4ecff'],[.45,'#cde8ff'],[.7,'#ffd49a'],[.88,'#e2876a'],[1,'#5b4774']],d);
+  const g=s.storm?['#5d6b78','#a3aeb6']:s.rain?[mix(top,'#7d8a96',.6),mix(bot,'#b6c0c8',.6)]:[top,bot];
+  return`<defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>
+  <radialGradient id="${id}emb" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#ff6a2a" stop-opacity="${(s.drift*.55).toFixed(2)}"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${id}win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f6b94f"/></linearGradient></defs>`;
+}
+function sun(s,W,H){
+  const d=s.day;if(s.storm)return'';
+  if(d>.86)return`<circle cx="${W*.82}" cy="${H*.14}" r="16" fill="#f4f1de"/><circle cx="${W*.82+7}" cy="${H*.14-4}" r="14" fill="#2c2d58" opacity=".9"/>`+[...Array(14)].map((_,i)=>`<circle cx="${(i*137)%W}" cy="${(i*53)%(H*.35)}" r="1.3" fill="#fff" opacity=".8"/>`).join('');
+  const x=lerp(W*.1,W*.9,d/.86),y=H*.5-Math.sin(Math.PI*d/.86)*H*.4;
+  return`<circle cx="${x}" cy="${y}" r="34" fill="#fff6d6" opacity=".35"/><circle cx="${x}" cy="${y}" r="20" fill="${d>.62?'#ffb35c':'#fff1b8'}"/>`;
+}
+function clouds(s,W,H){
+  const n=s.storm?6:s.rain?5:2,c=s.storm?'#6f7c88':s.rain?'#c9d0d6':'#fff';
+  let o='';for(let i=0;i<n;i++){const x=(i*233)%W,y=30+(i*41)%70;o+=`<g class="cloud anim" style="animation-delay:-${i*11}s" opacity=".9"><g transform="translate(${x-W},${y})"><ellipse cx="0" cy="0" rx="46" ry="16" fill="${c}"/><ellipse cx="22" cy="-9" rx="26" ry="15" fill="${c}"/><ellipse cx="-18" cy="-6" rx="20" ry="12" fill="${c}"/></g></g>`}
+  if(s.storm||s.rain){o+=`<g class="rain anim">`+[...Array(40)].map((_,i)=>`<line x1="${(i*53)%W}" y1="${(i*37)%H}" x2="${(i*53)%W-4}" y2="${(i*37)%H+12}" stroke="#dfe8ef" stroke-width="1.5" opacity=".7"/>`).join('')+`</g>`}
+  if(s.season==='winter'&&!s.storm)o+=`<g class="snow anim">`+[...Array(26)].map((_,i)=>`<circle cx="${(i*71)%W}" cy="${(i*29)%H}" r="2" fill="#fff"/>`).join('')+`</g>`;
+  return o;
+}
+function farWorld(s,W,gy,id){
+  // hills, then the drift: towers, haze, ember glow
+  const hz=s.drift;let o=`<rect x="0" y="${gy-140}" width="${W}" height="140" fill="url(#${id}emb)"/>`;
+  o+=`<path d="M0 ${gy-40} Q ${W*.2} ${gy-95} ${W*.42} ${gy-50} T ${W} ${gy-60} V ${gy} H 0Z" fill="${mix('#9cc59a','#8b9a9e',hz*.7)}" opacity=".85"/>`;
+  for(let i=0;i<s.towers;i++){const x=W*.12+i*W*.15+(i%2)*30,h=50+i*14+(i%3)*12;
+    o+=`<g opacity="${(.55+hz*.3).toFixed(2)}"><rect x="${x}" y="${gy-40-h}" width="26" height="${h}" fill="#7e8a99"/><rect x="${x}" y="${gy-40-h}" width="9" height="${h}" fill="#97a3b1"/>${[...Array(Math.floor(h/14))].map((_,j)=>`<rect x="${x+13}" y="${gy-34-h+j*14}" width="7" height="5" fill="${s.day>.8?'#ffd98a':'#c6d0db'}"/>`).join('')}</g>`;
+    if(i===s.towers-1&&hz<.95)o+=`<g opacity=".7"><line x1="${x+40}" y1="${gy-40}" x2="${x+40}" y2="${gy-80-h}" stroke="#d9a23a" stroke-width="3"/><line x1="${x+10}" y1="${gy-76-h}" x2="${x+90}" y2="${gy-76-h}" stroke="#d9a23a" stroke-width="3"/></g>`;}
+  o+=`<path d="M0 ${gy-18} Q ${W*.3} ${gy-48} ${W*.6} ${gy-22} T ${W} ${gy-26} V ${gy} H 0Z" fill="${mix('#7fb377','#7c8a80',hz*.6)}"/>`;
+  if(hz>.3)o+=`<rect x="0" y="${gy-160}" width="${W}" height="160" fill="#b9a99a" opacity="${(hz*.22).toFixed(2)}"/>`;
+  return o;
+}
+function ground(s,W,gy,H){
+  const g={spring:'#86c56c',summer:'#7dbb5a',autumn:'#b5b35a',winter:'#e9eef2'}[s.season];
+  return`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="${s.storm?'#7f9a86':g}"/><rect x="0" y="${gy}" width="${W}" height="5" fill="#000" opacity=".06"/>`;
+}
+function meeple(x,y,sc,o={}){
+  const sk=o.skin||SK,hr=o.hair||HAIR,col=o.col||'#5b5bd6';
+  const hair=o.grey?'#cfcac4':hr,lean=o.stick?-6:0;
+  return`<g transform="translate(${x},${y}) scale(${sc}) rotate(${lean})" ${o.cls?`class="${o.cls}"`:''}>
+  <ellipse cx="0" cy="2" rx="14" ry="3.5" fill="#000" opacity=".15"/>
+  <path d="M-12 0 L-8 -22 L-15 -26 Q-17 -33 -10 -33 L-5 -32 Q-9 -44 0 -46 Q9 -44 5 -32 L10 -33 Q17 -33 15 -26 L8 -22 L12 0 L3 0 L0 -9 L-3 0Z" fill="${col}"/>
+  <path d="M-12 0 L-8 -22 L-15 -26 Q-17 -33 -10 -33 L-5 -32 L-3 -28 L-6 0Z" fill="#fff" opacity=".16"/>
+  <circle cx="0" cy="-41" r="8" fill="${sk}"/><path d="M-8 -42 Q-7 -51 0 -50 Q8 -50 8 -42 Q4 -47 -8 -42Z" fill="${hair}"/>
+  <circle cx="-3" cy="-40" r="1" fill="#2b1d14"/><circle cx="3" cy="-40" r="1" fill="#2b1d14"/>
+  <path d="M-2.5 -36.5 Q0 ${o.sad?-38:-35} 2.5 -36.5" stroke="#2b1d14" stroke-width="1" fill="none"/>
+  ${o.stick?`<line x1="14" y1="-20" x2="18" y2="2" stroke="#7a5a3a" stroke-width="2.5"/>`:''}</g>`;
+}
+function tree(s,x,gy,sc=1){
+  if(!s.tree&&s.A<s.plant)return`<g transform="translate(${x},${gy})"><title>No investments yet. A pot waits on the sill.</title></g>`;
+  const g=s.tree,h=(30+g*120)*sc,r=(10+g*50)*sc;
+  const leaf={spring:'#6dbb5a',summer:'#3f9a4a',autumn:'#d9892e',winter:'#9aa89a'}[s.season];
+  const fruit=g>.4?Math.round((g-.4)*18):0;
+  let o=`<g><title>The tree: investments ${C(s.invest)}, growing about ${C(s.invest*.06)} a year on their own</title>
+  <path d="M${x-4*sc} ${gy} Q ${x-2*sc} ${gy-h*.5} ${x-3*sc} ${gy-h*.75} L ${x+3*sc} ${gy-h*.75} Q ${x+2*sc} ${gy-h*.5} ${x+5*sc} ${gy}Z" fill="#7a5233"/>
+  <g class="sway anim"><circle cx="${x}" cy="${gy-h*.82}" r="${r}" fill="${leaf}"/><circle cx="${x-r*.45}" cy="${gy-h*.78}" r="${r*.7}" fill="${leaf}"/><circle cx="${x+r*.5}" cy="${gy-h*.74}" r="${r*.65}" fill="${mix(leaf,'#000000',.15)}"/><circle cx="${x-r*.25}" cy="${gy-h*.92}" r="${r*.45}" fill="#fff" opacity=".18"/>`;
+  for(let i=0;i<fruit;i++){const a=i*2.4,rr=r*.75*((i%3+1)/3);o+=`<circle cx="${x+Math.cos(a)*rr}" cy="${gy-h*.82+Math.sin(a)*rr*.8}" r="${3.5*sc}" fill="#e0453a"/>`}
+  o+=`</g>`;
+  if(fruit>2)o+=`<g transform="translate(${x+r*.6},${gy})"><path d="M-10 0 L-12 -10 H12 L10 0Z" fill="#c08a4a"/>${[...Array(Math.min(fruit,6))].map((_,i)=>`<circle cx="${-8+i*3.3}" cy="-11" r="3" fill="#e0453a"/>`).join('')}</g>`;
+  return o+`</g>`;
+}
+function brambles(s,x0,x1,gy,maxH){
+  if(!s.bram)return s.cleared?`<g><title>Card paid off: brambles cut back</title><rect x="${x0}" y="${gy-6}" width="${x1-x0}" height="6" fill="#6b4a2a" opacity=".5"/><g class="smk anim"><circle cx="${x1-20}" cy="${gy-12}" r="8" fill="#ccc"/></g><path d="M${x1-30} ${gy} l10 -14 l10 14Z" fill="#e8742c"/></g>`:'';
+  const h=8+s.bram*maxH;let o=`<g><title>Brambles: card debt ${C(s.card)}, growing about ${C(s.card*.22)} a year in interest</title>`;
+  for(let x=x0;x<x1;x+=14){const hh=h*(.7+((x*7)%10)/30);o+=`<path d="M${x} ${gy} q 6 -${hh*.5} -2 -${hh} q 10 ${hh*.3} 9 ${hh}" stroke="#4d3a2a" stroke-width="2.4" fill="#3f5a2c"/>`;
+    if((x/14)%2<1)o+=`<circle cx="${x+3}" cy="${gy-hh*.7}" r="2.3" fill="#6a1f3a"/>`}
+  return o+`</g>`;
+}
+function car(s,x,y,sc=1){
+  if(s.car==='none')return'';
+  if(s.car==='bike')return`<g transform="translate(${x},${y}) scale(${sc})"><title>Walk, bike and bus</title><circle cx="-14" cy="-10" r="10" fill="none" stroke="#333" stroke-width="2.5"/><circle cx="16" cy="-10" r="10" fill="none" stroke="#333" stroke-width="2.5"/><path d="M-14 -10 L0 -26 L16 -10 M0 -26 L-4 -10 L-14 -10 M0 -26 h8" stroke="#19a7c9" stroke-width="3" fill="none"/></g>`;
+  const shiny=s.car==='shiny',col=shiny?(s.carNew?'#2a2f45':'#c0392b'):'#8a9a6a';
+  return`<g transform="translate(${x},${y}) scale(${sc})"><title>${shiny?'A nicer car'+(s.finance?' on finance: costs about ◕4k a year':''):'An old banger, paid for'}</title>
+  <ellipse cx="0" cy="0" rx="48" ry="5" fill="#000" opacity=".15"/>
+  <path d="M-46 -8 Q-46 -24 -30 -26 L-18 -40 H18 L32 -26 Q46 -24 46 -8Z" fill="${col}"/>
+  <path d="M-15 -37 H-2 V-27 H-26Z M2 -37 H15 L27 -27 H2Z" fill="#cfe6f2"/>
+  <path d="M-46 -8 Q-46 -24 -30 -26 L-18 -40 H0 L-6 -26 H-46Z" fill="#fff" opacity=".14"/>
+  <circle cx="-26" cy="-6" r="8" fill="#222"/><circle cx="26" cy="-6" r="8" fill="#222"/><circle cx="-26" cy="-6" r="3" fill="#bbb"/><circle cx="26" cy="-6" r="3" fill="#bbb"/>
+  ${shiny?`<rect x="36" y="-22" width="8" height="4" fill="#fff3a0"/>`:`<path d="M-40 -14 l6 2" stroke="#6a5a3a" stroke-width="2"/>`}
+  ${s.finance?`<g transform="translate(30,-40)"><rect width="18" height="11" rx="2" fill="#fff" stroke="#999"/><text x="9" y="8" font-size="7" text-anchor="middle" fill="#b8285a" font-family="Nunito">PCP</text></g>`:''}</g>`;
+}
+function dog(x,y){return`<g transform="translate(${x},${y})" class="bob anim"><title>Biscuit, the dog (tag on the collar)</title><ellipse cx="0" cy="-9" rx="13" ry="7" fill="#c68a4a"/><circle cx="12" cy="-16" r="6" fill="#c68a4a"/><path d="M14 -21 l4 -5 l1 7Z" fill="#8a5a2a"/><rect x="-10" y="-5" width="3" height="5" fill="#8a5a2a"/><rect x="7" y="-5" width="3" height="5" fill="#8a5a2a"/><path d="M-13 -11 q-6 -6 -3 -10" stroke="#c68a4a" stroke-width="3" fill="none"/><path d="M8 -13 h6" stroke="#b8285a" stroke-width="2.4"/><circle cx="11" cy="-10.5" r="1.8" fill="#f2c23b"/><circle cx="14" cy="-17" r="1" fill="#222"/></g>`}
+function cat(x,y){return`<g transform="translate(${x},${y})"><title>Pip, the cat</title><ellipse cx="0" cy="-6" rx="9" ry="6" fill="#555"/><circle cx="7" cy="-12" r="5" fill="#555"/><path d="M4 -16 l1 -5 l3 4Z M9 -16 l2 -5 l1 5Z" fill="#555"/><path d="M-9 -6 q-8 -2 -6 -12" stroke="#555" stroke-width="2.5" fill="none"/><path d="M4 -9 h6" stroke="#19a7c9" stroke-width="2"/></g>`}
+function grave(x,y){return`<g transform="translate(${x},${y})"><title>Biscuit’s spot under the tree</title><path d="M-6 0 V-10 Q0 -16 6 -10 V0Z" fill="#b9b3a8"/><circle cx="-8" cy="-1" r="2" fill="#f2c23b"/><circle cx="8" cy="-1" r="2" fill="#ef7d3c"/></g>`}
+function swing(x,gy){return`<g><title>The swing</title><path d="M${x-22} ${gy} L${x-14} ${gy-60} H${x+14} L${x+22} ${gy}" stroke="#7a5233" stroke-width="4" fill="none"/><line x1="${x-6}" y1="${gy-60}" x2="${x-6}" y2="${gy-20}" stroke="#555"/><line x1="${x+6}" y1="${gy-60}" x2="${x+6}" y2="${gy-20}" stroke="#555"/><rect x="${x-9}" y="${gy-21}" width="18" height="4" fill="#ef7d3c"/></g>`}
+function deck(x,gy){return`<g><title>Retired: time is their own</title><path d="M${x-14} ${gy} L${x+6} ${gy-24} M${x+14} ${gy} L${x-6} ${gy-18}" stroke="#7a5233" stroke-width="3"/><path d="M${x-10} ${gy-6} L${x+6} ${gy-24} L${x+12} ${gy-20} L${x-2} ${gy-2}Z" fill="#19a7c9" opacity=".85"/></g>`}
+function kite(x,y){return`<g class="sway anim"><title>Fun: kite flying</title><line x1="${x}" y1="${y}" x2="${x-40}" y2="${y+110}" stroke="#555" stroke-width=".8"/><path d="M${x} ${y-16} L${x+11} ${y} L${x} ${y+14} L${x-11} ${y}Z" fill="#19a7c9"/><path d="M${x} ${y-16} L${x+11} ${y} L${x} ${y}Z" fill="#fff" opacity=".3"/></g>`}
+function glowAt(x,y,r){return`<circle class="glow anim" cx="${x}" cy="${y}" r="${r}" fill="#fff3a6"/>`}
+function friendsAt(s,x,gy){let o='';for(let i=0;i<s.friends;i++)o+=meeple(x+i*22,gy,.55,{col:['#13846a','#d0732a'][i],skin:['#8d5524','#f9dcc4'][i],hair:['#1a1a1a','#e8c36a'][i]});return o?`<g><title>Friends at the gate</title>${o}</g>`:''}
+function family(s,x,gy,sc=1){
+  let o='';
+  if(s.dead)return'';
+  if(s.act2)return meeple(x,gy,.9*sc,{col:'#ef7d3c',skin:'#a86b3c',hair:'#1a1a1a'});
+  o+=meeple(x,gy,.9*sc,{grey:s.grey,stick:s.stick,sad:s.partnerGone||s.bram>.5,col:'#5b5bd6'});
+  if(s.partner)o+=meeple(x+26*sc,gy,.88*sc,{skin:SK2,hair:HAIR2,grey:s.grey,col:'#2e9e5b'});
+  s.kids.forEach((k,i)=>{o+=meeple(x+(48+i*20)*sc,gy,(.4+Math.min(k,18)*.027)*sc,{skin:i?'#a86b3c':'#d9a066',hair:i?'#1a1a1a':HAIR2,col:i?'#ef7d3c':'#f2a93b'})});
+  return o;
+}
+/* House front elevation. W x H box, bottom-left at (x,gy). */
+function house(s,x,gy,W,H,o={}){
+  const cond=s.cond,wall=mix('#d9cbb2','#f4dcb8',cond),roof=mix('#7b6a5e','#b5523b',cond),door=s.own?'#b8285a':'#6b6b6b';
+  const type=o.type||s.home;let g='';
+  if(type==='flat'){ // tall block, our window lit
+    g+=`<rect x="${x}" y="${gy-H*1.3}" width="${W}" height="${H*1.3}" fill="#c9b9a6"/><rect x="${x}" y="${gy-H*1.3}" width="${W*.3}" height="${H*1.3}" fill="#fff" opacity=".12"/>`;
+    for(let r=0;r<4;r++)for(let c=0;c<3;c++){const me=r===2&&c===1;g+=`<rect x="${x+W*.12+c*W*.29}" y="${gy-H*1.2+r*H*.28}" width="${W*.18}" height="${H*.16}" fill="${me?`url(#${o.id}win)`:(r+c)%3?'#9fb8c8':'#e9d8a8'}" ${me?'stroke="#b8285a" stroke-width="2"':''}/>`}
+    g+=`<rect x="${x+W*.4}" y="${gy-H*.22}" width="${W*.2}" height="${H*.22}" fill="#555"/>`;
+    return`<g><title>A room in a shared flat, rented</title>${g}</g>`;
+  }
+  const tw=type==='terrace';
+  g+=`<rect x="${x}" y="${gy-H}" width="${W}" height="${H}" fill="${wall}"/><rect x="${x}" y="${gy-H}" width="${W*.22}" height="${H}" fill="#fff" opacity=".14"/>`;
+  if(cond<.35)g+=`<path d="M${x+W*.7} ${gy-H*.55} q 10 8 4 22 q -12 4 -14 -10Z" fill="#8a7a5a" opacity=".45"/>`;
+  g+=`<path d="M${x-10} ${gy-H} L${x+W/2} ${gy-H-H*.55} L${x+W+10} ${gy-H}Z" fill="${roof}"/><path d="M${x-10} ${gy-H} L${x+W/2} ${gy-H-H*.55} L${x+W/2} ${gy-H}Z" fill="#fff" opacity=".12"/>`;
+  g+=`<rect x="${x+W*.7}" y="${gy-H-H*.45}" width="${W*.09}" height="${H*.25}" fill="#8a5a44"/>`;
+  if(s.lit>1||s.day>.7)g+=`<g class="smk anim"><circle cx="${x+W*.745}" cy="${gy-H-H*.5}" r="6" fill="#ddd"/></g>`;
+  if(cond<.3)g+=`<rect x="${x+W*.25}" y="${gy-H-H*.3}" width="14" height="10" fill="#6b8aa0" transform="rotate(-12 ${x+W*.25} ${gy-H-H*.3})"/>`;
+  if(!o.cut){
+    const ws=[[.12,.18],[.62,.18],[.62,.58]];
+    ws.forEach(([wx,wy],i)=>{const on=i<s.lit||s.day>.82&&i<2;g+=`<rect x="${x+W*wx}" y="${gy-H+H*wy}" width="${W*.26}" height="${H*.24}" fill="${on?`url(#${o.id}win)`:'#9fb8c8'}" stroke="#fff" stroke-width="3"/>`;
+      if(s.health<.3)g+=`<rect x="${x+W*wx}" y="${gy-H+H*wy}" width="${W*.26}" height="${H*.24}" fill="#8a6a8a" opacity=".6"/>`});
+    if(s.souv)g+=`<g><title>Souvenirs from dreams met</title>${[...Array(s.souv)].map((_,i)=>`<rect x="${x+W*.64+i*6}" y="${gy-H+H*.75}" width="4" height="6" fill="${SLC[i%6]}"/>`).join('')}</g>`;
+    if(s.slice)g+=`<g><title>A slice left out for strangers. Thank-you cards: ${s.cards}</title><path d="M${x+W*.14} ${gy-H+H*.42} l12 0 l-6 -6Z" fill="#e8b04a"/>${[...Array(s.cards)].map((_,i)=>`<rect x="${x+W*.22+i*5}" y="${gy-H+H*.36}" width="4" height="6" fill="#fff" stroke="#ccc" stroke-width=".5"/>`).join('')}</g>`;
+    if(s.clock)g+=`<g><title>Gran’s clock, inherited</title><rect x="${x+W*.17}" y="${gy-H+H*.2}" width="7" height="14" fill="#7a5233"/><circle cx="${x+W*.17+3.5}" cy="${gy-H+H*.24}" r="2.4" fill="#f4ecd8"/></g>`;
+    if(s.photo)g+=`<g><title>A photo of the meeple, on the heir’s wall</title><rect x="${x+W*.66}" y="${gy-H+H*.22}" width="9" height="11" fill="#d8c3a0" stroke="#7a5233"/></g>`;
+  }
+  g+=`<rect x="${x+W*.36}" y="${gy-H*.42}" width="${W*.2}" height="${H*.42}" fill="${door}" id="${o.id}door"/><circle cx="${x+W*.52}" cy="${gy-H*.2}" r="2" fill="#f2c23b"/>`;
+  if(s.own)g+=`<rect x="${x+W*.38}" y="${gy-H*.48}" width="${W*.16}" height="7" rx="2" fill="#f4ecd8"><title>The blue door on Salt Lane (the home’s name)</title></rect>`;
+  if(s.marks)g+=`<g><title>Height marks on the door frame</title>${[0,1,2,3].map(i=>`<line x1="${x+W*.33}" y1="${gy-H*.12-i*7}" x2="${x+W*.36}" y2="${gy-H*.12-i*7}" stroke="#333" stroke-width="1"/>`).join('')}</g>`;
+  if(tw)g+=`<g><title>Rented: the landlord’s board</title><line x1="${x+W+18}" y1="${gy}" x2="${x+W+18}" y2="${gy-50}" stroke="#7a5233" stroke-width="3"/><rect x="${x+W+4}" y="${gy-62}" width="30" height="16" fill="#fff" stroke="#999"/><text x="${x+W+19}" y="${gy-50}" font-size="8" text-anchor="middle" font-family="Nunito" fill="#333">TO LET</text></g>`;
+  if(s.mortgage&&!tw)g+=`<g><title>Mortgage: about ${Math.max(0,(O.bud===2?62:55)-s.A)} years left</title><rect x="${x-26}" y="${gy-36}" width="18" height="12" fill="#e9eef2" stroke="#7e8a99"/><text x="${x-17}" y="${gy-27}" font-size="7" text-anchor="middle" fill="#2d3748" font-family="Nunito">BANK</text><line x1="${x-17}" y1="${gy-24}" x2="${x-17}" y2="${gy}" stroke="#7e8a99" stroke-width="2"/></g>`;
+  if(s.envel)g+=`<g><title>Red letters on the mat</title>${[...Array(s.envel)].map((_,i)=>`<rect x="${x+W*.34+(i%4)*7}" y="${gy-4-Math.floor(i/4)*3}" width="8" height="4" fill="${i%2?'#c0392b':'#e9a0a0'}"/>`).join('')}</g>`;
+  if(s.parcels)g+=`<g><title>Parcels on the step</title>${[...Array(s.parcels)].map((_,i)=>`<rect x="${x+W*.58+i*9}" y="${gy-8-(i%2)*6}" width="10" height="8" fill="#c9a26b" stroke="#8a6a3a" stroke-width=".6"/>`).join('')}</g>`;
+  if(s.storm)g+=`<rect x="${x-30}" y="${gy-14}" width="${W+60}" height="14" fill="#6a8aa0" opacity=".55"/>`;
+  else if(s.A>=48&&!s.act2&&s.own)g+=`<line x1="${x}" y1="${gy-12}" x2="${x+W}" y2="${gy-12}" stroke="#8a7a5a" stroke-width="1" opacity=".4"><title>The flood line, still on the wall</title></line>`;
+  if(o.ext&&O.bud===2&&s.A>=45)g+=`<rect x="${x+W}" y="${gy-H*.6}" width="${W*.35}" height="${H*.6}" fill="${wall}"/><path d="M${x+W} ${gy-H*.6} h${W*.35} l-6 -12 h-${W*.35-6}Z" fill="#cfe6f2" opacity=".8"/>`;
+  return`<g><title>${s.own?'Their own home':'A rented terrace'}</title></g>`+g;
+}
+const SLC=['#f2a93b','#b8285a','#2e9e5b','#ef7d3c','#5b5bd6','#19a7c9'];
+function neighbour(s,x,gy,W,H,flip){
+  const n=s.neigh;let g=`<g opacity=".92"><rect x="${x}" y="${gy-H}" width="${W}" height="${H}" fill="#e3cfb5"/><path d="M${x-8} ${gy-H} L${x+W/2} ${gy-H-H*.5} L${x+W+8} ${gy-H}Z" fill="#9a6b55"/>`;
+  g+=`<rect x="${x+W*.15}" y="${gy-H*.75}" width="${W*.25}" height="${H*.22}" fill="#9fb8c8"/><rect x="${x+W*.6}" y="${gy-H*.75}" width="${W*.25}" height="${H*.22}" fill="#9fb8c8"/>`;
+  if(n>.3)g+=`<rect x="${flip?x-W*.4:x+W}" y="${gy-H*.7}" width="${W*.4}" height="${H*.7}" fill="#efe2cf"/><rect x="${flip?x-W*.32:x+W*1.08}" y="${gy-H*.5}" width="${W*.24}" height="${H*.25}" fill="#cfe6f2"/>`;
+  if(n>.55)g+=`<g transform="translate(${x+W*.5},${gy})">${car({car:'shiny',carNew:true},0,0,.55).replace(/<title>.*?<\/title>/,'')}</g>`;
+  if(n>.8)g+=`<path d="M${x-4} ${gy} V${gy-H-6} M${x+W+4} ${gy} V${gy-H-6} M${x-4} ${gy-H*.5} H${x+W+4} M${x-4} ${gy-H-4} H${x+W+4}" stroke="#d9a23a" stroke-width="2"/>`;
+  return`<g><title>The neighbours keep building</title>${g}</g></g>`;
+}
+function street(s,W,gy,H){
+  let o=`<rect x="0" y="${gy+H*.06}" width="${W}" height="${H*.1}" fill="#8b8f94"/><rect x="0" y="${gy+H*.06}" width="${W}" height="3" fill="#fff" opacity=".2"/>`;
+  for(let x=20;x<W;x+=70)o+=`<rect x="${x}" y="${gy+H*.105}" width="30" height="3" fill="#f2f2e6" opacity=".7"/>`;
+  return o;
+}
+function placeShop(s,x,gy){
+  const chain=s.chain;return`<g><title>${chain?'The café is a chain now':'Mo’s café, on the corner since Gran’s day'}</title><rect x="${x}" y="${gy-60}" width="90" height="60" fill="${chain?'#d8dde2':'#e9c89a'}"/><rect x="${x}" y="${gy-60}" width="90" height="12" fill="${chain?'#2d3748':'#b8285a'}"/>${chain?`<text x="${x+45}" y="${gy-51}" font-size="8" text-anchor="middle" fill="#fff" font-family="Nunito">KWIKCUP</text>`:`<path d="M${x} ${gy-48} h90 l-6 10 h-78Z" fill="#f4ecd8"/><path d="M${x+6} ${gy-38} h12 l-6 6Z M${x+30} ${gy-38} h12 l-6 6Z M${x+54} ${gy-38} h12 l-6 6Z" fill="#b8285a"/>`}<rect x="${x+12}" y="${gy-32}" width="36" height="22" fill="#cfe6f2"/><rect x="${x+58}" y="${gy-34}" width="20" height="34" fill="#6b4a3a"/>${s.tent?`<path d="M${x+92} ${gy} l14 -18 l14 18Z" fill="#6a8a5a"><title>Someone sleeping rough</title></path>`:''}</g>`;
+}
+
+/* ---------- Direction A: the dollhouse ---------- */
+function drawA(s){
+  const W=800,H=450,gy=360,id='a';let o=skyDefs(s,id)+`<rect width="${W}" height="${H}" fill="url(#${id}sky)"/>`+sun(s,W,H)+farWorld(s,W,gy-30,id)+clouds(s,W,H);
+  o+=ground(s,W,gy-30,H)+street(s,W,gy,H);
+  o+=neighbour(s,20,gy-30,80,90,false);
+  o+=placeShop(s,690,gy-30);
+  // the house, front cut away
+  const hx=170,hw=270,hh=230,by=gy-30;const cond=s.cond,wall=mix('#d9cbb2','#f4dcb8',cond),roof=mix('#7b6a5e','#b5523b',cond);
+  if(s.home!=='semi'){o+=house(s,hx+40,by,s.home==='flat'?150:190,s.home==='flat'?170:150,{id,type:s.home})}
+  else{
+  o+=`<path d="M${hx-16} ${by-hh} L${hx+hw/2} ${by-hh-110} L${hx+hw+16} ${by-hh}Z" fill="${roof}"/><path d="M${hx-16} ${by-hh} L${hx+hw/2} ${by-hh-110} L${hx+hw/2} ${by-hh}Z" fill="#fff" opacity=".12"/>`;
+  o+=`<rect x="${hx+hw*.7}" y="${by-hh-96}" width="22" height="50" fill="#8a5a44"/>`+(s.lit>1||s.day>.7?`<g class="smk anim"><circle cx="${hx+hw*.7+11}" cy="${by-hh-100}" r="7" fill="#ddd"/></g>`:'');
+  o+=`<rect x="${hx}" y="${by-hh}" width="${hw}" height="${hh}" fill="${mix('#8a7058','#a9835f',cond)}"/>`;
+  // rooms: inner walls
+  const wallIn=mix('#cdbfa8','#f6e3c4',cond),wallp=s.day>.82||s.dead?'#3b3550':'';
+  o+=`<rect x="${hx+8}" y="${by-hh+8}" width="${hw-16}" height="${hh/2-12}" fill="${wallIn}"/><rect x="${hx+8}" y="${by-hh/2+4}" width="${hw-16}" height="${hh/2-12}" fill="${wallIn}"/>`;
+  o+=`<rect x="${hx}" y="${by-hh/2-8}" width="${hw}" height="12" fill="${mix('#8a7058','#a9835f',cond)}"/><rect x="${hx+hw*.5}" y="${by-hh+8}" width="8" height="${hh/2-12}" fill="${mix('#8a7058','#a9835f',cond)}"/>`;
+  // light: lamp when evening
+  const dim=s.day>.8?.38:s.day>.65?.18:0;if(dim)o+=`<rect x="${hx+8}" y="${by-hh+8}" width="${hw-16}" height="${hh-16}" fill="#1f1a3a" opacity="${dim}"/>`;
+  if(s.day>.7)o+=`<circle cx="${hx+70}" cy="${by-48}" r="46" fill="#ffd98a" opacity=".35"/><path d="M${hx+62} ${by-60} h16 l-4 -10 h-8Z" fill="#f2c23b"/><line x1="${hx+70}" y1="${by-60}" x2="${hx+70}" y2="${by-10}" stroke="#555" stroke-width="2"/>`;
+  if(cond<.35)o+=`<path d="M${hx+20} ${by-hh+14} q 18 10 10 34 q -14 6 -18 -14Z" fill="#7a7a5a" opacity=".35"><title>Damp: money is tight</title></path>`;
+  // upstairs left: bedroom / kids
+  o+=`<rect x="${hx+18}" y="${by-hh+70}" width="80" height="22" fill="#e9e1d4"/><rect x="${hx+18}" y="${by-hh+64}" width="20" height="10" rx="3" fill="#fff"/><rect x="${hx+40}" y="${by-hh+68}" width="58" height="24" fill="${s.partner||s.partnerGone?'#2e9e5b':'#5b5bd6'}" opacity=".75"/>`;
+  if(s.kids.length)o+=`<g><title>The kids’ drawings</title><rect x="${hx+30}" y="${by-hh+22}" width="16" height="12" fill="#fff"/><path d="M${hx+32} ${by-hh+32} l4 -6 l4 4 l4 -6" stroke="#ef7d3c" fill="none"/><rect x="${hx+52}" y="${by-hh+20}" width="14" height="14" fill="#fff"/><circle cx="${hx+59}" cy="${by-hh+27}" r="4" fill="#f2c23b"/></g>`;
+  // upstairs right: study / purpose
+  const sx=hx+hw*.5+16;
+  o+=`<g><title>${s.shed?'The desk: projects on the go. Purpose is growing':'The desk, clear and dusty'}</title><rect x="${sx}" y="${by-hh+64}" width="70" height="6" fill="#7a5233"/><rect x="${sx+4}" y="${by-hh+70}" width="4" height="22" fill="#7a5233"/><rect x="${sx+62}" y="${by-hh+70}" width="4" height="22" fill="#7a5233"/>${s.shed?`<rect x="${sx+10}" y="${by-hh+52}" width="22" height="12" fill="#5b5bd6"/><rect x="${sx+38}" y="${by-hh+56}" width="16" height="8" fill="#fff"/><path d="M${sx+56} ${by-hh+62} l10 -12" stroke="#555" stroke-width="2"/>`:`<rect x="${sx}" y="${by-hh+60}" width="70" height="4" fill="#ccc" opacity=".6"/>`}${s.cert?`<rect x="${sx+20}" y="${by-hh+20}" width="22" height="16" fill="#fff" stroke="#c9a23a" stroke-width="2"/>`:''}</g>`;
+  if(s.souv)o+=`<g><title>Souvenirs from dreams met: ${s.souv}</title><rect x="${sx+48}" y="${by-hh+40}" width="64" height="3" fill="#7a5233"/>${[...Array(s.souv)].map((_,i)=>`<rect x="${sx+52+i*14}" y="${by-hh+28}" width="9" height="12" rx="2" fill="${SLC[(i+3)%6]}"/>`).join('')}</g>`;
+  // downstairs left: hall with coats, height marks
+  const dy=by-hh/2+4;
+  o+=`<g id="${id}coat"><title>Coats on the hooks: ${s.coats}${s.partnerGone?'. One belongs to someone who has died':''}</title><rect x="${hx+18}" y="${dy+10}" width="50" height="4" fill="#7a5233"/>${[...Array(s.coats+(s.dead?0:0))].map((_,i)=>`<path d="M${hx+24+i*12} ${dy+14} l-5 28 h12 l-3 -28Z" fill="${['#5b5bd6','#2e9e5b','#f2a93b','#ef7d3c'][i%4]}"/>`).join('')}</g>`;
+  if(s.marks)o+=`<g><title>Height marks for the children</title><rect x="${hx+90}" y="${dy+8}" width="4" height="${hh/2-20}" fill="#a07a52"/>${[0,1,2,3,4].map(i=>`<line x1="${hx+86}" y1="${dy+80-i*12}" x2="${hx+96}" y2="${dy+80-i*12}" stroke="#333" stroke-width="1.2"/>`).join('')}</g>`;
+  if(s.clock)o+=`<g><title>Gran’s clock, inherited</title><rect x="${hx+104}" y="${dy+10}" width="16" height="66" fill="#7a5233"/><circle cx="${hx+112}" cy="${dy+22}" r="6" fill="#f4ecd8"/><line x1="${hx+112}" y1="${dy+22}" x2="${hx+112}" y2="${dy+18}" stroke="#333"/></g>`;
+  // downstairs right: table, chairs, photo wall
+  const tx=hx+hw*.5+12,chairs=s.act2?4:Math.max(2,1+(s.partner||s.partnerGone?1:0)+s.kids.length+(s.A>=55&&!s.act2?2:0));
+  const photos=s.act2?6:Math.min(8,Math.floor((s.A-18)/8)+(s.partner?1:0));
+  o+=`<g><title>The photo wall: ${photos} photos</title>${[...Array(photos)].map((_,i)=>`<rect x="${tx+4+(i%4)*24}" y="${dy+8+Math.floor(i/4)*20}" width="18" height="14" fill="#d8c3a0" stroke="#7a5233"/>`).join('')}</g>`;
+  o+=`<g id="${id}chair"><title>The table: ${chairs} chairs${s.partnerGone||s.dead?'. One stays empty, pushed back a little':''}</title><rect x="${tx+12}" y="${dy+62}" width="70" height="6" fill="#7a5233"/><rect x="${tx+20}" y="${dy+68}" width="4" height="22" fill="#7a5233"/><rect x="${tx+70}" y="${dy+68}" width="4" height="22" fill="#7a5233"/>`;
+  for(let i=0;i<Math.min(chairs,4);i++){const cx=tx+4+i*28,empty=(s.partnerGone||s.dead)&&i===1;o+=`<path d="M${cx} ${dy+90} v-36 h5 v20 h12 v16" stroke="${empty?'#9a8a7a':'#5a3a22'}" stroke-width="3" fill="none" ${empty?'transform="rotate(-6 '+cx+' '+(dy+90)+')"':''}/>`}
+  o+=`<circle cx="${tx+46}" cy="${dy+58}" r="5" fill="${O.bud===2?'#e0453a':'#f2c23b'}"/></g>`;
+  // people inside at evening, outside by day
+  if(s.day>.7&&!s.dead&&!s.act2)o+=family(s,tx+30,dy+90,.9);
+  if(s.dead)o+=`<g><title>The lamp is lit. The chair is empty.</title><circle cx="${tx+60}" cy="${dy+40}" r="50" fill="#ffd98a" opacity=".18"/></g>`;
+  if(s.health<.3)o+=`<rect x="${hx+8}" y="${by-hh+8}" width="${hw-16}" height="${hh/2-12}" fill="#8a6a8a" opacity=".25"/>`;
+  // front step, door frame
+  o+=`<rect x="${hx-6}" y="${by-4}" width="${hw+12}" height="6" fill="#7a6a5a"/>`;
+  if(O.bud===2&&s.A>=45&&!s.act2)o+=`<g><title>The new extension, on top of the mortgage</title><rect x="${hx+hw}" y="${by-95}" width="70" height="95" fill="${wall}"/><path d="M${hx+hw} ${by-95} h70 l-8 -14 h-62Z" fill="#cfe6f2"/><rect x="${hx+hw+10}" y="${by-70}" width="50" height="40" fill="#cfe6f2"/></g>`;
+  if(s.mortgage)o+=`<g><title>Mortgage: about ${Math.max(0,(O.bud===2?62:55)-s.A)} years left</title><rect x="${hx-48}" y="${by-44}" width="26" height="16" fill="#e9eef2" stroke="#7e8a99"/><text x="${hx-35}" y="${by-33}" font-size="8" text-anchor="middle" fill="#2d3748" font-family="Nunito">BANK</text><line x1="${hx-35}" y1="${by-28}" x2="${hx-35}" y2="${by}" stroke="#7e8a99" stroke-width="2"/></g>`;
+  if(s.envel)o+=`<g><title>Red letters on the mat</title>${[...Array(s.envel)].map((_,i)=>`<rect x="${hx+20+(i%4)*9}" y="${by-8-Math.floor(i/4)*4}" width="10" height="5" fill="${i%2?'#c0392b':'#e9a0a0'}"/>`).join('')}</g>`;
+  if(s.storm)o+=`<rect x="${hx-40}" y="${by-20}" width="${hw+80}" height="20" fill="#6a8aa0" opacity=".5"/>`;
+  else if(s.A>=48&&!s.act2)o+=`<line x1="${hx}" y1="${by-18}" x2="${hx+hw}" y2="${by-18}" stroke="#6a5a4a" stroke-width="1.2" opacity=".45"><title>The flood line, still on the wall</title></line>`;
+  }
+  // garden
+  const gx=540;
+  o+=`<rect x="${gx-20}" y="${by-34}" width="160" height="4" fill="#a07a52"/>`+[...Array(12)].map((_,i)=>`<rect x="${gx-18+i*13}" y="${by-40}" width="6" height="40" fill="#c9a26b"/>`).join('');
+  o+=tree(s,gx+70,by);
+  o+=brambles(s,gx-18,gx+140,by,110);
+  if(s.veg)o+=`<g><title>Veg patch: cooking from scratch</title>${[0,1,2,3].map(i=>`<path d="M${gx+i*14} ${by} q4 -12 8 0" fill="#3f9a4a"/>`).join('')}</g>`;
+  if(s.tub)o+=`<g><title>The hot tub</title><ellipse cx="${gx+120}" cy="${by-6}" rx="22" ry="8" fill="#7e8a99"/><ellipse cx="${gx+120}" cy="${by-9}" rx="18" ry="5" fill="#9fd6e8"/></g>`;
+  if(s.dogGrave)o+=grave(gx+40,by);
+  if(s.swing)o+=swing(gx+120,by);
+  if(s.retired&&!s.dead)o+=deck(gx+20,by);
+  // outside: family by day
+  if(s.day<=.7&&!s.dead)o+=family(s,hx+hw+24,by+50,1.25);
+  if(s.act2)o+=family(s,hx+hw+24,by+50,1.25);
+  if(s.dog)o+=dog(hx+hw+100,by+50);if(s.cat)o+=cat(hx+hw-20,by-2);
+  if(s.kite)o+=kite(gx+40,120);
+  o+=car(s,110,by+62);
+  o+=friendsAt(s,640,by+50);
+  // glow
+  if(s.ev){const k=s.ev[0],p={door:[hx+hw*.45,by-30,40],bram:[gx+60,by-50,60],tree:[gx+70,by-110,60],sky:[400,80,90],dogg:[gx+40,by-10,30],chair:[gx+20,by-14,30],coat:[hx+40,by-hh/2+34,40],house:[hx+hw/2,by-hh/2,100]}[k];if(p)o+=glowAt(...p)}
+  if(s.day>.8){o+=`<rect width="${W}" height="${H}" fill="#1a1838" opacity="${((s.day-.8)*1.6).toFixed(2)}" style="pointer-events:none"/>`;if(s.home==='semi')o+=`<circle cx="${hx+70}" cy="${by-48}" r="40" fill="#ffd98a" opacity=".3" style="pointer-events:none"/>`}
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dollhouse cut-away of the meeple's home">${o}</svg>`;
+}
+
+/* ---------- Direction B: the pie diorama ---------- */
+function drawB(s){
+  const W=800,H=450,id='b',cx=400,cy=330,rx=360,ry=96;let o=skyDefs(s,id)+`<rect width="${W}" height="${H}" fill="url(#${id}sky)"/>`+sun(s,W,H)+farWorld(s,W,250,id)+clouds(s,W,H);
+  // the table the pie sits on
+  o+=`<rect x="0" y="${cy+40}" width="${W}" height="${H}" fill="#8a5a3a"/><rect x="0" y="${cy+40}" width="${W}" height="6" fill="#fff" opacity=".15"/>`;
+  // crust (side) then top
+  const top={spring:'#86c56c',summer:'#7dbb5a',autumn:'#b5b35a',winter:'#e9eef2'}[s.season];
+  o+=`<ellipse cx="${cx}" cy="${cy+26}" rx="${rx}" ry="${ry}" fill="#c98a4a"/><path d="M${cx-rx} ${cy} V${cy+26} A${rx} ${ry} 0 0 0 ${cx+rx} ${cy+26} V${cy}Z" fill="#d99a55"/>`;
+  for(let i=0;i<24;i++){const a=Math.PI*i/23;o+=`<circle cx="${cx-Math.cos(a)*rx}" cy="${cy+16+Math.sin(a)*ry}" r="7" fill="#e7b06a"/>`}
+  o+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${s.storm?'#7f9a86':top}"/>`;
+  // slice cuts: ours is the front-centre wedge
+  const cut=a=>`<line x1="${cx}" y1="${cy-ry*.2}" x2="${cx+Math.cos(a)*rx}" y2="${cy+Math.sin(a)*ry}" stroke="#a06a3a" stroke-width="3"/>`;
+  [Math.PI*.3,Math.PI*.7,Math.PI*1.15,Math.PI*1.5,Math.PI*1.85].forEach(a=>o+=cut(a));
+  // our wedge tinted by wealth
+  o+=`<path d="M${cx} ${cy-ry*.2} L${cx+Math.cos(Math.PI*.3)*rx} ${cy+Math.sin(Math.PI*.3)*ry} A${rx} ${ry} 0 0 1 ${cx+Math.cos(Math.PI*.7)*rx} ${cy+Math.sin(Math.PI*.7)*ry}Z" fill="#fff" opacity="${(.06+s.w*.14).toFixed(2)}"><title>Their slice of the street</title></path>`;
+  // back slices: neighbours (smaller, behind)
+  o+=`<g transform="translate(${cx-260},${cy-30}) scale(.6)">${neighbour(s,0,0,110,90,true)}</g>`;
+  o+=`<g transform="translate(${cx+170},${cy-34}) scale(.6)">${neighbour(s,0,0,110,90,false)}</g>`;
+  o+=`<g transform="translate(${cx-60},${cy-62}) scale(.55)">${placeShop(s,0,0)}</g>`;
+  // our home on front wedge
+  const hx=cx-110,gy=cy+50;
+  if(s.home==='flat')o+=house(s,hx+50,gy,110,130,{id,type:'flat'});
+  else o+=house(s,hx,gy,150,110,{id,ext:true});
+  o+=tree(s,cx+90,gy-4,.8);
+  o+=brambles(s,cx+40,cx+150,gy-4,70);
+  if(s.dogGrave)o+=grave(cx+62,gy-2);
+  if(s.swing)o+=swing(cx+150,gy-2);
+  if(s.retired&&!s.dead)o+=deck(cx+40,gy);
+  if(s.veg)o+=`<g><title>Veg patch</title>${[0,1,2].map(i=>`<path d="M${cx+50+i*12} ${gy-2} q4 -10 8 0" fill="#3f9a4a"/>`).join('')}</g>`;
+  if(s.tub)o+=`<ellipse cx="${cx+130}" cy="${gy-6}" rx="16" ry="6" fill="#9fd6e8" stroke="#7e8a99" stroke-width="3"><title>The hot tub</title></ellipse>`;
+  o+=car(s,hx-95,gy+8,.8);
+  if(!s.dead)o+=family(s,hx+170,gy+30,.85);
+  if(s.dog)o+=dog(hx+250,gy+34);if(s.cat)o+=cat(hx+120,gy-112);
+  if(s.kite)o+=kite(cx+60,90);
+  o+=friendsAt(s,cx+190,gy+24);
+  if(s.dead)o+=`<g><title>The lamp is lit; nobody is at the door</title><circle cx="${hx+75}" cy="${gy-40}" r="40" fill="#ffd98a" opacity=".25"/></g>`;
+  if(s.day>.8)o+=`<rect width="${W}" height="${H}" fill="#1a1838" opacity="${((s.day-.8)*1.6).toFixed(2)}" style="pointer-events:none"/>`;
+  if(s.ev){const k=s.ev[0],p={door:[hx+70,gy-30,34],bram:[cx+95,gy-40,50],tree:[cx+90,gy-90,50],sky:[400,70,90],dogg:[cx+62,gy-6,26],chair:[cx+40,gy-12,26],coat:[hx+75,gy-50,50],house:[hx+75,gy-60,110]}[k];if(p)o+=glowAt(...p)}
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Toy diorama of the home on a slice of a pie">${o}</svg>`;
+}
+
+/* ---------- Direction C: the long street ---------- */
+function drawC(s){
+  const W=800,H=450,id='c',gy=330,SW=2600;
+  // camera: centre on the current home
+  const homeX={flat:380,terrace:1180,semi:1980};
+  let camT=s.A<24?homeX.flat:s.A<30?lerp(homeX.flat,homeX.terrace,cl((s.A-23)/2)):lerp(homeX.terrace,homeX.semi,cl((s.A-29)/2));
+  if(s.act2)camT=homeX.semi;
+  const cam=cl(camT-W*.45,0,SW-W);
+  let bg=skyDefs(s,id)+`<rect width="${W}" height="${H}" fill="url(#${id}sky)"/>`+sun(s,W,H);
+  // parallax far world
+  bg+=`<g transform="translate(${-cam*.15},0)">${farWorld(s,W*1.6,gy-20,id)}</g>`+clouds(s,W,H);
+  let o=ground(s,SW,gy-20,H)+`<rect x="0" y="${gy}" width="${SW}" height="${H-gy}" fill="#8b8f94"/>`;
+  for(let x=20;x<SW;x+=70)o+=`<rect x="${x}" y="${gy+30}" width="30" height="3" fill="#f2f2e6" opacity=".7"/>`;
+  o+=`<rect x="0" y="${gy-20}" width="${SW}" height="20" fill="#c9c3b8"/>`;
+  // background row of houses along the street
+  for(let i=0;i<11;i++){const x=40+i*240;if(Math.abs(x-homeX.flat)<160||Math.abs(x-homeX.terrace)<160||Math.abs(x-homeX.semi)<190)continue;o+=`<g opacity=".9">${neighbour({...s,neigh:i%3?s.neigh*.6:s.neigh},x,gy-20,110,90,i%2)}</g>`}
+  o+=placeShop(s,700,gy-20);
+  // the three homes; past ones fade with new tenants
+  const past=(h)=>({flat:s.A>=24||s.act2,terrace:s.A>=30||s.act2,semi:false})[h];
+  ['flat','terrace','semi'].forEach(h=>{
+    const x=homeX[h]-80,cur=s.home===h,ps=past(h);
+    if(!cur&&!ps){o+=`<g opacity=".55">${house({...s,own:false,lit:0,envel:0,parcels:0,mortgage:false,marks:false,souv:0,slice:false,clock:false,photo:false,storm:false},x,gy-20,h==='flat'?150:170,h==='flat'?160:130,{id,type:h==='semi'?'semi':h})}</g>`;return}
+    if(ps){o+=`<g opacity=".7"><title>${h==='flat'?'Where it started: the shared flat':'The rented terrace, years ago'}</title>${house({...s,own:false,lit:1,envel:0,parcels:0,mortgage:false,marks:false,souv:0,slice:false,clock:false,photo:false,storm:false,cond:.5},x,gy-20,h==='flat'?150:170,h==='flat'?160:130,{id,type:h})}</g>`;return}
+    o+=house(s,x,gy-20,h==='flat'?150:180,h==='flat'?160:140,{id,type:h,ext:true});
+  });
+  // garden beside the own home
+  const gx=homeX.semi+120;
+  if(s.home==='semi'||s.act2){o+=tree(s,gx+60,gy-20);o+=brambles(s,gx,gx+130,gy-20,100);if(s.dogGrave)o+=grave(gx+30,gy-20);if(s.swing)o+=swing(gx+110,gy-20);if(s.retired&&!s.dead)o+=deck(gx+10,gy-20);if(s.tub)o+=`<ellipse cx="${gx+120}" cy="${gy-26}" rx="20" ry="7" fill="#9fd6e8" stroke="#7e8a99" stroke-width="3"/>`;if(s.veg)o+=[0,1,2].map(i=>`<path d="M${gx+i*12} ${gy-20} q4 -10 8 0" fill="#3f9a4a"/>`).join('')}
+  else o+=tree(s,camT+130,gy-20,.6);
+  // people walk the street
+  const fx=camT+80;
+  if(!s.dead)o+=family(s,fx,gy+26,1.2);
+  if(s.dog)o+=dog(fx+110,gy+26);if(s.cat)o+=cat(homeX.semi-60,gy-24);
+  o+=car(s,camT-130,gy+40);
+  o+=friendsAt(s,camT+220,gy+20);
+  if(s.kite)o+=kite(camT+60,110);
+  if(s.dead)o+=`<circle cx="${homeX.semi}" cy="${gy-80}" r="60" fill="#ffd98a" opacity=".2"><title>The lamp is lit; nobody is at the door</title></circle>`;
+  if(s.ev){const k=s.ev[0],hx=homeX.semi,p={door:[hx-10,gy-50,36],bram:[gx+60,gy-60,60],tree:[gx+60,gy-120,60],dogg:[gx+30,gy-26,26],chair:[gx+10,gy-30,26],coat:[hx,gy-80,50],house:[hx,gy-90,130]}[k];if(p)o+=glowAt(...p);if(k==='sky')bg+=glowAt(400,80,90)}
+  let dark=s.day>.8?`<rect width="${W}" height="${H}" fill="#1a1838" opacity="${((s.day-.8)*1.6).toFixed(2)}" style="pointer-events:none"/>`:'';
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Panorama of the street the meeple lives on">${bg}<g transform="translate(${-cam},0)" style="transition:transform 1.2s ease">${o}</g>${dark}</svg>`;
+}
+
+/* ---------- wiring ---------- */
+function render(){
+  const s=state(AGE);s.health=AGE>80&&!s.act2?.25:.8;
+  $('#sA').innerHTML=drawA(s);$('#sB').innerHTML=drawB(s);$('#sC').innerHTML=drawC(s);
+  const ac=370+AGE;
+  $('#ageL').textContent=s.act2?'Act 2, the heir at 18':`Age ${AGE} · ${ac} AC`;
+  $('#ev').innerHTML=s.ev?`<b>This turn’s glow:</b> ${s.ev[1]}`:'&nbsp;';
+  $('#age').value=AGE;
+  document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===O[g.dataset.k]))));
+}
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;O[g.dataset.k]=+b.dataset.v;render()}));
+$('#age').addEventListener('input',e=>{AGE=+e.target.value;stop();render()});
+function stop(){if(timer){clearInterval(timer);timer=null;$('#play').textContent='Play a life'}}
+$('#play').addEventListener('click',()=>{if(timer){stop();return}
+  if(AGE>=93)AGE=18;$('#play').textContent='Pause';
+  timer=setInterval(()=>{AGE=AGE>=88?93:Math.min(88,AGE+1);render();if(AGE>=93)stop()},420)});
+const h=location.hash.match(/age-(\d+)(?:-(\d)(\d)(\d)(\d))?/);
+if(h){AGE=+h[1];if(h[2]){O.bud=+h[2];O.inv=+h[3];O.debt=+h[4];O.harsh=+h[5]}}
+render();
+}
+</script>
+</body>
+</html>

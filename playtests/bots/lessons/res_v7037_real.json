@@ -1,0 +1,55 @@
+{
+ "frugal": {
+  "n": 100,
+  "win": 0.81,
+  "tie": 0.0,
+  "own_mean": 533949,
+  "own_med_on_off": [
+   716031,
+   212641
+  ],
+  "own_p10_on_off": [
+   34013,
+   -14851
+  ],
+  "score_diff": {
+   "Balanced": 7.03,
+   "Tycoon": 8.39,
+   "Treasure Keeper": 9.41,
+   "Healthy and Wise": 7.3,
+   "Family First": 5.59,
+   "Legacy": 6.93,
+   "Free Spirit": 5.47
+  },
+  "score_win": {
+   "Balanced": 0.76,
+   "Tycoon": 0.77,
+   "Treasure Keeper": 0.77,
+   "Healthy and Wise": 0.75,
+   "Family First": 0.68,
+   "Legacy": 0.76,
+   "Free Spirit": 0.64
+  },
+  "slices": {
+   "w": 17.3,
+   "pi": 16.5,
+   "h": 8.91,
+   "r": -3.02,
+   "p": 6.33,
+   "f": -3.85
+  },
+  "score_p10_on_off": [
+   30,
+   26.9
+  ],
+  "bankrupt_on_off": [
+   0.1,
+   0.54
+  ],
+  "shown_on_off": [
+   0.97,
+   0.97
+  ],
+  "verdict": "trade-off: one side nearly always wins"
+ }
+}

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home beat demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style id="phcss"></style><style>body{margin:0;background:#fbf4ea;font:16px Nunito,sans-serif;color:#2a211b}main{max-width:1000px;margin:0 auto;padding:16px}#st{border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.15)}#st svg{display:block;width:100%;height:auto}button{font:600 16px Nunito;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#b8285a;color:#fff;margin:12px 0;cursor:pointer}h1{font:600 30px Fredoka;margin:8px 0}</style></head><body><main>
+<h1>The home beat</h1><p>End of a turn: each change sparkles in place, one at a time. Hover a sparkle to see why. Tap the scene to skip.</p>
+<div id="st"></div><button id="go" type="button">End turn (28 → 33)</button>
+<script src="./home-scene.js"></script><script>{
+document.getElementById('phcss').textContent=PIEHome.CSS;
+const S=(age,x={})=>PIEHome.sceneState({age,lv:{h:60,r:x.r||50,p:50,f:50},d:{card:x.card||0},bud:{},kids:x.kids||[],partner:x.pt||0,idx:x.idx||0,home:x.home||0,homeType:x.ht,pet:x.pet},{slices:x.sl,billy:true,wealth:x.w});
+const a=S(28,{card:5000,idx:3000,w:35,sl:{w:35,pi:10,h:60,r:50,p:40,f:36}}),b=S(33,{card:0,idx:14000,pt:1,r:70,kids:[{b:32}],home:200000,ht:'starter',w:50,pet:{k:'dog',name:'Billy'},sl:{w:48,pi:22,h:60,r:72,p:45,f:28}});
+const el=document.getElementById('st');el.innerHTML=PIEHome.render(a,{id:'d'});PIEHome.bind(el);
+let busy=false;document.getElementById('go').onclick=async()=>{if(busy)return;busy=true;await PIEHome.play(el,a,b,{changes:[{text:'A new job at the Bakehouse.',at:'door'}]});busy=false};
+if(location.hash==='#auto')PIEHome.play(el,a,b,{changes:[{text:'A new job at the Bakehouse.',at:'door'}]});
+}</script></main></body></html>

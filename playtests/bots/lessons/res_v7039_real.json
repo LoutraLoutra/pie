@@ -1,0 +1,161 @@
+{
+ "frugaln": {
+  "n": 100,
+  "win": 0.7,
+  "tie": 0.0,
+  "own_mean": 354903,
+  "own_med_on_off": [
+   876558,
+   583396
+  ],
+  "own_p10_on_off": [
+   106565,
+   46628
+  ],
+  "score_diff": {
+   "Balanced": 3.17,
+   "Tycoon": 3.88,
+   "Treasure Keeper": 3.49,
+   "Healthy and Wise": 3.56,
+   "Family First": 2.4,
+   "Legacy": 3.03,
+   "Free Spirit": 2.62
+  },
+  "score_win": {
+   "Balanced": 0.63,
+   "Tycoon": 0.65,
+   "Treasure Keeper": 0.66,
+   "Healthy and Wise": 0.66,
+   "Family First": 0.6,
+   "Legacy": 0.64,
+   "Free Spirit": 0.61
+  },
+  "slices": {
+   "w": 5.76,
+   "pi": 8.13,
+   "h": 5.9,
+   "r": -2.24,
+   "p": 2.15,
+   "f": -0.69
+  },
+  "score_p10_on_off": [
+   32.2,
+   29.9
+  ],
+  "bankrupt_on_off": [
+   0.08,
+   0.16
+  ],
+  "shown_on_off": [
+   0.0,
+   0.0
+  ],
+  "verdict": "faint"
+ },
+ "skill": {
+  "n": 100,
+  "win": 0.644,
+  "tie": 0.13,
+  "own_mean": 87206,
+  "own_med_on_off": [
+   675898,
+   590468
+  ],
+  "own_p10_on_off": [
+   78889,
+   68763
+  ],
+  "score_diff": {
+   "Balanced": 1.75,
+   "Tycoon": 1.89,
+   "Treasure Keeper": 1.99,
+   "Healthy and Wise": 1.59,
+   "Family First": 1.62,
+   "Legacy": 1.81,
+   "Free Spirit": 1.67
+  },
+  "score_win": {
+   "Balanced": 0.45,
+   "Tycoon": 0.41,
+   "Treasure Keeper": 0.5,
+   "Healthy and Wise": 0.44,
+   "Family First": 0.46,
+   "Legacy": 0.52,
+   "Free Spirit": 0.41
+  },
+  "slices": {
+   "w": 2.81,
+   "pi": 2.71,
+   "h": 0.7,
+   "r": 0.84,
+   "p": 2.23,
+   "f": 1.21
+  },
+  "score_p10_on_off": [
+   33.5,
+   28.3
+  ],
+  "bankrupt_on_off": [
+   0.13,
+   0.18
+  ],
+  "shown_on_off": [
+   1.0,
+   1.0
+  ],
+  "verdict": "faint"
+ },
+ "gifts": {
+  "n": 7,
+  "win": 0.2,
+  "tie": 0.286,
+  "own_mean": -27085,
+  "own_med_on_off": [
+   1771552,
+   1786421
+  ],
+  "own_p10_on_off": [
+   9104,
+   9104
+  ],
+  "score_diff": {
+   "Balanced": 0.14,
+   "Tycoon": 0.09,
+   "Treasure Keeper": 0.07,
+   "Healthy and Wise": 0.1,
+   "Family First": 0.1,
+   "Legacy": 0.17,
+   "Free Spirit": 0.11
+  },
+  "score_win": {
+   "Balanced": 0.57,
+   "Tycoon": 0.57,
+   "Treasure Keeper": 0.43,
+   "Healthy and Wise": 0.43,
+   "Family First": 0.57,
+   "Legacy": 0.43,
+   "Free Spirit": 0.43
+  },
+  "slices": {
+   "w": -0.06,
+   "pi": -0.08,
+   "h": -0.01,
+   "r": -0.03,
+   "p": 0.0,
+   "f": 0.01
+  },
+  "score_p10_on_off": [
+   130.3,
+   130.1
+  ],
+  "bankrupt_on_off": [
+   0.0,
+   0.0
+  ],
+  "shown_on_off": [
+   1.0,
+   1.0
+  ],
+  "verdict": "drowned"
+ }
+}

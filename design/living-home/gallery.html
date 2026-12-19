@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living home gallery</title>
+<meta name="claude:search" content="Early examples of a game's dollhouse home scene: a cut-away house whose rooms, garden, street and sky change with one meeple's life. A banner preview with play and age controls, then a gallery of key moments from first flat to the heir's first dawn, plus side-by-side contrasts of frugal and lavish, gentle and harsh times. Soft toy-box SVG illustration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style id="phcss"></style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4ea,#1d1814);--ink:light-dark(#2a211b,#f3e9dc);--mute:light-dark(#6a5a4c,#bfae9c);--card:light-dark(#fff,#2a231d);--line:light-dark(#e6d8c6,#43382e);--acc:#b8285a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(22px,3vw,28px);margin-bottom:6px}h3{font-size:18px}
+.band{padding-block:clamp(20px,3vw,36px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+p{max-width:70ch}.mute{color:var(--mute)}
+.game{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(60,30,10,.18);background:var(--card)}
+.game svg{display:block;width:100%;height:auto}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font:600 16px Fredoka}
+.bar span:last-child{color:var(--mute);font:600 14px Nunito}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+button{font:600 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #19a7c9;outline-offset:2px}
+#play{background:var(--acc);color:#fff;border-color:var(--acc);font-family:Fredoka;font-size:17px;min-width:140px}
+.seg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.seg span{font-size:14px;color:var(--mute);margin-right:4px}.seg button{min-height:40px;padding:0 12px;font-size:14px}
+.age{display:flex;align-items:center;gap:12px;flex:1 1 300px}input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+#ev{min-height:1.5em;color:var(--mute);margin-top:6px}#ev b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px;margin-top:18px}
+figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(60,30,10,.12)}
+figure svg{display:block;width:100%;height:auto}
+figcaption{padding:10px 14px 14px}figcaption h3{margin-bottom:2px}figcaption p{margin:0;font-size:15px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
+ul{padding-left:1.1em}li{margin:.2em 0}
+footer{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>The dollhouse: early examples</h1>
+<p class="mute">Season and time of day both follow the meeple's age: a spring dawn at 18, a summer noon in midlife, an autumn evening in the 60s, a winter night at the end. Weather carries the economy and this turn's luck. Hover or tap anything for its number.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>In the game: the scene replaces the title banner</h2>
+<div class="game"><div id="live"></div><div class="bar"><span id="who">Ada, age 18</span><span id="ac">388 AC</span></div></div>
+<div class="row">
+<button id="play" type="button">Play a life</button>
+<div class="age"><label for="age" class="mute">Age</label><input id="age" type="range" min="18" max="93" value="18"></div>
+</div>
+<div class="row">
+<div class="seg" data-k="bud"><span>Budget</span><button type="button" data-v="-1">Frugal</button><button type="button" data-v="0">Normal</button><button type="button" data-v="2">Lavish</button></div>
+<div class="seg" data-k="debt"><span>Card debt</span><button type="button" data-v="0">None</button><button type="button" data-v="1">Some</button></div>
+<div class="seg" data-k="pull"><span>Changing times</span><button type="button" data-v="gentle">Gentle</button><button type="button" data-v="real">Real</button><button type="button" data-v="harsh">Harsh</button></div>
+</div>
+<div id="ev" aria-live="polite"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>One life, twelve moments</h2>
+<p class="mute">The same meeple on a normal budget, with some card debt early on, and real Changing times. Each turn has at most one soft glow, on the thing that changed most.</p>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Same age, different choices</h2>
+<p class="mute">Age 50 in each pair. Only the named setting changes. Changing times is shown in Act 3, where two generations of drift have built up.</p>
+<div id="pairs"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h3>What to look for</h3>
+<ul>
+<li><b>Near is yours, far is the world’s.</b> Rooms, garden and car follow choices. The skyline, haze, flood walls and the café follow the world.</li>
+<li><b>Compounding both ways.</b> The tree and its basket grow from savings. The brambles grow from card debt. Neither needs the player to do anything.</li>
+<li><b>Absence is the message.</b> The kids’ room kept as it was, height marks left on the door frame, a coat still on its hook, an empty chair pushed back.</li>
+</ul>
+</div></section>
+
+<footer class="band"><div class="wrap"><p>Sample life for these examples: Ada, a partner from 28, two children, a dog then a cat. Figures in the hover notes come from this made-up life, not from the game yet. Drawn by <code>home-scene.js</code>, which reads the prototype's own state names.</p></div></footer>
+
+<script src="./home-scene.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+document.getElementById('phcss').textContent=PIEHome.CSS;
+/* a scripted sample life, written in the prototype's own field names */
+function life(age,o={}){
+  const bud=o.bud??0,debt=o.debt??1,pull=o.pull||'real',act2=age>88,A=Math.min(age,88);
+  const m={age:act2?18:A,lv:{h:A>78&&!act2?28:70,r:A>=84?40:68,p:A>=30&&A<72?62:40,f:bud===-1?58:bud===2?50:62},d:{card:0,car:0,student:0,mort:0},bud:{food:bud,bills:bud,move:bud===0&&A<28?-1:bud,small:bud},kids:[],partner:0,pet:null,alive:true,shows:bud===2?Math.min(3,Math.floor((A-22)/8)):0,give:A>=40?(A-40)*400:0,dr:[]};
+  const inv=A<22?400:Math.round(3000*((Math.pow(1.07,A-21)-1)/.07)*(bud===2?.45:bud===-1?1.35:1));
+  m.idx=act2?inv*.5:inv;
+  const clear=bud===2?56:44;
+  if(debt&&!act2&&A>=22&&A<clear)m.d.card=Math.round(1500*Math.pow(1.25,A-22));
+  if(act2){m.home=520000;m.homeType='family'}
+  else if(A>=31){m.homeType=A>=40?'family':'starter';m.home=Math.round((A>=40?330000:200000)*Math.pow(1.02,A-31));const end=bud===2?62:56;m.d.mort=A<end?Math.round(m.home*.75*(end-A)/(end-31)):0}
+  if(bud>=1&&A>=24&&A<34&&!act2)m.d.car=9000;
+  if(!act2&&A>=28&&A<84)m.partner=1;
+  if(!act2)m.kids=[32,35].filter(b=>A>=b).map((b,i)=>({b,name:['Rosa','Kit'][i]}));
+  if(!act2&&A>=33&&A<48)m.pet={k:'dog',name:'Biscuit'};
+  if(!act2&&A>=48)m.petGone={k:'dog',name:'Biscuit'};
+  if(!act2&&A>=50&&A<67)m.pet={k:'cat',name:'Pip'};
+  [26,40,58,66].forEach(a=>m.dr.push({met:A>=a}));
+  if(A>=88&&!act2)m.alive=false;
+  if(o.bankrupt){m.bkAge=A-1;m.d.card=0;m.home=0;m.idx=200}
+  const world=[0,0,0,0,0,'boom',0,0,'crash',0,0,'boom',0,0,0][Math.floor((A-18)/5)]||'normal';
+  const ctx={act:act2?2:(o.act||1),pull,world,shock:!act2&&A>=43&&A<46?'flood':null,floodedBefore:!act2&&A>=46,cardCleared:debt&&!act2&&A>=clear&&A<clear+3,retired:!act2&&A>=65,partnerGone:!act2&&A>=84,wealth:act2?70:Math.min(85,30+(A-18)*.9-(m.d.card?15:0)-(bud===2?10:0)),homeName:'The blue door on Salt Lane',heirlooms:act2?['clock']:[],ancestors:act2?1:0,marks:act2,qualified:A>=38,
+    skin:act2?'#a86b3c':'#c98e62',hair:act2?'#1a1a1a':'#2b1d14',col:act2?'#ef7d3c':'#5b5bd6'};
+  if(act2)ctx.flat=false;
+  ctx.ev=act2?'dawn':A>=31&&A<33?'keys':ctx.cardCleared?'cleared':ctx.shock?'flood':A>=48&&A<50?'pet':A>=62&&A<64&&bud!==2?'mortgage':A>=65&&A<67?'retire':A>=84&&A<88?'coat':A===88?'chair':A>=58&&A<60?'dream':null;
+  return{m,ctx};
+}
+const EV={dawn:'Act 2 opens at dawn in the same house. Gran’s clock came with it.',keys:'Keys to a home of their own. The door is theirs to paint.',cleared:'The last card bill is paid. The brambles are cut back.',flood:'A flood year. The water line will stay on the wall.',pet:'Biscuit is buried under the tree.',mortgage:'The mortgage is paid off. The bank’s sign leaves the gate.',retire:'Retired. The deckchair comes out.',coat:'Their partner’s coat stays on its hook.',chair:'The lamp is lit and the chair is empty.',dream:'A dream met: a new souvenir on the shelf.'};
+function draw(age,o,id,label){const{m,ctx}=life(age,o);return PIEHome.render(PIEHome.sceneState(m,ctx),{id,label})}
+/* live banner */
+const O={bud:0,debt:1,pull:'real'};let AGE=18,timer=null;
+function live(){
+  $('#live').innerHTML=draw(AGE,O,'lv','Ada’s home at age '+AGE);
+  const act2=AGE>88,{ctx}=life(AGE,O);
+  $('#who').textContent=act2?'Rosa, age 18':`Ada, age ${AGE}`;$('#ac').textContent=(act2?458+18:370+AGE)+' AC';
+  $('#ev').innerHTML=ctx.ev?`<b>This turn’s glow:</b> ${EV[ctx.ev]}`:'&nbsp;';$('#age').value=AGE;
+  document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(O[g.dataset.k])===b.dataset.v))));
+}
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;O[g.dataset.k]=g.dataset.k==='pull'?v:+v;live()}));
+$('#age').addEventListener('input',e=>{AGE=+e.target.value;stop();live()});
+function stop(){if(timer){clearInterval(timer);timer=null;$('#play').textContent='Play a life'}}
+$('#play').addEventListener('click',()=>{if(timer){stop();return}if(AGE>=93)AGE=18;$('#play').textContent='Pause';timer=setInterval(()=>{AGE=AGE>=88?93:AGE+1;live();if(AGE>=93)stop()},450)});
+/* gallery */
+const G=[[18,'18, spring dawn','A rented room in a shared flat. One coat, one bed, a pot with nothing planted yet.'],
+[26,'26, spring morning','A rented terrace. Card debt has started: the first brambles and red letters.'],
+[31,'31, keys','A home of their own, with the bank’s sign at the gate. The tree is still a sapling.'],
+[38,'38, early summer','Two children, the dog, height marks on the door frame. The brambles reach the window.'],
+[44,'44, the flood year','A storm, flood water at the door. The card debt is paid off; the brambles are burning.'],
+[52,'52, high summer','A family house now. The tree is fruiting into a basket. Biscuit lies under it.'],
+[60,'60, autumn afternoon','The children have left; their room is kept as it was. A slump year brings grey drizzle.'],
+[66,'66, golden hour','Retired. The deckchair, the attic workshop lit, souvenirs on the shelf.'],
+[80,'80, winter evening','A stick by the chair. Indoors under the lamp. The car is gone.'],
+[86,'86, winter night','Their partner has died. Their coat stays on its hook; their chair is pushed back.'],
+[88,'88, the end','The lamp is lit and nobody is at the table.'],
+[93,'Act 2, dawn','The heir wakes in the same house. The tree is old and heavy with fruit; Gran’s clock is in the hall.']];
+$('#grid').innerHTML=G.map(([a,t,d],i)=>`<figure>${draw(a,{bud:0,debt:1,pull:'real'},'g'+i,t)}<figcaption><h3>${t}</h3><p>${d}</p></figcaption></figure>`).join('');
+const P=[['Frugal or lavish',{bud:-1,debt:0},{bud:2,debt:0},'Frugal: bike, veg patch, one lamp on, a jumper indoors, a big tree.','Lavish: a nice car, hot tub, parcels, every room lit, a smaller tree.'],
+['Gentle or harsh times (Act 3)',{pull:'gentle',debt:0,act:3},{pull:'harsh',debt:0,act:3},'Gentle: a few towers, the hills still green, clear air.','Harsh: towers and cranes, haze and ember glow, a chain café, flood walls.'],
+['After a bankruptcy',{debt:0},{debt:0,bankrupt:true},'A normal life at 50.','The bailiffs’ van and a SOLD board. Back to renting, with most things sold.']];
+$('#pairs').innerHTML=P.map(([h,a,b,ta,tb],i)=>`<h3 style="margin-top:22px">${h}</h3><div class="pair"><figure>${draw(50,a,'pa'+i,h)}<figcaption><p>${ta}</p></figcaption></figure><figure>${draw(50,b,'pb'+i,h)}<figcaption><p>${tb}</p></figcaption></figure></div>`).join('');
+live();
+}
+</script>
+</body>
+</html>
