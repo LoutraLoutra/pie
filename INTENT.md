@@ -1,0 +1,52 @@
+# PIE: design intent
+
+Read this before any build. It says what PIE is for, what must always be true, and what "done" means.
+Detailed decisions live in the project's memory notes and design docs; this file wins where they disagree, and Loutra edits it.
+
+## What PIE is
+
+PIE (Purpose, Income, Enjoyment) is a life sim, played like a family board game, for ages 10 to 99.
+Players guide meeples through whole lives, across three generations by default, in the fictional world of Hearthmere.
+Its aim: give players an intuitive, felt sense of the personal-finance ideas people most often ignore at great cost (compounding, starting early, safety nets, insurance, debt, tax wrappers, inheritance), and show that money serves a good life rather than being the point of it.
+
+PIE is also how Loutra and Max learn to work well with frontier AI on a complex project.
+
+## Pillars
+
+1. **Lives, not spreadsheets.** Meeples should feel real. Show the feeling first and the numbers one beat later. Births, deaths and dreams are moments, not statistics.
+2. **Credible money.** Every figure adds up year by year. Money rules mirror current UK rules (tax, NI, ISAs, pensions, benefits, housing, inheritance) unless Loutra says otherwise. Grounded in real evidence, deviating as little as possible.
+3. **Win-win, not a race.** Rules, not villains, shape outcomes. Old Stoker (the Moloch pressure) is felt but never named or flagged.
+4. **Fiction on screen, reality underneath.** Hearthmere names and Pie Coins (◕) on screen; real UK terms only in tooltips.
+5. **Simple to mastery.** Features grow from simple skills to mastery and unlock on mastery or on pain the player couldn't avoid.
+6. **Less on screen.** Keep a feature only if its play or teaching value is worth the clutter. Each version names one thing taken off the screen or simplified.
+
+## The pie
+
+Six scored slices: Wealth, Passive income engine, Health, People, Purpose, Freedom and fun.
+A hidden seventh slice counts what was given to strangers.
+Every slice compounds and passes on to the next generation. Fixed 30 and 60 lines on each slice are a memorable yardstick.
+
+## Never
+
+- Never tune balance by bending money mechanics ("hands on the scales"). Fix balance by other means.
+- Never let a money state be impossible (rich on relief, a mortgage without a home, money lost at death).
+- Never make lessons preachy. Diary and letter lines stay subtle.
+- Never copy another game. Easter eggs are homages only.
+- Never act on parked ideas until Loutra says so.
+- Meeples keep the meeple shape, are diverse, and sad faces look sad, not angry.
+
+## What "done" means for a change
+
+A change is done when all of these hold:
+
+1. **The checks pass.** The money audit and bot smoke test pass on the pull request (`.github/workflows/checks.yml`).
+2. **It's visible.** The player can actually see the new moment or number on screen, not just have it trigger. Check with a screenshot.
+3. **The notes are written.** The version is bumped and the "what changed" note thanks Max and names one thing removed or simplified.
+4. **It matches the intent.** It fits the pillars above. When unsure about taste, tone or teaching value, ask Loutra and offer 2 to 4 options.
+
+## What stays human
+
+Loutra and Max decide on fun, feeling, tone, look and sound, teaching value, and which ideas graduate.
+They also play each milestone build.
+Agents own whatever a test can check.
+Full playtests (sims, strategy search, guardrails) run only at major milestones, after checking with Loutra, and end with a report.
