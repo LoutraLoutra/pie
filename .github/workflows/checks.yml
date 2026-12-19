@@ -8,6 +8,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Each audit game keeps a whole jsdom page in memory. Node 20's default heap
+# (about 2 GB) runs out on three-generation games, so allow 5 GB.
+env:
+  NODE_OPTIONS: --max-old-space-size=5120
+
 jobs:
   money-audit:
     name: Money audit
