@@ -38,7 +38,12 @@ function sceneState(m,ctx={}){
   s.cond=cl(s.wealth*.8+(own?.15:0)-(m.scar?.1:0));
   s.scar=!!m.scar;
   // money in the garden: the tree compounds up, the brambles compound up
-  const inv=POTS.reduce((a,k)=>a+(m[k]||0),0)+(m.flat||0);
+  // v0.25 (Loutra): one plant per kind of money. Apple tree = shares and funds; old oak = pension (no picking until 58);
+  // evergreen = bonds (steady, same in every season); water butt = cash savings for a rainy day
+  const inv=['idx','star','stock','hype','inh','fam'].reduce((a,k)=>a+(m[k]||0),0)+(m.flat||0);
+  s.cashV=m.cash||0;s.barrel=lg(s.cashV,300,1.5e5);s.bondV=m.bond||0;s.bondT=lg(s.bondV,1000,5e5);
+  s.pensV=m.shel||0;s.oak=lg(s.pensV,1500,1.5e6);s.dbp=m.dbp||0;s.pensLock=age<58;
+  s.name=m.name||'';s.ins=ctx.ins||[];s.fnd=ctx.fnd||null;s.trips=Math.min(8,ctx.trips||0);
   s.invest=inv;s.tree=lg(inv,1500,1.2e6);
   s.income=ctx.passive!=null?ctx.passive:inv*.04;
   s.fruit=Math.round(lg(s.income,600,60000)*12);
@@ -222,11 +227,35 @@ ${[-14,-8,8,14].map(dx=>`<rect x="${dx-1.8}" y="-14" width="3.6" height="14" rx=
 <path d="M21 -45 l1 -6 l3 5Z" fill="#8a5232"/><circle cx="26" cy="-40" r="1.3" fill="#1a1a1a"/><circle cx="31.5" cy="-33" r=".9" fill="#3a2416"/></g>`;
   return`<g transform="translate(${x},${y})"><g class="ph-bob">${t}<ellipse cx="0" cy="-9" rx="13" ry="7" fill="#c68a4a"/><circle cx="12" cy="-16" r="6" fill="#c68a4a"/><path d="M14 -21 l4 -5 l1 7Z" fill="#8a5a2a"/><rect x="-10" y="-5" width="3" height="5" fill="#8a5a2a"/><rect x="7" y="-5" width="3" height="5" fill="#8a5a2a"/><path d="M-13 -11 q-6 -6 -3 -10" stroke="#c68a4a" stroke-width="3" fill="none"/><path d="M8 -13 h6" stroke="#b8285a" stroke-width="2.4"/><circle cx="11" cy="-10.5" r="1.8" fill="#f2c23b"/><circle cx="14" cy="-17" r="1" fill="#222"/></g></g>`;
 }
+function oak(s,x,gy){
+  if(s.oak<=0&&!s.dbp)return'';const g=Math.max(s.oak,s.dbp?.25:0),h=30+g*120,r=12+g*44,lf=s.season==='winter'?'#8a7a5a':s.season==='autumn'?'#a8862e':'#3f6b3a',sl=s.season==='winter'?.4:1;
+  const t=`The old oak: the pension${s.pensV>1?`, a pot of ${C(s.pensV)}`:''}${s.dbp?`${s.pensV>1?', plus':','} a promise of ${C(s.dbp)} a year from the workplace scheme`:''}. Oaks grow slowly and live long.${s.pensLock?' The gate stays locked: none of it can be touched until 58.':' The gate is open now.'}`;
+  let o=`<g><title>${t}</title><path d="M${x-6-g*7} ${gy} Q ${x-3} ${gy-h*.5} ${x-5} ${gy-h*.72} L ${x+5} ${gy-h*.72} Q ${x+3} ${gy-h*.5} ${x+7+g*7} ${gy}Z" fill="#5e4026"/>`;
+  o+=`<g opacity="${sl}"><circle cx="${x}" cy="${gy-h*.8}" r="${r}" fill="${lf}"/><circle cx="${x-r*.62}" cy="${gy-h*.72}" r="${r*.72}" fill="${lf}"/><circle cx="${x+r*.6}" cy="${gy-h*.7}" r="${r*.7}" fill="${mix(lf,'#000000',.18)}"/></g>`;
+  for(let i=0;i<Math.round(g*8);i++)o+=`<ellipse cx="${x+Math.cos(i*2.1)*r*.6}" cy="${gy-h*.78+Math.sin(i*2.1)*r*.5}" rx="2" ry="2.6" fill="#8a5a2a"/>`;
+  if(s.pensLock)o+=`<g transform="translate(${x},${gy-h*.62})"><path d="M-7 -6 L0 0 L7 -6" stroke="#8a8a8a" stroke-width="1.2" fill="none"/><rect x="-4" y="0" width="8" height="7" rx="1.2" fill="#c9a23a" stroke="#8a6a1a" stroke-width=".6"/><path d="M-2.4 0 v-2 a2.4 2.4 0 0 1 4.8 0 v2" stroke="#8a6a1a" fill="none" stroke-width="1"/></g>`;
+  return o+`</g>`;
+}
+function evergreen(s,x,gy){
+  if(s.bondT<=0)return'';const g=s.bondT,h=18+g*80,w=8+g*22;
+  return`<g><title>The evergreen: bonds, ${C(s.bondV)}. Slow and steady: it looks much the same in every season, and rarely loses its needles in a storm.</title><rect x="${x-2}" y="${gy-8}" width="4" height="8" fill="#5e4026"/>${[0,1,2].map(i=>`<path d="M${x-w*(1-i*.25)} ${gy-6-i*h*.28} L${x} ${gy-6-h*(.45+i*.25)} L${x+w*(1-i*.25)} ${gy-6-i*h*.28}Z" fill="${['#2f5a3a','#356a42','#3d7a4a'][i]}"/>`).join('')}</g>`;
+}
+function waterButt(s,x,gy){
+  const f=s.barrel,hh=24;return`<g><title>The water butt: cash savings, ${C(s.cashV)}. Money kept for a rainy day${f>.7?'. Nearly full':f>.3?'':f>0?'. Running low':'. Empty'}.</title><rect x="${x}" y="${gy-hh}" width="16" height="${hh}" rx="3" fill="#4a6a3a"/><rect x="${x+2}" y="${gy-2-(hh-4)*f}" width="12" height="${(hh-4)*f}" fill="#7fb3d9" opacity=".85"/><rect x="${x-1}" y="${gy-hh-2}" width="18" height="3" rx="1" fill="#3a5a2a"/><line x1="${x+8}" y1="${gy-hh-2}" x2="${x+8}" y2="${gy-hh-40}" stroke="#7e8a99" stroke-width="2"/></g>`;
+}
+const INSW={big:'home and contents',life:'life cover',ip:'income protection',gad:'gadget cover',care:'a care plan'};
+function umbrella(s,x,gy){
+  if(!s.ins.length)return'';const L=s.ins.map(k=>INSW[k]||k);
+  return`<g><title>An umbrella by the door: insured (${L.join(', ')}). Cover for the storms nobody plans for.</title><path d="M${x} ${gy} L${x+3} ${gy-26}" stroke="#333" stroke-width="1.6"/><path d="M${x-6} ${gy-22} Q ${x+3} ${gy-40} ${x+12} ${gy-22} Q ${x+3} ${gy-27} ${x-6} ${gy-22}Z" fill="#c0392b"/><path d="M${x} ${gy} q-3 0 -3 -3" stroke="#333" fill="none" stroke-width="1.4"/>${s.ins.includes('big')?`<rect x="${x+8}" y="${gy-9}" width="9" height="9" fill="#e9eef2" stroke="#7e8a99" stroke-width=".8"/><path d="M${x+9.5} ${gy-6} l3 3 l3 -5" stroke="#2f8a14" fill="none" stroke-width="1.3"/>`:''}</g>`;
+}
+function plaque(s,x,y){
+  const F=s.fnd;if(!F)return'';return`<g><title>A brass plaque: the ${esc(F.by)} ${esc(F.cf)} Foundation${F.by===s.name?', which you started':`, started by ${esc(F.by)}`}. It still helps people in ${esc(F.reg)}.</title><rect x="${x}" y="${y}" width="22" height="13" rx="1.5" fill="#c9a23a" stroke="#8a6a1a" stroke-width=".8"/><line x1="${x+4}" y1="${y+5}" x2="${x+18}" y2="${y+5}" stroke="#8a6a1a" stroke-width=".8"/><line x1="${x+6}" y1="${y+8.5}" x2="${x+16}" y2="${y+8.5}" stroke="#8a6a1a" stroke-width=".8"/></g>`;
+}
 function tree(s,x,gy){
   const se=SEAS[s.season];
-  if(s.tree<=0)return`<g><title>Nothing invested yet</title><path d="M${x-7} ${gy} l2 -10 h10 l2 10Z" fill="#b5653b"/><path d="M${x} ${gy-10} v-5" stroke="#6a8a4a" stroke-width="1.5"/></g>`;
+  if(s.tree<=0)return`<g><title>A pot with a seedling: nothing in shares or funds yet</title><path d="M${x-7} ${gy} l2 -10 h10 l2 10Z" fill="#b5653b"/><path d="M${x} ${gy-10} v-5" stroke="#6a8a4a" stroke-width="1.5"/></g>`;
   const g=s.tree,h=26+g*150,r=10+g*54,lf=se.leaf;
-  let o=`<g><title>The tree: savings and investments ${C(s.invest)}, growing about ${C(s.income)} a year on their own</title>
+  let o=`<g><title>The apple tree: shares and funds, ${C(s.invest)}. Fruit = what all the money earns on its own, about ${C(s.income)} a year</title>
 <path d="M${x-4-g*5} ${gy} Q ${x-2} ${gy-h*.5} ${x-3} ${gy-h*.75} L ${x+3} ${gy-h*.75} Q ${x+2} ${gy-h*.5} ${x+5+g*5} ${gy}Z" fill="#7a5233"/><path d="M${x-4-g*5} ${gy} Q ${x-2} ${gy-h*.5} ${x-3} ${gy-h*.75} L ${x} ${gy-h*.75} L ${x-1} ${gy}Z" fill="#fff" opacity=".12"/>
 <g class="ph-sway"><circle cx="${x}" cy="${gy-h*.82}" r="${r}" fill="${lf}"/><circle cx="${x-r*.5}" cy="${gy-h*.76}" r="${r*.7}" fill="${lf}"/><circle cx="${x+r*.52}" cy="${gy-h*.74}" r="${r*.66}" fill="${mix(lf,'#000000',.15)}"/><circle cx="${x-r*.28}" cy="${gy-h*.94}" r="${r*.45}" fill="#fff" opacity=".18"/>`;
   if(s.season==='spring'&&g>.15)for(let i=0;i<6;i++)o+=`<circle cx="${x+Math.cos(i*1.9)*r*.7}" cy="${gy-h*.82+Math.sin(i*1.9)*r*.6}" r="2.6" fill="${se.bloom}"/>`;
@@ -306,7 +335,7 @@ function dollhouse(s,id){
   // --- dining: table and chairs, photo wall, fruit or pills, the lamp
   const D=rooms.dine;if(D){
     const chairs=bk?2:Math.max(2,1+(s.partner||s.partnerGone?1:0)+s.kids.length),photos=bk?1:Math.min(10,Math.floor((s.age-18)/7)+(s.partner?1:0)+s.kids.length+s.ancestors);
-    o+=`<g><title>The photo wall: ${photos} photos${s.ancestors?', ancestors among them':''}</title>${[...Array(Math.min(photos,3*Math.max(2,Math.min(5,Math.floor((D.w-84)/18)))))].map((_,i,_a,pc=Math.max(2,Math.min(5,Math.floor((D.w-84)/18))))=>`<rect x="${D.x+8+(i%pc)*18}" y="${D.y+6+Math.floor(i/pc)*15}" width="13" height="11" fill="${i<s.ancestors?'#c9b08a':'#e3d2b0'}" stroke="#7a5233"/>`).join('')}</g>`;
+    const tp=bk?0:s.trips;o+=`<g><title>The photo wall: ${photos} photos${s.ancestors?', ancestors among them':''}${tp?`. ${tp} from trips away, with the sea in them`:''}</title>${[...Array(Math.min(photos,3*Math.max(2,Math.min(5,Math.floor((D.w-84)/18)))))].map((_,i,_a,pc=Math.max(2,Math.min(5,Math.floor((D.w-84)/18))))=>`<rect x="${D.x+8+(i%pc)*18}" y="${D.y+6+Math.floor(i/pc)*15}" width="13" height="11" fill="${i<s.ancestors?'#c9b08a':'#e3d2b0'}" stroke="#7a5233"/>`).join('')}${[...Array(tp)].map((_,i)=>`<g transform="translate(${D.x+8+(i%4)*15},${D.y+D.h-38-Math.floor(i/4)*12})"><rect width="12" height="10" fill="#9fd6e8" stroke="#7a5233"/><rect y="6" width="12" height="4" fill="#3a8ab0"/><circle cx="9" cy="3" r="1.6" fill="#f2c23b"/></g>`).join('')}</g>`;
     const tx=D.x+D.w/2-34,ty=D.y+D.h-24;
     o+=`<g><title>The table: ${chairs} chairs${s.partnerGone||s.dead?'. One stays empty, pushed back a little':''}</title><rect x="${tx}" y="${ty}" width="68" height="5" fill="#7a5233"/><rect x="${tx+6}" y="${ty+5}" width="4" height="15" fill="#7a5233"/><rect x="${tx+58}" y="${ty+5}" width="4" height="15" fill="#7a5233"/>`;
     for(let i=0;i<Math.min(chairs,5);i++){const cx=tx-10+i*22,empty=(s.partnerGone||s.dead)&&i===1;o+=`<path d="M${cx} ${ty+20} v-28 h4 v16 h10 v12" stroke="${empty?'#a89a8a':'#5a3a22'}" stroke-width="2.6" fill="none" ${empty?`transform="rotate(-7 ${cx} ${ty+20})"`:''}/>`}
@@ -399,6 +428,7 @@ function render(s,opt={}){
   const R=hs.rooms,ctr=r=>r?[r.x+r.w/2,r.y+r.h/2]:[hs.hx+hs.hw/2,hs.top+40];
   LAST={sky:[400,70],far:[170,190],street:[740,GY-40],house:[hs.hx+hs.hw/2,hs.top+30],door:[hs.hx+10,GY-40],hall:ctr(R.hall),dine:ctr(R.dine),bed:ctr(R.bed),kid:ctr(R.kid||R.attic),attic:ctr(R.attic||R.kid),tree:[gx+90,s.tree>0?gy-(26+s.tree*150)*.75:gy-8],garden:[gx+80,gy-20],bram:[gx+70,gy-40],car:[90,GY+10],family:[Math.max(hs.hx+hs.hw+60,440),GY-30],pie:[hs.hx-44,hs.top+62],neigh:[60,GY-120]};
   if(s.pet&&s.pet.k==='pony')o+=pet('pony',s.petTip||s.pet.name,Math.min(gx+175,640),gy-4,1.45);
+  o+=oak(s,gx+30,gy)+evergreen(s,Math.min(gx+168,660),gy);
   o+=`<rect x="${gx-10}" y="${gy-30}" width="${680-gx}" height="4" fill="#a07a52"/>`+[...Array(Math.floor((680-gx)/13))].map((_,i)=>`<rect x="${gx-8+i*13}" y="${gy-36}" width="6" height="36" fill="#c9a26b"/>`).join('');
   o+=extrasBack(s,gx,gy,hs);
   o+=tree(s,gx+90,gy);
@@ -412,6 +442,9 @@ function render(s,opt={}){
   if(s.mortgage)o+=`<g><title>Mortgage: ${C(s.mortLeft)} still owed on a home worth ${C(s.homeValue)}</title><rect x="${hs.hx-44}" y="${GY-48}" width="28" height="16" fill="#e9eef2" stroke="#7e8a99"/><text x="${hs.hx-30}" y="${GY-37}" style="font:600 8px Nunito,sans-serif" text-anchor="middle" fill="#2d3748" >BANK</text><line x1="${hs.hx-30}" y1="${GY-32}" x2="${hs.hx-30}" y2="${GY-6}" stroke="#7e8a99" stroke-width="2"/></g>`;
   if(s.home==='rent')o+=`<g><title>Rented: the landlord’s board</title><line x1="${hs.hx-34}" y1="${GY-6}" x2="${hs.hx-34}" y2="${GY-52}" stroke="#7a5233" stroke-width="3"/><rect x="${hs.hx-52}" y="${GY-66}" width="36" height="16" fill="#fff" stroke="#999"/><text x="${hs.hx-34}" y="${GY-55}" style="font:600 8px Nunito,sans-serif" text-anchor="middle"  fill="#333">TO LET</text></g>`;
   if(s.parcels&&!s.bankrupt)o+=`<g><title>Parcels on the step: the more spent on small things, the more parcels</title>${[...Array(s.parcels)].map((_,i)=>`<rect x="${hs.hx+hs.hw-34+i*10}" y="${GY-14-(i%2)*6}" width="10" height="8" fill="#c9a26b" stroke="#8a6a3a" stroke-width=".6"/>`).join('')}</g>`;
+  if(!s.dead&&s.home!=='flat')o+=waterButt(s,hs.hx+hs.hw-1,GY-6);
+  if(!s.dead)o+=umbrella(s,hs.hx-8,GY-6);
+  o+=plaque(s,gx-4,gy-34);
   // v0.23: garden things at the back of the grass sit behind the people (they used to show through them)
   o+=extrasFront(s,gx,gy,hs);
   if(s.car==='bike'&&!s.dead)o+=bikeLean(hs.hx+34,GY+2,1.5,'#19a7c9','Walk, bike and bus: the bike leans by the door');
@@ -486,6 +519,12 @@ function diff(a,b,extra=[]){
   if((b.stuff??0)!==(a.stuff??0))add(['stuff'],(b.stuff>=2)!==(a.stuff>=2)?'bed':'hall',b.stuff>a.stuff?'New things for the house.':'Fewer new things.',b.stuff>a.stuff?`Now ${stuffWhy(b)}.`:b.stuff===0?(b.bankrupt?'Almost everything was sold.':'They are cutting back.'):`Now ${stuffWhy(b)}.`);
   if(b.retired&&!a.retired)add(['retired','fit'],'garden','The deckchair comes out.','They retired.');
   if(b.souv>a.souv)add(['souv'],'kid','A souvenir for the shelf.','A dream came true.');
+  if((b.trips||0)>(a.trips||0))add(['trips'],'dine','New photos from a trip.','Trips and travel this turn.');
+  if((b.oak||0)-(a.oak||0)>.04)add(['oak','pensV'],'garden','The old oak grew.',`Pension pot: ${C(a.pensV||0)} to ${C(b.pensV||0)}.`);
+  if((b.bondT||0)-(a.bondT||0)>.05)add(['bondT','bondV'],'garden','The evergreen grew.',`Bonds: ${C(a.bondV||0)} to ${C(b.bondV||0)}.`);
+  if(Math.abs((b.barrel||0)-(a.barrel||0))>.12)add(['barrel','cashV'],'house',b.barrel>a.barrel?'The water butt filled up.':'The water butt ran low.',`Cash savings: ${C(a.cashV||0)} to ${C(b.cashV||0)}.`);
+  if((b.ins||[]).length&&!(a.ins||[]).length)add(['ins'],'door','An umbrella by the door.','Insurance taken out.');
+  if(b.fnd&&!a.fnd)add(['fnd'],'garden','A brass plaque on the fence.','A foundation was started.');
   if(b.cert&&!a.cert)add(['cert','medal'],'attic','A certificate on the wall.',b.purpose>.6?`Purpose is strong${sl('p')!=null?` (${sl('p')})`:''}.`:'They qualified.');
   if(b.friends!==a.friends)add(['friends','people','post'],'street',b.friends>a.friends?'Friends round.':'Fewer friends call round.',`People ${b.friends>a.friends?'rose':'fell'}${sl('r')!=null?` to ${sl('r')}`:''}: time given to friends and family${b.friends>a.friends?' shows':' was missed'}.`);
   if(Math.abs(b.health-a.health)>.15)add(['health','sad'],'bed',b.health>a.health?'Feeling stronger.':'The curtains stay drawn.',`Health ${b.health>a.health?'rose':'fell'}${sl('h')!=null?` to ${sl('h')}`:''}.`);
