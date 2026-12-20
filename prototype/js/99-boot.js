@@ -385,7 +385,7 @@ stop:{t:'Living on what you\'ve built',line:`${'Mira'} spreads three sheets of p
 retire:{t:'Getting ready to stop work',line:`${'Mira'} pours two cups of tea.<br>"Your pension can be opened from 58.<br>Money you'll spend soon needs to be safer than money for later."`}};
 const FOLDRE=/^(Budget|Move money|Sell investments|Use your wealth|Financial adviser|Money on its way|Later-life care|Pension drawdown)/,FOPEN=new Set();recNote();
 SND.setMode(SND.mode);$('#snd').onclick=()=>SND.setMode((SND.mode+1)%3);$('#album').onclick=albumOpen;$('#devb').onclick=devRep;$('#notesb').onclick=notesOpen;notesBadge();notesRetryArm(10000);document.addEventListener('keydown',notesKey);document.addEventListener('focusin',notesFocus);['pointerdown','keydown'].forEach(k=>document.addEventListener(k,e=>{if(k==='pointerdown'||e.key==='Tab')NOTE_USR=Date.now()},true));devDot();$('#howto').onclick=async()=>{if(S.phase==='setup'){await introSeq();return}if(S.phase!=='plan'){if(S.phase==='setup'||S.phase==='deal'){tutorial(0);return}}tutorial(0)};
-$('#newg').onclick=()=>{const su=S.su;S=newGame(su);render()};
+$('#newg').onclick=()=>{const su=S.su;S=newGame(su);render()};$('#rsg').onclick=restartAsk;
 const ro=new ResizeObserver(renderChart);ro.observe($('#chart'));
 if(S.phase==='living')S.phase='plan';
 render();
