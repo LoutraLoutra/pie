@@ -118,6 +118,18 @@ function storyLines(){const vis=e=>e&&(!e.checkVisibility||e.checkVisibility({op
   const out=[];for(const r of roots)for(const l of (r.innerText||'').split('\n')){const t=l.replace(/\s+/g,' ').trim();if(t.length>2)out.push(t.slice(0,700))}return out}
 
 // Runs in the page: what's on screen now.
+// Taps something on the plan and checks it stays put on screen (within 60px) once the plan has redrawn.
+// Finds it again afterwards by its text, since the plan rebuilds its controls on every change.
+async function jumpCheck(p,sel,what,againSel,text,st,issue){
+  // The key: the control's own data-*/id/name attributes (plus the input inside a label), else its text if that is unique.
+  const before=await p.evaluate(([s,q])=>{const e=document.querySelector(s);if(!e)return null;e.scrollIntoView({block:'center'});
+    const key=x=>[...x.attributes].filter(a=>(a.name.startsWith('data-')&&!/^data-(jb|jt|tip)$/.test(a.name))||a.name==='id'||a.name==='name').map(a=>a.name==='id'?'#'+CSS.escape(a.value):`[${a.name}="${CSS.escape(a.value)}"]`).join('');
+    const inp=e.matches('label')&&e.querySelector('input'),k=inp&&key(inp)?'#plan input'+key(inp):key(e)?'#plan '+e.tagName.toLowerCase()+key(e):null,t=(e.querySelector('b')||e).textContent.trim();
+    const uniq=[...document.querySelectorAll(q)].filter(x=>((x.querySelector('b')||x).textContent.trim())===t).length===1;
+    return{top:e.getBoundingClientRect().top,k,t:uniq?t:null,y:scrollY,pt:(document.querySelector('#plan')||{}).scrollTop}},[sel,againSel]);if(!before||(!before.k&&!before.t))return p.click(sel,{timeout:2500}).catch(()=>{});
+  await p.click(sel,{timeout:2500}).catch(()=>{});await p.waitForTimeout(700);
+  const after=await p.evaluate(([b,q])=>{if(document.querySelector('.mo,[role=dialog]'))return null;let e=b.k?document.querySelector(b.k):null;if(e&&e.matches('input')&&e.closest('label'))e=e.closest('label');if(!e&&b.t)e=[...document.querySelectorAll(q)].find(x=>((x.querySelector('b')||x).textContent.trim())===b.t);const pl=document.querySelector('#plan');return e?{top:e.getBoundingClientRect().top,y:scrollY,pt:pl&&pl.scrollTop,end:!!pl&&pl.scrollTop>=pl.scrollHeight-pl.clientHeight-2}:null},[before,againSel]);
+  /* at the very end of the plan a shorter plan has to scroll back: that is the browser, not a jump */if(after!=null&&!after.end&&Math.abs(after.top-before.top)>60)await issue('screen jumped after a tap on the plan',`${what}: moved ${Math.round(after.top-before.top)}px (page scroll ${Math.round(before.y)}→${Math.round(after.y)}, plan scroll ${Math.round(before.pt)}→${Math.round(after.pt)})`,st)}
 function look({chrome,overlap}){
   const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return (!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}))&&r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.disabled&&!e.closest('[hidden]')};
   const dl=[...document.querySelectorAll('[role=dialog],.mo,[aria-modal=true],.tutcard')].filter(vis).filter(e=>!e.closest('#notesp,#notes')),dlg=dl[dl.length-1]||null;
@@ -159,7 +171,7 @@ function look({chrome,overlap}){
     // A full-screen scene (the life reel) floats over the page: nothing underneath is readable, so don't judge it.
     if(!root&&[...document.querySelectorAll('body *')].some(e=>{const c=getComputedStyle(e);if(c.position!=='fixed'||c.visibility==='hidden'||+c.opacity<.2)return false;const r=e.getBoundingClientRect();return r.width*r.height>.4*innerWidth*innerHeight}))return null;
     const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),L=[];let n,k=0;
-    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip'))continue;
+    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip,.notestoast'))continue;
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
       const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight)L.push({r,k,t,el})
       k++}
@@ -255,10 +267,10 @@ async function playGame(g,browser){
     // Score each option the way this persona would see it.
     const choose=L=>{let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
       for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
-    let pick;
+    let pick,fidPick=null;
     // Wills (coordinator, 20 Dec): the spender and the 10-year-old wave Mira's will question away ("Not now"),
     // so the no-will path (the sibling inherits first) gets played and seen at the funeral.
-    if(st.dlg&&/Without a will, the law decides/.test(st.dtitle+' '+st.dbody)){const nn=B.find(b=>/^not now$/i.test(b.lab.trim())),mk=B.find(b=>/^make a will/i.test(b.lab.trim()));if(same===0)stat.will.asked++;
+    if(st.dlg&&/Without a will, the law decides/.test(st.dtitle+' '+st.dbody)){const nn=B.find(b=>/^not now/i.test(b.lab.trim())),mk=B.find(b=>/^make a will/i.test(b.lab.trim()));if(same===0)stat.will.asked++;
       if(/^(spender|kid)$/.test(persona)&&nn)pick=nn;if(pick&&same===0)stat.will.declined++;else if(mk&&same===0&&!pick)stat.will.offered=1}
     // A pick-several pop-up (job openings) can keep a bot ticking and unticking for ever; a person would press send. After 12 presses in one pop-up, press its send or go button.
     if(st.dlg&&st.dtitle===stat.runT)stat.run++;else{stat.runT=st.dtitle;stat.run=0}
@@ -271,11 +283,17 @@ async function playGame(g,browser){
     else if(st.phase==='plan'&&fiddle<P.plan&&R()<.7){fiddle++;
       // Try the plan screen like a curious player: move a slider or press a plan button.
       if(st.ranges&&R()<.5){await p.evaluate(r=>{const s=[...document.querySelectorAll('#plan input[type=range]')].filter(e=>e.getBoundingClientRect().width>0);const e=s[Math.floor(r*s.length)];if(!e)return;const mn=+e.min||0,mx=+e.max||100;e.value=String(mn+Math.round((mx-mn)*((r*7)%1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},R());stat.clicks++;await p.waitForTimeout(80);continue}
-      const opts=B.filter(b=>b.inPlan&&!FORWARD.includes(b.id));pick=persona==='explorer'?opts[Math.floor(R()*opts.length)]:choose(opts)}
+      const opts=B.filter(b=>b.inPlan&&!FORWARD.includes(b.id));pick=persona==='explorer'?opts[Math.floor(R()*opts.length)]:choose(opts);fidPick=pick}
     else if(!fwd.length)pick=choose(B);
     if(!pick)pick=fwd[0]||choose(B);
     if(pick&&/adopt|baby|child|foster|try for|have two/i.test(pick.lab))babyAsk=st.ch;
+    // Jumps (Loutra, v71.25: ticking "How Gabe spends their life" threw the screen to the next section): a tap on the plan
+    // must leave what was tapped where it was. Sometimes tick an activity instead, as a player does, and measure both.
+    const planTap=fidPick&&pick===fidPick&&!FORWARD.includes(pick.id);
+    if(st.phase==='plan'&&!st.dlg&&fiddle>0&&R()<.35){const n=await p.evaluate(r=>{const l=[...document.querySelectorAll('#plan label.act')].filter(e=>e.getBoundingClientRect().height>0);const e=l[Math.floor(r*l.length)];if(!e)return null;e.setAttribute('data-jt','1');return(e.querySelector('b')||e).textContent.trim()},R()).catch(()=>null);
+      if(n){await jumpCheck(p,'[data-jt="1"]',`activity "${n}"`,'#plan label.act',n,st,issue);stat.clicks++;continue}}
     // Click it the way a person would: it must be visible, on screen (after scrolling) and not covered.
+    if(planTap){try{await p.evaluate(i=>{const e=document.querySelector(`[data-jb="${i}"]`);if(e)e.setAttribute('data-jt','1')},pick.i);await jumpCheck(p,'[data-jt="1"]',`"${pick.lab.slice(0,40)}"`,'#plan button,#plan .chip,#plan [data-c]',null,st,issue);stat.clicks++;await p.waitForTimeout(60);continue}catch(e){}}
     try{await p.click(`[data-jb="${pick.i}"]`,{timeout:2500})}
     catch(e){
       // A dialog that opened just now (Mira, a moment) covers the screen: that's the game's turn, not a bug.
@@ -326,7 +344,7 @@ async function playGame(g,browser){
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
   // Everything else (errors, stuck, broken text, money, reload, handover) fails the run.
   // Card logic is a warning while its rules are new; make it fail once they have run clean for a while.
-  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit|pet written|the dead lend|diary names family|friend shares|child appears)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
+  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit|pet written|the dead lend|diary names family|friend shares|child appears|screen jumped)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
   if(process.env.GITHUB_ACTIONS)Object.entries(all).forEach(([k,v])=>console.log(`::${soft(k)?'warning':'error'}::Journey bot: ${k} (${v.games.join(', ')}) ${String(v.ex).slice(0,150)}`));
   console.log(`journeys ${fin} / ${res.length} finished, issues ${K} (${hard.length} failing, ${K-hard.length} warnings)`);console.log(`report: ${path.join(OUT,'report.md')}`);
   process.exit(fin===res.length&&hard.length===0?0:1);

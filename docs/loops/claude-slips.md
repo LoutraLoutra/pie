@@ -24,3 +24,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: the overnight pilot and the build thread both used the same version numbers, twice.
 - Why: two threads picked the next number independently.
 - Working rule: "Reserve a version number up front when another thread is building."
+
+### 2026-12-20: "Looking for work" on screen while the engine paid a wage
+- What happened: v71.24's quiet job hunt returned before setting `m.noJob`, so a jobless heir was paid the leftover starter job's wage from 18 to 59 while the status line said "Looking for work" (journey bots' story check, v71.36).
+- Why: the screen read one flag (`m.jobTBC`) and the engine another (`m.noJob`); the new code path updated only one, and the jsdom check skipped the human-only path.
+- Working rule: "A status shown on screen and the money engine must read the same flag; add a check that fails when they disagree."

@@ -5,11 +5,12 @@
 //  - savings or an inheritance over the capital limit rule Relief out;
 //  - a meeple who chose not to sign on gets no Relief (support is claimed, not automatic);
 //  - every "Relief stops" story line follows a start (signing on), and every start and stop is told;
-//  - a job ends the hunt and the year is paid for half a year only.
+//  - a job ends the hunt and the year is paid for half a year only;
+//  - a quiet hunt (after 8 rounds) with nothing ticked pays no wage (v71.37: an heir was paid for 40 years as 'Looking for work').
 // Prints the usual "games N / N errors E" line and "<n> x <problem>" lines, so tools/ci-check.sh can run it.
 // Usage: node tools/hunt-check.js [runs per scenario]
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
-/* v71.37: seeded (like same-play.js), so a failure replays the same way; SEED=n tries other lives */
+/* v71.41: seeded (like same-play.js), so a failure replays the same way; SEED=n tries other lives */
 const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SEED=+(process.env.SEED||1);
 const N=+process.argv[2]||2;let games=0,errs=0,total=0;const agg={};const bad=(k,ex)=>{agg[k]=agg[k]||{n:0,ex};agg[k].n++};
@@ -17,6 +18,7 @@ const SC={
   poor:{roll:false,setup:'m.cash=300;m.idx=0;m.isaV=0;m.isaB=0',want:'relief'},
   rich:{roll:false,setup:'m.cash=300;m.idx=40000',want:'cap'},
   noclaim:{roll:false,setup:'m.cash=300;m.idx=0;m.isaV=0;m.isaB=0;m.hunt.noclaim=1;m.hunt.ncAt=S.ch',want:'none'},
+  quiet:{roll:false,setup:'m.cash=300;m.idx=0;m.isaV=0;m.isaB=0;m.hunt.r=8;m.hunt.quiet=1',noapps:1,want:'nopay'},
   job:{roll:true,setup:'m.cash=300;m.idx=0;m.isaV=0;m.isaB=0',want:'job'}};
 for(const [name,sc] of Object.entries(SC))for(let g=0;g<N;g++){total++;
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.Math.random=mb(SEED*1000+total);w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}};w.onerror=e=>{errs++;console.log('ERR',e)}}});
@@ -24,9 +26,9 @@ for(const [name,sc] of Object.entries(SC))for(let g=0;g<N;g++){total++;
  try{let S=P.S;S.su.gens=1;S.su.depth='full';P.S=P.newGame(S.su);P.S.phase='deal';P.render();w.document.querySelector('#go').click();
   S=P.S;const F=S.fam.find(f=>f.human),m=F.m;
   if(!m.hunt){bad('no hunt at 18',m.name);continue}
-  w.hRoll=()=>sc.roll; // false = every letter says no, true = every letter says yes
+  w.hRoll=()=>sc.roll;if(sc.noapps){const ob=w.hBoardMo;w.hBoardMo=F2=>F2===F?[]:ob(F2)} // false = every letter says no, true = every letter says yes
   w.eval(`(function(){const S=__pie.S,m=S.fam.find(f=>f.human).m;${sc.setup}})()`);
-  const rec=[],orig=w.snTrack;w.snTrack=(F2,src,age)=>{if(F2===F)rec.push({age,hr:src.hr||0,jsa:src.jsa||0,cap:w.eval('means')(m)-(m.shel||0),lim:w.eval('relLim')(),hunting:!!(m.hunt&&!m.hunt.got),pt:!!(m.pt&&m.pt.on),halfY:0});return orig(F2,src,age)};
+  const rec=[],orig=w.snTrack;w.snTrack=(F2,src,age)=>{if(F2===F)rec.push({age,pay:src.pay||0,hr:src.hr||0,jsa:src.jsa||0,cap:w.eval('means')(m)-(m.shel||0),lim:w.eval('relLim')(),hunting:!!(m.hunt&&!m.hunt.got),pt:!!(m.pt&&m.pt.on),halfY:0});return orig(F2,src,age)};
   for(let i=0;i<400&&P.S.phase!=='recap'&&P.S.phase!=='end';i++){const ph=P.S.phase,q=s=>w.document.querySelector(s);
    if(ph==='card'){const b=q('[data-c]');b&&b.click()}else if(ph==='plan'){const lv=q('#live');lv&&lv.click()}
    else if(ph==='crash')P.crashChoice(false);else if(ph==='free')P.freeChoice(false);else{const b=q('#nx')||q('#ok');if(b)b.click();else break}}
@@ -37,7 +39,8 @@ for(const [name,sc] of Object.entries(SC))for(let g=0;g<N;g++){total++;
    if(r.hr>1&&r.cap>=r.lim*1.02&&r.age<66)bad(`${name}: Hearth Relief paid with savings over the limit`,`age ${r.age} hr ${Math.round(r.hr)} savings ${Math.round(r.cap)} limit ${Math.round(r.lim)}`);
    if(sc.want==='none'&&name==='noclaim'&&r.hunting&&r.hr>1)bad(`${name}: Hearth Relief paid when it should not be`,`age ${r.age} hr ${Math.round(r.hr)}`);}
   if(sc.want==='cap'&&rec[0].hr>1)bad('rich: Relief in the first year with ◕40k saved',JSON.stringify(rec[0]));
-  /* a partner who moves in brings a joint claim: their pay counts, so Relief can rightly stop (v71.37: this, not chance, made the check fail now and then) */
+  if(sc.want==='nopay')for(const r of rec)if(r.hunting&&r.pay>1)bad(`${name}: a wage paid while still looking for work`,`age ${r.age} pay ${Math.round(r.pay)} job ${m.job}`);
+  /* a partner who moves in brings a joint claim: their pay counts, so Relief can rightly stop (v71.41: this, not chance, made the check fail now and then) */
   if(sc.want==='relief'){const h=rec.filter(r=>r.hunting&&!r.pt);if(h.length&&!h.some(r=>r.hr>1))bad(`${name}: no Hearth Relief while looking for work with little saved`,JSON.stringify(rec.slice(0,3)))}
   if(sc.want==='job'){if(!m.hunt.got)bad('job: the hunt did not end on a yes',JSON.stringify(m.hunt).slice(0,200));
    if(rec.some(r=>r.age>18&&r.hunting))bad('job: still hunting after a yes',JSON.stringify(rec))}

@@ -21,7 +21,7 @@ async function notesSend(){/* v71.09: the words go first, in runs/notes-<id>, an
  /* v71.11: each db document is capped at 256 KiB (escaped), so notes go in batches of about 60k characters: runs/notes-<id>, then -b1, -b2… */
  const slim=n=>{const{save,...o}=n;return{...o,save:save&&sv[save]?save:''}},batches=[];let cur=[],sz=0;for(const n of todo){const l=JSON.stringify(slim(n)).length*2+n.text.length+200;if(cur.length&&sz+l>60000){batches.push(cur);cur=[];sz=0}cur.push(n);sz+=l}batches.push(cur);
  let k=0,num=0;for(const b of batches){const did=id+(k?'-b'+k:''),text=`PIE playtest notes (${b.length}${batches.length>1?`, part ${k+1} of ${batches.length}`:''})\n\n`+b.map(n=>`${++num}. ${noteLine(n)}\n${n.text}`).join('\n\n');
-  await db.doc('runs/'+did).set({type:'notes',at,v:PIEV,n:b.length,of:id,batch:k,batches:batches.length,parts,plays:store.get('pie-plays',0),run:store.get('pie-lastrunid',''),ua:String(navigator.userAgent||'').slice(0,160),text,notes:JSON.stringify(b.map(slim))});
+  await db.doc('runs/'+did).set({type:'notes',at,v:PIEV,n:b.length,of:id,batch:k,batches:batches.length,parts,plays:store.get('pie-plays',0),run:store.get('pie-lastrunid',''),rs:[...new Set(b.map(n=>n.rs).filter(Boolean))].join(','),ua:String(navigator.userAgent||'').slice(0,160),text,notes:JSON.stringify(b.map(slim))});
   {const ck=await db.doc('runs/'+did).get();if(!ck||!ck.exists)throw new Error('the store did not keep them')}/* read back: only a doc that is really there counts as sent */
   const ids=new Set(b.map(n=>n.id));store.set('pie-notes',notesAll().map(n=>ids.has(n.id)?{...n,sent:did}:n));k++}
  let lost=0;for(let i=0;i<parts;i++){try{await db.doc('runs/'+id+'-p'+i).set({type:'notes-saves',of:id,i,data:blob.slice(i*N,(i+1)*N)})}catch(e){lost++}}
