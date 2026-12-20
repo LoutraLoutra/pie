@@ -74,13 +74,13 @@ function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)retu
 const CARD_RULES=[
   {card:/laid off|work dried up|made redundant|off sick|sick pay/i,needs:'has lived some of this life (no job to lose or be off sick from on day one)',ok:x=>x.lived>0},
   {card:/landlord sold|landlord selling|landlord put the rent|rent rise|rent went up/i,needs:'rents, and has lived some of this life',ok:x=>x.rents&&x.lived>0},
-  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life)',ok:x=>x.owns||x.ownedEver},
+  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',ok:x=>x.owns||x.ownedEver||x.flat>20000},
   {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
   {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,needs:'has lived some of this life (nothing can repeat on day one)',ok:x=>x.lived>0},
   {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver}];
 function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
   let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
-  return{name:m.name,age:m.age,lived:m.age-18,owns:m.home>0,ownedEver:(m.hNo||0)>0||!!m.homeType||!!m.mortFree,rents:!(m.home>0),liquid:Math.round(liq),partnerEver:!!m.pt,job:m.jobTBC?'looking':m.noJob>0?'between jobs':m.job||'none'}}
+  return{name:m.name,age:m.age,lived:m.age-18,owns:m.home>0,flat:m.flat||0,ownedEver:(m.hNo||0)>0||!!m.homeType||!!m.mortFree,rents:!(m.home>0),liquid:Math.round(liq),partnerEver:!!m.pt,job:m.jobTBC?'looking':m.noJob>0?'between jobs':m.job||'none'}}
 
 // Runs in the page: the lines a player can read right now (the open pop-up, or the game panels), for the story transcript.
 function storyLines(){const vis=e=>e&&(!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}));
