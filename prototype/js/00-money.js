@@ -142,7 +142,7 @@ const JSA6=2484;
    poor health still working = daily living standard. New claims from pension age get Attendance Allowance instead (£76.70 / £114.60, no mobility), also for
    needing care after a fall (m.care); a PIP award made before pension age carries on. An assessment decides (17 weeks end to end, DWP stats to Oct 2026), paid
    back to the claim. Refusals: 34% of all new claims are awarded, but many refused are later found entitled (21% of mandatory reconsiderations change the
-   decision, 65% of decisions heard at tribunal are overturned). Game meeples always have a real condition, so a first refusal is a wrong decision:
+   decision in the latest quarter, 26% over five years; 67% of PIP appeals heard at tribunal are overturned, MoJ Jul-Sep 2026; v71.34: look again ~25%). Game meeples always have a real condition, so a first refusal is a wrong decision:
    estimated 3 in 10 (1.5 in 10 with a foundation's advice desk). */
 const PDL=[76.70,114.60],PMO=[30.30,80.00];
 function pipAmt(m,age,lc0){const sa=spaOf(m),sev=m.pipS||(m.forced?1:0),old=age>=sa&&!(m.pip&&m.pip.pre);if(!(lc0||(m.care&&age>=sa)))return 0;
@@ -158,7 +158,7 @@ function claimGate(m,A,age,cs){const CL=claimOf(m),O=m.owedY={},hu=m.hunt&&!m.hu
  if(A.dis>0){if(!CL.dis){O.dis=A.dis;A.dis=0}else{const P=m.pip??={},nm=m.name,fd=fndIn(m);if(!P.st){P.aa=age>=spaOf(m);P.amt=A.dis;const what=P.aa?'Care help':'Disability help';
    if(rn(m)<(fd?.85:.7)){P.st='on';P.pre=!P.aa;(cs.ev??=[]).push(P.aa?`${nm} claimed ${what}: a long form, and a letter from the doctor. It was awarded, back to the day of the claim.`:`${nm} was assessed for ${what}: a long form, then a call with a health professional. The award came four months after the claim, backdated to it.`)}
    else{P.st='no';A.dis=0;cs.pipNo=P.amt;(cs.ev??=[]).push(`${nm} was assessed for ${what} and turned down. The report left out half of what ${nm} had said.`)}}
-  else if(P.st==='app'){const what=P.aa?'Care help':'Disability help';if(rn(m)<(fd?.75:.65)){P.st='on';P.pre=!P.aa;A.dis*=2;(cs.ev??=[]).push(`The tribunal found for ${nm}: ${what} is paid, with back pay to the first claim.`)}else{P.st='lost';A.dis=0;(cs.ev??=[]).push(`The tribunal agreed with the first decision. No ${what} for ${nm}.`)}}
+  else if(P.st==='app'){const what=P.aa?'Care help':'Disability help';/* v71.34: the wait (about 8 months: SSCS mean 36 weeks, MoJ Jul-Sep 2026) wears people down; some give up without help (estimate 1 in 5, 1 in 20 with an advice desk) */if(rn(m)<(fd?.05:.2)){P.st='lost';A.dis=0;(cs.ev??=[]).push(`${nm} gave up on the tribunal. Eight months of waiting and letters was too much on top of being ill.`)}else if(rn(m)<(fd?.77:.67)){P.st='on';P.pre=!P.aa;A.dis*=2;(cs.ev??=[]).push(`The tribunal found for ${nm}: ${what} is paid, with back pay to the first claim.`)}else{P.st='lost';A.dis=0;(cs.ev??=[]).push(`The tribunal agreed with the first decision. No ${what} for ${nm}.`)}}
   else if(P.st!=='on')A.dis=0}}else{CL.dis=0;m.pip=null}
  if(A.ca>0){if(!CL.ca){O.ca=A.ca;A.ca=0}}else CL.ca=0;
  if(m.owedJ>0){O.jsa=m.owedJ;m.owedJ=0}
