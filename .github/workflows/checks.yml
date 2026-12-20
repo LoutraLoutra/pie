@@ -58,6 +58,10 @@ jobs:
         run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
       - name: Three generations (2 x 2 games)
         run: for i in 1 2; do G=3 tools/ci-check.sh "Bot smoke, three generations, batch $i" node tools/audit3.js 2 || exit 1; done
+      # The meeple's diary must agree with the screen (screen rule 2 in docs/loops/screen-patterns.md):
+      # the same engine %, no work lines after retiring, no line in more than 4 diaries of one game.
+      - name: Diary matches the screen (2 games)
+        run: G=3 node tools/diary-check.js 2
 
   journey:
     name: Journey bots

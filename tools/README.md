@@ -39,3 +39,7 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 ## First-year check
 
 `node tools/first-year.js` sets every shock's chance to 1 for each meeple at 18 and fails if a job or tenancy shock (laid off, off sick, hours cut, landlord selling, rent rise) lands before a first year is lived. It also runs on every pull request.
+
+## Diary check (the meeple's words agree with the screen)
+
+`G=3 node tools/diary-check.js 2` plays bot games and reads every recap diary beside the screen. It fails when the diary's "covers about N%" differs from the Passive income engine panel, when a retired meeple writes about work, when one sentence turns up in more than 4 diaries of a game (`MAXREP=`), or when the ghost meeple states its sum at the graveside. It runs on every pull request. On v71.14 it found 72 problems in 2 games.
