@@ -9,7 +9,7 @@ G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | 
 ```
 
 - `tools/rules.js` checks the safety nets against the rules they mirror: test households (single renter, parent, carer, someone too ill to work, someone just under and at pension age) and the amounts GOV.UK's 2026/27 rates say they should get. Update its expected figures when the rates are uprated each April.
-- `tools/playtest-tools.js` checks the tools a human tester relies on: "Export this run" exports the game in progress (from the game or the title screen) and falls back to the last finished game only when there is none; Mira's "I'll manage on my own" lasts one game, and while she is off a header button says so and brings her back. Added in v71.32 after both slipped through to Loutra.
+- `tools/playtest-tools.js` checks the tools a human tester relies on: "Export this run" exports the game in progress (from the game or the title screen) and falls back to the last finished game only when there is none; Mira's "I'll manage on my own" lasts one game, and while she is off a header button says so and brings her back. Added in v71.35 after both slipped through to Loutra.
 
 - Clean = "games N / N errors 0" and no "bad" lines (like "rich on relief" or "mortgage without home").
 - "fortune #m" lines in audit3 are informational (known runaway estates), not failures.
