@@ -171,7 +171,7 @@ function look({chrome,overlap}){
     // A full-screen scene (the life reel) floats over the page: nothing underneath is readable, so don't judge it.
     if(!root&&[...document.querySelectorAll('body *')].some(e=>{const c=getComputedStyle(e);if(c.position!=='fixed'||c.visibility==='hidden'||+c.opacity<.2)return false;const r=e.getBoundingClientRect();return r.width*r.height>.4*innerWidth*innerHeight}))return null;
     const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),L=[];let n,k=0;
-    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip'))continue;
+    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip,.notestoast'))continue;
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
       const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight)L.push({r,k,t,el})
       k++}
@@ -270,7 +270,7 @@ async function playGame(g,browser){
     let pick,fidPick=null;
     // Wills (coordinator, 20 Dec): the spender and the 10-year-old wave Mira's will question away ("Not now"),
     // so the no-will path (the sibling inherits first) gets played and seen at the funeral.
-    if(st.dlg&&/Without a will, the law decides/.test(st.dtitle+' '+st.dbody)){const nn=B.find(b=>/^not now$/i.test(b.lab.trim())),mk=B.find(b=>/^make a will/i.test(b.lab.trim()));if(same===0)stat.will.asked++;
+    if(st.dlg&&/Without a will, the law decides/.test(st.dtitle+' '+st.dbody)){const nn=B.find(b=>/^not now/i.test(b.lab.trim())),mk=B.find(b=>/^make a will/i.test(b.lab.trim()));if(same===0)stat.will.asked++;
       if(/^(spender|kid)$/.test(persona)&&nn)pick=nn;if(pick&&same===0)stat.will.declined++;else if(mk&&same===0&&!pick)stat.will.offered=1}
     // A pick-several pop-up (job openings) can keep a bot ticking and unticking for ever; a person would press send. After 12 presses in one pop-up, press its send or go button.
     if(st.dlg&&st.dtitle===stat.runT)stat.run++;else{stat.runT=st.dtitle;stat.run=0}
