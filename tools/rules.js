@@ -7,7 +7,7 @@ const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}}}});
 const w=dom.window,P=w.__pie,E=s=>w.eval(s);let errs=0;const bad=[];
 P.S=P.newGame(P.S.su);
-const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1]});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
+const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,pip:null,pipS:0,care:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1]});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
 const D=E("DR_('rel')"),SPA=(()=>{try{return E('spaOf(__pie.S.fam[0].m)')}catch(e){return E("DR_('sp')[1]")}})();
 const near=(a,b)=>Math.abs(a-b)<=Math.max(2,Math.abs(b)*.005);
 function check(name,fn,exp){try{const got=fn();if(!near(got,exp))bad.push(`bad rule: ${name}: game ${Math.round(got)}, rule ${Math.round(exp)}`);else console.log('ok',name)}catch(e){errs++;bad.push(`bad rule: ${name}: ${e.message}`)}}
@@ -44,6 +44,16 @@ check('SSP: lower of £123.25 a week or 80% of pay, 28 weeks',()=>{const m=base(
 check('ESA assessment rate 25+ (£95.55 a week)',()=>E('esaA(30)')*52,95.55*52);
 check('ESA assessment rate under 25 (£75.65 a week)',()=>E('esaA(22)')*52,75.65*52);
 check('ESA support group (£95.55 + £50.35 a week)',()=>E('(ESAA+ESAS)*52'),(95.55+50.35)*52);
+// Disability help as a claim (v71.29): PIP rates by need, Attendance Allowance for new claims from pension age
+check('PIP: poor health, still working: daily living standard (£76.70 a week)',()=>{const m=base();m.lv.h=10;m.hd=8;return aid(m,40,20000,20000,0,0).dis},76.70*52);
+check('PIP: illness ends work: daily living + mobility standard (£107.00 a week)',()=>{const m=base();m.forced=true;return aid(m,50,0,0,0,0).dis},107.00*52);
+check('PIP: disabling accident: both enhanced (£194.60 a week)',()=>{const m=base();m.forced=true;m.pipS=2;return aid(m,40,0,0,0,0).dis},194.60*52);
+check(`Attendance Allowance, not PIP, for a new claim at pension age (${SPA}): £76.70, no mobility`,()=>{const m=base();m.forced=true;return aid(m,SPA,0,0,0,0).dis},76.70*52);
+check('Attendance Allowance for needing care after a fall',()=>{const m=base();m.care=1;return aid(m,SPA+8,0,0,0,0).dis},76.70*52);
+check('A PIP award made before pension age carries on, with mobility',()=>{const m=base();m.forced=true;m.pip={st:'on',pre:true};return aid(m,SPA+2,0,0,0,0).dis},107.00*52);
+check('PIP is not means-tested (◕50k saved)',()=>{const m=base();m.forced=true;m.cash=50000;return aid(m,50,0,0,0,0).dis},107.00*52);
+check('A refused disability claim pays nothing until challenged',()=>{const m=base();m.forced=true;m.claim={dis:1};m.pip={st:'no'};const A=w.aid(m,50,0,0,0,0);w.claimGate(m,A,50,{});return A.dis},0);
+check('A won tribunal pays this year and back to the claim',()=>{const m=base();m.forced=true;m.claim={dis:1};m.pip={st:'app'};let r;do{m.pip={st:'app'};const A=w.aid(m,50,0,0,0,0);w.claimGate(m,A,50,{});r=A.dis}while(m.pip.st!=='on');return r},2*107.00*52);
 // Support is claimed, not paid by itself (v71.26)
 check('Unclaimed Relief is not paid, and is counted as owed',()=>{const m=base();m.claim={};const A=w.aid(m,30,0,0,0,0),cs={};w.claimGate(m,A,30,cs);return A.uc+(cs.owedT>1?0:1)},0);
 check('Claimed Relief is paid',()=>{const m=base();m.claim={hr:1};const A=w.aid(m,30,0,0,0,0),cs={};w.claimGate(m,A,30,cs);return A.uc},(5099+5400)*D);

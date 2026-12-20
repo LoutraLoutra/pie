@@ -17,7 +17,7 @@ const penT=(m,tr=m.track,l=m.lvl)=>{const T=TRACKS[tr];if(!T)return'dc';return T
 /* v71.25 (safety-nets audit, Loutra chose fixes 1, 2 and 5): working-age help, NI and Pension Credit switch at the game's own pension age (spaOf), not 66. Carer's Allowance limit £204 a week after tax (◕10,608 a year); benefit cap earnings threshold £881 a month (◕10,572), with no cap for health, carer or disability help or after a year in work; the work allowance also goes to people with the health element; new-style JSA needs NI in the last two years (last year paid), at £75.65 a week under 25 and £95.55 from 25 */
 const CB1=1407,CB2=931,DIS1=3988,CA1=4495,CAE=10608,CAPE=10572,LEL=6500;
 const caNet=g=>Math.max(0,(g||0)-incomeTax(g||0)-natI(g||0)),niOK=m=>{const h=m.niH||(m.age>20?[1,1]:[0,0]);return h[0]===1&&h[1]>0},jsaAmt=a=>a<25?1967:JSA6;
-function aid(m,age,g,earn,unearn,nyk){const sa=spaOf(m),cb0=nyk?CB1+CB2*(nyk-1):0,hg=Math.max(g||0,ptGross(m,age)),cb=cb0*(1-clamp((hg-60000)/20000,0,1)),pt=m.pt&&m.pt.on,c=means(m)-(age<sa?(m.shel||0):0),rent=rentOf(m),D=DR_('rel');let uc=0;const lc0=m.forced||(m.lv&&m.lv.h<20&&(m.hd||0)>6),cr0=m.tmp.some(t=>t.k==='care'&&!(t.d>0))||(m.pt&&m.pt.on&&m.pt.ill&&m.pt.noJob>0),dis=lc0?DIS1:0,cn=cr0&&age<sa?caNet(g):0,ca=cr0&&age<sa&&cn<=CAE?CA1:0,caCliff=cr0&&age<sa&&cn>CAE&&cn<CAE+CA1;
+function aid(m,age,g,earn,unearn,nyk){const sa=spaOf(m),cb0=nyk?CB1+CB2*(nyk-1):0,hg=Math.max(g||0,ptGross(m,age)),cb=cb0*(1-clamp((hg-60000)/20000,0,1)),pt=m.pt&&m.pt.on,c=means(m)-(age<sa?(m.shel||0):0),rent=rentOf(m),D=DR_('rel');let uc=0;const lc0=m.forced||(m.lv&&m.lv.h<20&&(m.hd||0)>6),cr0=m.tmp.some(t=>t.k==='care'&&!(t.d>0))||(m.pt&&m.pt.on&&m.pt.ill&&m.pt.noJob>0),dis=pipAmt(m,age,lc0),cn=cr0&&age<sa?caNet(g):0,ca=cr0&&age<sa&&cn<=CAE?CA1:0,caCliff=cr0&&age<sa&&cn>CAE&&cn<CAE+CA1;
 if(age<sa){if(c<16000&&!(m.ucOffTo>age)&&!(m.grad&&m.gradAt>age&&!nyk&&!lc0)){const care=m.tmp.some(t=>t.k==='care'&&!(t.d>0))||(m.pt&&m.pt.on&&m.pt.ill&&m.pt.noJob>0),lc=m.lcwra||(m.lv&&m.lv.h<20&&(m.hd||0)>6),std=(age<25?(pt?6340:4063):(pt?8004:5099))+(lc?2607:0)+(care?2512:0),cc=.85*5000*m.kids.filter(k=>{const a=age-k.born;return a>=0&&a<4}).length,mx=std+3647*nyk+rent*.9+cc,wa=(nyk||lc)?(rent?5124:8520):0,tar=Math.max(0,c-6000)*.2088;uc=Math.max(0,mx-.55*Math.max(0,earn-wa)-unearn-ca-tar)*D;m._ucC=c;if(earn<CAPE&&!lc&&!care&&!dis&&!((m.g1||0)>=CAPE)&&uc>0)uc=Math.max(0,Math.min(uc,((pt||nyk)?22020:14753)-cb))}}
 else{m._ucC=c;const tar=Math.max(0,c-10000)*.104;uc=Math.max(0,(pt?18900:12376)+rent*.9-earn-unearn-tar)*D}
 return{cb,uc,dis,ca,caCliff}}
@@ -137,6 +137,16 @@ const JSA6=2484;
    Then new-style ESA, from National Insurance paid at work (savings and a partner's pay don't count): £95.55 a week (£75.65 under 25) while assessed,
    then £95.55 + £50.35 support component once assessed (a long illness's second year, or a permanent one). The UC health element (m.lcwra) also waits for that assessment.
    Public service: full pay for six months, then half pay for six. Self-employed and gig work: no sick pay, ESA only. */
+/* v71.29 (Loutra 20 Dec, safety-nets fix 4): disability help is a real claim with an assessment. PIP (GOV.UK 2026/27, a week): daily living £76.70 / £114.60,
+   mobility £30.30 / £80.00, in work or not, whatever the savings. Severity: a long illness that ends work = both standard; a disabling accident = both enhanced;
+   poor health still working = daily living standard. New claims from pension age get Attendance Allowance instead (£76.70 / £114.60, no mobility), also for
+   needing care after a fall (m.care); a PIP award made before pension age carries on. An assessment decides (17 weeks end to end, DWP stats to Oct 2026), paid
+   back to the claim. Refusals: 34% of all new claims are awarded, but many refused are later found entitled (21% of mandatory reconsiderations change the
+   decision, 65% of decisions heard at tribunal are overturned). Game meeples always have a real condition, so a first refusal is a wrong decision:
+   estimated 3 in 10 (1.5 in 10 with a foundation's advice desk). */
+const PDL=[76.70,114.60],PMO=[30.30,80.00];
+function pipAmt(m,age,lc0){const sa=spaOf(m),sev=m.pipS||(m.forced?1:0),old=age>=sa&&!(m.pip&&m.pip.pre);if(!(lc0||(m.care&&age>=sa)))return 0;
+ if(old)return 52*PDL[sev>=2?1:0];return 52*(sev>=2?PDL[1]+PMO[1]:sev?PDL[0]+PMO[0]:PDL[0])}
 const SSPW=123.25,ESAA=95.55,ESAU=75.65,ESAS=50.35;
 const sspY=(m,wk)=>Math.min(SSPW,.8*wage(m)/52)*wk,esaA=a=>a<25?ESAU:ESAA,noSSP=m=>secOf(m)==='self'||!!(TRACKS[m.track]||{}).gig;
 /* v71.26 (Loutra 20 Dec): support is claimed, not paid by itself. m.claim holds what the meeple has claimed (hr = Hearth Relief or Pension Credit, dis = PIP or Attendance Allowance, ca = Carer's Allowance, jsa = Jobseeker's).
@@ -145,7 +155,11 @@ const sspY=(m,wk)=>Math.min(SSPW,.8*wage(m)/52)*wk,esaA=a=>a<25?ESAU:ESAA,noSSP=
 function claimOf(m){return m.claim??=(m.age<=19?{}:{hr:1,dis:1,ca:1,jsa:1,esa:1})}
 function claimGate(m,A,age,cs){const CL=claimOf(m),O=m.owedY={},hu=m.hunt&&!m.hunt.got;
  if(A.uc>1){if(!CL.hr&&!(hu&&m.hunt.signed)){O.hr=A.uc+1300;A.uc=0}}else if(CL.hr&&!hu)CL.hr=0;
- if(A.dis>0){if(!CL.dis){O.dis=A.dis;A.dis=0}}else CL.dis=0;
+ if(A.dis>0){if(!CL.dis){O.dis=A.dis;A.dis=0}else{const P=m.pip??={},nm=m.name,fd=fndIn(m);if(!P.st){P.aa=age>=spaOf(m);P.amt=A.dis;const what=P.aa?'Care help':'Disability help';
+   if(rn(m)<(fd?.85:.7)){P.st='on';P.pre=!P.aa;(cs.ev??=[]).push(P.aa?`${nm} claimed ${what}: a long form, and a letter from the doctor. It was awarded, back to the day of the claim.`:`${nm} was assessed for ${what}: a long form, then a call with a health professional. The award came four months after the claim, backdated to it.`)}
+   else{P.st='no';A.dis=0;cs.pipNo=P.amt;(cs.ev??=[]).push(`${nm} was assessed for ${what} and turned down. The report left out half of what ${nm} had said.`)}}
+  else if(P.st==='app'){const what=P.aa?'Care help':'Disability help';if(rn(m)<(fd?.75:.65)){P.st='on';P.pre=!P.aa;A.dis*=2;(cs.ev??=[]).push(`The tribunal found for ${nm}: ${what} is paid, with back pay to the first claim.`)}else{P.st='lost';A.dis=0;(cs.ev??=[]).push(`The tribunal agreed with the first decision. No ${what} for ${nm}.`)}}
+  else if(P.st!=='on')A.dis=0}}else{CL.dis=0;m.pip=null}
  if(A.ca>0){if(!CL.ca){O.ca=A.ca;A.ca=0}}else CL.ca=0;
  if(m.owedJ>0){O.jsa=m.owedJ;m.owedJ=0}
  if(m.owedE>0){O.esa=m.owedE;m.owedE=0}
