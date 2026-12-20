@@ -1,4 +1,4 @@
-/* v71.05 (Loutra): the playtester notebook. Jot notes during a run without sending anything; send them all at the end.
+/* v71.06 (Loutra): the playtester notebook. Jot notes during a run without sending anything; send them all at the end.
    Notes live in localStorage 'pie-notes' (text and stamps). Save snapshots live apart in 'pie-notes-saves', one per turn,
    so a full storage can only ever cost old snapshots, never the words. Nothing leaves the device until "Send all". */
 const NOTE_KEEP=12;/* full save snapshots kept on the device (the newest turns with a note) */

@@ -86,7 +86,7 @@ function taxHTML(F){const m=F.m;if(m.age>=68||F.work==='stop')return'';const g0=
 const kr=Math.round(keepRate(m,g,nyk)*1000),sac=L?Math.min(g-L,60000):0,gS=F.ssac&&L?g-sac:g,kr2=Math.round(keepRate(m,gS,nyk)*1000),out=[];
 if(L)out.push(`<p class="${kr<500?'neg':''}" data-tip="${esc(`**Where the Tithe bites**\nBetween ◕60,000 and ◕80,000, the Child Allowance is clawed back.\nBetween ◕100,000 and ◕125,140, the tax-free allowance is taken away, ◕1 for every ◕2.${u4?'\nFree childcare hours stop above ◕100,000.':''}\nPay swapped into your pension doesn't count.`)}">Of your next ◕1,000 of pay, you keep about ◕${(F.ssac?kr2:kr).toLocaleString('en-GB')}.</p>`);
 if(L&&u4&&g>100000)out.push(`<p class="neg">Above ◕100,000, free childcare hours stop: about ◕7,000 a year for each child under 4.</p>`);
-if(L||F.ssac)out.push(`<label class="row"><span><input type="checkbox" data-tk="ssac" ${F.ssac?'checked':''}> <b>Swap pay for pension</b>${L?`: about ◕${(Math.round(sac/100)*100).toLocaleString('en-GB')} a year, to stay under ◕${L.toLocaleString('en-GB')}`:''}</span></label>`);
+if(L||F.ssac)out.push(`<label class="row"><span><input type="checkbox" data-tk="ssac" ${F.ssac?'checked':''}> <b>Swap pay for pension</b>${L?`: about ◕${(Math.round(sac/100)*100).toLocaleString('en-GB')} of your ◕${(Math.round(g/100)*100).toLocaleString('en-GB')} pay a year (after your usual pension), to bring it under ◕${L.toLocaleString('en-GB')}`:''}</span></label>`);
 if(giv)out.push(`<label class="row"><span><input type="checkbox" data-tk="gaid" ${F.gaid?'checked':''}> <b>Giver's Lift</b> on your giving: the cause gets a quarter more${g>50270?', and you claim some Tithe back':''}</span></label>`);
 return`<div class="taxt">${out.join('')}</div>`}
 
