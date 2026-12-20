@@ -302,7 +302,7 @@ function hStop(F,first){return hDrive(hStopG(F,first))}
 function hDrive(g,v){for(;;){const r=g.next(v);if(r.done)return r.value;if(r.value&&typeof r.value.then==='function')return r.value.then(x=>hDrive(g,x));v=r.value}}
 /* Support is claimed, not paid by itself (Loutra 20 Dec): an 18-year-old with little saved chooses whether to sign on.
    Asked again at the next turn if they said not yet. */
-function* hSignOn(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(H.signed||H.ncAt===S.ch||!hRelief(m))return;const a=hUC(m);if(!a)return;H.ncAt=S.ch;
+function* hSignOn(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(H.signed||H.ncAt===S.ch||(H.ncN||0)>=2||!hRelief(m))return;const a=hUC(m);if(!a)return;H.ncAt=S.ch;H.ncN=(H.ncN||0)+1;
  const v=window.__audit||!F.human?'sign':yield choiceMo({art:moFace(m.fs,m.age),title:'Signing on?',line:`While ${nm} looks for work, Hearth Relief could pay about ${C(a)} a year towards rent and food. It has to be claimed.`,cur:'sign',opts:[
   {k:'sign',l:'Sign on at the Relief office',s:`The first payment takes five weeks. ${nm} agrees to look for work most of the week and meets a work coach every fortnight. Turning down a suitable job means a sanction. The work coach can open doors to training and placements.`},
   {k:'no',l:'Not yet: get by on family and savings',s:`Nothing to sign, no work coach, and no Relief: about ${C(a)} a year less. ${nm} can sign on at the start of the next five years.`}]});
@@ -320,8 +320,13 @@ function* hPurpose(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(H.purp||!F.human||w
  else if(v==='unp'){H.unp=1;H.rec[lov]=(H.rec[lov]||0)+.35;H.cv.push(`six months unpaid in ${lt} work`);fx(F,'An unpaid start',{p:2});F.cs.ev.push(`${m.name} spent six months working unpaid in ${lt} work, living on the family money.`)}
  else if(v==='inv'){const x=Math.max(0,(m.cash||0)-costs(m)/4);m.cash-=x;m.idx=(m.idx||0)+x;F.cs.ev.push(`${m.name} put the family money to work in the markets early.`)}
  else{const x=Math.max(0,Math.min(m.idx||0,costs(m)/2-(m.cash||0)));m.idx-=x;m.cash=(m.cash||0)+x;F.cs.ev.push(`${m.name} kept the family money as a cushion.`)}}
+/* after HQR rounds (or from 28) the hunt stops asking twice a year: applications move to the plan (journey bots: 54 boards in one jobless life) */
+const HQR=8;
 function* hStopG(F,first){const m=F.m,H=m.hunt;if(!hOn(m))return;const key=S.ch*10+S.y+(first?0:1);if(H.stop===key)return;H.stop=key;H.rich=!hRelief(m)?1:0;
  if(first&&m.gapDone&&!H.gap){H.gap=1;m.noJob=1;m.hPay=(m.hPay||0)+hPay6(m,30)*2;F.cs.ev.push(`${m.name} spent the gap year working in a bar and travelling. The job hunt could wait.`);return}
+ if(!H.quiet&&(H.r>=HQR||m.age>=28)){H.quiet=1;addMo(m,{k:'sn',pics:[moFace(m.fs,m.age)],title:'The hunt goes quiet',line:`After ${H.sent||0} applications, ${esc(m.name)} stops sending them every week.`,sub:'<p>Openings stay on the plan. Tick some there at the start of any five years, and the letters come back during it.</p>'})}
+ if(H.quiet){if(!first)return;let apps=(H.ap||[]).slice();H.ap=[];if(!apps.length&&window.__audit)apps=hBoardMo(F);if(!apps.length){F.cs.ev.push(`${m.name} wasn't applying for jobs.`);return}
+  if(!H.signed&&!H.ncQ&&hRelief(m)){H.ncQ=1;yield* hSignOn(F)}const r=yield* hLetters(F,apps,0);if(r&&r.none&&!r.down)F.cs.ev.push(`${m.name} tried again. No yes this time.`);if(hOn(m))m.noJob=Math.max(m.noJob||0,1);return}
  yield* hSignOn(F);if(first)yield* hPurpose(F);
  for(let k=0;k<2&&hOn(m);k++){
   if(first&&k===0&&H.unp&&!H.unpDone){H.unpDone=1;H.mo+=6;continue}
@@ -334,7 +339,7 @@ function* hStopG(F,first){const m=F.m,H=m.hunt;if(!hOn(m))return;const key=S.ch*
 /* v71.19 (Loutra, 20 Dec): a safety net that starts or stops is part of the story, told when it happens, with the reason,
    and counted in the budget while it lasts. Signing on: the claimant commitment, a work coach, sanctions (GOV.UK, Universal Credit). */
 function snTrack(F,src,age){const m=F.m,cs=F.cs,ev=(cs.ev??=[]),on=(src.hr||0)>1,was=!!m.snHR,cap=means(m)-(age<66?(m.shel||0):0),nm=esc(m.name);
- const say=(k,t,l,s)=>{if(m.snAt&&m.snAt[k]===S.ch)return;(m.snAt??={})[k]=S.ch;m.snN=(m.snN||0)+1;if(m.snN<=8)addMo(m,{k:'sn',pics:[moFace(m.fs,age)],title:t,line:l,sub:s});ev.push(l.replace(/<[^>]+>/g,''))};
+ const say=(k,t,l,s)=>{if(m.snAt&&m.snAt[k]===S.ch)return;(m.snAt??={})[k]=S.ch;m.snN=(m.snN||0)+1;const kn=(m.snK??={})[k]=(m.snK[k]||0)+1;if(m.snN<=6&&kn<=2)addMo(m,{k:'sn',pics:[moFace(m.fs,age)],title:t,line:l,sub:s});ev.push(l.replace(/<[^>]+>/g,''))};
  if(on&&!was){const a=Math.round(((src.hr||0)+(src.ctr||0))/100)*100,old=age>=66,hu=m.hunt&&!m.hunt.got;
   if(!(hu&&m.hunt.signed&&!m.hunt.snTold&&(m.hunt.snTold=1)))say('hr',old?'Hearth Relief: the pension top-up':'Signing on',old?`The Relief office tops up ${nm}'s pension: about ${C(a)} a year.`:`${nm} signed on for Hearth Relief: about ${C(a)} a year towards rent and food.`,
    old?`<p>It is counted in the budget as money in, for as long as ${nm} qualifies.</p><p class="mut"><small>(= Pension Credit)</small></p>`:`<p>${cs.ucWait?'The first payment took five weeks to come. ':''}${hu?`${nm} signed an agreement to look for work most of the week, and meets a work coach every fortnight. Turning down a suitable job means a sanction: payments stop for a while.`:'It is counted in the budget as money in, for as long as '+nm+' qualifies.'}</p><p class="mut"><small>(= Universal Credit: the claimant commitment, a work coach, and Council Tax Reduction)</small></p>`)}
