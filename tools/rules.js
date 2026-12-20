@@ -38,5 +38,10 @@ check('JSA: fresh 19-year-old who never worked gets none',()=>{const m=base();m.
 check('JSA: after two years in work',()=>{const m=base();m.niH=[1,1];return E('niOK')(m)?1:0},1);
 check('JSA: under-25 rate (£75.65 a week for 26 weeks)',()=>E('jsaAmt(22)'),1967);
 check('JSA: 25+ rate (£95.55 a week for 26 weeks)',()=>E('jsaAmt(30)'),2484);
+// Support is claimed, not paid by itself (v71.26)
+check('Unclaimed Relief is not paid, and is counted as owed',()=>{const m=base();m.claim={};const A=w.aid(m,30,0,0,0,0),cs={};w.claimGate(m,A,30,cs);return A.uc+(cs.owedT>1?0:1)},0);
+check('Claimed Relief is paid',()=>{const m=base();m.claim={hr:1};const A=w.aid(m,30,0,0,0,0),cs={};w.claimGate(m,A,30,cs);return A.uc},(5099+5400)*D);
+check('A Relief claim closes in a year with nothing due',()=>{const m=base();m.claim={hr:1};m.cash=30000;const A=w.aid(m,30,0,0,0,0);w.claimGate(m,A,30,{});return m.claim.hr?1:0},0);
+check('Old saves: adults count as having claimed',()=>{const m=base();m.claim=undefined;m.age=40;return w.claimOf(m).hr?1:0},1);
 for(const b of bad)console.log('1 x '+b);
 console.log(`games 1 / 1 errors ${errs}`);

@@ -70,7 +70,7 @@ if(S.y===0)for(const F of S.fam)if(F.human&&F.m.alive&&hOn(F.m)){const hp=hStop(
 for(const F of S.fam)if(F.human&&F.m.alive)askFlush(F);
 while(S.y<YPC){const wy=w.yrs[S.y],fl={};S.fam.forEach(F=>{if(F.m.alive)year(F,wy,F===ME()?fl:null)});S.fam.forEach(F=>{if(F.m.alive)try{askAfterYear(F)}catch(e){if(window.__audit)console.error(e)}});
 if(anim&&!S.skip)await animYear(fl);else renderTable();if(ME()?.moq?.length)await drainMo(ME());
-for(const F of S.fam)if(F.human&&F.m.alive){const jp=jobPause(F);if(jp)await jp}
+for(const F of S.fam)if(F.m.alive){const cp=claimPause(F);if(cp)await cp;if(F.human){const jp=jobPause(F);if(jp)await jp}}
 S.y++;
 if(w.type==='crash'&&S.y-1===w.cy){S.fam.forEach(F=>{if(F.id==='cass'&&F.m.alive){F.m.panic=1;let v=0;for(const k of['idx','star','stock']){v+=take1(F.m,k,F.m[k])}addA(F.m,'cash',v)}});
  }
