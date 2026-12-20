@@ -47,6 +47,15 @@ function notesTapInit(){if(!noteTouch())return;const own=e=>e.target.closest&&e.
  document.addEventListener('pointerup',e=>{clearTimeout(lp);if(e.pointerType!=='touch'||own(e)||lpHit)return;const now=Date.now(),near=Math.hypot(e.clientX-last.x,e.clientY-last.y)<30;if(now-last.t<350&&near&&!e.target.closest(IA)){last.t=0;e.preventDefault();notesAt(e.target);return}last={t:now,x:e.clientX,y:e.clientY}},true);
  document.addEventListener('click',e=>{if(lpHit&&!own(e)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();lpHit=0}},true);
  document.addEventListener('contextmenu',e=>{if(lpHit)e.preventDefault()},true)}
+/* v71.11 (Loutra): speak a note. Uses the artifact's dictation capability (Chrome and the Claude desktop app); where it isn't offered
+   (Safari, the Claude phone apps) the button stays hidden and the phone keyboard's own 🎤 does the job */
+let NOTE_D=null,NOTE_DP=null,NOTE_DH=null;function noteDict(){return NOTE_DP??=(async()=>{try{NOTE_D=await window.claude?.use?.('dictation')}catch(e){NOTE_D=null}
+ if(NOTE_D){NOTE_D.onFinal(({text})=>NOTE_DH&&NOTE_DH.fin(text));NOTE_D.onPartial(({text})=>NOTE_DH&&NOTE_DH.part(text));NOTE_D.onState(({state,reason})=>NOTE_DH&&NOTE_DH.st(state,reason))}return NOTE_D})()}
+function notesMic(p,ta,say){const b=p.querySelector('#notemic');noteDict().then(d=>{if(d&&p.isConnected&&!store.get('pie-notes-nomic',0))b.hidden=false});
+ NOTE_DH={fin:t=>{if(!p.isConnected)return;ta.value=(ta.value?ta.value+t:t.replace(/^\s+/,''));say('')},part:t=>{if(p.isConnected&&t)say('… '+t)},
+  st:(state,reason)=>{if(!p.isConnected)return;const on=state!=='idle';b.textContent=on?'⏹ Stop':'🎤 Speak';b.setAttribute('aria-pressed',on?'true':'false');if(state==='listening')say('Listening… speak your note, then tap Stop.');
+   if(state==='idle'){if(reason==='not_granted'||reason==='unavailable'){store.set('pie-notes-nomic',1);b.hidden=true;say('Voice isn\'t available here, so type instead.')}else if(reason==='rate_limited'||reason==='upstream_error')say('Voice didn\'t work just now. Try again in a moment, or type.');else if(ta.value.trim())say('Check the words, then Save note.')}}};
+ b.onclick=()=>{const d=NOTE_D;if(!d)return;if(d.active()){d.stop().catch(()=>{});return}d.start().catch(e=>{const c=e&&e.code;if(c==='not_granted'||c==='unavailable'){store.set('pie-notes-nomic',1);b.hidden=true;say('Voice isn\'t available here, so type instead.')}else if(c!=='stopped'&&c!=='dismissed')say('Voice didn\'t start. Try again, or type.')})}}
 function notesClear(){try{localStorage.removeItem('pie-notes');localStorage.removeItem('pie-notes-saves')}catch(e){}}
 const noteTouch=()=>{try{return matchMedia('(pointer:coarse)').matches||innerWidth<700}catch(e){return false}};
 function notesBadge(){const n=notesAll().filter(x=>!x.sent).length,b=document.getElementById('notesb');if(b)b.textContent='📝 Notes'+(n?` (${n})`:'');
@@ -57,12 +66,12 @@ function notesVV(){const p=document.getElementById('notesp'),v=window.visualView
 function notesOpen(){let p=document.getElementById('notesp');if(p){p.querySelector('#notet').focus();return}
  p=document.createElement('div');p.id='notesp';p.className='notesp';p.setAttribute('role','dialog');p.setAttribute('aria-label','Playtest notebook');
  p.innerHTML=`<div class="nth"><b>📝 Playtest notebook</b><button class="lnk" id="notex" aria-label="Close the notebook">✕</button></div>
-<textarea id="notet" rows="3" placeholder="${noteTouch()?'What did you just notice? Return saves it.':'What did you just notice? Enter saves, Shift+Enter for a new line.'}"></textarea>
+<textarea id="notet" rows="3" placeholder="${noteTouch()?'I expected… I got…  (Return saves)':'I expected… I got…  (Enter saves, Shift+Enter for a new line)'}"></textarea>
 <p id="notetg" class="ntg" hidden>↳ <span></span> <button class="lnk" id="notetx" aria-label="Forget what I pointed at">✕</button></p>
-<div class="ntb"><button class="go" id="notego">Save note</button><button class="alt" id="notept" title="Then tap the button, number or panel the note is about">🎯 Point at it</button><span class="mut" id="notes" aria-live="polite"></span></div>
+<div class="ntb"><button class="go" id="notego">Save note</button><button class="alt" id="notept" title="Then tap the button, number or panel the note is about">🎯 Point at it</button><button class="alt" id="notemic" hidden aria-pressed="false">🎤 Speak</button><span class="mut" id="notes" aria-live="polite"></span></div>
 <details id="notel"><summary></summary><ol></ol></details>
 <div class="ntb"><button class="alt" id="notesend">Send all to Claude</button><button class="alt" id="noteshr" hidden>Share…</button><button class="lnk" id="notecp">Copy all</button><button class="lnk" id="noteclr">Clear…</button></div>
-${noteTouch()?'<p class="mut ntt">Tip: double-tap any words, or press and hold a button, to open this already pointed at it.</p>':''}<p class="mut ntf">Saved on this device only, with the moment it was written (meeple, age, turn and a save), until you send them. 🎯 then a tap ties the note to that spot.${noteTouch()?'':' N opens this, Esc closes it.'}</p>`;
+<p class="mut ntt">Handy shape: <b>I expected</b> … <b>I got</b> … (and why it matters).${noteTouch()?' Tap 🎤 on your keyboard to speak a note. Double-tap words, or press and hold a button, to open this pointed at it.':''}</p><p class="mut ntf">Kept on this device, with the moment and a save, until you send them.${noteTouch()?'':' N opens, Esc closes.'}</p>`;
  document.body.appendChild(p);const q=s=>p.querySelector(s),st=q('#notes'),say=t=>{st.textContent=t},ta=q('#notet');
  const list=()=>{const all=notesAll(),un=all.filter(n=>!n.sent).length;q('#notel summary').textContent=all.length?`${all.length} note${all.length>1?'s':''}${all.length>un?` (${all.length-un} sent)`:''}`:'No notes yet';q('#notel ol').innerHTML=all.map(n=>`<li${n.sent?' class="sent"':''}><small class="mut">${esc(noteLine(n))}</small><br>${esc(n.text).replace(/\n/g,'<br>')}</li>`).join('');q('#notesend').disabled=!un;notesBadge()};
  const untg=()=>{delete p.dataset.target;q('#notetg').hidden=true};q('#notetx').onclick=untg;
@@ -74,8 +83,8 @@ ${noteTouch()?'<p class="mut ntt">Tip: double-tap any words, or press and hold a
  q('#noteclr').onclick=()=>{const b=q('#noteclr');if(b.dataset.arm){notesClear();delete b.dataset.arm;b.textContent='Clear…';say('All notes cleared.');list();return}b.dataset.arm=1;b.textContent='Tap again to delete every note';say(notesAll().some(n=>!n.sent)?'Some notes are not sent yet.':'')};
  q('#notesend').onclick=async()=>{const b=q('#notesend');b.disabled=true;say('Sending…');try{const r=await notesSend();store.set('pie-notes-retry',0);clearTimeout(NOTE_RT);say(r.n?`Sent ✓ ${r.n} note${r.n>1?'s':''}${r.lost?' (without '+(r.lost>1?'some saves':'a save')+')':''}. Claude has them. They stay here until you clear them.`:'Nothing new to send.');if(r.n)notesToast(`Sent ✓ ${r.n} note${r.n>1?'s':''}`)}catch(e){store.set('pie-notes-retry',1);notesRetryArm(60000);const why=String(e&&e.message||e).slice(0,120);say(`Not sent yet (${why}). Your notes are safe here, and the game will try again every minute. ${navigator.share?'To send them now, tap Share, or':'To send them now, use'} Copy all and paste them into a message to Claude.`);q('#noteshr').hidden=!navigator.share}list()};
  q('#noteshr').onclick=async()=>{if(!await notesShare())q('#notecp').click()};q('#noteshr').hidden=!(noteTouch()&&navigator.share);
- p.__list=list;list();notesBadge();notesVVOn(true);notesVV();ta.focus()}
-function notesClose(){notesPoint(false);notesVVOn(false);const p=document.getElementById('notesp');if(p)p.remove();notesBadge()}
+ notesMic(p,ta,say);p.__list=list;list();notesBadge();notesVVOn(true);notesVV();ta.focus()}
+function notesClose(){notesPoint(false);try{NOTE_D&&NOTE_D.active()&&NOTE_D.stop()}catch(e){}notesVVOn(false);const p=document.getElementById('notesp');if(p)p.remove();notesBadge()}
 function notesVVOn(on){const v=window.visualViewport;if(!v)return;v[on?'addEventListener':'removeEventListener']('resize',notesVV);v[on?'addEventListener':'removeEventListener']('scroll',notesVV)}
 /* A card that opens while a note is being typed moves focus to itself after a moment; keep the words going into the note
    unless the player clicked or tabbed away themselves. */
