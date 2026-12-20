@@ -27,28 +27,34 @@ let NOTE_PT=null;function notesPoint(on){const p=document.getElementById('notesp
  st.c=e=>{if(ign(e))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const d=noteDescribe(e.target);notesPoint(false);p.dataset.target=d;const t=p.querySelector('#notetg');t.hidden=false;t.querySelector('span').textContent=d;p.querySelector('#notet').focus()};
  NOTE_PT=st;document.addEventListener('click',st.c,true);document.addEventListener('pointerover',st.o,true)}
 function notesClear(){try{localStorage.removeItem('pie-notes');localStorage.removeItem('pie-notes-saves')}catch(e){}}
-function notesBadge(){const b=document.getElementById('notesb');if(!b)return;const n=notesAll().filter(x=>!x.sent).length;b.textContent='📝 Notes'+(n?` (${n})`:'')}
+const noteTouch=()=>{try{return matchMedia('(pointer:coarse)').matches||innerWidth<700}catch(e){return false}};
+function notesBadge(){const n=notesAll().filter(x=>!x.sent).length,b=document.getElementById('notesb');if(b)b.textContent='📝 Notes'+(n?` (${n})`:'');
+ /* v71.09 (Loutra, iPhone): on a phone the header scrolls away, so a round 📝 button stays in the corner */let f=document.getElementById('notesfab');if(!noteTouch()){if(f)f.remove();return}
+ if(!f){f=document.createElement('button');f.id='notesfab';f.className='notesfab';f.setAttribute('aria-label','Playtest notebook');f.onclick=notesOpen;document.body.appendChild(f)}f.innerHTML='📝'+(n?`<span>${n}</span>`:'');f.hidden=!!document.getElementById('notesp')}
+/* iPhone: keep the panel above the on-screen keyboard and inside what is visible */
+function notesVV(){const p=document.getElementById('notesp'),v=window.visualViewport;if(!p||!v)return;const kb=Math.max(0,innerHeight-v.height-v.offsetTop);p.style.bottom=(kb+8)+'px';p.style.maxHeight=Math.max(160,v.height-16)+'px'}
 function notesOpen(){let p=document.getElementById('notesp');if(p){p.querySelector('#notet').focus();return}
  p=document.createElement('div');p.id='notesp';p.className='notesp';p.setAttribute('role','dialog');p.setAttribute('aria-label','Playtest notebook');
  p.innerHTML=`<div class="nth"><b>📝 Playtest notebook</b><button class="lnk" id="notex" aria-label="Close the notebook">✕</button></div>
-<textarea id="notet" rows="3" placeholder="What did you just notice? Enter saves, Shift+Enter for a new line."></textarea>
+<textarea id="notet" rows="3" placeholder="${noteTouch()?'What did you just notice? Return saves it.':'What did you just notice? Enter saves, Shift+Enter for a new line.'}"></textarea>
 <p id="notetg" class="ntg" hidden>↳ <span></span> <button class="lnk" id="notetx" aria-label="Forget what I pointed at">✕</button></p>
 <div class="ntb"><button class="go" id="notego">Save note</button><button class="alt" id="notept" title="Then tap the button, number or panel the note is about">🎯 Point at it</button><span class="mut" id="notes" aria-live="polite"></span></div>
 <details id="notel"><summary></summary><ol></ol></details>
 <div class="ntb"><button class="alt" id="notesend">Send all to Claude</button><button class="lnk" id="notecp">Copy all</button><button class="lnk" id="noteclr">Clear…</button></div>
-<p class="mut ntf">Saved on this device only, with the moment it was written (meeple, age, turn and a save), until you send them. 🎯 then a tap ties the note to that spot. N opens this, Esc closes it.</p>`;
+<p class="mut ntf">Saved on this device only, with the moment it was written (meeple, age, turn and a save), until you send them. 🎯 then a tap ties the note to that spot.${noteTouch()?'':' N opens this, Esc closes it.'}</p>`;
  document.body.appendChild(p);const q=s=>p.querySelector(s),st=q('#notes'),say=t=>{st.textContent=t},ta=q('#notet');
  const list=()=>{const all=notesAll(),un=all.filter(n=>!n.sent).length;q('#notel summary').textContent=all.length?`${all.length} note${all.length>1?'s':''}${all.length>un?` (${all.length-un} sent)`:''}`:'No notes yet';q('#notel ol').innerHTML=all.map(n=>`<li${n.sent?' class="sent"':''}><small class="mut">${esc(noteLine(n))}</small><br>${esc(n.text).replace(/\n/g,'<br>')}</li>`).join('');q('#notesend').disabled=!un;notesBadge()};
  const untg=()=>{delete p.dataset.target;q('#notetg').hidden=true};q('#notetx').onclick=untg;
  q('#notept').onclick=()=>{if(NOTE_PT){notesPoint(false);say('');return}notesPoint(true);say('Now tap the thing you mean. Esc cancels.')};
- const save=()=>{if(noteAdd(ta.value,p.dataset.target)){ta.value='';untg();say('Saved. Carry on playing.');list()}else say('Type a note first.')};
+ const save=()=>{if(noteAdd(ta.value,p.dataset.target)){ta.value='';untg();say('Saved. Carry on playing.');list();if(noteTouch()){ta.blur();setTimeout(notesClose,700)}}else say('Type a note first.')};
  q('#notego').onclick=save;ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();save()}});
  q('#notex').onclick=notesClose;
  q('#notecp').onclick=()=>{const t=notesText();const ok=()=>say('Copied. Paste it into a message to Claude.');try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}function fb(){const a=document.createElement('textarea');a.value=t;a.rows=6;a.style.width='100%';p.insertBefore(a,q('.ntf'));a.select();try{document.execCommand('copy');ok()}catch(y){say('Select the text above and copy it.')}}};
  q('#noteclr').onclick=()=>{const b=q('#noteclr');if(b.dataset.arm){notesClear();delete b.dataset.arm;b.textContent='Clear…';say('All notes cleared.');list();return}b.dataset.arm=1;b.textContent='Tap again to delete every note';say(notesAll().some(n=>!n.sent)?'Some notes are not sent yet.':'')};
  q('#notesend').onclick=async()=>{const b=q('#notesend');b.disabled=true;say('Sending…');try{const r=await notesSend();say(r.n?`Sent ${r.n} note${r.n>1?'s':''}. Thank you. They stay here until you clear them.`:'Nothing new to send.')}catch(e){say('Could not send from here. Use Copy all and paste the notes into a message instead.')}list()};
- list();ta.focus()}
-function notesClose(){notesPoint(false);const p=document.getElementById('notesp');if(p)p.remove();notesBadge()}
+ list();notesBadge();notesVVOn(true);notesVV();ta.focus()}
+function notesClose(){notesPoint(false);notesVVOn(false);const p=document.getElementById('notesp');if(p)p.remove();notesBadge()}
+function notesVVOn(on){const v=window.visualViewport;if(!v)return;v[on?'addEventListener':'removeEventListener']('resize',notesVV);v[on?'addEventListener':'removeEventListener']('scroll',notesVV)}
 /* A card that opens while a note is being typed moves focus to itself after a moment; keep the words going into the note
    unless the player clicked or tabbed away themselves. */
 let NOTE_USR=0;function notesFocus(e){const p=document.getElementById('notesp');if(!p||p.contains(e.target)||Date.now()-NOTE_USR<400)return;const ta=p.querySelector('#notet');if(e.relatedTarget===ta)ta.focus()}
