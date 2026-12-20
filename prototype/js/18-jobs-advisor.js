@@ -306,10 +306,24 @@ function* hSignOn(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(H.signed||H.ncAt===S
   {k:'sign',l:'Sign on at the Relief office',s:`The first payment takes five weeks. ${nm} agrees to look for work most of the week and meets a work coach every fortnight. Turning down a suitable job means a sanction. The work coach can open doors to training and placements.`},
   {k:'no',l:'Not yet: get by on family and savings',s:`Nothing to sign, no work coach, and no Relief: about ${C(a)} a year less. ${nm} can sign on at the start of the next five years.`}]});
  if(v==='sign'){H.signed=1;(m.claim??={}).hr=1}else{H.noclaim=1;F.cs.ev.push(`${m.name} decided not to sign on, and got by on family help and savings.`)}}
+/* A sizeable sum at 18 (an inheritance or family money) is a real early-years decision (Loutra 20 Dec):
+   what is it for? Train for the work you'd love, fund an unpaid start there, or invest it early and look as usual. */
+function* hPurpose(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(H.purp||!F.human||window.__audit)return;const L=liquid(m),big=15000*DRG();if(L<big)return;H.purp=1;
+ const lov=hLoved(m),fee=Math.round(4500*DRG()/100)*100,lt=lov?jobLc(TRACKS[lov].t[Math.min(1,TRACKS[lov].t.length-1)]):'',six=Math.round(costs(m)/2/100)*100,opts=[];
+ if(lov&&!H.train)opts.push({k:'train',l:`Train for the work ${nm} would love: ${lt}`,s:`A course first, about ${C(fee)}. Applications start six months later, with much better odds there.`});
+ if(lov)opts.push({k:'unp',l:`Pay my way through an unpaid start: ${lt}`,s:`Six months working for free beside an employer. The money covers about ${C(six)} of costs. A reference and strong odds.`});
+ opts.push({k:'inv',l:'Invest most of it early, and apply as usual',s:`Spare cash goes into the index fund, to grow for decades. No head start in the hunt.`});
+ opts.push({k:'cush',l:'Keep it as a cushion: no card, no loans',s:`Six months of costs kept in cash, the rest invested. A bad month never means borrowing.`});
+ const v=yield choiceMo({art:moFace(m.fs,m.age),title:'What is the money for?',line:`${nm} has about ${C(L)} to draw on. Whoever left it wanted it to help.`,cur:opts[0].k,opts});
+ if(v==='train'){const how=pay(F,fee);H.train=lov;m.xp+=8000;F.cs.skill=(F.cs.skill||0)+fee;F.cs.ev.push(`${m.name} spent ${C(fee)} (${how}) on a course in ${lt} work before applying anywhere.`)}
+ else if(v==='unp'){H.unp=1;H.rec[lov]=(H.rec[lov]||0)+.35;H.cv.push(`six months unpaid in ${lt} work`);fx(F,'An unpaid start',{p:2});F.cs.ev.push(`${m.name} spent six months working unpaid in ${lt} work, living on the family money.`)}
+ else if(v==='inv'){const x=Math.max(0,(m.cash||0)-costs(m)/4);m.cash-=x;m.idx=(m.idx||0)+x;F.cs.ev.push(`${m.name} put the family money to work in the markets early.`)}
+ else{const x=Math.max(0,Math.min(m.idx||0,costs(m)/2-(m.cash||0)));m.idx-=x;m.cash=(m.cash||0)+x;F.cs.ev.push(`${m.name} kept the family money as a cushion.`)}}
 function* hStopG(F,first){const m=F.m,H=m.hunt;if(!hOn(m))return;const key=S.ch*10+S.y+(first?0:1);if(H.stop===key)return;H.stop=key;H.rich=!hRelief(m)?1:0;
  if(first&&m.gapDone&&!H.gap){H.gap=1;m.noJob=1;m.hPay=(m.hPay||0)+hPay6(m,30)*2;F.cs.ev.push(`${m.name} spent the gap year working in a bar and travelling. The job hunt could wait.`);return}
- yield* hSignOn(F);
+ yield* hSignOn(F);if(first)yield* hPurpose(F);
  for(let k=0;k<2&&hOn(m);k++){
+  if(first&&k===0&&H.unp&&!H.unpDone){H.unpDone=1;H.mo+=6;continue}
   if(first&&k===0&&H.train&&!H.trDone){H.trDone=1;H.mo+=6;H.rec[H.train]=(H.rec[H.train]||0)+.25;H.lv1=[H.train].filter(t=>!(needDeg(t,1)&&!m.grad));H.cv.push('a training course');H.b=null;continue}
   let apps=first&&k===0?(H.ap||[]):[];H.ap=[];if(!apps.length)apps=yield hBoardMo(F);
   const r=yield* hLetters(F,apps,k===1);if(!r||r.job)break;if(r.int)continue;
