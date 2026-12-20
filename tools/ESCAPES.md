@@ -18,6 +18,7 @@ If the count isn't falling, the review itself has to change (for example, test t
 |---|---|---|---|---|---|
 | 19 Dec | v70.73 | Reloading a page mid-game threw Loutra back to the title screen | Audit bots never reload a page | journey.js reloads at turns 3 and 17 and checks the same turn comes back | caught |
 | 20 Dec | v71.07-v71.10 | Gen 1 details carried into gen 2: the heir seemed to be shown at Viggo's death age, 103 (Loutra) | The audit bots set `__audit`, which skips everything only a human sees: funeral, heir meeting, moments, Mira | journey.js handover checks: funeral heading, heir's age, heir's job, babies with no partner, first-turn order | caught |
+| 20 Dec | v71.0x | **Kind: life cards that contradict the meeple's life.** "◕400 short before payday" right after a ◕187k inheritance (Loutra), then "Laid off" or "Off sick" at 18 before a first job (bots, flagged to Loutra). A repeat escape | No check compared a card with the meeple's state; each card's conditions lived only in the code | journey.js `CARD_RULES`: every card shown is tested against the meeple's state (job, time lived, home, money to hand, partner), each rule naming what the card needs. Add a rule for every new illogical card. PR 73 fixes the laid-off case | caught (warning) |
 | 20 Dec | v71.07 | iPhone "Send all" from the playtest notebook never reached the database (Loutra) | No bot opens the notebook | none yet: needs a journey step that writes a note and sends it | open |
 
 ## Review notes

@@ -18,6 +18,7 @@ const fs=require('fs'),path=require('path');
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
 const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
+const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
 
@@ -65,6 +66,21 @@ function heirScan(hv){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m,out=[];i
 // Runs in the page: babies born to the human meeple, and whether a partner was ever there.
 function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;return{name:m.name,age:m.age,ch:S.ch,kids:(m.kids||[]).filter(k=>!k.adopt&&!k.step).length,pt:!!(m.pt&&(m.pt.on||m.pt.met!=null)),ptOn:!!(m.pt&&m.pt.on)}}
 
+// Life cards and moments must make sense for the meeple's life at that moment (Loutra, 20 Dec: a whole kind of bug,
+// after "◕400 short" right after a big inheritance, and "Laid off" at 18 before a first job).
+// Each rule names a card by its title (or, with body:1, any of its words; Mira's chats are skipped), and what the meeple must have for it to make sense.
+// Add a rule whenever a human spots a card that contradicts the meeple's state (see ESCAPES.md).
+const CARD_RULES=[
+  {card:/laid off|work dried up|made redundant|off sick|sick pay/i,needs:'has lived some of this life (no job to lose or be off sick from on day one)',ok:x=>x.lived>0},
+  {card:/landlord sold|landlord selling|landlord put the rent|rent rise|rent went up/i,needs:'rents, and has lived some of this life',ok:x=>x.rents&&x.lived>0},
+  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life)',ok:x=>x.owns||x.ownedEver},
+  {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
+  {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,needs:'has lived some of this life (nothing can repeat on day one)',ok:x=>x.lived>0},
+  {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver}];
+function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
+  let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
+  return{name:m.name,age:m.age,lived:m.age-18,owns:m.home>0,ownedEver:(m.hNo||0)>0||!!m.homeType||!!m.mortFree,rents:!(m.home>0),liquid:Math.round(liq),partnerEver:!!m.pt,job:m.jobTBC?'looking':m.noJob>0?'between jobs':m.job||'none'}}
+
 // Runs in the page: what's on screen now.
 function look({chrome,overlap}){
   const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return (!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}))&&r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.disabled&&!e.closest('[hidden]')};
@@ -80,13 +96,28 @@ function look({chrome,overlap}){
   const plan=document.querySelector('#plan');
   const ranges=plan&&!dlg?[...plan.querySelectorAll('input[type=range]')].filter(vis).length:0;
   return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,
-    dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:dtxt.split('\n')[0].slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length:0,
+    dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length:0,dbody:dtxt.slice(0,500),
     btns:bs.map((e,i)=>({i,id:e.id,cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
     wide:document.documentElement.scrollWidth-innerWidth,
     bad:(txt.match(/\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-/g)||[]).slice(0,5),
     badCtx:(()=>{const mm=txt.match(/.{0,50}(\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-).{0,50}/);return mm?mm[0].replace(/\s+/g,' '):''})(),
     money:(window.__auditLog||[]).length,
-    overlap:overlap?textOverlap(dlg):null};
+    overlap:overlap?textOverlap(dlg):null,
+    read:overlap?readScan(dlg):null};
+  // Readability: text too small, and text too faint against what's behind it (WCAG AA: 4.5:1, or 3:1 for large text).
+  function readScan(root){
+    const rgb=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0]},lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+    const bgOf=e=>{let col=[255,255,255];const stack=[];for(let q=e;q;q=q.parentElement){const c=getComputedStyle(q);if(c.backgroundImage&&c.backgroundImage!=='none')return null;const b=rgb(c.backgroundColor);if((b[3]??1)>0){stack.push(b);if((b[3]??1)>=1)break}}
+      for(let i=stack.length-1;i>=0;i--){const b=stack[i],a=b[3]??1;col=col.map((v,j)=>Math.round(b[j]*a+v*(1-a)))}return col};
+    const small=new Set(),faint=new Set();const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n,seen=0;
+    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#notesp,#notesfab,[hidden],script,style'))continue;
+      if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+      const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width<2)continue;seen++;
+      const c=getComputedStyle(el),fs=parseFloat(c.fontSize),bold=+c.fontWeight>=700;if(fs<11)small.add(`${Math.round(fs*10)/10}px "${t.slice(0,40)}"`);
+      const bg=bgOf(el);if(!bg)continue;const fg=rgb(c.color),a=(fg[3]??1)*(+c.opacity||1),fgm=fg.slice(0,3).map((v,j)=>v*a+bg[j]*(1-a));
+      const L1=lum(fgm),L2=lum(bg),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),large=fs>=24||(bold&&fs>=18.66);
+      if(ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}"`)}
+    return{small:[...small].slice(0,8),faint:[...faint].slice(0,8)}}
   // Two pieces of text drawn on top of each other (in the open dialog, or on the page when none is open).
   function textOverlap(root){
     // A full-screen scene (the life reel) floats over the page: nothing underneath is readable, so don't judge it.
@@ -114,12 +145,12 @@ async function playGame(g,browser){
   const persona=PL[g%PL.length],P=PERSONAS[persona];if(!P)throw new Error('unknown persona '+persona);
   const device=process.env.DEVICE&&process.env.DEVICE!=='mix'?process.env.DEVICE:(g%2===0?'desktop':'iphone');
   const ctx=await browser.newContext({...(device==='iphone'?devices['iPhone 13']:{viewport:{width:1280,height:800}}),reducedMotion:'reduce'});
-  // Speed: cap every timer at 60 ms, so pauses and animations don't make a game take an hour.
+  // Speed: every timer runs 20 times faster, keeping their order, so pauses and animations don't make a game take an hour.
   // Money checks: __chk turns on the per-year money audit without the bot shortcuts __audit brings.
-  await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,Math.min(+d||0,60),...a);window.__chk=1;window.__journey=1});
+  await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
-  const issues={},stat={clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[]};
+  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[]};
   let shots=0;
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
@@ -133,6 +164,7 @@ async function playGame(g,browser){
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
     try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
+    if(st.read){for(const x of st.read.small){const k=x.replace(/^[\d.]+px /,'');if(!stat.small.has(k)){stat.small.set(k,x)}}for(const x of st.read.faint){const k=x.replace(/^[\d.]+:1 /,'');if(!stat.faint.has(k))stat.faint.set(k,x)}}
     if(st.overlap)await issue(`text overlaps in ${st.phase}${st.dlg?' ['+st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]+']':''}`,st.overlap,st);
     for(const e of (stat.err||[]).splice(0))await issue(e.replace(/\d+/g,'#'),e,st);
     if(st.bad.length)await issue('broken text on screen: '+st.bad[0],st.badCtx,st);
@@ -164,7 +196,11 @@ async function playGame(g,browser){
     if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
     if(!st.btns.length){empty++;if(empty>60){await issue('stuck: nothing to click',`${st.phase} ${st.dlg} "${st.dtitle}"`,st);break}await p.waitForTimeout(250);continue}
     empty=0;
-    if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
+    if(st.dlg&&same===0&&st.dtitle!==stat.lastT&&!/intro|tutcard/.test(st.dlg)&&st.phase!=='setup'){const hit=/\badv\b/.test(st.dlg)?[]:CARD_RULES.filter(r=>r.card.test(r.body?st.dtitle+' '+st.dbody:st.dtitle));
+      if(hit.length){const x=await p.evaluate(lifeState);if(x)for(const r of hit)if(!r.ok(x))await issue(`card doesn't fit the meeple's life: ${st.dtitle.slice(0,40)}`,`"${st.dtitle}" needs: ${r.needs}. ${x.name}, ${x.age}: ${x.job}, ${x.owns?'owns':'rents'}, ◕${x.liquid} to hand`,st)}}
+    if(!st.dlg)stat.lastT='';
+    if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
+      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT){const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
@@ -195,6 +231,15 @@ async function playGame(g,browser){
     stat.clicks++;
     await p.waitForTimeout(st.phase==='living'?150:60);
   }
+  // Design warnings: too much text, the same pop-up again and again, small text, faint text.
+  const rep=Object.entries(stat.titles).filter(([,v])=>v>=REPEAT).sort((a,b)=>b[1]-a[1]);
+  const D={wordy:[...stat.wordy].map(([t,n])=>`${t} (${n} words)`),repeats:rep.map(([t,n])=>`${t} x${n}`),small:[...stat.small.values()],faint:[...stat.faint.values()]};
+  stat.design={wordy:D.wordy.length,repeats:D.repeats.length,small:D.small.length,faint:D.faint.length,ex:D};
+  if(D.wordy.length)issues['too much text in pop-ups']={n:D.wordy.length,ex:D.wordy.slice(0,4).join('; '),at:''};
+  if(D.repeats.length)issues['same pop-up again and again']={n:D.repeats.length,ex:D.repeats.slice(0,4).join('; '),at:''};
+  if(D.small.length)issues['text too small to read']={n:D.small.length,ex:D.small.slice(0,4).join('; '),at:''};
+  if(D.faint.length)issues['faint text (low contrast)']={n:D.faint.length,ex:D.faint.slice(0,4).join('; '),at:''};
+  delete stat.small;delete stat.faint;stat.wordy=D.wordy;
   if(!done&&!Object.keys(issues).some(k=>k.startsWith('stuck')||k.startsWith('took')))await issue('did not reach the end',`stopped at ${st&&st.phase} age ${st&&st.age}`,st);
   const end=done?await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human);return{gens:S.gens,chapters:S.ch+1,score:F?Math.round(__pie.famScore(F)):null,lives:F?F.gens.map(g=>g.age):[],gensRaw:F?F.gens.map(g=>({name:g.name,age:g.age,end:g.end,score:Math.round(g.score||0)})):[]}}):null;
   try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
@@ -213,15 +258,16 @@ async function playGame(g,browser){
   await browser.close();
   const all={};res.forEach(r=>Object.entries(r.issues).forEach(([k,v])=>{(all[k]??={n:0,games:[],ex:v.ex,at:v.at,shot:v.shot}).n+=v.n;all[k].games.push(r.tag)}));
   const fin=res.filter(r=>r.done).length,K=Object.keys(all).length;
-  let md=`# Journey bot report, ${ver}\n\n${fin} of ${res.length} games reached the end. ${K} distinct issue${K===1?'':'s'}.\n\n| Game | Who | Finished | Score | Time | Clicks | Turns | Dialogs | Longest dialog (words) |\n|---|---|---|---|---|---|---|---|---|\n`;
-  res.forEach(r=>{const d=Object.values(r.stat.dialogs).reduce((a,b)=>a+b,0);md+=`| ${r.tag} | ${PERSONAS[r.persona].who} | ${r.done?'yes':'**no**'} | ${r.end?r.end.score:''} | ${r.secs}s | ${r.stat.clicks} | ${r.stat.turns} | ${d} | ${r.stat.maxWords.n} (${r.stat.maxWords.t.replace(/\|/g,'/')}) |\n`});
+  let md=`# Journey bot report, ${ver}\n\n${fin} of ${res.length} games reached the end. ${K} distinct issue${K===1?'':'s'}.\n\n| Game | Who | Finished | Score | Time | Clicks | Turns | Dialogs | Longest dialog (words) | Wordy | Repeats | Small | Faint |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n`;
+  res.forEach(r=>{const d=Object.values(r.stat.dialogs).reduce((a,b)=>a+b,0);md+=`| ${r.tag} | ${PERSONAS[r.persona].who} | ${r.done?'yes':'**no**'} | ${r.end?r.end.score:''} | ${r.secs}s | ${r.stat.clicks} | ${r.stat.turns} | ${d} | ${r.stat.maxWords.n} (${r.stat.maxWords.t.replace(/\|/g,'/')}) | ${r.stat.design.wordy} | ${r.stat.design.repeats} | ${r.stat.design.small} | ${r.stat.design.faint} |\n`});
   md+=`\n## Issues\n\n`+(K?Object.entries(all).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`- **${k}** (${v.n}x, ${v.games.join(', ')}) at ${v.at}. ${String(v.ex).slice(0,300)}${v.shot?` [screenshot](${v.shot})`:''}`).join('\n'):'None.')+'\n';
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
   md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
   fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
   // Everything else (errors, stuck, broken text, money, reload, handover) fails the run.
-  const soft=k=>/^(text overlaps|button |page wider)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
+  // Card logic is a warning while its rules are new; make it fail once they have run clean for a while.
+  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
   if(process.env.GITHUB_ACTIONS)Object.entries(all).forEach(([k,v])=>console.log(`::${soft(k)?'warning':'error'}::Journey bot: ${k} (${v.games.join(', ')}) ${String(v.ex).slice(0,150)}`));
   console.log(`journeys ${fin} / ${res.length} finished, issues ${K} (${hard.length} failing, ${K-hard.length} warnings)`);console.log(`report: ${path.join(OUT,'report.md')}`);
   process.exit(fin===res.length&&hard.length===0?0:1);
