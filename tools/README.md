@@ -28,8 +28,10 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 It checks for: script errors, stuck screens, buttons covered or off screen, broken text (NaN, undefined), text drawn on top of other text, the per-year money audit on the human's own path (`window.__chk`), a reload that loses the game, and the handover (funeral heading, heir's age and job, no baby from nowhere, first-turn order).
 
-Players (`PERSONA=`, comma-separated; default all six in turn): `newbie` (new adult, follows suggestions), `kid` (a 10-year-old: quick taps, fun first), `saver` (money-savvy, plays for the score), `story` (people and moments over money), `spender` (impulsive), `explorer` (presses anything). Other settings: `DEVICE=desktop|iphone`, `GENS=1|3`, `SEED=`, `RELOAD=0` (or turn numbers), `OUT=` (default `/tmp/journeys`: `report.md` plus a screenshot per issue).
+Players (`PERSONA=`, comma-separated; default all six in turn): `newbie` (new adult, follows suggestions), `kid` (a 10-year-old: quick taps, fun first), `saver` (money-savvy, plays for the score), `story` (people and moments over money), `spender` (impulsive), `explorer` (presses anything). Other settings: `TRAIL=1` (print every screen and dialog in order), `DEVICE=desktop|iphone`, `GENS=1|3`, `SEED=`, `RELOAD=0` (or turn numbers), `OUT=` (default `/tmp/journeys`: `report.md` plus a screenshot per issue).
 
 Setup: `cd tools && npm install && npx playwright install chromium`.
+
+The `newbie` bot walks the golden path (`tools/GOLDEN-PATH.md`); re-check that file after every major rebuild.
 
 When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES.md` and add the check that would have caught it.

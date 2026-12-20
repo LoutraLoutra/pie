@@ -34,7 +34,7 @@ const FORWARD=['newfam','begin','go','nx','ok','live','hgo'];
 // Scripted bots can only copy how each kind of player chooses, through words they lean to or away from.
 // go: how strongly they take the highlighted option. plan: plan-screen tweaks per turn. noise: randomness.
 const PERSONAS={
-  newbie:{who:'New adult player, little money knowledge, follows the suggestions',go:3,plan:0,noise:1,likes:[]},
+  newbie:{who:'New adult player, little money knowledge, follows the suggestions',go:3,plan:0,noise:1,likes:[[/thanks, mira|manage on my own/i,-5]]},
   kid:{who:'A 10-year-old: quick taps, fun and pets first, skips the reading',go:1,plan:1,noise:3,skipHelp:1,
     likes:[[/fun|dog|pet|party|go!|trip|holiday|treat|sea|game|play|big/i,2],[/skip|thanks, mira|continue/i,1]]},
   saver:{who:'Experienced, good money knowledge, plays for the score',go:.5,plan:2,noise:.6,skipHelp:1,
@@ -43,7 +43,7 @@ const PERSONAS={
       [/hype|go big|lavish|move the savings|lend it|on the card|buy now|splash/i,-3]]},
   story:{who:'Plays for the story: people, love, children and moments over money',go:.5,plan:1,noise:1,
     likes:[[/people|friend|family|together|child|kid|baby|adopt|partner|love|visit|keep saying yes|join|lead|volunteer|donate|give|trip|sea|dog|time with|stay|go,|yes/i,2.5],
-      [/not now|skip it|say no|send a card|keep my days/i,-1.5]]},
+      [/not now|skip it|say no|send a card|keep my days|thanks, mira|manage on my own/i,-1.5]]},
   spender:{who:'Little money knowledge, impulsive: buys, borrows and gambles',go:.5,plan:1,noise:1,
     likes:[[/hype|go big|lavish|comfortable|buy|treat|party|move the savings|lend|card|now|splash|new car|upgrade/i,2.5],
       [/pension|insur|safety|save/i,-1]]},
@@ -159,6 +159,7 @@ async function playGame(g,browser){
         const a=await p.evaluate(look,{chrome:CHROME,overlap:false});if(a.ch!==before.ch||a.age!==before.age||a.name!==before.name)await issue('reload lost the game',`before ${JSON.stringify(before)} after ${JSON.stringify({phase:a.phase,ch:a.ch,age:a.age,name:a.name})}`,a);continue}}
     if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
+    if(process.env.TRAIL&&fp!==last)console.log('TRAIL',st.phase,'gen',Math.floor((st.ch||0)/14)+1,'age',st.age,st.name,st.dlg?'['+st.dlg.replace(/\b(mo|out)\b/g,'').trim()+'] '+st.dtitle:'', '| btns:',st.btns.slice(0,5).map(b=>b.lab).join(' ; ').slice(0,200));
     if(fp===last)same++;else{same=0;last=fp;checkNext=true}
     if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
     if(!st.btns.length){empty++;if(empty>60){await issue('stuck: nothing to click',`${st.phase} ${st.dlg} "${st.dtitle}"`,st);break}await p.waitForTimeout(250);continue}
