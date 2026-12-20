@@ -21,3 +21,7 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 ## Same-seed replay (for refactors)
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
+
+## First-year check
+
+`node tools/first-year.js` sets every shock's chance to 1 for each meeple at 18 and fails if a work shock (laid off, off sick, hours cut and the like) lands before a first year of work. It also runs on every pull request.
