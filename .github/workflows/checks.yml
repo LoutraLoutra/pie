@@ -33,6 +33,8 @@ jobs:
         run: G=3 tools/ci-check.sh "Money audit, three generations" node tools/audit3.js 3
       - name: Endless (1 game)
         run: tools/ci-check.sh "Money audit, endless" node tools/auditE.js 1
+      - name: Job hunt and safety nets (4 scenarios x 2)
+        run: tools/ci-check.sh "Job hunt and safety nets" node tools/hunt-check.js 2
 
   bot-smoke:
     name: Bot smoke test
@@ -52,10 +54,16 @@ jobs:
       # full playtests still wait for milestones and Loutra's go.
       # Games run in batches of 3 (one fresh process each): the audit scripts
       # keep every game's page in memory, and 12 in one process runs out.
+      - name: No job or tenancy shocks before a first year
+        run: node tools/first-year.js
       - name: One life (4 x 3 games)
         run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
       - name: Three generations (2 x 2 games)
         run: for i in 1 2; do G=3 tools/ci-check.sh "Bot smoke, three generations, batch $i" node tools/audit3.js 2 || exit 1; done
+      # The meeple's diary must agree with the screen (screen rule 2 in docs/loops/screen-patterns.md):
+      # the same engine %, no work lines after retiring, no line in more than 4 diaries of one game.
+      - name: Diary matches the screen (2 games)
+        run: G=3 node tools/diary-check.js 2
 
   journey:
     name: Journey bots

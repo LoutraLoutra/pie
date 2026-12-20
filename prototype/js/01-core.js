@@ -56,6 +56,8 @@ const g1k=x=>Math.max(1000,Math.round(x/1000)*1000);
 const docHab=m=>{const A=(typeof FofM==='function'&&(FofM(m)||{}).acts)||{};return(A.gym?1:0)+(A.cook?1:0)},docSw=m=>[10,6,3][docHab(m)];
 const lodgeAlone=m=>!(m.pt&&m.pt.on)&&!m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<18});
 const okR=m=>!!(m.pt&&m.pt.on)&&(m.age>=60||(typeof FofM==='function'&&(FofM(m)||{}).work==='stop'));
+/* v71.17 (journey bots: slice names were 2:1 to 3.4:1 on white): text in a slice's colour uses a darker ink in light mode, keeping the bright colour for fills and borders */
+const SLINK={'#f2a93b':'#8a5a00','#d08a1c':'#8a5a00','#2e9e5b':'#1d7a43','#ef7d3c':'#a8470f','#19a7c9':'#0b6f88'},slInk=c=>SLINK[c]?`light-dark(${SLINK[c]},${c})`:c;
 const SLN={h:'Health',r:'People',p:'Purpose',f:'Fun',w:'Wealth',pi:'Passive income engine'},SLC={h:'#2e9e5b',r:'#ef7d3c',p:'#5b5bd6',f:'#19a7c9',w:'#f2a93b',pi:'#b8285a'};
 /* progressive unlocks, kept on this device across games */
 const UNL={gift:['Passing money on','Gift to your heirs while alive, tax-free, help with deposits, and open Walled Gardens (tax-free accounts) for grandchildren.','Unlocked by playing from a hard start, or when a family first loses ◕50,000 or more to the Table Tithe.'],
@@ -68,7 +70,7 @@ gens:['Three generations','Play your meeple, then their child, then their grandc
 mix:['Portfolio mix','Choose how your savings are split between shares, bonds and cash, and rebalance each turn.','Unlocked once your savings and investments pass ◕50,000.'],
 mkt:['Bonds and single stocks','More ways to invest: steady bonds and risky single companies.','Unlocked after living through your first market crash.']};
 const has=k=>k==='gens'||k==='hard'||k==='ins'||(k==='gift'&&typeof S!=='undefined'&&S&&S.gens>1)||((S&&S.su&&S.su.depth)||'simple')==='full'||!!UN[k];
-function unlock(F,k){if(!F||!F.human||UN[k])return false;UN[k]=1;store.set('pie-unlocks',UN);(S.newUn??=[]).push(k);log(F,`<b>Unlocked: ${UNL[k][0]}.</b> ${UNL[k][1]}`);return true}
+function unlock(F,k){if(!F||!F.human||UN[k])return false;/* v71.20 (story check 1): insurance is open from the start (Mira offers the Disaster shield at 18), so never announce it as newly unlocked */if(k==='ins')return false;UN[k]=1;store.set('pie-unlocks',UN);(S.newUn??=[]).push(k);log(F,`<b>Unlocked: ${UNL[k][0]}.</b> ${UNL[k][1]}`);return true}
 const heirOf=m=>m.kids.length>0||!!m.mentee;
 const DK=()=>({easy:.5,normal:1,hard:1.5})[(S.su&&S.su.diff)||'normal'];
 const BOTLL={sam:'The party was worth it; the hangover was longer.',hal:'I steered by the brighter light and missed the harbour.',cass:'I kept the umbrella open on sunny days too.',sita:'Gran was right about the pears.'};
