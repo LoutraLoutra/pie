@@ -1,0 +1,26 @@
+# Claude's slips
+
+When Claude gets something wrong (advice, a fact, a build step), log it and turn it into a working rule in `CLAUDE.md` that would have prevented it.
+
+**Guard:** Claude logs slips it notices itself, not only ones Loutra catches. A slip becomes a rule only if the rule would have stopped it, and the rules list stays short: at most 10 working rules, so adding one past that means retiring one at the fortnightly review. Success is Loutra catching fewer slips, not this log staying short.
+
+## Entry format
+
+```
+### YYYY-MM-DD: slip
+- What happened: one line
+- Why: one line
+- Working rule: added to CLAUDE.md, or "none: one-off"
+```
+
+## Entries
+
+### 2026-12-19: suggested a setting that already existed
+- What happened: the AI review recommended adding a screen-size setting; it had existed since v70.36.
+- Why: advised from memory without checking the code.
+- Working rule: "Check the code before proposing a change."
+
+### 2026-12-19: version numbers collided
+- What happened: the overnight pilot and the build thread both used the same version numbers, twice.
+- Why: two threads picked the next number independently.
+- Working rule: "Reserve a version number up front when another thread is building."

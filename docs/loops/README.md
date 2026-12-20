@@ -1,0 +1,22 @@
+# Double loops
+
+A single loop fixes the problem in front of us. A double loop also asks why our way of working let it through, and changes that way of working.
+
+PIE runs five double loops here. Each has one short log. An entry takes two minutes: what happened, why the process missed it, and what changed in the process.
+
+| Loop | When it fires | Log | What changes |
+|---|---|---|---|
+| Money audit | A money bug reaches a human | [money-audit-misses.md](money-audit-misses.md) | A new rule in the audit (`tools/`) |
+| Playtest notes | The same kind of complaint comes back a second time | [screen-patterns.md](screen-patterns.md) | A screen design rule, applied to the other screens it covers |
+| Lessons landing | A player misses a money lesson | [missed-lessons.md](missed-lessons.md) | A design fix plus a bot check that the lesson is visible |
+| Loutra's decisions | Loutra reverses an earlier call | [reversals.md](reversals.md) | `INTENT.md` (Loutra edits or approves) |
+| Claude's advice | Claude gets something wrong | [claude-slips.md](claude-slips.md) | A working rule in `CLAUDE.md` |
+
+Play-flow glitches that slip past the bots go in the bot-testing escape log kept by the journey-bots work, not here.
+
+## Rules for every loop
+
+- **Log first, fix second.** Write the entry in the same pull request as the fix.
+- **One process change per entry,** small enough to apply today. If none fits, write "none yet" and leave it for the fortnightly review.
+- **Guard against gaming the score.** Each log names its own guard. The shared one: a loop succeeds when humans stop meeting the problem, never when the log gets shorter. A quiet log can mean nobody looked.
+- **Keep it light.** No loop needs a meeting. The fortnightly AI review's Loops section reads these logs, picks one or two patterns for Loutra to choose from, and retires one rule that no longer earns its place. In between, Claude flags a loop only when the same problem comes back a second time.
