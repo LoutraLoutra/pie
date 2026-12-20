@@ -39,6 +39,8 @@ jobs:
         run: tools/ci-check.sh "Benefit rules" node tools/rules.js
       - name: Playtest tools (export, Mira switch)
         run: tools/ci-check.sh "Playtest tools" node tools/playtest-tools.js
+      - name: Names match faces
+        run: tools/ci-check.sh "Names match faces" node tools/name-face.js
 
   bot-smoke:
     name: Bot smoke test

@@ -3,8 +3,8 @@
    99-boot.js holds every statement that runs while the page loads, in its original order, and must load last. */
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const MALE=new Set(['Dev','Finn','Ivo','Milo','Otto','Teo','Ike','Kwame','Arjun','Hiro','Omar','Mateo','Chidi','Tariq','Yusuf','Kofi','Ravi','Diego','Tomas','Luca','Rafi','Bashir']),sx=(nm,fs)=>fs-fs%2+(MALE.has(nm)?0:1);
-["Tom","Alfred","Oswin","Bert","Edwin","Jasper","Joost","Pieter","Bram","Daan","Wim","Tiago","Rui","Duarte","Yusuf","Karim","Omar","Zaid","Adebayo","Kunle","Femi","Ayo","Dayo","Lars","Nils","Mikael","Søren","Aksel","Oskar","Ilmari","Johan","Emil","Viggo","Rasmus","Luca","Marco","Remy","Matteo","Julien","Lorenzo","Alessio","Bruno","Théo","Enzo","Hugo","Rhys","Dafydd","Owain","Gethin","Iwan","Tomasz","Marek","Piotr","Kamil","Bence","Levente","Ádám","Ewan","Fergus","Callum","Lachlan","Brodie","Finlay","Cillian","Ruairi","Cal","Torvald","Ingvar","Erlend"].forEach(n=>MALE.add(n));
+/* v71.38: MALE = every given name that is neither a woman's (FEMN) nor fits anyone (NEUT). sx sets the face's sex from the name; a NEUT name keeps the face it was dealt. */
+const MALE=new Set([...NAMES,...Object.values(REGN).flatMap(r=>r.g||[])].filter(n=>!FEMN.has(n)&&!NEUT.has(n))),sx=(nm,fs)=>NEUT.has(nm)?fs:fs-fs%2+(MALE.has(nm)?0:1);
 const ALLSUR=[...new Set(Object.values(REGN).flatMap(r=>r.s||[]))],RKEYS=Object.keys(REGN);
 /* ---------- rules data ---------- */
 {const T=['auto','light','dark'],nm={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'},ap=t=>{if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const b=document.getElementById('thm');};let t='auto';try{t=localStorage.getItem('pie-theme')||'auto'}catch(e){}ap(t);addEventListener('DOMContentLoaded',()=>ap(t));window.__thm={get:()=>t,set:v=>{t=v;try{localStorage.setItem('pie-theme',t)}catch(e){}ap(t)}};
