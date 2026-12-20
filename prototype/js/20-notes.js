@@ -13,15 +13,17 @@ function noteAdd(text,target){const t=String(text||'').trim();if(!t)return false
 function noteLine(n){const who=n.name?`${n.name}, ${n.age}`:'no meeple yet',where=n.gen?`gen ${n.gen} turn ${n.turn}`:'',tm=new Date(n.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return`[${tm} · ${n.v} · ${who}${where?' · '+where:''} · ${n.phase}${n.screen?' · '+n.screen:''}]`+(n.target?`\n↳ pointed at: ${n.target}`:'')}
 function notesText(){const all=notesAll();return`PIE playtest notes (${all.length})\n\n`+all.map((n,i)=>`${i+1}. ${noteLine(n)}\n${n.text}`).join('\n\n')}
 async function notesSend(){/* v71.09: the words go first, in runs/notes-<id>, and are marked sent as soon as they land; the save snapshots follow
-   as best-effort parts runs/notes-<id>-p<i> of 90k, so a refused snapshot (or a slow phone) can no longer stop the notes themselves */
+   as best-effort parts runs/notes-<id>-p<i> of 60k (docs are capped at 256 KiB escaped), so a refused snapshot (or a slow phone) can no longer stop the notes themselves */
  const all=notesAll(),todo=all.filter(n=>!n.sent);if(!todo.length)return{n:0};
  const db=await Promise.race([window.claude?.use?.('db'),new Promise(r=>setTimeout(()=>r(null),15000))]);if(!db)throw new Error('the game cannot reach its store from here');
- const sv=noteSaves(),keys=[...new Set(todo.map(n=>n.save).filter(k=>k&&sv[k]))],blob=keys.length?JSON.stringify(Object.fromEntries(keys.map(k=>[k,sv[k]]))):'',N=90000,parts=Math.ceil(blob.length/N);
+ const sv=noteSaves(),keys=[...new Set(todo.map(n=>n.save).filter(k=>k&&sv[k]))],blob=keys.length?JSON.stringify(Object.fromEntries(keys.map(k=>[k,sv[k]]))):'',N=60000,parts=Math.ceil(blob.length/N);
  const at=new Date().toISOString(),id='notes-'+at.replace(/[^0-9]/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,6);
- const text=`PIE playtest notes (${todo.length})\n\n`+todo.map((n,i)=>`${i+1}. ${noteLine(n)}\n${n.text}`).join('\n\n');
- await db.doc('runs/'+id).set({type:'notes',at,v:PIEV,n:todo.length,parts,plays:store.get('pie-plays',0),run:store.get('pie-lastrunid',''),ua:String(navigator.userAgent||'').slice(0,160),text:text.slice(0,60000),notes:JSON.stringify(todo.map(({save,...n})=>({...n,save:save&&sv[save]?save:''}))).slice(0,200000)});
- {const ck=await db.doc('runs/'+id).get();if(!ck||!ck.exists)throw new Error('the store did not keep them')}/* read back: only a doc that is really there counts as sent */
- const ids=new Set(todo.map(n=>n.id));store.set('pie-notes',notesAll().map(n=>ids.has(n.id)?{...n,sent:id}:n));
+ /* v71.11: each db document is capped at 256 KiB (escaped), so notes go in batches of about 60k characters: runs/notes-<id>, then -b1, -b2… */
+ const slim=n=>{const{save,...o}=n;return{...o,save:save&&sv[save]?save:''}},batches=[];let cur=[],sz=0;for(const n of todo){const l=JSON.stringify(slim(n)).length*2+n.text.length+200;if(cur.length&&sz+l>60000){batches.push(cur);cur=[];sz=0}cur.push(n);sz+=l}batches.push(cur);
+ let k=0,num=0;for(const b of batches){const did=id+(k?'-b'+k:''),text=`PIE playtest notes (${b.length}${batches.length>1?`, part ${k+1} of ${batches.length}`:''})\n\n`+b.map(n=>`${++num}. ${noteLine(n)}\n${n.text}`).join('\n\n');
+  await db.doc('runs/'+did).set({type:'notes',at,v:PIEV,n:b.length,of:id,batch:k,batches:batches.length,parts,plays:store.get('pie-plays',0),run:store.get('pie-lastrunid',''),ua:String(navigator.userAgent||'').slice(0,160),text,notes:JSON.stringify(b.map(slim))});
+  {const ck=await db.doc('runs/'+did).get();if(!ck||!ck.exists)throw new Error('the store did not keep them')}/* read back: only a doc that is really there counts as sent */
+  const ids=new Set(b.map(n=>n.id));store.set('pie-notes',notesAll().map(n=>ids.has(n.id)?{...n,sent:did}:n));k++}
  let lost=0;for(let i=0;i<parts;i++){try{await db.doc('runs/'+id+'-p'+i).set({type:'notes-saves',of:id,i,data:blob.slice(i*N,(i+1)*N)})}catch(e){lost++}}
  return{n:todo.length,id,lost}}
 /* If a send fails, the notes stay on the device and the game quietly tries again every minute while it is open (and on the next visit) */
