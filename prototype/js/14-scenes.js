@@ -132,7 +132,7 @@ renderPie();{const lf=$('#lfeed'),lc=$('#lface');if(lf&&fl.row)lf.insertAdjacent
 function renderChart(){const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=S.gens*CPA,L=W<520?48:60,R=W<520?62:96,T=14,B=26;
 let mx=10000,mn=0;S.fam.forEach(F=>F.nw.forEach(o=>{mx=Math.max(mx,o.v);mn=Math.min(mn,o.v)}));mx*=1.08;
 const X=x=>L+x/N*(W-L-R),Y=v=>T+(mx-v)/(mx-mn)*(H-T-B),nice=x=>{const e=10**Math.floor(Math.log10(x)),q=x/e;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*e},st=nice((mx-mn)/4);let g='';
-for(let gi=0;gi<S.gens;gi++)g+=`<rect x="${X(gi*CPA)}" y="${T}" width="${X(CPA)-X(0)}" height="${H-T-B}" fill="${gi%2?'var(--line)':'none'}" opacity=".5"/><text x="${X(gi*CPA+CPA/2)}" y="${H-8}" text-anchor="middle">${S.gens>1?'Act '+(gi+1):'Ages 18 to 88'}</text>`;
+for(let gi=0;gi<S.gens;gi++)g+=`<rect x="${X(gi*CPA)}" y="${T}" width="${X(CPA)-X(0)}" height="${H-T-B}" fill="${gi%2?'var(--line)':'none'}" opacity=".5"/><text x="${X(gi*CPA+CPA/2)}" y="${H-8}" text-anchor="middle">${S.gens>1?'Generation '+(gi+1):'Ages 18 to 88'}</text>`;
 for(let v=Math.ceil(mn/st)*st;v<=mx;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${C(v)}</text>`;
 const labs=[];S.fam.slice().reverse().forEach(F=>{const d=F.nw.map((o,j)=>(j?'L':'M')+X(o.x).toFixed(1)+' '+Y(o.v).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${F.col}" stroke-width="${F.human?4:2.2}" stroke-linejoin="round"/>`;const o=F.nw[F.nw.length-1];labs.push({F,x:X(o.x),y:Y(o.v)})});
 labs.sort((a,b)=>a.y-b.y);labs.forEach((l,j)=>{l.ly=j?Math.max(l.y,labs[j-1].ly+15):l.y});
@@ -144,6 +144,6 @@ if($('#hof'))$('#hof').innerHTML=(H=>H.length?H.slice(0,10).map((h,i)=>`<tr><td>
 if($('#cj'))$('#cj').innerHTML=`<div class="mut">${JAR.length} of ${Object.keys(COOK).length} fortune cookies found. Nobody knows who writes them. They stay in the jar across games on this device.</div>`+JAR.slice().reverse().map(k=>`<div><b>${COOK[k][0]}</b></div>`).join('');
 $('#log').innerHTML=S.log.slice(0,60).map(o=>`<li><span class="dot" style="background:${o.c}"></span><b>${o.n}, ${o.a}.</b> ${o.t}</li>`).join('')||'<li class="mut">The story starts when you do.</li>'}
 function renderStatus(){const F=ME(),m=F.m,gi=Math.floor(S.ch/CPA),ci=S.ch%CPA,on=S.phase!=='setup'&&S.phase!=='end'&&S.phase!=='deal';
-$('#stt').textContent=!on?(S.phase==='end'?'Game over':'A new game'):`${many()?F.name+': ':''}${S.gens>1?'Act '+(gi+1)+', ':''}${m.name}`;
+$('#stt').textContent=!on?(S.phase==='end'?'Game over':'A new game'):`${many()?F.name+': ':''}${S.gens>1?'Generation '+(gi+1+(['handover','heirMeet'].includes(S.phase)&&S.hand&&F.m!==(S.hand.rows.find(r=>r.F===F)||{}).m?1:0))+', ':''}${m.name}`;
 $('#sts').dataset.tip=on?`**${STN[stage(m.age)]}**\nEach turn is five years of ${m.name}'s life, from 18 for as long as they live.\nYears are counted After the Compact (AC).`:'';$('#sts').textContent=on?`${STN[stage(m.age)]}, age ${m.age}, ${(m.by??370)+m.age} AC. ${S.epi?'Bonus years: turn '+(CPA+S.epi)+'.':'Turn '+(ci+1)+' of '+CPA+'.'}`:'';
 let d='';for(let c=0;c<S.gens*CPA;c++){if(c&&c%CPA===0)d+='<i class="gap"></i>';d+=`<i class="${c<S.ch||S.phase==='end'?'done':c===S.ch&&on?'now':''}"></i>`}$('#dots').innerHTML=d}
