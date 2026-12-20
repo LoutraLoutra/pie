@@ -19,6 +19,7 @@ const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.S
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
 const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
+const STORY=process.env.STORY!=='0';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
 
@@ -80,6 +81,12 @@ const CARD_RULES=[
 function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
   let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
   return{name:m.name,age:m.age,lived:m.age-18,owns:m.home>0,ownedEver:(m.hNo||0)>0||!!m.homeType||!!m.mortFree,rents:!(m.home>0),liquid:Math.round(liq),partnerEver:!!m.pt,job:m.jobTBC?'looking':m.noJob>0?'between jobs':m.job||'none'}}
+
+// Runs in the page: the lines a player can read right now (the open pop-up, or the game panels), for the story transcript.
+function storyLines(){const vis=e=>e&&(!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+  const dl=[...document.querySelectorAll('[role=dialog],.mo,[aria-modal=true]')].filter(vis).filter(e=>!e.closest('#notesp,#notes'));
+  const roots=dl.length?[dl[dl.length-1]]:[...document.querySelectorAll('#plan,#meeple,#tbl,main')].filter(vis).slice(0,2);
+  const out=[];for(const r of roots)for(const l of (r.innerText||'').split('\n')){const t=l.replace(/\s+/g,' ').trim();if(t.length>2)out.push(t.slice(0,700))}return out}
 
 // Runs in the page: what's on screen now.
 function look({chrome,overlap}){
@@ -160,7 +167,7 @@ async function playGame(g,browser){
   p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
-  const t0=Date.now();let dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0;
+  const t0=Date.now();let story=[],storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0;
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
     try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
@@ -191,6 +198,12 @@ async function playGame(g,browser){
         const a=await p.evaluate(look,{chrome:CHROME,overlap:false});if(a.ch!==before.ch||a.age!==before.age||a.name!==before.name)await issue('reload lost the game',`before ${JSON.stringify(before)} after ${JSON.stringify({phase:a.phase,ch:a.ch,age:a.age,name:a.name})}`,a);continue}}
     if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
+    // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
+    if(STORY&&fp!==last&&st.phase!=='living'){// The plan screen is controls, not story: only its status line goes in. Short labels (under 3 words) are left out.
+      const L=(st.phase==='plan'&&!st.dlg)?[]:(await p.evaluate(storyLines).catch(()=>[])).filter(l=>!storySeen.has(l)&&l.split(' ').length>=3);
+      if(L.length||(st.phase==='plan'&&!st.dlg)){const h=`### Gen ${Math.floor((st.ch||0)/14)+1}, ${st.name||''} ${st.age||''}, ${st.phase}${st.dlg?' (pop-up)':''}`;if(h!==storyHead){story.push('',h);storyHead=h;
+          if(st.phase==='plan'){const x=await p.evaluate(lifeState).catch(()=>null);if(x){const sl=`[state] ${x.job}, ${x.owns?'owns a home':'rents'}, ◕${x.liquid} to hand${x.partnerEver?', has had a partner':''}`;if(sl!==storyState){story.push(sl);storyState=sl}}}}
+        for(const l of L){if(storySeen.has(l))continue;storySeen.add(l);story.push(l)}}}
     if(process.env.TRAIL&&fp!==last)console.log('TRAIL',st.phase,'gen',Math.floor((st.ch||0)/14)+1,'age',st.age,st.name,st.dlg?'['+st.dlg.replace(/\b(mo|out)\b/g,'').trim()+'] '+st.dtitle:'', '| btns:',st.btns.slice(0,5).map(b=>b.lab).join(' ; ').slice(0,200));
     if(fp===last)same++;else{same=0;last=fp;checkNext=true}
     if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
@@ -243,6 +256,7 @@ async function playGame(g,browser){
   if(!done&&!Object.keys(issues).some(k=>k.startsWith('stuck')||k.startsWith('took')))await issue('did not reach the end',`stopped at ${st&&st.phase} age ${st&&st.age}`,st);
   const end=done?await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human);return{gens:S.gens,chapters:S.ch+1,score:F?Math.round(__pie.famScore(F)):null,lives:F?F.gens.map(g=>g.age):[],gensRaw:F?F.gens.map(g=>({name:g.name,age:g.age,end:g.end,score:Math.round(g.score||0)})):[]}}):null;
   try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
+  if(STORY)fs.writeFileSync(path.join(OUT,`${tag}-story.md`),`# Story transcript: ${tag}\n\nWho: ${P.who}. Each heading is a new screen; lines shown earlier are not repeated.\n`+story.join('\n')+'\n');
   await ctx.close();
   return{tag,persona,device,done,end,secs:Math.round((Date.now()-t0)/1000),issues,stat};
 }
