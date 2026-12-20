@@ -39,7 +39,7 @@ for(const [name,sc] of Object.entries(SC))for(let g=0;g<N;g++){total++;
    if(rec.some(r=>r.age>18&&r.hunting))bad('job: still hunting after a yes',JSON.stringify(rec))}
   // story order: a stop line needs an earlier start (a sign-on choice or a "signed on" line)
   let on=false;for(const r of rec){if(r.hr>1)on=true}
-  const stopI=ev.indexOf('No more Hearth Relief'),startI=m.hunt.signed?0:ev.indexOf('signed on');/* v71.24: signing on is the start; a later "signed on" line (Relief starting again) must not count as the first start */
+  const stopI=ev.indexOf('No more Hearth Relief'),startI=m.hunt.signed?0:ev.indexOf('signed on');/* v71.25: signing on is the start; a later "signed on" line (Relief starting again) must not count as the first start */
   if(stopI>=0&&(startI<0||startI>stopI))bad(`${name}: Relief stop told before any start`,ev.slice(0,300));
   if(on&&!m.hunt.signed&&ev.indexOf('signed on')<0)bad(`${name}: Relief paid but never claimed or told`,ev.slice(0,300));
   games++;
