@@ -70,7 +70,7 @@ gens:['Three generations','Play your meeple, then their child, then their grandc
 mix:['Portfolio mix','Choose how your savings are split between shares, bonds and cash, and rebalance each turn.','Unlocked once your savings and investments pass ◕50,000.'],
 mkt:['Bonds and single stocks','More ways to invest: steady bonds and risky single companies.','Unlocked after living through your first market crash.']};
 const has=k=>k==='gens'||k==='hard'||k==='ins'||(k==='gift'&&typeof S!=='undefined'&&S&&S.gens>1)||((S&&S.su&&S.su.depth)||'simple')==='full'||!!UN[k];
-function unlock(F,k){if(!F||!F.human||UN[k])return false;UN[k]=1;store.set('pie-unlocks',UN);(S.newUn??=[]).push(k);log(F,`<b>Unlocked: ${UNL[k][0]}.</b> ${UNL[k][1]}`);return true}
+function unlock(F,k){if(!F||!F.human||UN[k])return false;/* v71.20 (story check 1): insurance is open from the start (Mira offers the Disaster shield at 18), so never announce it as newly unlocked */if(k==='ins')return false;UN[k]=1;store.set('pie-unlocks',UN);(S.newUn??=[]).push(k);log(F,`<b>Unlocked: ${UNL[k][0]}.</b> ${UNL[k][1]}`);return true}
 const heirOf=m=>m.kids.length>0||!!m.mentee;
 const DK=()=>({easy:.5,normal:1,hard:1.5})[(S.su&&S.su.diff)||'normal'];
 const BOTLL={sam:'The party was worth it; the hangover was longer.',hal:'I steered by the brighter light and missed the harbour.',cass:'I kept the umbrella open on sunny days too.',sita:'Gran was right about the pears.'};
