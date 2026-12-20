@@ -1,0 +1,42 @@
+// Benefit rules check: builds test households and compares the game's safety nets
+// with the UK rules they mirror (GOV.UK benefit and pension rates 2026/27, yearly).
+// Prints "N x bad rule: ..." for each mismatch, so tools/ci-check.sh fails on it.
+// Added in v71.17 after the safety-nets audit found rules that the money audit
+// (which checks that money adds up, not that it follows the rules) could not catch.
+const {JSDOM}=require('jsdom');const html=require('./page.js')();
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}}}});
+const w=dom.window,P=w.__pie,E=s=>w.eval(s);let errs=0;const bad=[];
+P.S=P.newGame(P.S.su);
+const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1]});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
+const D=E("DR_('rel')"),SPA=(()=>{try{return E('spaOf(__pie.S.fam[0].m)')}catch(e){return E("DR_('sp')[1]")}})();
+const near=(a,b)=>Math.abs(a-b)<=Math.max(2,Math.abs(b)*.005);
+function check(name,fn,exp){try{const got=fn();if(!near(got,exp))bad.push(`bad rule: ${name}: game ${Math.round(got)}, rule ${Math.round(exp)}`);else console.log('ok',name)}catch(e){errs++;bad.push(`bad rule: ${name}: ${e.message}`)}}
+const aid=(m,age,g,earn,unearn,nyk)=>w.aid(m,age,g,earn,unearn,nyk);
+// Universal Credit (Hearth Relief), working age
+check('UC single 25+, no pay, rent 6,000: allowance + 90% of rent',()=>{const m=base();return aid(m,30,0,0,0,0).uc},(5099+5400)*D);
+check('UC single under 25, no pay, no rent',()=>{const m=base();m.rent=0;m.home=1;return aid(m,22,0,0,0,0).uc},4063*D);
+check('UC 55% taper above the work allowance (parent, no rent)',()=>{const m=base();m.home=1;m.kids=[{born:20}];return aid(m,30,12000,12000,0,1).uc},(5099+3647-.55*(12000-8520))*D);
+check('UC savings over 16,000 stop it',()=>{const m=base();m.cash=17000;return aid(m,30,0,0,0,0).uc},0);
+check('UC work allowance also for the health element (£710 a month)',()=>{const m=base();m.home=1;m.forced=true;return aid(m,30,5000,5000,0,0).uc},(5099+2607)*D);
+check('Benefit cap single (◕14,753) applies with no earnings',()=>{const m=base();m.rent=12000;return aid(m,30,0,0,0,0).uc},14753);
+check('Benefit cap lifted at £881 a month earnings (◕10,572)',()=>{const m=base();m.rent=12000;return aid(m,30,10600,10600,0,0).uc},Math.max(0,(5099+10800)*D-.55*10600));
+check('No benefit cap with the health element',()=>{const m=base();m.rent=12000;m.forced=true;return aid(m,30,0,0,0,0).uc},(5099+2607+10800)*D);
+check('No benefit cap in the first year after a year in work (grace)',()=>{const m=base();m.rent=12000;m.g1=15000;return aid(m,30,0,0,0,0).uc},(5099+10800)*D);
+// Pension age: Pension Credit and the end of NI follow the game's State Pension age
+check(`Below pension age (${SPA-1}) it is still UC, not Pension Credit`,()=>{const m=base();m.home=1;return aid(m,SPA-1,0,0,0,0).uc},5099*D);
+check(`Below pension age (${SPA-1}) savings over 16,000 stop help`,()=>{const m=base();m.home=1;m.cash=20000;return aid(m,SPA-1,0,0,0,0).uc},0);
+check(`Pension Credit at pension age (${SPA}): ◕12,376 single`,()=>{const m=base();m.home=1;return aid(m,SPA,0,0,0,0).uc},12376*D);
+check(`NI is still paid below pension age (${SPA-1})`,()=>{const m=base();m.age=SPA-1;return E('incomeTax(30000)')+E('natI(30000)')+w.netOf(m,30000,0)},30000);
+check(`No NI from pension age (${SPA})`,()=>{const m=base();m.age=SPA;return E('incomeTax(30000)')+w.netOf(m,30000,0)},30000);
+// Carer's Allowance: £86.45 a week if earnings after tax are £204 a week or less
+check("Carer's Allowance paid at ◕10,400 gross (under £204 a week after tax)",()=>{const m=base();m.tmp=[{k:'care',a:0}];return aid(m,40,10400,10400,0,0).ca},4495);
+check("Carer's Allowance lost just over the limit (cliff edge)",()=>{const m=base();m.tmp=[{k:'care',a:0}];const a=aid(m,40,11200,11200,0,0);return a.ca+(a.caCliff?0:1)},0);
+// Child Benefit
+check('Child Benefit, two children (£27.05 + £17.90 a week)',()=>{const m=base();return aid(m,30,30000,30000,0,2).cb},1407+931);
+// New-style JSA needs NI paid last year and the year before paid or credited
+check('JSA: fresh 19-year-old who never worked gets none',()=>{const m=base();m.age=19;m.niH=undefined;return E('niOK')(m)?1:0},0);
+check('JSA: after two years in work',()=>{const m=base();m.niH=[1,1];return E('niOK')(m)?1:0},1);
+check('JSA: under-25 rate (£75.65 a week for 26 weeks)',()=>E('jsaAmt(22)'),1967);
+check('JSA: 25+ rate (£95.55 a week for 26 weeks)',()=>E('jsaAmt(30)'),2484);
+for(const b of bad)console.log('1 x '+b);
+console.log(`games 1 / 1 errors ${errs}`);
