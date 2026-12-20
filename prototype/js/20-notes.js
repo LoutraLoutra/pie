@@ -30,13 +30,23 @@ function notesToast(t){const d=document.createElement('div');d.className='notest
 /* iPhone: when sending fails, hand the notes to the phone's own share sheet (Messages, Mail, Notes, Claude) */
 async function notesShare(){const t=notesText();if(navigator.share){try{await navigator.share({title:'PIE playtest notes',text:t});return true}catch(e){if(e&&e.name==='AbortError')return true}}return false}
 /* "Point at it" (Loutra, v71.07): the next tap on the game names the thing tapped instead of pressing it */
-function noteDescribe(el){const pick=el.closest('button,a,label,input,select,textarea,[role],[data-c],[id],.rung,.row,.chip,.dr,section,.mocard')||el,txt=s=>String(s||'').replace(/\s+/g,' ').trim(),own=txt(pick.getAttribute('aria-label')||pick.getAttribute('title')||(pick.tagName==='INPUT'?pick.value:pick.innerText||pick.textContent)).slice(0,70),
+function noteDescribe(el){const ia=el.closest('button,a,label,input,select,textarea,[role],[data-c]'),tx=String(el.innerText||'').trim(),pick=ia||(tx&&tx.length<=240?el:el.closest('[id],.rung,.row,.chip,.dr,section,.mocard'))||el,txt=s=>String(s||'').replace(/\s+/g,' ').trim(),own=txt(pick.getAttribute('aria-label')||pick.getAttribute('title')||(pick.tagName==='INPUT'?pick.value:pick.innerText||pick.textContent)).slice(0,70),
  box=pick.closest('.mocard,#tutov,section,.plan,.board,header'),hd=box&&box.querySelector('h2,h3,legend,summary'),head=hd?txt(hd.textContent).slice(0,50):'',kind=pick.tagName==='BUTTON'?'button':pick.tagName==='INPUT'?(pick.type==='range'?'slider':pick.type||'field'):pick.tagName==='SELECT'?'menu':'';
  return[kind?`${kind} "${own}"`:`"${own}"`,pick.id?'#'+pick.id:'',head&&!own.startsWith(head)?`in "${head}"`:''].filter(Boolean).join(' ')}
 let NOTE_PT=null;function notesPoint(on){const p=document.getElementById('notesp');document.body.classList.toggle('notept',!!on);if(NOTE_PT){document.removeEventListener('click',NOTE_PT.c,true);document.removeEventListener('pointerover',NOTE_PT.o,true);NOTE_PT.h&&NOTE_PT.h.classList.remove('notehl');NOTE_PT=null}if(!on||!p)return;
  const ign=e=>p.contains(e.target),st={h:null};st.o=e=>{if(ign(e))return;st.h&&st.h.classList.remove('notehl');st.h=e.target;st.h.classList.add('notehl')};
  st.c=e=>{if(ign(e))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const d=noteDescribe(e.target);notesPoint(false);p.dataset.target=d;const t=p.querySelector('#notetg');t.hidden=false;t.querySelector('span').textContent=d;p.querySelector('#notet').focus()};
  NOTE_PT=st;document.addEventListener('click',st.c,true);document.addEventListener('pointerover',st.o,true)}
+/* v71.09 (Loutra, note 9): on a phone, double-tap any text, or press and hold anything (a button too, without pressing it),
+   and the notebook opens already pointed at it */
+function notesAt(el){notesOpen();const p=document.getElementById('notesp');if(!p)return;const d=noteDescribe(el);p.dataset.target=d;const t=p.querySelector('#notetg');t.hidden=false;t.querySelector('span').textContent=d;el.classList.add('notehl');setTimeout(()=>el.classList.remove('notehl'),1500);p.querySelector('#notet').focus()}
+function notesTapInit(){if(!noteTouch())return;const own=e=>e.target.closest&&e.target.closest('#notesp,#notesfab,.notestoast'),IA='button,a,input,select,textarea,label,summary,[role=button],[data-c]';let last={t:0,x:0,y:0},lp=0,lpHit=0,x0=0,y0=0;
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||own(e))return;x0=e.clientX;y0=e.clientY;lpHit=0;clearTimeout(lp);const el=e.target;if(el.closest('input[type=range]'))return;lp=setTimeout(()=>{lpHit=1;notesAt(el)},600)},true);
+ document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)clearTimeout(lp)},true);
+ document.addEventListener('pointercancel',()=>clearTimeout(lp),true);
+ document.addEventListener('pointerup',e=>{clearTimeout(lp);if(e.pointerType!=='touch'||own(e)||lpHit)return;const now=Date.now(),near=Math.hypot(e.clientX-last.x,e.clientY-last.y)<30;if(now-last.t<350&&near&&!e.target.closest(IA)){last.t=0;e.preventDefault();notesAt(e.target);return}last={t:now,x:e.clientX,y:e.clientY}},true);
+ document.addEventListener('click',e=>{if(lpHit&&!own(e)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();lpHit=0}},true);
+ document.addEventListener('contextmenu',e=>{if(lpHit)e.preventDefault()},true)}
 function notesClear(){try{localStorage.removeItem('pie-notes');localStorage.removeItem('pie-notes-saves')}catch(e){}}
 const noteTouch=()=>{try{return matchMedia('(pointer:coarse)').matches||innerWidth<700}catch(e){return false}};
 function notesBadge(){const n=notesAll().filter(x=>!x.sent).length,b=document.getElementById('notesb');if(b)b.textContent='📝 Notes'+(n?` (${n})`:'');
@@ -52,7 +62,7 @@ function notesOpen(){let p=document.getElementById('notesp');if(p){p.querySelect
 <div class="ntb"><button class="go" id="notego">Save note</button><button class="alt" id="notept" title="Then tap the button, number or panel the note is about">🎯 Point at it</button><span class="mut" id="notes" aria-live="polite"></span></div>
 <details id="notel"><summary></summary><ol></ol></details>
 <div class="ntb"><button class="alt" id="notesend">Send all to Claude</button><button class="alt" id="noteshr" hidden>Share…</button><button class="lnk" id="notecp">Copy all</button><button class="lnk" id="noteclr">Clear…</button></div>
-<p class="mut ntf">Saved on this device only, with the moment it was written (meeple, age, turn and a save), until you send them. 🎯 then a tap ties the note to that spot.${noteTouch()?'':' N opens this, Esc closes it.'}</p>`;
+${noteTouch()?'<p class="mut ntt">Tip: double-tap any words, or press and hold a button, to open this already pointed at it.</p>':''}<p class="mut ntf">Saved on this device only, with the moment it was written (meeple, age, turn and a save), until you send them. 🎯 then a tap ties the note to that spot.${noteTouch()?'':' N opens this, Esc closes it.'}</p>`;
  document.body.appendChild(p);const q=s=>p.querySelector(s),st=q('#notes'),say=t=>{st.textContent=t},ta=q('#notet');
  const list=()=>{const all=notesAll(),un=all.filter(n=>!n.sent).length;q('#notel summary').textContent=all.length?`${all.length} note${all.length>1?'s':''}${all.length>un?` (${all.length-un} sent)`:''}`:'No notes yet';q('#notel ol').innerHTML=all.map(n=>`<li${n.sent?' class="sent"':''}><small class="mut">${esc(noteLine(n))}</small><br>${esc(n.text).replace(/\n/g,'<br>')}</li>`).join('');q('#notesend').disabled=!un;notesBadge()};
  const untg=()=>{delete p.dataset.target;q('#notetg').hidden=true};q('#notetx').onclick=untg;
