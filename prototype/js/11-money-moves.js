@@ -91,3 +91,11 @@ if(R.length>1){const c0=R[0].living-(R[0].cp?R[0].cp.cut||0:0),c1=R[R.length-1].
 K.sort((a,b)=>b[0]-a[0]);const top=K.slice(0,3);if(!top.length)return'';const k0=top[0][2],sm=F.plan.safeM||0,mo=Math.min(12,Math.max(sm+1,Math.ceil((cs.card+(cs.cutBack||0))/Math.max(1,cm))));
 const fix=k0==='lost'&&m.forced&&!F.ins.ip?'Income protection would have paid 60% of pay while ill.':k0==='lost'||k0==='bump'||k0==='rise'?`A Safety jar of ${mo} months, about ${C(cm*mo)}, would have kept this off the card.`:k0==='plan'?'Living a little more simply, or dropping one paid activity, would have closed the gap.':k0==='int'?'Clearing the dearest debt first: every ◕1 paid off saves 20p or more a year.':'Spending less from savings, or spreading it out.';
 seenF('mshort');return`<div class="rshort"><h4>How you ran short</h4><p>${cs.bk?'The card debt grew too big to repay, and bankruptcy followed.':cs.card>100?`${C(cs.card)} of bills went on the card.`:'Money ran out, and the household went without.'} In order, this is why:</p><ol>${top.map(([a,t])=>`<li>${t}: <b>${C(a)}</b> over these years.</li>`).join('')}</ol><p><b>What would have helped most:</b> ${fix}</p></div>`}
+/* v71.39 (Loutra 20 Dec, Earn/Spend/Invest plan screen): "Free at NN". Plays this plan forward on a copy of the game, with every year an average one
+   (shares 5% a year after costs, bonds 1.5%, cash level with inflation) and a fixed seed, so it never peeks at the seeded future or its luck.
+   Uses the real money engine (year()) and the game's own freedom test: passive income covers costs (ratio>=1). The real game state is never touched. */
+function freeAt(F,maxAge){const S0=S,a0=window.__audit,c0=window.__chk,AVG={idx:.05,bond:.015,infl:.025,cash:0,hy:1,debt:0},res={age:null,spare:0,path:[]};
+ if(!F||!F.m||!F.m.alive||!S0||!S0.fam)return res;
+ try{window.__audit=0;window.__chk=0;S=JSON.parse(JSON.stringify(S0));const G=S.fam[S0.fam.indexOf(F)],m=G&&G.m;if(!m)return res;m.rs=777;if(m.pt)m.pt.rs=778;G.human=false;
+  for(let n=0;n<80&&m.alive&&m.age<=(maxAge||90);n++){const p=passive(m),c=costs(m);res.path.push([m.age,p,c]);if(ratio(m)>=1){res.age=m.age;res.spare=p-c;break}year(G,AVG,null)}}
+ catch(e){res.err=String(e&&e.message||e)}finally{S=S0;window.__audit=a0;window.__chk=c0}return res}
