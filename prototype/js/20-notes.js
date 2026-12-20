@@ -12,12 +12,19 @@ function noteSnap(){/* the same autosave "Copy save + error" sends; stored once 
 function noteAdd(text,target){const t=String(text||'').trim();if(!t)return false;const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:t.slice(0,4000),...noteCtx(),save:noteSnap()};if(target)n.target=target;const all=notesAll();all.push(n);store.set('pie-notes',all);return true}
 function noteLine(n){const who=n.name?`${n.name}, ${n.age}`:'no meeple yet',where=n.gen?`gen ${n.gen} turn ${n.turn}`:'',tm=new Date(n.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return`[${tm} · ${n.v} · ${who}${where?' · '+where:''} · ${n.phase}${n.screen?' · '+n.screen:''}]`+(n.target?`\n↳ pointed at: ${n.target}`:'')}
 function notesText(){const all=notesAll();return`PIE playtest notes (${all.length})\n\n`+all.map((n,i)=>`${i+1}. ${noteLine(n)}\n${n.text}`).join('\n\n')}
-async function notesSend(){/* one doc per batch: runs/notes-<id>, with the snapshots split into parts of runs/notes-<id>-p<i> like the cloud save */const all=notesAll(),todo=all.filter(n=>!n.sent);if(!todo.length)return{n:0};const db=await window.claude?.use?.('db');if(!db)throw new Error('no store');
- const sv=noteSaves(),keys=[...new Set(todo.map(n=>n.save).filter(k=>k&&sv[k]))],blob=JSON.stringify(Object.fromEntries(keys.map(k=>[k,sv[k]]))),N=250000,parts=keys.length?Math.ceil(blob.length/N):0;
+async function notesSend(){/* v71.09: the words go first, in runs/notes-<id>, and are marked sent as soon as they land; the save snapshots follow
+   as best-effort parts runs/notes-<id>-p<i> of 90k, so a refused snapshot (or a slow phone) can no longer stop the notes themselves */
+ const all=notesAll(),todo=all.filter(n=>!n.sent);if(!todo.length)return{n:0};
+ const db=await Promise.race([window.claude?.use?.('db'),new Promise(r=>setTimeout(()=>r(null),15000))]);if(!db)throw new Error('the game cannot reach its store from here');
+ const sv=noteSaves(),keys=[...new Set(todo.map(n=>n.save).filter(k=>k&&sv[k]))],blob=keys.length?JSON.stringify(Object.fromEntries(keys.map(k=>[k,sv[k]]))):'',N=90000,parts=Math.ceil(blob.length/N);
  const at=new Date().toISOString(),id='notes-'+at.replace(/[^0-9]/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,6);
- for(let i=0;i<parts;i++)await db.doc('runs/'+id+'-p'+i).set({type:'notes-saves',of:id,i,data:blob.slice(i*N,(i+1)*N)});
- await db.doc('runs/'+id).set({type:'notes',at,v:PIEV,n:todo.length,parts,plays:store.get('pie-plays',0),run:store.get('pie-lastrunid',''),text:notesText().slice(0,60000),notes:JSON.stringify(todo.map(({save,...n})=>({...n,save:save&&sv[save]?save:''})))});
- const ids=new Set(todo.map(n=>n.id));store.set('pie-notes',all.map(n=>ids.has(n.id)?{...n,sent:id}:n));return{n:todo.length,id}}
+ const text=`PIE playtest notes (${todo.length})\n\n`+todo.map((n,i)=>`${i+1}. ${noteLine(n)}\n${n.text}`).join('\n\n');
+ await db.doc('runs/'+id).set({type:'notes',at,v:PIEV,n:todo.length,parts,plays:store.get('pie-plays',0),run:store.get('pie-lastrunid',''),ua:String(navigator.userAgent||'').slice(0,160),text:text.slice(0,60000),notes:JSON.stringify(todo.map(({save,...n})=>({...n,save:save&&sv[save]?save:''}))).slice(0,200000)});
+ const ids=new Set(todo.map(n=>n.id));store.set('pie-notes',notesAll().map(n=>ids.has(n.id)?{...n,sent:id}:n));
+ let lost=0;for(let i=0;i<parts;i++){try{await db.doc('runs/'+id+'-p'+i).set({type:'notes-saves',of:id,i,data:blob.slice(i*N,(i+1)*N)})}catch(e){lost++}}
+ return{n:todo.length,id,lost}}
+/* iPhone: when sending fails, hand the notes to the phone's own share sheet (Messages, Mail, Notes, Claude) */
+async function notesShare(){const t=notesText();if(navigator.share){try{await navigator.share({title:'PIE playtest notes',text:t});return true}catch(e){if(e&&e.name==='AbortError')return true}}return false}
 /* "Point at it" (Loutra, v71.07): the next tap on the game names the thing tapped instead of pressing it */
 function noteDescribe(el){const pick=el.closest('button,a,label,input,select,textarea,[role],[data-c],[id],.rung,.row,.chip,.dr,section,.mocard')||el,txt=s=>String(s||'').replace(/\s+/g,' ').trim(),own=txt(pick.getAttribute('aria-label')||pick.getAttribute('title')||(pick.tagName==='INPUT'?pick.value:pick.innerText||pick.textContent)).slice(0,70),
  box=pick.closest('.mocard,#tutov,section,.plan,.board,header'),hd=box&&box.querySelector('h2,h3,legend,summary'),head=hd?txt(hd.textContent).slice(0,50):'',kind=pick.tagName==='BUTTON'?'button':pick.tagName==='INPUT'?(pick.type==='range'?'slider':pick.type||'field'):pick.tagName==='SELECT'?'menu':'';
@@ -40,7 +47,7 @@ function notesOpen(){let p=document.getElementById('notesp');if(p){p.querySelect
 <p id="notetg" class="ntg" hidden>↳ <span></span> <button class="lnk" id="notetx" aria-label="Forget what I pointed at">✕</button></p>
 <div class="ntb"><button class="go" id="notego">Save note</button><button class="alt" id="notept" title="Then tap the button, number or panel the note is about">🎯 Point at it</button><span class="mut" id="notes" aria-live="polite"></span></div>
 <details id="notel"><summary></summary><ol></ol></details>
-<div class="ntb"><button class="alt" id="notesend">Send all to Claude</button><button class="lnk" id="notecp">Copy all</button><button class="lnk" id="noteclr">Clear…</button></div>
+<div class="ntb"><button class="alt" id="notesend">Send all to Claude</button><button class="alt" id="noteshr" hidden>Share…</button><button class="lnk" id="notecp">Copy all</button><button class="lnk" id="noteclr">Clear…</button></div>
 <p class="mut ntf">Saved on this device only, with the moment it was written (meeple, age, turn and a save), until you send them. 🎯 then a tap ties the note to that spot.${noteTouch()?'':' N opens this, Esc closes it.'}</p>`;
  document.body.appendChild(p);const q=s=>p.querySelector(s),st=q('#notes'),say=t=>{st.textContent=t},ta=q('#notet');
  const list=()=>{const all=notesAll(),un=all.filter(n=>!n.sent).length;q('#notel summary').textContent=all.length?`${all.length} note${all.length>1?'s':''}${all.length>un?` (${all.length-un} sent)`:''}`:'No notes yet';q('#notel ol').innerHTML=all.map(n=>`<li${n.sent?' class="sent"':''}><small class="mut">${esc(noteLine(n))}</small><br>${esc(n.text).replace(/\n/g,'<br>')}</li>`).join('');q('#notesend').disabled=!un;notesBadge()};
@@ -51,7 +58,8 @@ function notesOpen(){let p=document.getElementById('notesp');if(p){p.querySelect
  q('#notex').onclick=notesClose;
  q('#notecp').onclick=()=>{const t=notesText();const ok=()=>say('Copied. Paste it into a message to Claude.');try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}function fb(){const a=document.createElement('textarea');a.value=t;a.rows=6;a.style.width='100%';p.insertBefore(a,q('.ntf'));a.select();try{document.execCommand('copy');ok()}catch(y){say('Select the text above and copy it.')}}};
  q('#noteclr').onclick=()=>{const b=q('#noteclr');if(b.dataset.arm){notesClear();delete b.dataset.arm;b.textContent='Clear…';say('All notes cleared.');list();return}b.dataset.arm=1;b.textContent='Tap again to delete every note';say(notesAll().some(n=>!n.sent)?'Some notes are not sent yet.':'')};
- q('#notesend').onclick=async()=>{const b=q('#notesend');b.disabled=true;say('Sending…');try{const r=await notesSend();say(r.n?`Sent ${r.n} note${r.n>1?'s':''}. Thank you. They stay here until you clear them.`:'Nothing new to send.')}catch(e){say('Could not send from here. Use Copy all and paste the notes into a message instead.')}list()};
+ q('#notesend').onclick=async()=>{const b=q('#notesend');b.disabled=true;say('Sending…');try{const r=await notesSend();say(r.n?`Sent ${r.n} note${r.n>1?'s':''}${r.lost?' (without '+(r.lost>1?'some saves':'a save')+')':''}. Thank you. They stay here until you clear them.`:'Nothing new to send.')}catch(e){const why=String(e&&e.message||e).slice(0,120);say(`Could not send (${why}). ${navigator.share?'Tap Share to send them another way, or':'Use'} Copy all and paste them into a message to Claude.`);q('#noteshr').hidden=!navigator.share}list()};
+ q('#noteshr').onclick=async()=>{if(!await notesShare())q('#notecp').click()};q('#noteshr').hidden=!(noteTouch()&&navigator.share);
  list();notesBadge();notesVVOn(true);notesVV();ta.focus()}
 function notesClose(){notesPoint(false);notesVVOn(false);const p=document.getElementById('notesp');if(p)p.remove();notesBadge()}
 function notesVVOn(on){const v=window.visualViewport;if(!v)return;v[on?'addEventListener':'removeEventListener']('resize',notesVV);v[on?'addEventListener':'removeEventListener']('scroll',notesVV)}
