@@ -52,3 +52,4 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 ## Working rules (from Claude's slips, at most 10)
 1. Check the code before proposing a change (grep for the feature first).
 2. Reserve a version number up front when another thread is building.
+3. A status shown on screen and the money engine must read the same flag; add a check that fails when they disagree.
