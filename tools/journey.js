@@ -66,7 +66,7 @@ function heirScan(hv){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m,out=[];i
     if(S.phase==='plan'&&m.job&&!m.jobTBC&&!(m.noJob>0)&&m.fjNo==null&&!m.fjDone&&!m.uni&&!(m.study>0))out.push(['heir has a job without applying',`${m.name}, ${m.age}: ${m.job}`])}
   return out}
 // Runs in the page: babies born to the human meeple, and whether a partner was ever there.
-function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;return{name:m.name,age:m.age,ch:S.ch,kids:(m.kids||[]).filter(k=>!k.adopt&&!k.step).length,pt:!!(m.pt&&(m.pt.on||m.pt.met!=null)),ptOn:!!(m.pt&&m.pt.on)}}
+function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;return{name:m.name,age:m.age,ch:S.ch,kids:(m.kids||[]).filter(k=>!k.adopt&&!k.step).length,names:(m.kids||[]).map(k=>k.name),pt:!!(m.pt&&(m.pt.on||m.pt.met!=null)),ptOn:!!(m.pt&&m.pt.on)}}
 
 // Life cards and moments must make sense for the meeple's life at that moment (Loutra, 20 Dec: a whole kind of bug,
 // after "◕400 short" right after a big inheritance, and "Laid off" at 18 before a first job).
@@ -78,7 +78,8 @@ const CARD_RULES=[
   {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',ok:x=>x.owns||x.ownedEver||x.flat>20000},
   {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
   {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,skip:/^not this time/i,needs:'has lived some of this life (nothing can repeat on day one; later job-hunt rounds at 18 are fine)',ok:x=>x.lived>0},
-  {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver}];
+  {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver},
+  {card:/great-aunt/i,needs:'young enough to have a living great-aunt (under 48)',ok:x=>x.age<48}];
 // v71.14 (coordinator, 20 Dec): the people around the meeple must fit too ("Fabian, 15, chef, moves in" for an 18-year-old).
 // Runs in the page; returns one line per person who doesn't fit. Rules: partners (and the partner on offer) at least 18;
 // a career rung that fits the age (top rungs not before 25, nobody working under 16, retired not before 55);
@@ -89,6 +90,23 @@ function peopleState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||
   const c=m.ptC;if(c){const a=(c.at||m.age)+(c.off||0);let job='';try{job=TRACKS[c.track].t[c.lvl]}catch(e){}adult(`partner on offer ${c.name}`,a,job,c.lvl||0,0)}
   for(const k of m.kids||[]){if(k.born==null)continue;const ka=m.age-k.born;if(ka>=m.age)out.push(`child ${k.name} is ${ka}, not younger than ${m.name} (${m.age})`);else if(!k.adopt&&!k.step&&k.born<16)out.push(`child ${k.name} was born when ${m.name} was ${k.born}`)}
   return out.map(t=>`${m.name}, ${m.age}: ${t}`)}
+// v71.31 (story check on v71.23, 20 Dec): the people in the story must be the right kind, and alive. Pets rang, had lunch and said
+// "you look tired"; the late aunt, whose funeral the player had just seen, lent the heir money; the diary had grandchildren with no children;
+// a friend and a daughter shared a name. Runs in the page; returns [kind, example] pairs.
+function familyScan(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!m.alive)return[];const out=[];
+  const vis=e=>e&&(!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+  const dl=[...document.querySelectorAll('[role=dialog],.mo,[aria-modal=true]')].filter(vis).filter(e=>!e.closest('#notesp,#notes'));
+  const txt=(dl.length?dl[dl.length-1].innerText:document.body.innerText)||'';
+  const dia=[...document.querySelectorAll('.rdia,.dpage,.bub,.thought')].filter(vis).map(e=>e.innerText).join(' ');
+  const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  for(const pet of m.pets||[]){const n=rx(pet.name),re=new RegExp(`\\b${n} (rang|says|said|asked|called|is right)\\b|lunch with ${n}\\b|ring ${n}\\b|${n}'s birthday|treated ${n} to|chat with ${n}\\b`,'i'),mm=dia.match(re);
+    if(mm)out.push(['pet written as a person',`${m.name}, ${m.age}: "${mm[0]}" (${pet.name} is a ${pet.k})`])}
+  /* lives overlap by design (Loutra, 20 Dec): an earlier meeple can lend while alive in the heir's years; only after their death (anc.at, in the heir's ages) is it a slip */for(const n of new Set((m.anc||[]).filter(a=>a.name&&(a.at??0)<=m.age).map(a=>a.name))){const mm=txt.match(new RegExp(`\\b(Ask ${rx(n)}\\b[^.\\n]{0,20}for a loan|${rx(n)} lends|${rx(n)} lent)`));
+    if(mm)out.push(['the dead lend money',`${m.name}, ${m.age}: "${mm[0]}" (${n} has died by this age in ${m.name}'s life)`])}
+  if(/\bgrand(child|children|kids?|son|daughter)\b/i.test(dia)&&!m.grand)out.push(['diary names family that does not exist',`${m.name}, ${m.age}: grandchildren in the diary, none in the life`]);
+  const fam=[...(m.kids||[]).map(k=>k.name),m.pt&&m.pt.name,...(m.pets||[]).map(p=>p.name)].filter(Boolean);
+  if(m.friend&&fam.includes(m.friend)&&dia.includes(m.friend))out.push(['friend shares a name with family',`${m.name}, ${m.age}: friend ${m.friend}`]);
+  return out}
 function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
   let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
   return{name:m.name,age:m.age,lived:m.age-18,owns:m.home>0,flat:m.flat||0,ownedEver:(m.hNo||0)>0||!!m.homeType||!!m.mortFree,rents:!(m.home>0),liquid:Math.round(liq),partnerEver:!!m.pt,job:m.jobTBC?'looking':m.noJob>0?'between jobs':m.job||'none'}}
@@ -178,7 +196,7 @@ async function playGame(g,browser){
   p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
-  const t0=Date.now();let story=[],storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0;
+  const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0;
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
     try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
@@ -200,6 +218,9 @@ async function playGame(g,browser){
         const ord=[pol,job,adv].filter(i=>i>=0);if(ord.some((v,i)=>i&&v<ord[i-1]))await issue('first turn of the new life: moments out of order',seq.join(' > '),st);seq=null}}
     if(st.phase==='plan'&&!st.dlg){const k=await p.evaluate(kidFacts);
       if(k&&kidPrev&&k.name===kidPrev.name&&k.kids>kidPrev.kids&&!k.pt&&babyAsk==null)await issue('baby born with no partner and no choice',`${k.name}, ${k.age}: ${kidPrev.kids} -> ${k.kids} children`,st);
+      // v71.31: every child who joins the family is introduced on screen (a birth, an adoption, a partner's child) before the next plan.
+      if(k&&kidPrev&&k.name===kidPrev.name&&STORY)for(const n of k.names)if(!kidPrev.names.includes(n)&&!recent.includes(n))await issue('child appears with no moment',`${k.name}, ${k.age}: ${n} is in the family, but no screen since the last turn named them`,st);
+      recent='';
       if(k&&(!kidPrev||k.name!==kidPrev.name))babyAsk=null;kidPrev=k}
     if(process.env.DEBUG&&(st.phase!==dbgPh||st.name!==dbgN)){dbgPh=st.phase;dbgN=st.name;console.log('DBG',step,await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human),m=F.m;return JSON.stringify({ph:S.phase,ch:S.ch,epi:S.epi,Fepi:F.epi,hd:S.handDone,name:m.name,age:m.age,alive:m.alive,end:m.end,dAge:m.dAge,gens:F.gens.length,work:F.work,forced:m.forced,mj:(document.querySelector("#meeple .mjob")||{}).textContent})}))}
     if(st.phase==='end'){done=true;break}
@@ -210,8 +231,9 @@ async function playGame(g,browser){
     if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
     // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
-    if(STORY&&fp!==last&&st.phase!=='living'){// The plan screen is controls, not story: only its status line goes in. Short labels (under 3 words) are left out.
-      const L=(st.phase==='plan'&&!st.dlg)?[]:(await p.evaluate(storyLines).catch(()=>[])).filter(l=>!storySeen.has(l)&&l.split(' ').length>=3);
+    /* v71.31: moments that pop up while the years play (births, deaths, pets, dreams) are story too. Before, the transcript skipped the whole living phase, so the story check saw children with no birth */
+    if(STORY&&fp!==last&&(st.phase!=='living'||st.dlg)){// The plan screen is controls, not story: only its status line goes in. Short labels (under 3 words) are left out.
+      const raw=(st.phase==='plan'&&!st.dlg)?[]:await p.evaluate(storyLines).catch(()=>[]);recent+=' '+raw.filter(l=>!/^[\p{L} '-]{1,30}, \d+\b/u.test(l)).join(' ');/* not the family strip ("Sanne, 2"): a name there is not a moment */const L=raw.filter(l=>!storySeen.has(l)&&l.split(' ').length>=3);
       if(L.length||(st.phase==='plan'&&!st.dlg)){const h=`### Gen ${Math.floor((st.ch||0)/14)+1}, ${st.name||''} ${st.age||''}, ${st.phase}${st.dlg?' (pop-up)':''}`;if(h!==storyHead){story.push('',h);storyHead=h;
           if(st.phase==='plan'){const x=await p.evaluate(lifeState).catch(()=>null);if(x){const sl=`[state] ${x.job}, ${x.owns?'owns a home':'rents'}, ◕${x.liquid} to hand${x.partnerEver?', has had a partner':''}`;if(sl!==storyState){story.push(sl);storyState=sl}}}}
         for(const l of L){if(storySeen.has(l))continue;storySeen.add(l);story.push(l)}}}
@@ -222,7 +244,8 @@ async function playGame(g,browser){
     empty=0;
     if(st.dlg&&same===0&&st.dtitle!==stat.lastT&&!/intro|tutcard/.test(st.dlg)&&st.phase!=='setup'){const hit=/\badv\b/.test(st.dlg)?[]:CARD_RULES.filter(r=>!(r.skip&&r.skip.test(st.dtitle))&&r.card.test(r.body?st.dtitle+' '+st.dbody:st.dtitle));
       if(hit.length){const x=await p.evaluate(lifeState);if(x)for(const r of hit)if(!r.ok(x))await issue(`card doesn't fit the meeple's life: ${st.dtitle.slice(0,40)}`,`"${st.dtitle}" needs: ${r.needs}. ${x.name}, ${x.age}: ${x.job}, ${x.owns?'owns':'rents'}, ◕${x.liquid} to hand`,st)}}
-    if(same===0&&st.phase!=='setup'&&(st.dlg?st.dtitle!==stat.lastT:st.age!==stat.pplAge)){stat.pplAge=st.age;const bad=await p.evaluate(peopleState).catch(()=>[]);for(const t of bad)if(!(stat.ppl||(stat.ppl=new Set())).has(t)){stat.ppl.add(t);await issue(`person doesn't fit their life: ${t.replace(/^[^:]*: /,'').replace(/\d+/g,'#').slice(0,50)}`,`${t}${st.dtitle?` (on "${st.dtitle}")`:''}`,st)}}
+    if(same===0&&st.phase!=='setup'&&(st.dlg?st.dtitle!==stat.lastT:st.age!==stat.pplAge)){stat.pplAge=st.age;const bad=await p.evaluate(peopleState).catch(()=>[]);for(const t of bad)if(!(stat.ppl||(stat.ppl=new Set())).has(t)){stat.ppl.add(t);await issue(`person doesn't fit their life: ${t.replace(/^[^:]*: /,'').replace(/\d+/g,'#').slice(0,50)}`,`${t}${st.dtitle?` (on "${st.dtitle}")`:''}`,st)}
+      for(const[k,ex]of await p.evaluate(familyScan).catch(()=>[]))if(!(stat.fam||(stat.fam=new Set())).has(ex)){stat.fam.add(ex);await issue(k,ex,st)}}
     if(!st.dlg)stat.lastT='';
     if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
       /* a Mira chat asks several questions under one title: count it once per chat (title + turn) */const chatK=/\badv\b/.test(st.dlg)?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK);if(chatK)stat.chats.add(chatK);
@@ -237,7 +260,10 @@ async function playGame(g,browser){
     // so the no-will path (the sibling inherits first) gets played and seen at the funeral.
     if(st.dlg&&/Without a will, the law decides/.test(st.dtitle+' '+st.dbody)){const nn=B.find(b=>/^not now$/i.test(b.lab.trim())),mk=B.find(b=>/^make a will/i.test(b.lab.trim()));if(same===0)stat.will.asked++;
       if(/^(spender|kid)$/.test(persona)&&nn)pick=nn;if(pick&&same===0)stat.will.declined++;else if(mk&&same===0&&!pick)stat.will.offered=1}
-    if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;
+    // A pick-several pop-up (job openings) can keep a bot ticking and unticking for ever; a person would press send. After 12 presses in one pop-up, press its send or go button.
+    if(st.dlg&&st.dtitle===stat.runT)stat.run++;else{stat.runT=st.dtitle;stat.run=0}
+    if(!pick&&st.dlg&&stat.run>12)pick=B.find(b=>/send|continue|done|go on|^\S*\s*"(ok|next)/i.test(b.lab))||B.find(b=>/(^|\s)go(\s|$)/.test(b.cls));
+    if(pick){}else if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;
       // The second setup card is the number of lives; force the GENS setting.
       const txt=B.map(b=>b.lab).join(' ');if(/candle/i.test(txt))pick=B.find(b=>GENS===1?/One candle/.test(b.lab):/Three candles/.test(b.lab));
       if(!pick)pick=choose(B)}
@@ -248,7 +274,7 @@ async function playGame(g,browser){
       const opts=B.filter(b=>b.inPlan&&!FORWARD.includes(b.id));pick=persona==='explorer'?opts[Math.floor(R()*opts.length)]:choose(opts)}
     else if(!fwd.length)pick=choose(B);
     if(!pick)pick=fwd[0]||choose(B);
-    if(pick&&/adopt|baby|child|foster|try for/i.test(pick.lab))babyAsk=st.ch;
+    if(pick&&/adopt|baby|child|foster|try for|have two/i.test(pick.lab))babyAsk=st.ch;
     // Click it the way a person would: it must be visible, on screen (after scrolling) and not covered.
     try{await p.click(`[data-jb="${pick.i}"]`,{timeout:2500})}
     catch(e){
@@ -300,7 +326,7 @@ async function playGame(g,browser){
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
   // Everything else (errors, stuck, broken text, money, reload, handover) fails the run.
   // Card logic is a warning while its rules are new; make it fail once they have run clean for a while.
-  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
+  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit|pet written|the dead lend|diary names family|friend shares|child appears)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
   if(process.env.GITHUB_ACTIONS)Object.entries(all).forEach(([k,v])=>console.log(`::${soft(k)?'warning':'error'}::Journey bot: ${k} (${v.games.join(', ')}) ${String(v.ex).slice(0,150)}`));
   console.log(`journeys ${fin} / ${res.length} finished, issues ${K} (${hard.length} failing, ${K-hard.length} warnings)`);console.log(`report: ${path.join(OUT,'report.md')}`);
   process.exit(fin===res.length&&hard.length===0?0:1);

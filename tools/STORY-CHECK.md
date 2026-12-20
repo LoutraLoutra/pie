@@ -12,6 +12,8 @@ Before each playtest build and at milestones, on all six player types (`STORY=1`
 
 Read the transcript from start to end as the player would, and keep track of what the player has been told. Flag:
 
+**Time runs in overlapping lives (Loutra, 20 Dec 2026).** An heir's life starts at 18, years before the funeral the player has just seen, so the late meeple is alive for part of the heir's life: gifts, loans, a home passed on and the inheritance on their death are real at that point. The heir meeting says the story steps back, and the family strip shows the late meeple, ageing, until their death moment. Don't flag a living relative who lends or gives in the heir's years. Flag it only when something happens after that relative's death **in the heir's own timeline**, or when the screen doesn't make the overlap clear.
+
 1. **Contradictions:** a line that clashes with an earlier one or with the `[state]` line (a job lost before one was had, money "short" right after a big inheritance, a dead person speaking, ages that don't add up).
 2. **Unexplained jumps:** money, a job, a home, a partner or a child that appears or vanishes with no moment that says why.
 3. **Out of order:** an answer before its question, a result before the choice, a letter before the application.
