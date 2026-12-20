@@ -24,4 +24,4 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 ## First-year check
 
-`node tools/first-year.js` sets every shock's chance to 1 for each meeple at 18 and fails if a work shock (laid off, off sick, hours cut and the like) lands before a first year of work. It also runs on every pull request.
+`node tools/first-year.js` sets every shock's chance to 1 for each meeple at 18 and fails if a job or tenancy shock (laid off, off sick, hours cut, landlord selling, rent rise) lands before a first year is lived. It also runs on every pull request.

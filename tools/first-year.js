@@ -1,11 +1,12 @@
-// Work shocks need some working life first: no meeple should be "Laid off",
-// "Off sick", have hours cut and so on in the turn they turn 18 (gen 1 or an heir).
+// Work and tenancy shocks need some life lived first: no meeple should be "Laid off",
+// "Off sick", have hours cut, or see a landlord sell up or raise the rent in the turn
+// they turn 18 (gen 1 or an heir).
 // The shocks for a turn are drawn as it starts, so the first turn of a life has
-// no work behind it yet. Found by the journey bots (20 Dec 2026).
-// Sets every shock's yearly chance to 1 at age 18 and checks no work shock lands.
+// no job or tenancy behind it yet. Found by the journey bots (20 Dec 2026).
+// Sets every shock's yearly chance to 1 at age 18 and checks none of these lands.
 // Usage: node tools/first-year.js   (HTML=/path/to/index.html for another copy)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
-const WORK=['jobloss','hours','sick','longsick','ai','burnout','healthout'];
+const WORK=['jobloss','hours','sick','longsick','ai','burnout','healthout','movout','rent'];
 let bad=[],runs=0,errs=0;
 for(let g=0;g<4;g++){
   const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}};w.onerror=e=>{errs++;console.log('ERR',e)}}});
@@ -22,5 +23,5 @@ for(let g=0;g<4;g++){
 console.log('games',4,'/',4,'errors',errs,'| meeples checked at 18:',runs);
 if(!runs){console.log('1 x no meeple was 18 at turn 1 (check is not testing anything)');process.exitCode=1}
 const agg={};bad.forEach(b=>agg[b]=(agg[b]||0)+1);
-for(const k in agg)console.log(agg[k],'x work shock in the first turn of a life |',k);
+for(const k in agg)console.log(agg[k],'x job or tenancy shock in the first turn of a life |',k);
 if(bad.length||errs)process.exitCode=1;
