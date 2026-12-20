@@ -76,7 +76,7 @@ const CARD_RULES=[
   {card:/landlord sold|landlord selling|landlord put the rent|rent rise|rent went up/i,needs:'rents, and has lived some of this life',ok:x=>x.rents&&x.lived>0},
   {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',ok:x=>x.owns||x.ownedEver||x.flat>20000},
   {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
-  {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,needs:'has lived some of this life (nothing can repeat on day one)',ok:x=>x.lived>0},
+  {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,skip:/^not this time/i,needs:'has lived some of this life (nothing can repeat on day one; later job-hunt rounds at 18 are fine)',ok:x=>x.lived>0},
   {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver}];
 // v71.14 (coordinator, 20 Dec): the people around the meeple must fit too ("Fabian, 15, chef, moves in" for an 18-year-old).
 // Runs in the page; returns one line per person who doesn't fit. Rules: partners (and the partner on offer) at least 18;
@@ -167,7 +167,7 @@ async function playGame(g,browser){
   await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
-  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[]};
+  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],will:{asked:0,declined:0,noWill:0}};
   let shots=0;
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
@@ -188,7 +188,7 @@ async function playGame(g,browser){
     if(st.wide>4)await issue(`page wider than the screen in ${st.phase}${st.dlg?' ['+st.dlg.split(' ')[0]+']':''}`,`${st.wide}px too wide`,st);
     if(st.money>0){const L=await p.evaluate(()=>{const l=window.__auditLog||[];window.__auditLog=[];return l});for(const x of L)for(const b of x.bad){if(/^fortune /.test(b)){stat.fortune=(stat.fortune||0)+1;continue}await issue('money check: '+b.replace(/ DETAIL.*/,'').replace(/-?\d+(\.\d+)?/g,'#'),`${x.who} age ${x.age}: ${b.slice(0,300)}`,st)}}
     // Handover: the funeral screen names the late meeple and their ages, never the heir (other thread's ask, 20 Dec).
-    if(st.phase==='handover'&&!st.dlg){const h=await p.evaluate(handFacts);if(h&&(!hv||hv.gi!==h.gi)){hv={...h};heirTurns=0;seq=[];
+    if(st.phase==='handover'&&!st.dlg){const h=await p.evaluate(handFacts);if(h&&(!hv||hv.gi!==h.gi)){if(await p.evaluate(()=>/With no will, the law passed/.test(document.body.innerText)))stat.will.noWill++;hv={...h};heirTurns=0;seq=[];
       if(!h.stt.includes(h.late)||(h.heir&&h.stt.includes(h.heir)))await issue('funeral heading names the wrong meeple',`#stt "${h.stt}" (late: ${h.late}, heir: ${h.heir})`,st);
       if(!new RegExp('18 to '+h.da+'\\b').test(h.sts))await issue('funeral ages wrong',`#sts "${h.sts}" (expected "Ages 18 to ${h.da}")`,st)}}
     if(hv&&heirTurns<2&&hv.heir){for(const[k,ex]of await p.evaluate(heirScan,hv))await issue(k,ex,st);
@@ -219,7 +219,7 @@ async function playGame(g,browser){
     if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
     if(!st.btns.length){empty++;if(empty>60){await issue('stuck: nothing to click',`${st.phase} ${st.dlg} "${st.dtitle}"`,st);break}await p.waitForTimeout(250);continue}
     empty=0;
-    if(st.dlg&&same===0&&st.dtitle!==stat.lastT&&!/intro|tutcard/.test(st.dlg)&&st.phase!=='setup'){const hit=/\badv\b/.test(st.dlg)?[]:CARD_RULES.filter(r=>r.card.test(r.body?st.dtitle+' '+st.dbody:st.dtitle));
+    if(st.dlg&&same===0&&st.dtitle!==stat.lastT&&!/intro|tutcard/.test(st.dlg)&&st.phase!=='setup'){const hit=/\badv\b/.test(st.dlg)?[]:CARD_RULES.filter(r=>!(r.skip&&r.skip.test(st.dtitle))&&r.card.test(r.body?st.dtitle+' '+st.dbody:st.dtitle));
       if(hit.length){const x=await p.evaluate(lifeState);if(x)for(const r of hit)if(!r.ok(x))await issue(`card doesn't fit the meeple's life: ${st.dtitle.slice(0,40)}`,`"${st.dtitle}" needs: ${r.needs}. ${x.name}, ${x.age}: ${x.job}, ${x.owns?'owns':'rents'}, ◕${x.liquid} to hand`,st)}}
     if(same===0&&st.phase!=='setup'&&(st.dlg?st.dtitle!==stat.lastT:st.age!==stat.pplAge)){stat.pplAge=st.age;const bad=await p.evaluate(peopleState).catch(()=>[]);for(const t of bad)if(!(stat.ppl||(stat.ppl=new Set())).has(t)){stat.ppl.add(t);await issue(`person doesn't fit their life: ${t.replace(/^[^:]*: /,'').replace(/\d+/g,'#').slice(0,50)}`,`${t}${st.dtitle?` (on "${st.dtitle}")`:''}`,st)}}
     if(!st.dlg)stat.lastT='';
@@ -232,11 +232,15 @@ async function playGame(g,browser){
     const choose=L=>{let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
       for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
     let pick;
+    // Wills (coordinator, 20 Dec): the spender and the 10-year-old wave Mira's will question away ("Not now"),
+    // so the no-will path (the sibling inherits first) gets played and seen at the funeral.
+    if(st.dlg&&/Without a will, the law decides/.test(st.dtitle+' '+st.dbody)){const nn=B.find(b=>/^not now$/i.test(b.lab.trim())),mk=B.find(b=>/^make a will/i.test(b.lab.trim()));if(same===0)stat.will.asked++;
+      if(/^(spender|kid)$/.test(persona)&&nn)pick=nn;if(pick&&same===0)stat.will.declined++;else if(mk&&same===0&&!pick)stat.will.offered=1}
     if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;
       // The second setup card is the number of lives; force the GENS setting.
       const txt=B.map(b=>b.lab).join(' ');if(/candle/i.test(txt))pick=B.find(b=>GENS===1?/One candle/.test(b.lab):/Three candles/.test(b.lab));
       if(!pick)pick=choose(B)}
-    else if(st.dlg)pick=choose(B);
+    else if(st.dlg){if(!pick)pick=choose(B)}
     else if(st.phase==='plan'&&fiddle<P.plan&&R()<.7){fiddle++;
       // Try the plan screen like a curious player: move a slider or press a plan button.
       if(st.ranges&&R()<.5){await p.evaluate(r=>{const s=[...document.querySelectorAll('#plan input[type=range]')].filter(e=>e.getBoundingClientRect().width>0);const e=s[Math.floor(r*s.length)];if(!e)return;const mn=+e.min||0,mx=+e.max||100;e.value=String(mn+Math.round((mx-mn)*((r*7)%1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},R());stat.clicks++;await p.waitForTimeout(80);continue}
@@ -288,6 +292,7 @@ async function playGame(g,browser){
   res.forEach(r=>{const d=Object.values(r.stat.dialogs).reduce((a,b)=>a+b,0);md+=`| ${r.tag} | ${PERSONAS[r.persona].who} | ${r.done?'yes':'**no**'} | ${r.end?r.end.score:''} | ${r.secs}s | ${r.stat.clicks} | ${r.stat.turns} | ${d} | ${r.stat.maxWords.n} (${r.stat.maxWords.t.replace(/\|/g,'/')}) | ${r.stat.design.wordy} | ${r.stat.design.repeats} | ${r.stat.design.small} | ${r.stat.design.faint} |\n`});
   md+=`\n## Issues\n\n`+(K?Object.entries(all).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`- **${k}** (${v.n}x, ${v.games.join(', ')}) at ${v.at}. ${String(v.ex).slice(0,300)}${v.shot?` [screenshot](${v.shot})`:''}`).join('\n'):'None.')+'\n';
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
+  md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
   md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
   fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
