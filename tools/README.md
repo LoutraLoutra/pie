@@ -21,3 +21,7 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 ## Same-seed replay (for refactors)
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
+
+## Diary check (the meeple's words agree with the screen)
+
+`G=3 node tools/diary-check.js 2` plays bot games and reads every recap diary beside the screen. It fails when the diary's "covers about N%" differs from the Passive income engine panel, when a retired meeple writes about work, when one sentence turns up in more than 4 diaries of a game (`MAXREP=`), or when the ghost meeple states its sum at the graveside. It runs on every pull request. On v71.14 it found 72 problems in 2 games.
