@@ -348,7 +348,8 @@ CARDS.push(...DCARDS);
 {const job=(m,F)=>wks(m,F)&&!(m.noJob>0),ownH=m=>m.home>0,G={
  boiler:ownH, course:m=>m.age<60, car:(m,F)=>job(m,F)&&!hasCar(m), flat:m=>!m.home&&!ptOn(m)&&m.age<32,
  promo:(m,F)=>job(m,F)&&m.age<62, raise:(m,F)=>job(m,F), redund:(m,F)=>job(m,F)&&m.age<64, move:(m,F)=>job(m,F),
- sibling:m=>!Array.isArray(m.sibs)||m.sibs.length>0, hustle:m=>m.age<70, sports:m=>m.age<75,
+ sibling:m=>!Array.isArray(m.sibs)||m.sibs.length>0, hustle:m=>m.age<70, sports:m=>m.age<75&&!(m.bkUntil>m.age)&&nw(m)>=60000,
+ /* v71.20 (story check 1): no luxury offers while bankrupt or owing more than you own */ cruise:m=>!(m.bkUntil>m.age)&&nw(m)>=30000,
  sats:(m,F)=>job(m,F), theirs:(m,F)=>job(m,F)},
  GB={jobloss:job,hours:job,sick:job,longsick:job,healthout:job,ai:job,tech:job,bonus:job,headhunt:job};
  const add=(c,g)=>{const o=c.ok;c.ok=o?(m,F)=>g(m,F||FofM(m))&&o(m,F):(m,F)=>g(m,F||FofM(m))};
