@@ -17,4 +17,9 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 
 ## Entries
 
-(none yet)
+### 2026-12-20: safety nets followed the right rates but the wrong rules (v71.13)
+- Seen by: Loutra asked how confident we are in the safety nets; the audit that followed (thread "Check PIE's safety nets against UK rules") found the gaps.
+- What went wrong: Pension Credit started and NI stopped at 66 while the game's pension age is 68; Jobseeker's pay went to people with no NI record; the Carer's Allowance limit and the benefit cap threshold were a year out of date; the cap had no exemptions; the health element had no work allowance.
+- Why the audit missed it: the audit checks that money adds up year by year, not that each benefit follows its rule. A household paid the wrong amount still adds up.
+- New audit rule: `tools/rules.js`, a table of test households checked against the GOV.UK 2026/27 rules (21 cases), run on every pull request.
+- Proof: 11 cases fail on v71.13 (4 more error because the functions did not exist); all 21 pass on v71.17.

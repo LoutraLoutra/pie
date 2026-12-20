@@ -5,8 +5,10 @@ Setup once: `cd tools && npm install` (Node 18+).
 Run from the repo root:
 
 ```
-G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | grep -iE "games|err"
+G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | grep -iE "games|err"; node tools/rules.js | grep -E "^1 x|games"
 ```
+
+- `tools/rules.js` checks the safety nets against the rules they mirror: test households (single renter, parent, carer, someone too ill to work, someone just under and at pension age) and the amounts GOV.UK's 2026/27 rates say they should get. Update its expected figures when the rates are uprated each April.
 
 - Clean = "games N / N errors 0" and no "bad" lines (like "rich on relief" or "mortgage without home").
 - "fortune #m" lines in audit3 are informational (known runaway estates), not failures.
