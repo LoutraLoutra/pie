@@ -645,7 +645,8 @@ async function lifeReel(el,frames,opt={}){
   const cap=document.createElement('div');cap.className='ph-reelcap';el.appendChild(cap);
   let prev=null,layer=null;
   for(let i=0;i<n;i++){
-    if(skip.v)break;
+    // The game can redraw the scene while the reel plays (a click moves on): then the reel just stops.
+    if(skip.v||cap.parentNode!==el)break;
     const f=frames[i],L=document.createElement('div');L.className='ph-reel';
     L.innerHTML=render(f.scene,{id:'lr'+i}).replace('<svg ','<svg class="ph-root" ');
     L.style.opacity=i?0:1;L.style.transition=`opacity ${fade}ms ease`;el.insertBefore(L,cap);
@@ -656,6 +657,7 @@ async function lifeReel(el,frames,opt={}){
     await sleep(hold);
   }
   if(skip.v&&layer==null){}
+  if(cap.parentNode!==el)return;
   if(skip.v){[...el.querySelectorAll('.ph-reel')].forEach(x=>x.remove());const L=document.createElement('div');L.className='ph-reel';L.innerHTML=render(frames[n-1].scene,{id:'lrz'}).replace('<svg ','<svg class="ph-root" ');el.insertBefore(L,cap)}
   cap.innerHTML='';
   const nt=document.createElement('div');nt.className='ph-night';nt.innerHTML=opt.title?`<span>${opt.title}</span>`:'';el.appendChild(nt);

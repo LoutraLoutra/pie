@@ -1,0 +1,27 @@
+# Escape log: glitches that reached a human
+
+Loutra's rule (20 Dec 2026): whenever a human playtester hits a glitch, ask
+"why didn't a check catch this, and how will we make sure one does from now on?"
+
+## The rule, in three loops
+
+1. **Fix it.** Fix the glitch, as always.
+2. **Catch it.** Add a check that would have caught it (usually in `tools/journey.js`), and prove it: the check must fail on the old build and pass on the fixed one. Add a row below.
+3. **Catch its kind.** At each fortnightly AI review, read the rows together and look for patterns: a whole kind of check missing (layout, timing, phone only, a persona nobody plays), or a kind of glitch that keeps escaping. Fix the way checks get made, not just the next check, and note what changed under "Review notes".
+
+A fourth loop keeps the other three honest: count escapes per milestone build.
+If the count isn't falling, the review itself has to change (for example, test the checks by breaking the game on purpose and seeing whether any bot notices).
+
+## Log
+
+| Date | Build | What slipped (who saw it) | Why no check caught it | Check that catches it now | Status |
+|---|---|---|---|---|---|
+| 19 Dec | v70.73 | Reloading a page mid-game threw Loutra back to the title screen | Audit bots never reload a page | journey.js reloads at turns 3 and 17 and checks the same turn comes back | caught |
+| 20 Dec | v71.07-v71.10 | Gen 1 details carried into gen 2: the heir seemed to be shown at Viggo's death age, 103 (Loutra) | The audit bots set `__audit`, which skips everything only a human sees: funeral, heir meeting, moments, Mira | journey.js handover checks: funeral heading, heir's age, heir's job, babies with no partner, first-turn order | caught |
+| 20 Dec | v71.0x | **Kind: life cards that contradict the meeple's life.** "◕400 short before payday" right after a ◕187k inheritance (Loutra), then "Laid off" or "Off sick" at 18 before a first job (bots, flagged to Loutra). A repeat escape | No check compared a card with the meeple's state; each card's conditions lived only in the code | journey.js `CARD_RULES`: every card shown is tested against the meeple's state (job, time lived, home, money to hand, partner), each rule naming what the card needs. Add a rule for every new illogical card. PR 73 fixes the laid-off case | caught (warning) |
+| 20 Dec | v71.1x | "Fabian, 15, chef, moves in" as the partner of an 18-year-old (story check / coordinator). Same kind as the row above, one step out: the people around the meeple | `CARD_RULES` only looked at the meeple, not at partners or children | journey.js `peopleState`: on every new pop-up and every turn, partners (and the partner on offer) must be 18+, career rungs must fit the age (top rungs not before 25, no work under 16, no retirement before 55), children younger than their parent and own children born when the parent was 16+. Fix goes to the family-story thread | caught (warning) |
+| 20 Dec | v71.07 | iPhone "Send all" from the playtest notebook never reached the database (Loutra) | No bot opens the notebook | none yet: needs a journey step that writes a note and sends it | open |
+
+## Review notes
+
+(Fortnightly: patterns seen, and what changed in how checks get made.)

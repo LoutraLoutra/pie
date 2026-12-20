@@ -1,0 +1,300 @@
+// Journey bot: plays PIE the way a person does, in a real browser (Chromium),
+// from the title screen to the end of the game, clicking only what is on screen.
+// The money audit and bot smoke test run with window.__audit set, which skips
+// everything only a human sees (intro, Mira, moments, asks, tutorial, heir meeting,
+// autosave). This bot runs without it, so it walks the playtester's path.
+//
+// Usage (from the repo root):
+//   node tools/journey.js [games]            default 2 games
+//   PERSONA=new|explorer|mix  (default mix: game 1 "new player", then alternating)
+//   DEVICE=desktop|iphone|mix (default mix: alternates desktop and iPhone 13)
+//   GENS=3 (default; 1 for one life)   SEED=1   OUT=/tmp/journeys   HTML=/path/to/index.html
+//
+// It prints one summary line per game and "journeys N / N finished, issues K".
+// Every issue gets a screenshot in OUT, and OUT/report.md lists them all.
+const {chromium,devices}=require('playwright');
+const fs=require('fs'),path=require('path');
+
+const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
+const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
+const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
+const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
+const STORY=process.env.STORY!=='0';
+const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
+fs.mkdirSync(OUT,{recursive:true});
+
+// Seeded random for the bot's own choices (the game has its own seed).
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// Buttons around the game (sound, notes, album...) that a player mostly leaves alone.
+// "New game" and "restart this life" would throw the run away, so the bot never presses them.
+const CHROME=['blurbx','snd','notesb','devb','album','thm','howto','recx','recexp','fbo','newg','openreg','rsg','nbtn','notesfab'];
+const FORWARD=['newfam','begin','go','nx','ok','live','hgo'];
+
+// Personas: who is playing. They follow PIE's audiences (Loutra, 20 Dec): new or experienced,
+// little or good money knowledge, playing for the score or for the story, a 10-year-old or an adult.
+// Scripted bots can only copy how each kind of player chooses, through words they lean to or away from.
+// go: how strongly they take the highlighted option. plan: plan-screen tweaks per turn. noise: randomness.
+const PERSONAS={
+  newbie:{who:'New adult player, little money knowledge, follows the suggestions',go:3,plan:0,noise:1,likes:[[/thanks, mira|manage on my own/i,-5]]},
+  kid:{who:'A 10-year-old: quick taps, fun and pets first, skips the reading',go:1,plan:1,noise:3,skipHelp:1,
+    likes:[[/fun|dog|pet|party|go!|trip|holiday|treat|sea|game|play|big/i,2],[/skip|thanks, mira|continue/i,1]]},
+  saver:{who:'Experienced, good money knowledge, plays for the score',go:.5,plan:2,noise:.6,skipHelp:1,
+    likes:[[/invest|index|pension|insur|safety|save|isa|basket|ring the|hang up|pay (it )?off|overpay|cover|sign up/i,2.5],
+      [/\bno\b|not now|pass|sit this one out|say no|keep the money|skip it|make do|ignore the tip|i'll manage/i,1.2],
+      [/hype|go big|lavish|move the savings|lend it|on the card|buy now|splash/i,-3]]},
+  story:{who:'Plays for the story: people, love, children and moments over money',go:.5,plan:1,noise:1,
+    likes:[[/people|friend|family|together|child|kid|baby|adopt|partner|love|visit|keep saying yes|join|lead|volunteer|donate|give|trip|sea|dog|time with|stay|go,|yes/i,2.5],
+      [/not now|skip it|say no|send a card|keep my days|thanks, mira|manage on my own/i,-1.5]]},
+  spender:{who:'Little money knowledge, impulsive: buys, borrows and gambles',go:.5,plan:1,noise:1,
+    likes:[[/hype|go big|lavish|comfortable|buy|treat|party|move the savings|lend|card|now|splash|new car|upgrade/i,2.5],
+      [/pension|insur|safety|save/i,-1]]},
+  explorer:{who:'Chaos tester: presses anything, moves sliders, opens panels',go:0,plan:3,noise:10,likes:[]}};
+const ORDER=['newbie','kid','saver','story','spender','explorer'];
+
+// Runs in the page: the handover facts for the human family (late meeple, death age, heir).
+function handFacts(){const S=__pie.S,r=S.hand&&S.hand.rows&&S.hand.rows.find(x=>x.F&&x.F.human);if(!r)return null;const m=r.m,h=r.h;
+  return{gi:S.hand.gi,late:m.name,da:m.dAge||m.age,heir:h&&h.name,stt:(document.querySelector('#stt')||{}).textContent||'',sts:(document.querySelector('#sts')||{}).textContent||''}}
+// Runs in the page: checks on the heir, from the heir meeting to the second turn of the new life.
+function heirScan(hv){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m,out=[];if(!m)return out;
+  const svgT=[...document.querySelectorAll('svg text')].map(e=>e.textContent).join(' '),tips=[...document.querySelectorAll('[data-tip]')].map(e=>e.getAttribute('data-tip')).join(' ');
+  const all=(document.body.innerText||'')+' '+svgT+' '+tips;
+  if(hv.heir&&all.includes(`${hv.heir}, ${hv.da}`))out.push(['heir shown at the late meeple\'s death age',`"${hv.heir}, ${hv.da}" on screen (${hv.late} died at ${hv.da})`]);
+  if(m.name===hv.heir&&m.age===18){const mb=document.querySelector('#meeple b'),mj=mb&&mb.textContent.trim()===m.name?[...document.querySelectorAll('#meeple .mjob')].map(e=>e.textContent).join(' '):'';
+    if(/Retired/.test(mj))out.push(['heir shown as retired',`${m.name}, ${m.age}`]);
+    if(S.phase==='plan'&&m.job&&!m.jobTBC&&!(m.noJob>0)&&m.fjNo==null&&!m.fjDone&&!m.uni&&!(m.study>0))out.push(['heir has a job without applying',`${m.name}, ${m.age}: ${m.job}`])}
+  return out}
+// Runs in the page: babies born to the human meeple, and whether a partner was ever there.
+function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;return{name:m.name,age:m.age,ch:S.ch,kids:(m.kids||[]).filter(k=>!k.adopt&&!k.step).length,pt:!!(m.pt&&(m.pt.on||m.pt.met!=null)),ptOn:!!(m.pt&&m.pt.on)}}
+
+// Life cards and moments must make sense for the meeple's life at that moment (Loutra, 20 Dec: a whole kind of bug,
+// after "◕400 short" right after a big inheritance, and "Laid off" at 18 before a first job).
+// Each rule names a card by its title (or, with body:1, any of its words; Mira's chats are skipped), and what the meeple must have for it to make sense.
+// Add a rule whenever a human spots a card that contradicts the meeple's state (see ESCAPES.md).
+const CARD_RULES=[
+  {card:/laid off|work dried up|made redundant|off sick|sick pay/i,needs:'has lived some of this life (no job to lose or be off sick from on day one)',ok:x=>x.lived>0},
+  {card:/landlord sold|landlord selling|landlord put the rent|rent rise|rent went up/i,needs:'rents, and has lived some of this life',ok:x=>x.rents&&x.lived>0},
+  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',ok:x=>x.owns||x.ownedEver||x.flat>20000},
+  {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
+  {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,needs:'has lived some of this life (nothing can repeat on day one)',ok:x=>x.lived>0},
+  {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver}];
+// v71.14 (coordinator, 20 Dec): the people around the meeple must fit too ("Fabian, 15, chef, moves in" for an 18-year-old).
+// Runs in the page; returns one line per person who doesn't fit. Rules: partners (and the partner on offer) at least 18;
+// a career rung that fits the age (top rungs not before 25, nobody working under 16, retired not before 55);
+// children younger than their parent, own children born when the parent was at least 16.
+function peopleState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!m.alive)return[];const out=[];
+  const adult=(who,a,job,lvl,retd)=>{if(a<18)out.push(`${who} is ${a}: partners must be at least 18`);if(job&&a<16)out.push(`${who} is ${a} but works as ${job}`);if(lvl>=2&&a<25)out.push(`${who} is ${a} but already ${job} (rung ${lvl+1})`);if(retd&&a<55)out.push(`${who} is retired at ${a}`)};
+  const p=m.pt;if(p&&p.on){const a=m.age+(p.off||0);adult(`partner ${p.name}`,a,p.job,p.lvl||0,p.retd)}
+  const c=m.ptC;if(c){const a=(c.at||m.age)+(c.off||0);let job='';try{job=TRACKS[c.track].t[c.lvl]}catch(e){}adult(`partner on offer ${c.name}`,a,job,c.lvl||0,0)}
+  for(const k of m.kids||[]){if(k.born==null)continue;const ka=m.age-k.born;if(ka>=m.age)out.push(`child ${k.name} is ${ka}, not younger than ${m.name} (${m.age})`);else if(!k.adopt&&!k.step&&k.born<16)out.push(`child ${k.name} was born when ${m.name} was ${k.born}`)}
+  return out.map(t=>`${m.name}, ${m.age}: ${t}`)}
+function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
+  let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
+  return{name:m.name,age:m.age,lived:m.age-18,owns:m.home>0,flat:m.flat||0,ownedEver:(m.hNo||0)>0||!!m.homeType||!!m.mortFree,rents:!(m.home>0),liquid:Math.round(liq),partnerEver:!!m.pt,job:m.jobTBC?'looking':m.noJob>0?'between jobs':m.job||'none'}}
+
+// Runs in the page: the lines a player can read right now (the open pop-up, or the game panels), for the story transcript.
+function storyLines(){const vis=e=>e&&(!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+  const dl=[...document.querySelectorAll('[role=dialog],.mo,[aria-modal=true]')].filter(vis).filter(e=>!e.closest('#notesp,#notes'));
+  const roots=dl.length?[dl[dl.length-1]]:[...document.querySelectorAll('#plan,#meeple,#tbl,main')].filter(vis).slice(0,2);
+  const out=[];for(const r of roots)for(const l of (r.innerText||'').split('\n')){const t=l.replace(/\s+/g,' ').trim();if(t.length>2)out.push(t.slice(0,700))}return out}
+
+// Runs in the page: what's on screen now.
+function look({chrome,overlap}){
+  const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return (!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}))&&r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.disabled&&!e.closest('[hidden]')};
+  const dl=[...document.querySelectorAll('[role=dialog],.mo,[aria-modal=true],.tutcard')].filter(vis).filter(e=>!e.closest('#notesp,#notes')),dlg=dl[dl.length-1]||null;
+  const C=new Set(chrome);
+  const bs=[...(dlg||document).querySelectorAll('button,[data-c],[role=button],.chip')].filter(vis).filter(e=>!C.has(e.id)&&!e.closest('#notes,.notes,#notesp,#notesfab'));
+  const lab=e=>((e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/)[0]:'')+' "'+(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,40)+'"');
+  document.querySelectorAll('[data-jb]').forEach(e=>e.removeAttribute('data-jb'));
+  bs.forEach((e,i)=>e.setAttribute('data-jb',i));
+  const S=window.__pie&&window.__pie.S,F=S&&S.fam&&S.fam[S.cur],m=F&&F.m;
+  const txt=document.body.innerText||'';
+  const dtxt=dlg?(dlg.innerText||'').trim():'';
+  const plan=document.querySelector('#plan');
+  const ranges=plan&&!dlg?[...plan.querySelectorAll('input[type=range]')].filter(vis).length:0;
+  return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,
+    dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length:0,dbody:dtxt.slice(0,500),
+    btns:bs.map((e,i)=>({i,id:e.id,cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
+    wide:document.documentElement.scrollWidth-innerWidth,
+    bad:(txt.match(/\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-/g)||[]).slice(0,5),
+    badCtx:(()=>{const mm=txt.match(/.{0,50}(\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-).{0,50}/);return mm?mm[0].replace(/\s+/g,' '):''})(),
+    money:(window.__auditLog||[]).length,
+    overlap:overlap?textOverlap(dlg):null,
+    read:overlap?readScan(dlg):null};
+  // Readability: text too small, and text too faint against what's behind it (WCAG AA: 4.5:1, or 3:1 for large text).
+  function readScan(root){
+    const rgb=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0]},lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+    const bgOf=e=>{let col=[255,255,255];const stack=[];for(let q=e;q;q=q.parentElement){const c=getComputedStyle(q);if(c.backgroundImage&&c.backgroundImage!=='none')return null;const b=rgb(c.backgroundColor);if((b[3]??1)>0){stack.push(b);if((b[3]??1)>=1)break}}
+      for(let i=stack.length-1;i>=0;i--){const b=stack[i],a=b[3]??1;col=col.map((v,j)=>Math.round(b[j]*a+v*(1-a)))}return col};
+    const small=new Set(),faint=new Set();const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n,seen=0;
+    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#notesp,#notesfab,[hidden],script,style'))continue;
+      if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+      const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width<2)continue;seen++;
+      const c=getComputedStyle(el),fs=parseFloat(c.fontSize),bold=+c.fontWeight>=700;if(fs<11)small.add(`${Math.round(fs*10)/10}px "${t.slice(0,40)}"`);
+      const bg=bgOf(el);if(!bg)continue;const fg=rgb(c.color),a=(fg[3]??1)*(+c.opacity||1),fgm=fg.slice(0,3).map((v,j)=>v*a+bg[j]*(1-a));
+      const L1=lum(fgm),L2=lum(bg),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),large=fs>=24||(bold&&fs>=18.66);
+      if(ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}"`)}
+    return{small:[...small].slice(0,8),faint:[...faint].slice(0,8)}}
+  // Two pieces of text drawn on top of each other (in the open dialog, or on the page when none is open).
+  function textOverlap(root){
+    // A full-screen scene (the life reel) floats over the page: nothing underneath is readable, so don't judge it.
+    if(!root&&[...document.querySelectorAll('body *')].some(e=>{const c=getComputedStyle(e);if(c.position!=='fixed'||c.visibility==='hidden'||+c.opacity<.2)return false;const r=e.getBoundingClientRect();return r.width*r.height>.4*innerWidth*innerHeight}))return null;
+    const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),L=[];let n,k=0;
+    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip'))continue;
+      if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+      const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight)L.push({r,k,t,el})
+      k++}
+    L.sort((a,b)=>a.r.top-b.r.top);
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length&&L[j].r.top<L[i].r.bottom;j++){const a=L[i],b=L[j];if(a.k===b.k)continue;
+      const ox=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),oy=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);if(ox<=2||oy<=2)continue;
+      const sm=Math.min(a.r.width*a.r.height,b.r.width*b.r.height);if(ox*oy<=.3*sm)continue;
+      // Only count it if both are really drawn there: the point must not be clipped by a scroll box or covered by something else.
+      const x=(Math.max(a.r.left,b.r.left)+Math.min(a.r.right,b.r.right))/2,y=(Math.max(a.r.top,b.r.top)+Math.min(a.r.bottom,b.r.bottom))/2,top=document.elementFromPoint(x,y);
+      if(!top||!(a.el.contains(top)||b.el.contains(top)||top.contains(a.el)||top.contains(b.el)))continue;
+      const vis2=e=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(+c.opacity<.2)return false;if(/hidden|auto|scroll|clip/.test(c.overflow+c.overflowX+c.overflowY)){const R2=q.getBoundingClientRect();if(x<=R2.left||x>=R2.right||y<=R2.top||y>=R2.bottom)return false}}return true};
+      if(vis2(a.el)&&vis2(b.el))return`"${a.t.slice(0,30)}" overlaps "${b.t.slice(0,30)}"`}
+    return null}
+}
+
+async function playGame(g,browser){
+  const R=rng(SEED*1000+g);
+  const PL=(process.env.PERSONA&&process.env.PERSONA!=='mix'?process.env.PERSONA.split(','):ORDER);
+  const persona=PL[g%PL.length],P=PERSONAS[persona];if(!P)throw new Error('unknown persona '+persona);
+  const device=process.env.DEVICE&&process.env.DEVICE!=='mix'?process.env.DEVICE:(g%2===0?'desktop':'iphone');
+  const ctx=await browser.newContext({...(device==='iphone'?devices['iPhone 13']:{viewport:{width:1280,height:800}}),reducedMotion:'reduce'});
+  // Speed: every timer runs 20 times faster, keeping their order, so pauses and animations don't make a game take an hour.
+  // Money checks: __chk turns on the per-year money audit without the bot shortcuts __audit brings.
+  await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
+  const p=await ctx.newPage();
+  const tag=`g${g+1}-${persona}-${device}`;
+  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[]};
+  let shots=0;
+  const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
+      if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
+    issues[k].n++};
+  p.on('pageerror',e=>{(stat.err??=[]).push('page error: '+e.message.split('\n')[0].slice(0,160))});
+  p.on('console',m=>{if(m.type()==='error'){const t=m.text();if(/favicon|net::ERR|Failed to load resource/.test(t))return;(stat.err??=[]).push('console error: '+t.split('\n')[0].slice(0,160))}});
+  p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
+  await p.goto('file://'+HTML);await p.waitForTimeout(600);
+  // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
+  const t0=Date.now();let story=[],storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0;
+  for(let step=0;step<MAX_STEPS;step++){
+    if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
+    try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
+    if(st.read){for(const x of st.read.small){const k=x.replace(/^[\d.]+px /,'');if(!stat.small.has(k)){stat.small.set(k,x)}}for(const x of st.read.faint){const k=x.replace(/^[\d.]+:1 /,'');if(!stat.faint.has(k))stat.faint.set(k,x)}}
+    if(st.overlap)await issue(`text overlaps in ${st.phase}${st.dlg?' ['+st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]+']':''}`,st.overlap,st);
+    for(const e of (stat.err||[]).splice(0))await issue(e.replace(/\d+/g,'#'),e,st);
+    if(st.bad.length)await issue('broken text on screen: '+st.bad[0],st.badCtx,st);
+    if(st.wide>4)await issue(`page wider than the screen in ${st.phase}${st.dlg?' ['+st.dlg.split(' ')[0]+']':''}`,`${st.wide}px too wide`,st);
+    if(st.money>0){const L=await p.evaluate(()=>{const l=window.__auditLog||[];window.__auditLog=[];return l});for(const x of L)for(const b of x.bad){if(/^fortune /.test(b)){stat.fortune=(stat.fortune||0)+1;continue}await issue('money check: '+b.replace(/ DETAIL.*/,'').replace(/-?\d+(\.\d+)?/g,'#'),`${x.who} age ${x.age}: ${b.slice(0,300)}`,st)}}
+    // Handover: the funeral screen names the late meeple and their ages, never the heir (other thread's ask, 20 Dec).
+    if(st.phase==='handover'&&!st.dlg){const h=await p.evaluate(handFacts);if(h&&(!hv||hv.gi!==h.gi)){hv={...h};heirTurns=0;seq=[];
+      if(!h.stt.includes(h.late)||(h.heir&&h.stt.includes(h.heir)))await issue('funeral heading names the wrong meeple',`#stt "${h.stt}" (late: ${h.late}, heir: ${h.heir})`,st);
+      if(!new RegExp('18 to '+h.da+'\\b').test(h.sts))await issue('funeral ages wrong',`#sts "${h.sts}" (expected "Ages 18 to ${h.da}")`,st)}}
+    if(hv&&heirTurns<2&&hv.heir){for(const[k,ex]of await p.evaluate(heirScan,hv))await issue(k,ex,st);
+      if(seq&&st.dlg&&same===0)seq.push((st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out').join('+')||'dialog')+': '+st.dtitle);
+      if(seq&&st.phase==='card'&&!st.dlg&&seq.length){
+        // First turn of the new life: rules news, then job letters, then Mira's first account, then the card.
+        const at=re=>seq.findIndex(x=>re.test(x)),pol=at(/^policy/),job=at(/yes|letter|no, no|not this time|^mon/i),adv=at(/adv|bank account|mira/i);
+        const ord=[pol,job,adv].filter(i=>i>=0);if(ord.some((v,i)=>i&&v<ord[i-1]))await issue('first turn of the new life: moments out of order',seq.join(' > '),st);seq=null}}
+    if(st.phase==='plan'&&!st.dlg){const k=await p.evaluate(kidFacts);
+      if(k&&kidPrev&&k.name===kidPrev.name&&k.kids>kidPrev.kids&&!k.pt&&babyAsk==null)await issue('baby born with no partner and no choice',`${k.name}, ${k.age}: ${kidPrev.kids} -> ${k.kids} children`,st);
+      if(k&&(!kidPrev||k.name!==kidPrev.name))babyAsk=null;kidPrev=k}
+    if(process.env.DEBUG&&(st.phase!==dbgPh||st.name!==dbgN)){dbgPh=st.phase;dbgN=st.name;console.log('DBG',step,await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human),m=F.m;return JSON.stringify({ph:S.phase,ch:S.ch,epi:S.epi,Fepi:F.epi,hd:S.handDone,name:m.name,age:m.age,alive:m.alive,end:m.end,dAge:m.dAge,gens:F.gens.length,work:F.work,forced:m.forced,mj:(document.querySelector("#meeple .mjob")||{}).textContent})}))}
+    if(st.phase==='end'){done=true;break}
+    if(st.phase==='plan'&&!st.dlg&&st.age!==lastTurn){lastTurn=st.age;stat.turns++;fiddle=0;if(hv)heirTurns++;
+      // Save and reload, the way a phone drops a tab: the game should come back to the same turn.
+      if(reloadAt.has(stat.turns)){reloadAt.delete(stat.turns);const before={ch:st.ch,age:st.age,name:st.name};await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(800);stat.reloads++;
+        const a=await p.evaluate(look,{chrome:CHROME,overlap:false});if(a.ch!==before.ch||a.age!==before.age||a.name!==before.name)await issue('reload lost the game',`before ${JSON.stringify(before)} after ${JSON.stringify({phase:a.phase,ch:a.ch,age:a.age,name:a.name})}`,a);continue}}
+    if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
+    const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
+    // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
+    if(STORY&&fp!==last&&st.phase!=='living'){// The plan screen is controls, not story: only its status line goes in. Short labels (under 3 words) are left out.
+      const L=(st.phase==='plan'&&!st.dlg)?[]:(await p.evaluate(storyLines).catch(()=>[])).filter(l=>!storySeen.has(l)&&l.split(' ').length>=3);
+      if(L.length||(st.phase==='plan'&&!st.dlg)){const h=`### Gen ${Math.floor((st.ch||0)/14)+1}, ${st.name||''} ${st.age||''}, ${st.phase}${st.dlg?' (pop-up)':''}`;if(h!==storyHead){story.push('',h);storyHead=h;
+          if(st.phase==='plan'){const x=await p.evaluate(lifeState).catch(()=>null);if(x){const sl=`[state] ${x.job}, ${x.owns?'owns a home':'rents'}, ◕${x.liquid} to hand${x.partnerEver?', has had a partner':''}`;if(sl!==storyState){story.push(sl);storyState=sl}}}}
+        for(const l of L){if(storySeen.has(l))continue;storySeen.add(l);story.push(l)}}}
+    if(process.env.TRAIL&&fp!==last)console.log('TRAIL',st.phase,'gen',Math.floor((st.ch||0)/14)+1,'age',st.age,st.name,st.dlg?'['+st.dlg.replace(/\b(mo|out)\b/g,'').trim()+'] '+st.dtitle:'', '| btns:',st.btns.slice(0,5).map(b=>b.lab).join(' ; ').slice(0,200));
+    if(fp===last)same++;else{same=0;last=fp;checkNext=true}
+    if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
+    if(!st.btns.length){empty++;if(empty>60){await issue('stuck: nothing to click',`${st.phase} ${st.dlg} "${st.dtitle}"`,st);break}await p.waitForTimeout(250);continue}
+    empty=0;
+    if(st.dlg&&same===0&&st.dtitle!==stat.lastT&&!/intro|tutcard/.test(st.dlg)&&st.phase!=='setup'){const hit=/\badv\b/.test(st.dlg)?[]:CARD_RULES.filter(r=>r.card.test(r.body?st.dtitle+' '+st.dbody:st.dtitle));
+      if(hit.length){const x=await p.evaluate(lifeState);if(x)for(const r of hit)if(!r.ok(x))await issue(`card doesn't fit the meeple's life: ${st.dtitle.slice(0,40)}`,`"${st.dtitle}" needs: ${r.needs}. ${x.name}, ${x.age}: ${x.job}, ${x.owns?'owns':'rents'}, ◕${x.liquid} to hand`,st)}}
+    if(same===0&&st.phase!=='setup'&&(st.dlg?st.dtitle!==stat.lastT:st.age!==stat.pplAge)){stat.pplAge=st.age;const bad=await p.evaluate(peopleState).catch(()=>[]);for(const t of bad)if(!(stat.ppl||(stat.ppl=new Set())).has(t)){stat.ppl.add(t);await issue(`person doesn't fit their life: ${t.replace(/^[^:]*: /,'').replace(/\d+/g,'#').slice(0,50)}`,`${t}${st.dtitle?` (on "${st.dtitle}")`:''}`,st)}}
+    if(!st.dlg)stat.lastT='';
+    if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
+      /* a Mira chat asks several questions under one title: count it once per chat (title + turn) */const chatK=/\badv\b/.test(st.dlg)?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK);if(chatK)stat.chats.add(chatK);
+      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT&&newChat){const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
+    // Choose what to press.
+    const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
+    // Score each option the way this persona would see it.
+    const choose=L=>{let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
+      for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
+    let pick;
+    if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;
+      // The second setup card is the number of lives; force the GENS setting.
+      const txt=B.map(b=>b.lab).join(' ');if(/candle/i.test(txt))pick=B.find(b=>GENS===1?/One candle/.test(b.lab):/Three candles/.test(b.lab));
+      if(!pick)pick=choose(B)}
+    else if(st.dlg)pick=choose(B);
+    else if(st.phase==='plan'&&fiddle<P.plan&&R()<.7){fiddle++;
+      // Try the plan screen like a curious player: move a slider or press a plan button.
+      if(st.ranges&&R()<.5){await p.evaluate(r=>{const s=[...document.querySelectorAll('#plan input[type=range]')].filter(e=>e.getBoundingClientRect().width>0);const e=s[Math.floor(r*s.length)];if(!e)return;const mn=+e.min||0,mx=+e.max||100;e.value=String(mn+Math.round((mx-mn)*((r*7)%1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},R());stat.clicks++;await p.waitForTimeout(80);continue}
+      const opts=B.filter(b=>b.inPlan&&!FORWARD.includes(b.id));pick=persona==='explorer'?opts[Math.floor(R()*opts.length)]:choose(opts)}
+    else if(!fwd.length)pick=choose(B);
+    if(!pick)pick=fwd[0]||choose(B);
+    if(pick&&/adopt|baby|child|foster|try for/i.test(pick.lab))babyAsk=st.ch;
+    // Click it the way a person would: it must be visible, on screen (after scrolling) and not covered.
+    try{await p.click(`[data-jb="${pick.i}"]`,{timeout:2500})}
+    catch(e){
+      // A dialog that opened just now (Mira, a moment) covers the screen: that's the game's turn, not a bug.
+      const gone=await p.evaluate(i=>!document.querySelector(`[data-jb="${i}"]`),pick.i).catch(()=>true);if(gone){stat.clicks++;continue}
+      const a=await p.evaluate(look,{chrome:CHROME,overlap:false}).catch(()=>null);if(a&&a.dlg&&a.dlg!==st.dlg){stat.clicks++;continue}
+      const why=/intercepts pointer/.test(e.message)?'covered by something else':/outside of the viewport/.test(e.message)?'off the screen':'not clickable';
+      await issue(`button ${why}`,`${pick.lab} in ${st.phase}${st.dlg?' ['+st.dlg+']':''}: ${e.message.replace(/\x1b\[\d+m/g,'').split('\n').filter(l=>/intercepts|outside|waiting|not/.test(l)).slice(-2).join(' / ').slice(0,200)}`,st);
+      try{await p.evaluate(i=>{const e=document.querySelector(`[data-jb="${i}"]`);e&&e.click()},pick.i)}catch(e2){}}
+    stat.clicks++;
+    await p.waitForTimeout(st.phase==='living'?150:60);
+  }
+  // Design warnings: too much text, the same pop-up again and again, small text, faint text.
+  const rep=Object.entries(stat.titles).filter(([,v])=>v>=REPEAT).sort((a,b)=>b[1]-a[1]);
+  const D={wordy:[...stat.wordy].map(([t,n])=>`${t} (${n} words)`),repeats:rep.map(([t,n])=>`${t} x${n}`),small:[...stat.small.values()],faint:[...stat.faint.values()]};
+  stat.design={wordy:D.wordy.length,repeats:D.repeats.length,small:D.small.length,faint:D.faint.length,ex:D};
+  if(D.wordy.length)issues['too much text in pop-ups']={n:D.wordy.length,ex:D.wordy.slice(0,4).join('; '),at:''};
+  if(D.repeats.length)issues['same pop-up again and again']={n:D.repeats.length,ex:D.repeats.slice(0,4).join('; '),at:''};
+  if(D.small.length)issues['text too small to read']={n:D.small.length,ex:D.small.slice(0,4).join('; '),at:''};
+  if(D.faint.length)issues['faint text (low contrast)']={n:D.faint.length,ex:D.faint.slice(0,4).join('; '),at:''};
+  delete stat.small;delete stat.faint;stat.wordy=D.wordy;
+  if(!done&&!Object.keys(issues).some(k=>k.startsWith('stuck')||k.startsWith('took')))await issue('did not reach the end',`stopped at ${st&&st.phase} age ${st&&st.age}`,st);
+  const end=done?await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human);return{gens:S.gens,chapters:S.ch+1,score:F?Math.round(__pie.famScore(F)):null,lives:F?F.gens.map(g=>g.age):[],gensRaw:F?F.gens.map(g=>({name:g.name,age:g.age,end:g.end,score:Math.round(g.score||0)})):[]}}):null;
+  try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
+  if(STORY)fs.writeFileSync(path.join(OUT,`${tag}-story.md`),`# Story transcript: ${tag}\n\nWho: ${P.who}. Each heading is a new screen; lines shown earlier are not repeated.\n`+story.join('\n')+'\n');
+  await ctx.close();
+  return{tag,persona,device,done,end,secs:Math.round((Date.now()-t0)/1000),issues,stat};
+}
+
+(async()=>{
+  const browser=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});
+  const ver=(fs.readFileSync(path.join(path.dirname(HTML),'js','04-household.js'),'utf8').match(/PIEV='([^']+)'/)||[])[1]||'?';
+  const res=[];
+  for(let g=0;g<GAMES;g++){const r=await playGame(g,browser);res.push(r);
+    const n=Object.keys(r.issues).length;
+    console.log(`${r.tag}: ${r.done?'finished':'DID NOT FINISH'}${r.end?` (family score ${r.end.score}, lives ended at ${r.end.lives.join(', ')})`:''} in ${r.secs}s, ${r.stat.clicks} clicks, ${r.stat.turns} turns, ${r.stat.reloads} reloads, ${n} issue${n===1?'':'s'}`);
+    for(const[k,v]of Object.entries(r.issues))console.log(`  ${v.n} x ${k} | ${v.at} | ${String(v.ex).slice(0,200)}`)}
+  await browser.close();
+  const all={};res.forEach(r=>Object.entries(r.issues).forEach(([k,v])=>{(all[k]??={n:0,games:[],ex:v.ex,at:v.at,shot:v.shot}).n+=v.n;all[k].games.push(r.tag)}));
+  const fin=res.filter(r=>r.done).length,K=Object.keys(all).length;
+  let md=`# Journey bot report, ${ver}\n\n${fin} of ${res.length} games reached the end. ${K} distinct issue${K===1?'':'s'}.\n\n| Game | Who | Finished | Score | Time | Clicks | Turns | Dialogs | Longest dialog (words) | Wordy | Repeats | Small | Faint |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n`;
+  res.forEach(r=>{const d=Object.values(r.stat.dialogs).reduce((a,b)=>a+b,0);md+=`| ${r.tag} | ${PERSONAS[r.persona].who} | ${r.done?'yes':'**no**'} | ${r.end?r.end.score:''} | ${r.secs}s | ${r.stat.clicks} | ${r.stat.turns} | ${d} | ${r.stat.maxWords.n} (${r.stat.maxWords.t.replace(/\|/g,'/')}) | ${r.stat.design.wordy} | ${r.stat.design.repeats} | ${r.stat.design.small} | ${r.stat.design.faint} |\n`});
+  md+=`\n## Issues\n\n`+(K?Object.entries(all).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`- **${k}** (${v.n}x, ${v.games.join(', ')}) at ${v.at}. ${String(v.ex).slice(0,300)}${v.shot?` [screenshot](${v.shot})`:''}`).join('\n'):'None.')+'\n';
+  const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
+  md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
+  fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
+  // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
+  // Everything else (errors, stuck, broken text, money, reload, handover) fails the run.
+  // Card logic is a warning while its rules are new; make it fail once they have run clean for a while.
+  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
+  if(process.env.GITHUB_ACTIONS)Object.entries(all).forEach(([k,v])=>console.log(`::${soft(k)?'warning':'error'}::Journey bot: ${k} (${v.games.join(', ')}) ${String(v.ex).slice(0,150)}`));
+  console.log(`journeys ${fin} / ${res.length} finished, issues ${K} (${hard.length} failing, ${K-hard.length} warnings)`);console.log(`report: ${path.join(OUT,'report.md')}`);
+  process.exit(fin===res.length&&hard.length===0?0:1);
+})();
