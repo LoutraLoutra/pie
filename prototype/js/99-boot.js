@@ -130,7 +130,7 @@ const CARDS=[...OFFERS.map(offerCard),
 {id:'downsize',ty:'Opportunity',st:'SF',t:'Downsize',x:()=>'Swap the family home for a smaller one and free up cash.',ok:m=>m.home>0,c:[
  {l:'Downsize',s:'Sell, and buy somewhere about 40% cheaper. Agent\'s fees, legal fees, stamp duty and the move all cost money',tag:'smart',f:(m,F)=>{/* v70.60 (Loutra): downsizing pays real costs: selling fees, stamp duty and buying fees; the mortgage moves to the new home up to 75% of its value */const old=m.home,nv=Math.round(old*.6),sc=sellCost(old),sd=sdlt(nv,false),bf=buyFees(),fee=sc+sd+bf,keep=Math.min(m.d.mort,nv*.75),freed=old-nv-fee-(m.d.mort-keep);if(freed<=0){m.lv.r+=3;return'After fees and the mortgage, a smaller home would free up nothing. '+m.name+' stayed put.'}take1(m,'home',old-nv);m.d.mort=keep;addA(m,'cash',freed);m.cost=Math.max(3000,m.cost-800);m.hNo=(m.hNo||0)+1;F.cs.hair=(F.cs.hair||0)+fee;fx(F,'Leaving the family home',{r:-2});return`${C(freed)} freed up, after ${C(sc)} in agent's and legal fees${sd>0?`, ${C(sd)} stamp duty`:''} and ${C(bf)} to buy and move.`}},
  {l:'Stay',tag:'family',f:m=>{m.lv.r+=3;return'Home is where the memories are.'}}]},
-{id:'aunt',ty:'Windfall',st:'LBPSF',t:'Great-aunt\'s gift',x:()=>'A great-aunt leaves you ◕10,000.',c:[
+{id:'aunt',ty:'Windfall',st:'LB',/* v71.31 (story check): a great-aunt is about two generations older, so her gift fits a meeple under 48, not one of 83 */t:'Great-aunt\'s gift',x:()=>'A great-aunt leaves you ◕10,000.',c:[
  {l:'Invest it',s:'Into the plain index fund',tag:'smart',f:m=>{addA(m,'idx',10000);return'◕10,000 into the index fund.'},ck:'acorn'},
  {l:'Big party',s:'Fun and friends',tag:'fun',f:m=>{m.fb+=10;m.lv.r+=6;return'Best party ever.'}}]}];
 const DR={
