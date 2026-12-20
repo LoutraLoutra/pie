@@ -38,3 +38,17 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 ## Rules that matter most
 - Money logic must add up year by year and stay grounded in current UK rules (fiction on screen, real figures under the hood). Never tune balance by bending money mechanics.
 - Full playtests (sims, strategy search) only at major milestones, after checking with Loutra.
+
+## Double loops
+When something slips through, fix it and also fix the process that let it through. Log it in `docs/loops/` (see its README) in the same PR as the fix:
+- a money bug a human found: `money-audit-misses.md`, plus a new audit rule that fails on the old build;
+- a complaint that comes back from playtest notes: `screen-patterns.md`, plus a screen rule;
+- a money lesson a player missed: `missed-lessons.md`, plus a bot check of what is on screen;
+- Loutra reversing a call: `reversals.md`, and propose the `INTENT.md` change;
+- your own mistake: `claude-slips.md`, and a working rule below.
+Each log has a guard against gaming its own score. Success means humans stop meeting the problem, not a shorter log.
+If a loop starts causing more problems than it solves (busywork, rules that block good changes, noisy checks, gamed numbers), tell Loutra straight away so it can be reviewed, and say which loop and why.
+
+## Working rules (from Claude's slips, at most 10)
+1. Check the code before proposing a change (grep for the feature first).
+2. Reserve a version number up front when another thread is building.

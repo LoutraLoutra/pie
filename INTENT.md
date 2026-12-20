@@ -44,6 +44,12 @@ A change is done when all of these hold:
 3. **The notes are written.** The version is bumped and the "what changed" note thanks Max and names one thing removed or simplified.
 4. **It matches the intent.** It fits the pillars above. When unsure about taste, tone or teaching value, ask Loutra and offer 2 to 4 options.
 
+## How we learn from misses
+
+When a problem reaches a human, we fix it and ask why our process let it through, then change the process (a new audit rule, screen rule, bot check or working rule).
+When Loutra reverses a decision, the reason is logged and, if it is a lasting principle, written into this file.
+Logs live in `docs/loops/`. A loop succeeds when humans stop meeting the problem, never when its log gets shorter.
+
 ## What stays human
 
 Loutra and Max decide on fun, feeling, tone, look and sound, teaching value, and which ideas graduate.
