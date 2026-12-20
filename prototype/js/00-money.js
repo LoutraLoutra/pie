@@ -50,6 +50,8 @@ const kidCost=m=>m.tmp.filter(t=>(t.k==='kid'||t.k==='school')&&!(t.d>0)).reduce
 const dbAge=m=>m.dbAt&&m.dbAt<68?m.dbAt:68,dbF=m=>Math.pow(.95,68-dbAge(m)),dbNow=(m,a)=>{a=a??m.age;return m.dbp>0&&a>=dbAge(m)?m.dbp*dbF(m):0};
 const passive=m=>m.cash*.01+m.bond*.03+(m.idx+m.inh+m.fam+m.star+m.shel)*.035+m.stock*.02+m.flat*FLY+m.room+(m.age>=68?spA(m):0)+dbNow(m)-m.d.card*.2-m.d.car*.08;
 const ratio=m=>Math.max(0,passive(m)/costs(m));
+/* v71.15: what the Passive income engine panel shows: savings and investments only, without the Hearth Pension or a work pension paid as income. The diary and the 'Engine pays half' dream use the same figure, so words and screen agree */
+const engPay=m=>passive(m)-(m.age>=68?spA(m):0)-dbNow(m);
 const cardLeft=m=>Math.max(0,(m.d.card||0)-(m._rvC||0)),cardCommit=m=>Math.round(cardLeft(m)*.03*12*11.7),credOf=m=>m.bkAge&&m.age-m.bkAge<6?['Poor','A bankruptcy stays on the credit file for six years. No mortgages or loans until it clears.']:m.miss&&m.age-m.miss<6?['Poor','A missed payment stays on the credit file for six years. Most lenders will say no until it clears.']:cardLeft(m)>1500||(m.bkAge&&m.age-m.bkAge<10)?['Fair',(cardLeft(m)>1500?'Card debt of '+C(cardLeft(m))+(m.bkAge?' and an old bankruptcy':'')+'. Lenders count about 3% of the balance as a monthly bill, so they lend less.':'An old bankruptcy. Lenders are cautious.')]:['Good',''];
 function addA(m,k,a){m[k]+=a;m.basis[k]+=a}
 function take1(m,k,a){a=Math.min(a,m[k]);if(k==='idx'&&m.isaV>0){const un=Math.max(0,m[k]-m.isaV);if(a>un)m.isaV=Math.max(0,m.isaV-(a-un))}if(k==='bond'&&m.isaB>0){const un=Math.max(0,m[k]-m.isaB);if(a>un)m.isaB=Math.max(0,m.isaB-(a-un))}if(m[k]>0)m.basis[k]*=1-a/m[k];m[k]-=a;return a}
