@@ -18,6 +18,7 @@ const fs=require('fs'),path=require('path');
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
 const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
+const CLAIMRX=/help .* could claim|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 const STORY=process.env.STORY!=='0';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
@@ -167,7 +168,7 @@ async function playGame(g,browser){
   await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
-  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],will:{asked:0,declined:0,noWill:0}};
+  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
   let shots=0;
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
@@ -225,7 +226,7 @@ async function playGame(g,browser){
     if(!st.dlg)stat.lastT='';
     if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
       /* a Mira chat asks several questions under one title: count it once per chat (title + turn) */const chatK=/\badv\b/.test(st.dlg)?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK);if(chatK)stat.chats.add(chatK);
-      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT&&newChat){const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
+      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
@@ -257,7 +258,7 @@ async function playGame(g,browser){
       const why=/intercepts pointer/.test(e.message)?'covered by something else':/outside of the viewport/.test(e.message)?'off the screen':'not clickable';
       await issue(`button ${why}`,`${pick.lab} in ${st.phase}${st.dlg?' ['+st.dlg+']':''}: ${e.message.replace(/\x1b\[\d+m/g,'').split('\n').filter(l=>/intercepts|outside|waiting|not/.test(l)).slice(-2).join(' / ').slice(0,200)}`,st);
       try{await p.evaluate(i=>{const e=document.querySelector(`[data-jb="${i}"]`);e&&e.click()},pick.i)}catch(e2){}}
-    stat.clicks++;
+    stat.clicks++;if(st.dtitle&&CLAIMRX.test(st.dtitle))stat.claim.taps++;
     await p.waitForTimeout(st.phase==='living'?150:60);
   }
   // Design warnings: too much text, the same pop-up again and again, small text, faint text.
@@ -293,6 +294,7 @@ async function playGame(g,browser){
   md+=`\n## Issues\n\n`+(K?Object.entries(all).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`- **${k}** (${v.n}x, ${v.games.join(', ')}) at ${v.at}. ${String(v.ex).slice(0,300)}${v.shot?` [screenshot](${v.shot})`:''}`).join('\n'):'None.')+'\n';
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
   md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
+  md+=`\n## Claiming help (taps per claim, Loutra 20 Dec: support without the chore)\n\n`+res.map(r=>`- ${r.tag}: ${r.stat.claim.cards} claim cards, ${r.stat.claim.taps} taps${r.stat.claim.cards?` (${(r.stat.claim.taps/r.stat.claim.cards).toFixed(1)} per card)`:''}`).join('\n')+'\n';
   md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
   fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
