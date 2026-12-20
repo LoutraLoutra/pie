@@ -37,6 +37,8 @@ jobs:
         run: tools/ci-check.sh "Job hunt and safety nets" node tools/hunt-check.js 2
       - name: Benefit rules (test households vs GOV.UK)
         run: tools/ci-check.sh "Benefit rules" node tools/rules.js
+      - name: Playtest tools (export, Mira switch)
+        run: tools/ci-check.sh "Playtest tools" node tools/playtest-tools.js
 
   bot-smoke:
     name: Bot smoke test
