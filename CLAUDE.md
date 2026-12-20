@@ -47,6 +47,7 @@ When something slips through, fix it and also fix the process that let it throug
 - Loutra reversing a call: `reversals.md`, and propose the `INTENT.md` change;
 - your own mistake: `claude-slips.md`, and a working rule below.
 Each log has a guard against gaming its own score. Success means humans stop meeting the problem, not a shorter log.
+If a loop starts causing more problems than it solves (busywork, rules that block good changes, noisy checks, gamed numbers), tell Loutra straight away so it can be reviewed, and say which loop and why.
 
 ## Working rules (from Claude's slips, at most 10)
 1. Check the code before proposing a change (grep for the feature first).

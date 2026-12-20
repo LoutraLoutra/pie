@@ -19,4 +19,5 @@ Play-flow glitches that slip past the bots go in the bot-testing escape log kept
 - **Log first, fix second.** Write the entry in the same pull request as the fix.
 - **One process change per entry,** small enough to apply today. If none fits, write "none yet" and leave it for the fortnightly review.
 - **Guard against gaming the score.** Each log names its own guard. The shared one: a loop succeeds when humans stop meeting the problem, never when the log gets shorter. A quiet log can mean nobody looked.
+- **Loops must earn their keep.** If a loop starts causing more problems than it solves (busywork, rules that block good changes, checks that fail for no real reason, a number being gamed), tell Loutra at once, naming the loop and the cost. The fortnightly Loops section also asks of each loop: did it prevent a real repeat, and what did it cost?
 - **Keep it light.** No loop needs a meeting. The fortnightly AI review's Loops section reads these logs, picks one or two patterns for Loutra to choose from, and retires one rule that no longer earns its place. In between, Claude flags a loop only when the same problem comes back a second time.
