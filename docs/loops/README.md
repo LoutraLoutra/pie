@@ -12,7 +12,7 @@ PIE runs five double loops here. Each has one short log. An entry takes two minu
 | Loutra's decisions | Loutra reverses an earlier call | [reversals.md](reversals.md) | `INTENT.md` (Loutra edits or approves) |
 | Claude's advice | Claude gets something wrong | [claude-slips.md](claude-slips.md) | A working rule in `CLAUDE.md` |
 
-Play-flow glitches that slip past the bots go in the bot-testing escape log kept by the journey-bots work, not here.
+Play-flow glitches that slip past the bots go in the bot-testing escape log, `tools/ESCAPES.md` (from PR 72), not here.
 
 ## Rules for every loop
 
