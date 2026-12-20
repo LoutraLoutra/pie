@@ -56,3 +56,29 @@ jobs:
         run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
       - name: Three generations (2 x 2 games)
         run: for i in 1 2; do G=3 tools/ci-check.sh "Bot smoke, three generations, batch $i" node tools/audit3.js 2 || exit 1; done
+
+  journey:
+    name: Journey bots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      - run: npx playwright install --with-deps chromium
+        working-directory: tools
+      # Whole three-generation games played like a person, in a real browser:
+      # a new adult on a computer and a 10-year-old on an iPhone.
+      # Layout findings are warnings; errors, stuck screens, broken text, money and handover checks fail.
+      - name: Two journeys (new adult on desktop, 10-year-old on iPhone)
+        run: PERSONA=newbie,kid OUT=journeys node tools/journey.js 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey-report
+          path: journeys/

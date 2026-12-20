@@ -1,0 +1,25 @@
+# Escape log: glitches that reached a human
+
+Loutra's rule (20 Dec 2026): whenever a human playtester hits a glitch, ask
+"why didn't a check catch this, and how will we make sure one does from now on?"
+
+## The rule, in three loops
+
+1. **Fix it.** Fix the glitch, as always.
+2. **Catch it.** Add a check that would have caught it (usually in `tools/journey.js`), and prove it: the check must fail on the old build and pass on the fixed one. Add a row below.
+3. **Catch its kind.** At each fortnightly AI review, read the rows together and look for patterns: a whole kind of check missing (layout, timing, phone only, a persona nobody plays), or a kind of glitch that keeps escaping. Fix the way checks get made, not just the next check, and note what changed under "Review notes".
+
+A fourth loop keeps the other three honest: count escapes per milestone build.
+If the count isn't falling, the review itself has to change (for example, test the checks by breaking the game on purpose and seeing whether any bot notices).
+
+## Log
+
+| Date | Build | What slipped (who saw it) | Why no check caught it | Check that catches it now | Status |
+|---|---|---|---|---|---|
+| 19 Dec | v70.73 | Reloading a page mid-game threw Loutra back to the title screen | Audit bots never reload a page | journey.js reloads at turns 3 and 17 and checks the same turn comes back | caught |
+| 20 Dec | v71.07-v71.10 | Gen 1 details carried into gen 2: the heir seemed to be shown at Viggo's death age, 103 (Loutra) | The audit bots set `__audit`, which skips everything only a human sees: funeral, heir meeting, moments, Mira | journey.js handover checks: funeral heading, heir's age, heir's job, babies with no partner, first-turn order | caught |
+| 20 Dec | v71.07 | iPhone "Send all" from the playtest notebook never reached the database (Loutra) | No bot opens the notebook | none yet: needs a journey step that writes a note and sends it | open |
+
+## Review notes
+
+(Fortnightly: patterns seen, and what changed in how checks get made.)

@@ -21,3 +21,15 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 ## Same-seed replay (for refactors)
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
+
+## Journey bots (a player's whole game, in a real browser)
+
+`node tools/journey.js 6` plays six three-generation games from the title screen to the end, in Chromium, tapping only what is on screen, alternating desktop and iPhone 13. Unlike the audits it runs without `__audit`, so it walks everything a playtester sees: the intro, Mira, moments, asks, the funeral, the heir meeting, autosave and reload. About a minute per game.
+
+It checks for: script errors, stuck screens, buttons covered or off screen, broken text (NaN, undefined), text drawn on top of other text, the per-year money audit on the human's own path (`window.__chk`), a reload that loses the game, and the handover (funeral heading, heir's age and job, no baby from nowhere, first-turn order).
+
+Players (`PERSONA=`, comma-separated; default all six in turn): `newbie` (new adult, follows suggestions), `kid` (a 10-year-old: quick taps, fun first), `saver` (money-savvy, plays for the score), `story` (people and moments over money), `spender` (impulsive), `explorer` (presses anything). Other settings: `DEVICE=desktop|iphone`, `GENS=1|3`, `SEED=`, `RELOAD=0` (or turn numbers), `OUT=` (default `/tmp/journeys`: `report.md` plus a screenshot per issue).
+
+Setup: `cd tools && npm install && npx playwright install chromium`.
+
+When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES.md` and add the check that would have caught it.
