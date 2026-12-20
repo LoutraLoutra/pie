@@ -21,3 +21,10 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Now: every meeple at 18, gen 1 or heir, picks what to apply for from a job board, round by round, and chooses how to build a track record between rounds (v71.19).
 - Why: Loutra: "this is one of the key moments where a player gets to decide what kind of run they want to have, and I don't see why we'd rob them of that." The automatic path also felt like a random job followed by a "retrain?" invitation, which broke credibility in the first turns of gen 2.
 - INTENT.md: proposed line under "Never": "Never make a run-defining choice for the player (what to apply for, what to study, whether to claim support). Offer the choice with honest odds; a default is only for when the player hands over control." Added in the same PR for Loutra to approve.
+
+### 2026-12-20: names match faces
+- Before: faces and numbers never depend on the name or the name pool (regional names, 16 Dec; lore/regional-names.md).
+- Now: a meeple's name matches how their face looks. Names are tagged a man's, a woman's or one that fits anyone; the face's sex follows the name, and hair follows the face's sex (v71.38).
+- Why: Loutra, after the Gabe gen-2 run, answering "Should a meeple's name match how their face looks?": "yes". Gabe and Hugo had women's faces, because only ~90 men's names were tagged and every other name was drawn as a woman.
+- INTENT.md: proposed line under the meeple rule: "A meeple's name and face agree (a man's name, a man's face); names that fit anyone keep the face they were dealt." Added in the same PR for Loutra to approve.
+

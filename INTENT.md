@@ -34,7 +34,7 @@ Every slice compounds and passes on to the next generation. Fixed 30 and 60 line
 - Never make lessons preachy. Diary and letter lines stay subtle.
 - Never copy another game. Easter eggs are homages only.
 - Never act on parked ideas until Loutra says so.
-- Meeples keep the meeple shape, are diverse, and sad faces look sad, not angry.
+- Meeples keep the meeple shape, are diverse, and sad faces look sad, not angry. A meeple's name and face agree (a man's name, a man's face); names that fit anyone keep the face they were dealt.
 
 ## What "done" means for a change
 
