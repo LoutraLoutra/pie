@@ -23,3 +23,29 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 ## Same-seed replay (for refactors)
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
+
+## Journey bots (a player's whole game, in a real browser)
+
+`node tools/journey.js 6` plays six three-generation games from the title screen to the end, in Chromium, tapping only what is on screen, alternating desktop and iPhone 13. Unlike the audits it runs without `__audit`, so it walks everything a playtester sees: the intro, Mira, moments, asks, the funeral, the heir meeting, autosave and reload. About a minute per game.
+
+It checks for: script errors, stuck screens, buttons covered or off screen, broken text (NaN, undefined), text drawn on top of other text, the per-year money audit on the human's own path (`window.__chk`), a reload that loses the game, and the handover (funeral heading, heir's age and job, no baby from nowhere, first-turn order).
+
+Players (`PERSONA=`, comma-separated; default all six in turn): `newbie` (new adult, follows suggestions), `kid` (a 10-year-old: quick taps, fun first), `saver` (money-savvy, plays for the score), `story` (people and moments over money), `spender` (impulsive), `explorer` (presses anything). Other settings: `TRAIL=1` (print every screen and dialog in order), `DEVICE=desktop|iphone`, `GENS=1|3`, `SEED=`, `RELOAD=0` (or turn numbers), `OUT=` (default `/tmp/journeys`: `report.md` plus a screenshot per issue).
+
+Setup: `cd tools && npm install && npx playwright install chromium`.
+
+The `newbie` bot walks the golden path (`tools/GOLDEN-PATH.md`); re-check that file after every major rebuild.
+
+When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES.md` and add the check that would have caught it.
+
+## First-year check
+
+`node tools/first-year.js` sets every shock's chance to 1 for each meeple at 18 and fails if a job or tenancy shock (laid off, off sick, hours cut, landlord selling, rent rise) lands before a first year is lived. It also runs on every pull request.
+
+## Diary check (the meeple's words agree with the screen)
+
+`G=3 node tools/diary-check.js 2` plays bot games and reads every recap diary beside the screen. It fails when the diary's "covers about N%" differs from the Passive income engine panel, when a retired meeple writes about work, when one sentence turns up in more than 4 diaries of a game (`MAXREP=`), when the ghost meeple states its sum at the graveside, when a retired meeple's thought bubble talks about work or paydays, or when the farewell letter writes to a pet that has died or talks about what's left in a way the estate doesn't back up. It runs on every pull request. On v71.14 it found 72 problems in 2 games.
+
+## Job hunt and safety nets check
+
+`node tools/hunt-check.js 2` plays a gen-1 meeple's first five years four ways (little saved, ◕40k saved, chose not to sign on, a yes in the first round) with the letters forced, and checks the safety nets against UK rules: no new-style Jobseeker's without a work record, Hearth Relief (Universal Credit) while looking with little saved, none over the capital limit or when not claimed, and every "Relief stops" story line follows a start. It runs on every pull request.
