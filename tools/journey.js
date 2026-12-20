@@ -18,7 +18,7 @@ const fs=require('fs'),path=require('path');
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
 const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
-const CLAIMRX=/help .* could claim|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
+const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 const STORY=process.env.STORY!=='0';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
