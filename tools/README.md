@@ -35,3 +35,7 @@ Setup: `cd tools && npm install && npx playwright install chromium`.
 The `newbie` bot walks the golden path (`tools/GOLDEN-PATH.md`); re-check that file after every major rebuild.
 
 When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES.md` and add the check that would have caught it.
+
+## First-year check
+
+`node tools/first-year.js` sets every shock's chance to 1 for each meeple at 18 and fails if a job or tenancy shock (laid off, off sick, hours cut, landlord selling, rent rise) lands before a first year is lived. It also runs on every pull request.

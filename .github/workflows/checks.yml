@@ -52,6 +52,8 @@ jobs:
       # full playtests still wait for milestones and Loutra's go.
       # Games run in batches of 3 (one fresh process each): the audit scripts
       # keep every game's page in memory, and 12 in one process runs out.
+      - name: No job or tenancy shocks before a first year
+        run: node tools/first-year.js
       - name: One life (4 x 3 games)
         run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
       - name: Three generations (2 x 2 games)

@@ -58,6 +58,8 @@ function tableHTML(c,who,carer,id,cur,lean,leanL){return`<div class="ftw">${tabl
 
 /* v37: thank-you and what's new, for Max and other playtesters. Bump NEWSV to show it again. */
 const NEWSV=177;function newsBody(){return`<h3>Thank you, Max (and Loutra)</h3><p>What changed in this build (${PIEV}):</p><ul>
+<li>Max: a new life no longer starts with bad news about a job it hasn't had yet. At 18, whether in the first generation or as an heir, nobody is laid off, off sick or has their hours cut in the very first turn, and no landlord sells up or raises the rent on a home they have only just moved into. Those knocks can still come later, once there is a job and a home to lose. Simplified: one less card telling you about a year you haven't played.</li>
+const NEWSV=177;function newsBody(){return`<h3>Thank you, Max (and Loutra)</h3><p>What changed in this build (${PIEV}):</p><ul>
 <li>Loutra: journey bots now play whole three-generation games the way people do, tapping only what's on screen, on a computer and on an iPhone, as six kinds of player (from a new adult to a 10-year-old to a story lover). Their first run found the four bugs below.</li>
 <li>Fixed: when a life ran past 88, a quick tap on "Begin" at the heir meeting could skip that heir's whole life. The family's story jumped a generation.</li>
 <li>Fixed: the plan screen said "NaN% shares" once savings ran down to nothing. Simplified: it now just says "Nothing invested right now."</li>
