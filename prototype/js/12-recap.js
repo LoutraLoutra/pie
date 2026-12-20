@@ -3,6 +3,8 @@
    99-boot.js holds every statement that runs while the page loads, in its original order, and must load last. */
 
 
+/* v71.16 (Loutra, journey bots): uncovered bills after the first few in a game come as this one recap line instead of a pop-up each */
+function billFoldHTML(F){const L=(F.cs&&F.cs.billF)||[];if(!L.length)return'';return`<p class="twhy"><b>Knocks with no cover:</b> ${joinL(L.map(x=>x.c>0?`${esc(x.t.toLowerCase())} (${C(x.c)})`:esc(x.t.toLowerCase())))}.</p>`}
 function buildRecap(F,d){F.cs.work=F.work;const m=F.m,cs=F.cs,w=S.W[S.ch],why=[],add=(t,k)=>why.push({t,k}),T=F.trig;try{runLog(F)}catch(e){}(cs.wev||[]).forEach(t=>add(t,'#8a5cd6'));
 add(`<b>${WEV[w.type][0]}.</b> ${WEV[w.type][1]} <i class="mut">The papers called it ${pick(m,NICK[w.type]||['the Quiet Bake'])}.</i>`,'#999');
 add(`You earned ${C(cs.inc)} and living costs took ${C(cs.cost)}.${cs.fun>0?` You spent ${C(cs.fun)} on fun.`:''}`,'#f2a93b');
