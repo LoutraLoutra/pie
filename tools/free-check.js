@@ -1,4 +1,4 @@
-// "Free at" forecast check (v71.39). Plays N one-life bot games and, on every plan turn, runs freeAt():
+// "Free at" forecast check (v71.42). Plays N one-life bot games and, on every plan turn, runs freeAt():
 // it must not change the game (state identical before and after), must not throw, and must not get later
 // when the meeple invests more (a richer plan can't push freedom back). Prints the ci-check.sh summary format.
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
