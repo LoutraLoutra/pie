@@ -10,6 +10,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 - `prototype/index.html` holds the page, styles and markup. The game script is in `prototype/js/`, loaded in order by `<script src>` tags at the end of index.html:
   - `00-money.js`: the money engine (tax, pay, costs, pensions, ISAs, benefits, debts, the yearly `year()` loop, moving money, selling up).
   - `01-…` to `19-…`: the rest by topic (core helpers, rules, cards, dreams, plan, events, turns, recap, panels, scenes, save, plan UI, extras, jobs and Mira, start).
+  - `20-notes.js`: the playtest notebook (📝 Notes / N key; notes in localStorage until "Send all" writes `runs/notes-<id>`).
   - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
   - `tips.js`: tooltips, after the game.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
