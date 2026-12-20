@@ -213,7 +213,8 @@ async function playGame(g,browser){
       if(hit.length){const x=await p.evaluate(lifeState);if(x)for(const r of hit)if(!r.ok(x))await issue(`card doesn't fit the meeple's life: ${st.dtitle.slice(0,40)}`,`"${st.dtitle}" needs: ${r.needs}. ${x.name}, ${x.age}: ${x.job}, ${x.owns?'owns':'rents'}, ◕${x.liquid} to hand`,st)}}
     if(!st.dlg)stat.lastT='';
     if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
-      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT){const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
+      /* a Mira chat asks several questions under one title: count it once per chat (title + turn) */const chatK=/\badv\b/.test(st.dlg)?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK);if(chatK)stat.chats.add(chatK);
+      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT&&newChat){const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
