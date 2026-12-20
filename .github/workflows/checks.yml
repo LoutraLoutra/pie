@@ -33,6 +33,8 @@ jobs:
         run: G=3 tools/ci-check.sh "Money audit, three generations" node tools/audit3.js 3
       - name: Endless (1 game)
         run: tools/ci-check.sh "Money audit, endless" node tools/auditE.js 1
+      - name: Job hunt and safety nets (4 scenarios x 2)
+        run: tools/ci-check.sh "Job hunt and safety nets" node tools/hunt-check.js 2
 
   bot-smoke:
     name: Bot smoke test

@@ -29,6 +29,7 @@ Every slice compounds and passes on to the next generation. Fixed 30 and 60 line
 ## Never
 
 - Never tune balance by bending money mechanics ("hands on the scales"). Fix balance by other means.
+- Never make a run-defining choice for the player (what to apply for, what to study, whether to claim support). Offer the choice with honest odds; a default is only for when the player hands over control.
 - Never let a money state be impossible (rich on relief, a mortgage without a home, money lost at death).
 - Never make lessons preachy. Diary and letter lines stay subtle.
 - Never copy another game. Easter eggs are homages only.

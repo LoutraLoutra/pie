@@ -19,10 +19,10 @@ if(got!=null){const o=m.jobOpts[got];setJob(m,o[0],o[1]);m.fjNo=no.length;if(no.
 else{const alt=m.jobOpts.map((o,i)=>i).filter(i=>!A.includes(i)).sort((a,b)=>fjOdds(m,b)-fjOdds(m,a))[0];if(alt!=null){const o=m.jobOpts[alt];setJob(m,o[0],o[1])}else setJob(m,'retail',0);m.jobTBC=1;/* v70.94 (Loutra): the likeliest yes is only where the search is heading, not a job Odile has. Shown as 'Looking for work' until a job really starts */m.fjFail=1;m.noJob=Math.max(m.noJob||0,1);log(F,`No job yet: ${A.map(nm).join(', ')} all said no.`);if(F.human)addMo(m,{k:'insno',pics:[moFace(m.fs,18)],title:A.length>1?'No, no and no':'Not this time',line:A.length>1?`Every letter was polite. Every letter said no.`:`They said I was a strong candidate. They said no.`,sub:`<p>Choose how ${esc(m.name)} spends the time while looking, on the plan.<br>If ${esc(m.name)} keeps looking, the likeliest yes, after about a year, is ${/^[aeiou]/i.test(m.job)?'an':'a'} ${esc(jobLc(m.job))}.<br>Or study instead: the job search waits until the course ends.</p>`})}}
 function fjHTML(m,D){const O=[['uc','Sign on and keep applying','Hearth Relief pays a little while you look. A year with no pay. Purpose dips.'],['vol','Volunteer while you look','Unpaid, and Hearth Relief keeps paying while you keep applying. People and Purpose up, and it looks good on applications.'],['train','Take a free course while you look','The Relief office pays for short courses that lead to work, and Relief keeps paying. Skills that raise your first pay. Purpose up.'],['laze','Take a year off','Lie in, see friends, do nothing much. No Hearth Relief, because it is only paid while you look for work. Fun and Health up at first, then Purpose sags, and the search takes longer.']];return`<div class="grp"><h3 data-tip="${esc('**Out of work at 18**\nLike Universal Credit: you can volunteer or take short work-focused courses (Sector-based Work Academy, Skills Bootcamps) and keep your claim, as long as you keep looking for work. Under-22s get extra help from a work coach (the Youth Guarantee). Most full-time students cannot claim. A year off means no claim.')}">No job yet</h3>${D.study&&D.study!=='voc'?`<small class="mut">Off to university: the job search waits until the course ends.</small></div>`:`<small class="mut">${D.study==='voc'?'Training alongside work still needs a job, so keep looking:':'Going to university instead? Pick a course under "Leaving school", further down, and the job search waits until it ends.'}</small><div class="opt">${O.map(([v,n,d])=>`<button class="${(D.fj||'uc')===v?'go':'alt'}" data-dk="fj" data-dv="${v}" aria-pressed="${(D.fj||'uc')===v}">${(D.fj||'uc')===v?'✓ ':''}${n}<small>${d}</small></button>`).join('')}</div></div>`}`}
 /* v70.48 (Loutra): no job at 18, then uni. The first job comes after graduating, from the subject studied, not the fallback offer from 18. */
-function gradJob(F,m){m.uniNoJob=0;m.fjFail=0;const P={hi:[['tech',1],['eng',1],['law',0],['office',1]],mid:[['teach',1],['gov',0],['social',1],['lab',0],['office',1]],lo:[['design',0],['pub',0],['news',0],['office',0]]}[m.subj]||[['office',1]],o=P[((m.fs>>>0)+m.age)%P.length];setJob(m,o[0],o[1]);(F.cs.ev??=[]).push(`After graduating, ${m.name} found a first proper job: ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}.`);try{log(F,`First job after graduating: ${m.job}.`)}catch(e){}}
+function gradJob(F,m){m.uniNoJob=0;m.fjFail=0;if(m.hunt&&!m.hunt.got)m.hunt.got={uni:1,age:m.age};const P={hi:[['tech',1],['eng',1],['law',0],['office',1]],mid:[['teach',1],['gov',0],['social',1],['lab',0],['office',1]],lo:[['design',0],['pub',0],['news',0],['office',0]]}[m.subj]||[['office',1]],o=P[((m.fs>>>0)+m.age)%P.length];setJob(m,o[0],o[1]);(F.cs.ev??=[]).push(`After graduating, ${m.name} found a first proper job: ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}.`);try{log(F,`First job after graduating: ${m.job}.`)}catch(e){}}
 /* v70.49 (Loutra 19 Dec): the turn pauses for a job choice at the moment it happens: graduation, the end of a course, or the first yes after a year of looking. */
 const VPOOL=[['eng',1],['spark',1],['plumb',1],['it',1],['office',1],['lab',0],['para',1]];
-function jobPause(F){const m=F.m;let k=null,O=null,re=0;
+function jobPause(F){const m=F.m;let k=null,O=null,re=0;if(m.hunt&&!m.hunt.got)return hOn(m)&&S.y<YPC-1?hStop(F,0):null;
   if(m.jpNext&&m.age>=m.jpNext.age){const was=m.jpNext.k;m.jpNext=null;const ap=m.apps||[],h=i=>(((m.fs>>>0)^((i+m.age*31)*2654435761>>>0))>>>0)%997;const P=was==='grad'?(GPOOL[m.subj]||GPOOL.mid):[...m.jobOpts.filter((o,i)=>!ap.includes(i)).map(o=>[o[0],o[1]]),['retail',0],['care',0],['office',0],['food',0],['sales',0],['build',0]];const sh=P.filter(o=>TRACKS[o[0]]&&o[0]!==m.track).map((o,i)=>[h(i),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).filter((o,i,a)=>a.findIndex(x=>x[0]===o[0])===i);O=[[m.track,m.lvl],...sh.slice(0,3)];k=was;re=1;if(was==='fj')m.fjOff=1}
   else if(m.gradOff){k='grad';O=m.gradOff;m.gradOff=null}
   else if(m.subj==='voc'&&m.grad&&!m.vocDone&&m.gradAt!=null&&m.age>=m.gradAt){m.vocDone=1;const h=i=>(((m.fs>>>0)^(i*2654435761>>>0))>>>0)%997;O=[[m.track,m.lvl],...VPOOL.filter(o=>TRACKS[o[0]]&&o[0]!==m.track&&o[1]>=0).map((o,i)=>[h(i+m.age),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3)];k='voc'}
@@ -31,7 +31,7 @@ function jobPause(F){const m=F.m;let k=null,O=null,re=0;
   const stay=!m.jobTBC;if(!stay&&k!=='fj'){O=O.filter(o=>!(o[0]===m.track&&o[1]===m.lvl));if(!O.length)return}
   const T={grad:['Graduation day',`${esc(m.name)} has a degree.<br>A few letters say yes. Which one?`],voc:['The course is done',`${esc(m.name)} is qualified now.<br>Stay, or take a step up somewhere new?`],fj:['A yes at last',`After a long year of looking, letters start to say yes.<br>Which one will ${esc(m.name)} take?`]}[k];if(re)T.splice(0,2,'More letters arrive',`A year of applications later, new replies come in for ${esc(m.name)}.`);
   const more=(k==='grad'||k==='fj')&&(m.jpMore||0)<2&&(stay||k==='fj');
-  const opts=O.map(([tr,l],i)=>{const sy=i===0&&k!=='fj'&&stay,j=jlOf(m,tr);/* v71.04 (Loutra): each offer says how the meeple feels about the work, as the first-job list at 18 does */return{k:String(i),l:sy?`Stay as ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}`:TRACKS[tr].t[l],s:`<b>${esc(m.name)} ${sy?(j>0?'loves this work':j<0?'dreads this work':'finds this work fine'):JLW(j)}.</b><br>`+jobInfo(m,tr,l)}});/* v70.93: at graduation or the end of a course, the new offers come first and staying put comes last, so the highlighted button is the best-paid job the degree opened (Odile stayed an apprentice plumber after university) */if(k!=='fj'&&stay&&opts.length>1)opts.push(opts.shift());if(more)opts.push({k:'more',l:'Keep looking for something better',s:'Evenings and weekends go on applications for another year: Fun and People dip a little. More letters arrive next year.'});
+  const opts=O.map(([tr,l],i)=>{const sy=i===0&&k!=='fj'&&stay,j=jlOf(m,tr);/* v71.04 (Loutra): each offer says how the meeple feels about the work, as the first-job list at 18 does */return{k:String(i),l:sy?`Stay as ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}`:TRACKS[tr].t[l],s:`<b>${esc(m.name)} ${sy?(j>0?'loves this work':j<0?'dreads this work':'finds this work fine'):JLW(j)}.</b><br>`+jobInfo(m,tr,l)}});/* v70.93: at graduation or the end of a course, the new offers come first and staying put comes last, so the highlighted button is the best-paid job the degree opened (Odile stayed an apprentice plumber after university) */if(k!=='fj'&&stay&&opts.length>1)opts.push(opts.shift());if(more)opts.push({k:'more',l:'Keep looking for something better',s:'Another year of evenings on applications. Fun and People dip.'});
   const done=pick=>{m.jobTBC=0;
   if(pick==='more'){m.jpMore=(m.jpMore||0)+1;fx(F,'Job hunting',{f:-2,r:-1});F.cs.ev.push(`${m.name} kept applying, evenings and weekends.`);m.jpNext={k,age:m.age+1};return}
   const o=O[pick];if(o&&!(o[0]===m.track&&o[1]===m.lvl)){setJob(m,o[0],o[1]);F.cs.ev.push(`At ${m.age}, ${m.name} took a job as ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}.`);log(F,`At ${m.age}: started as ${m.job}.`)}else if(k==='fj')F.cs.ev.push(`At ${m.age}, ${m.name} started as ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}.`);
@@ -203,3 +203,144 @@ async function runAsk(F,a){if(!a||window.__audit)return;const Q=askQ(F,a);if(!Q)
 function askFlush(F){const m=F.m;if(m._jl)askOn(F,'job','hold');if(m._bb)askOn(F,'bill','card');if(m._ph)askOn(F,'home','sell')}
 /* after each year: a five-year fixed rate that just ended */
 function askAfterYear(F){const m=F.m,o=m.fixOff;if(!o)return;m.fixOff=null;if(!F.human||window.__audit||!(m.d.mort>1)||m.age>=75||m.mfix||m.refixA===o.to)return;m.refixA=o.to;const L=m.d.mort,y=Math.max(1,(m.mortEnd||m.age+25)-m.age),r=rNow(),a=Math.round(mPayM(L,o.r,y)),b=Math.round(mPayM(L,r,y));addMo(m,{k:'mon',ask:{id:'fix'},pics:[moFace(m.fs,m.age)],title:'The fixed rate has ended',line:b>a+5?`The letter from the bank said the payment was going up.`:`The letter from the bank said the fixed rate was over.`,sub:`Fixed at ${(o.r*100).toFixed(1)}% until now. On the bank's rate of ${(r*100).toFixed(1)}%, the payment goes from about ${C(a)} to ${C(b)} a month.`})}
+/* v71.19 (Loutra, 20 Dec): the first job hunt. A school leaver, or an heir at 18, has no job until a letter says yes.
+   The player picks openings from a board; letters come back inside the turn; after a round of noes the player chooses how to
+   build a track record (a placement, volunteering, temp work, work experience, a course), and applies again.
+   UK evidence: young jobseekers send about 24 applications before a first job, older workers 11 to 13 (Totaljobs 2024);
+   140 applications per graduate vacancy and 101 per internship (ISE 2025); a sector-based work academy (6-week course,
+   placement, guaranteed interview) leaves 12.5 more in 100 in work two years on (DWP 2025); the Jobs Guarantee gives
+   18 to 24-year-olds 6 months of paid work, 25 hours a week, after 18 months on Universal Credit (DWP, Nov 2026).
+   ONS: 14.6% of 18 to 24-year-olds are NEET; 137,000 have been unemployed for over a year (Jul-Sep 2026). */
+const HST=['retail','care','food','sales','build','gig','land','office','drive'],HAP=['trade','spark','bake','eng','plumb'],HIN=['design','pub','news','tech','law','office','lab'];
+const NMW=a=>a<21?10.85:12.71;/* minimum wage per hour from April 2026: 18 to 20, and 21 and over */
+const hOn=m=>!!(m&&m.hunt&&m.hunt.on&&!m.hunt.got);
+const HKW={job:'Job',fam:'Family contact',app:'Apprenticeship',int:'Paid internship, six months'};
+function hInit(F){const m=F.m;if(!F.human||m.hunt||m.age!==18)return;m.hunt={on:1,r:0,rec:{},cv:[],mo:0,ap:[]};{const f=F.fnd;if(f&&f.reg===regOf(m))m.hunt.mentor=`The ${f.by} ${f.cf} Foundation`}m.fjSeen=1;m.jobTBC=1;m.apps=null;try{seenF('hunt')}catch(e){}}
+function hH(m,k){const H=m.hunt;return(((m.fs>>>0)^Math.imul(k+H.r*977+13,2654435761))>>>0)%9973}
+function hBoard(m){const H=m.hunt;if(H.b&&H.b.r===H.r)return H.b.o;const O=[],has=(tr,k)=>O.some(o=>o.tr===tr&&(k==null||o.k===k)),ok=(tr,l)=>TRACKS[tr]&&l<TRACKS[tr].t.length&&!(needDeg(tr,l)&&!m.grad),add=(tr,l,k)=>{if(tr&&ok(tr,l)&&!has(tr,k)&&O.length<6)O.push({tr,l,k})};
+ const by=(L,s)=>L.filter(k=>TRACKS[k]).map(k=>[hH(m,s*131+k.charCodeAt(0)*17+k.length),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ (H.lv1||[]).forEach(tr=>add(tr,1,'job'));if(H.sw)add(H.sw,0,'job');
+ m.jobOpts.forEach(o=>{add(o[0],o[1],o[2]&&/Family|Following/.test(o[2])?'fam':'job');const z=O[O.length-1];if(z&&z.tr===o[0]&&o[2])z.n=o[2]});
+ add(by(HAP,1).find(k=>!has(k)),0,'app');add(by(HIN,2).find(k=>!has(k)),0,'int');
+ add(by(Object.keys(TRACKS).filter(k=>jlOf(m,k)>0),3).find(k=>!has(k)&&ok(k,0)),0,'job');
+ for(const k of by(HST,4))add(k,0,'job');
+ H.b={r:H.r,o:O};return O}
+function hP(m,o){const H=m.hunt;let p=o.k==='fam'?.45:o.k==='app'?.16:o.k==='int'?.12:HST.includes(o.tr)?.32:.2;if(o.l>0&&o.k!=='fam')p-=.06;
+ const j=jlOf(m,o.tr);p+=j>0?.04:j<0?-.04:0;
+ if(m.str==='studious'&&['office','tech','law','lab','design','pub','news','acad','it','eng','pharm'].includes(o.tr))p+=.06;if(m.str==='sociable'&&['retail','sales','food','care','teach','style','social'].includes(o.tr))p+=.06;
+ p+=Math.min(.12,(m.xp||0)/50000)+(H.rec[o.tr]||0)+Math.min(.12,H.rec.all||0)+(H.mentor?.06:0);if(H.sw===o.tr)p+=.25;
+ if(H.mo>=12)p-=.02*Math.floor((H.mo-6)/6);/* long gaps on a first CV count against it */
+ if(S.su&&S.su.hard)p-=.06;if(regFor(m,o.tr)==='kiln')p-=.05;if(['slump','crash'].includes((S.W[S.ch]||{}).type))p-=.06;return clamp(p,.04,.85)}
+const hWord=p=>p<.15?'Long shot':p<.3?'Fair chance':p<.5?'Good chance':'Strong chance';
+function hRoll(m,i,o){const x=(((m.fs>>>0)^Math.imul(m.hunt.r*131+i*7919+o.tr.charCodeAt(0)*17+977,2246822519))>>>0)%1000/1000;return x<hP(m,o)}
+const hTitle=o=>o.k==='int'?`Intern: ${TRACKS[o.tr].t[0].toLowerCase()}`:TRACKS[o.tr].t[o.l];
+function hPay6(m,hrs){return Math.round(hrs*26*NMW(m.age)/100)*100}
+function hRelief(m){return means(m)-(m.age<66?(m.shel||0):0)<relLim()}
+/* the board on the plan, for the first round of a turn */
+function huntHTML(F,D){const m=F.m,H=m.hunt,O=hBoard(m),A=D.hb||[],rich=!hRelief(m),fee=Math.round(4500*DRG()/100)*100,lov=hLoved(m),liq=liquid(m);
+ const st=H.r?`${esc(m.name)} has been looking for about ${H.mo} months${H.cv.length?`. On the CV so far: ${H.cv.map(esc).join(', ')}`:''}.`:`${esc(m.name)} has no job yet. Tick up to four openings to apply for. Each tick is about six applications for that kind of work.`;
+ const mt=H.mentor?` A mentor from ${esc(H.mentor)} helps with every application.`:'';const sn=rich?`<b>No Hearth Relief</b> while savings are over ${C(relLim())}. ${m.inhNew||m.fam>1000||liq>20000?'The money the family left is the safety net while '+esc(m.name)+' looks.':'Savings are the safety net while '+esc(m.name)+' looks.'}`:`<b>Hearth Relief</b> pays about ${C(hUC(m))} a year while ${esc(m.name)} looks, as long as the applications keep going in.`;
+ return`<div class="grp hunt"><h3 data-tip="${esc('**Looking for a first job**\nYoung people send about 24 applications, on average, before they land a first job: twice as many as older workers. Employers get around 140 applications for each graduate job and 100 for each internship. Each yes or no comes back as a letter during the turn. After a round of noes, you choose how to build a track record: a placement with a guaranteed interview, volunteering, temp work or a course.')}">Job hunt</h3><small class="mut">${st}${mt}</small><small class="mut" style="display:block;margin:4px 0" data-tip="${esc('Like Universal Credit: claimants agree to look for work and take a suitable job if offered. Savings between ◕6,000 and ◕16,000 reduce it, and above ◕16,000 there is none. Under-25s get a lower standard amount.')}">${sn}</small>
+ <div class="opt">${O.map((o,i)=>{const on=A.includes(i),p=hP(m,o);return`<button class="${on?'go':'alt'}" data-hb="${i}" aria-pressed="${on}">${on?'✓ ':''}${esc(hTitle(o))} · ${hWord(p)}<small>${o.n?esc(o.n):HKW[o.k]}${H.sw===o.tr?', with the guaranteed interview from the placement':''}. ${esc(m.name)} ${JLW(jlOf(m,o.tr))}. ${o.k==='int'?`Six months at about ${C(hPay6(m,37.5))}, then a strong CV for ${esc(TRACKS[o.tr].t[0].toLowerCase())} jobs. `:''}${jobInfo(m,o.tr,o.l)}.</small></button>`}).join('')}</div>
+ ${!H.r&&lov&&liq>=fee+2000&&!H.train?`<div class="opt"><button class="${D.htr?'go':'alt'}" data-dk="htr" data-dv="1" aria-pressed="${!!D.htr}">${D.htr?'✓ ':''}Train first: a course in ${esc(TRACKS[lov].t[0].toLowerCase())} work, ${C(fee)}<small>Paid from savings. Six months of training, then applications start with much better odds, and a rung higher where the course allows. ${esc(m.name)} ${JLW(1)}.</small></button></div>`:''}
+ ${A.length||D.htr?'':`<small class="mut">No ticks? The board comes back as a letter during the turn.</small>`}</div>`}
+function hLoved(m){return Object.keys(TRACKS).filter(k=>jlOf(m,k)>0&&TRACKS[k].t.length>1&&!(needDeg(k,1)&&!m.grad)&&!TRACKS[k].gig).sort((a,b)=>hH(m,a.charCodeAt(0))-hH(m,b.charCodeAt(0)))[0]||null}
+function hUC(m){try{const A=aid(m,m.age,0,0,0,m.kids.filter(k=>kidAge(m,k)>=0&&kidAge(m,k)<18).length);return A.uc>1?Math.round((A.uc+1300)/100)*100:0}catch(e){return 0}}
+/* applied when the player presses Live */
+function hPlan(F,D){const m=F.m,H=m.hunt;if(!hOn(m))return;H.ap=(D.hb||[]).slice(0,4);if(D.htr&&!H.r&&!H.train){const lov=hLoved(m),fee=Math.round(4500*DRG()/100)*100;if(lov&&liquid(m)>=fee){const how=pay(F,fee);H.train=lov;m.xp+=8000;(F.cs.skill=(F.cs.skill||0)+fee);F.cs.ev.push(`${m.name} spent ${C(fee)} (${how}) on a course in ${jobLc(TRACKS[lov].t[0])} work before applying anywhere.`);log(F,`Paid ${C(fee)} for a course before job hunting.`)}}}
+/* a round of letters: resolves the applications, then asks what to do */
+function* hLetters(F,apps,half){const m=F.m,H=m.hunt,O=hBoard(m),A=apps.map(i=>O[i]).filter(Boolean);if(!A.length)return null;
+ const R=A.map((o,i)=>({o,yes:hRoll(m,i,o)}));H.r++;H.b=null;H.sent=(H.sent||0)+A.length*6;const Y=R.filter(x=>x.yes),N=R.filter(x=>!x.yes);
+ const lines=R.map(x=>`${x.yes?'✓':'✗'} ${esc(hTitle(x.o))}: ${x.yes?'yes':'no'}`).join('<br>');
+ if(!Y.length){F.cs.ev.push(`${m.name} sent off about ${A.length*6} applications. ${pick(m,['A few interviews. Every letter said no.','Mostly silence, then polite noes.','One interview went well, they said. Then: no.'])}`);return{none:1,lines}}
+ const onR=hRelief(m)&&!m.hunt.rich;
+ const opts=Y.map((x,i)=>({k:String(i),l:x.o.k==='int'?`Take the internship: ${esc(hTitle(x.o))}`:`Take it: ${esc(hTitle(x.o))}`,s:`${esc(m.name)} ${JLW(jlOf(m,x.o.tr))}. ${x.o.k==='int'?`Six months at about ${C(hPay6(m,37.5))}, then better odds in this line of work.`:hPayS(m,x.o.tr,x.o.l)+'.'}`}));
+ opts.push({k:'down',l:Y.length>1?'Turn them all down and keep looking':'Turn it down and keep looking',s:onR?'A sanction: about three months of Relief stopped.':'No Relief to lose. Savings pay the bills meanwhile.'});
+ const best=Y.slice().sort((a,b)=>(jlOf(m,b.o.tr)-jlOf(m,a.o.tr))||(TRACKS[b.o.tr].p[b.o.l]-TRACKS[a.o.tr].p[a.o.l]))[0],cur=String(Y.indexOf(best));
+ const v=window.__audit?cur:yield choiceMo({art:moFace(m.fs,m.age),title:Y.length>1?`${Y.length} yeses!`:N.length?(N.length===1?'A no, then a yes':'Noes, then a yes'):'A yes',line:`${lines}`,cur,opts});
+ if(v==='down'){if(onR){m.ucSan=(m.ucSan||0)+Math.round(4063*.25);F.cs.ev.push(`${m.name} turned down a job offer, and the Relief office stopped three months of payments.`)}else F.cs.ev.push(`${m.name} turned down an offer to hold out for something better.`);return{none:1,down:1,lines}}
+ const x=Y[+v]||best;if(x.o.k==='int'){m.hPay=(m.hPay||0)+hPay6(m,37.5);H.rec[x.o.tr]=(H.rec[x.o.tr]||0)+.3;H.cv.push('an internship');H.mo+=6;F.cs.ev.push(`${m.name} won a paid internship: six months as ${/^[aeiou]/i.test(hTitle(x.o))?'an':'a'} ${hTitle(x.o).toLowerCase()}.`);log(F,`A six-month paid internship.`);return{int:1}}
+ setJob(m,x.o.tr,x.o.l);H.got={tr:x.o.tr,l:x.o.l,age:m.age,r:H.r};H.on=0;m.fjNo=N.length+(H.r-1)*4;m.noJob=0;if(half)m.halfY=1;if(x.o.k==='app'){m.appr=1}hQQ(m);
+ F.cs.ev.push(`${H.r>1?`After about ${H.mo+(half?3:0)} months and ${H.sent} applications, `:''}${m.name} started as ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}.`);log(F,`${H.r>1?`After ${H.r} rounds of applications: `:''}first job, ${m.job}.`);try{seenF('hunt')}catch(e){}return{job:1}}
+/* after a round of noes: how to spend the next six months while applying */
+function* hNext(F,lines){const m=F.m,H=m.hunt,rel=hRelief(m),O=hBoard(m),fee=Math.round(1500*DRG()/100)*100;
+ const sw=H.sw||HST.filter(k=>TRACKS[k]&&k!=='gig'&&k!=='land').map(k=>[hH(m,k.charCodeAt(0)+H.r),k]).sort((a,b)=>a[0]-b[0])[0][1],swT=TRACKS[sw].t[0].toLowerCase();
+ const far=O.filter(o=>o.k!=='fam').sort((a,b)=>(jlOf(m,b.tr)-jlOf(m,a.tr))||(hP(m,a)-hP(m,b)))[0]||O[0],farT=TRACKS[far.tr].t[0].toLowerCase(),jg=rel&&H.mo>=18&&!H.jg;
+ const opts=[];
+ if(jg)opts.push({k:'jg',l:'The Jobs Guarantee: six months of paid work',s:`For 18 months on Relief: 25 hours a week at the minimum wage, about ${C(hPay6(m,25))}. A real reference.`});
+ opts.push({k:'swap',l:`Six-week placement: ${swT}`,s:`Free: training, a placement, a guaranteed interview. Relief keeps paying.`,hide:!rel});
+ opts.push({k:'wx',l:`Work experience: ${farT}`,s:`Unpaid and short. Better odds for ${farT} next time.`});
+ opts.push({k:'temp',l:'Temp shifts',s:`About ${C(hPay6(m,16))} over six months${rel?', Relief shrinks':''}. Slightly better odds. Tiring.`});
+ opts.push({k:'unpaid',l:`Unpaid work: ${farT}`,s:`Savings cover about ${C(costs(m)/2)} of costs. A reference, and much better odds for ${farT}.`,hide:liquid(m)<costs(m)/2});
+ if(!H.push)opts.push({k:'push',l:'Throw everything at it',s:`An extra round now. About ${C(300)} on fares and clothes; Fun and People dip.`});
+ opts.push({k:'vol',l:'Volunteer',s:'People and Purpose up. Looks good on every application.'});
+ opts.push({k:'course',l:`Course: ${farT} (${C(fee)})`,s:`From savings. Higher first pay, better odds for ${farT}.`,hide:liquid(m)<fee});
+ opts.push({k:'off',l:'Take a break',s:`Fun and Health up. A CV gap counts against ${esc(m.name)}${rel?'; no Relief this year':''}.`});
+ const cur=jg?'jg':rel?'swap':'wx';
+ const v=window.__audit?cur:yield choiceMo({art:moFace(m.fs,m.age),title:H.r>1?'Not this time, again':'Not this time',line:`${lines||''}${lines?'<br>':''}Meanwhile?`,cur,opts:hTrim(opts)});
+ const ev=F.cs.ev,add=(k,v)=>H.rec[k]=Math.min(.4,(H.rec[k]||0)+v);H.mo+=6;
+ if(v==='jg'){H.jg=1;m.hPay=(m.hPay||0)+hPay6(m,25);add('all',.15);H.cv.push('six months of paid work');fx(F,'A proper job, for now',{p:3,r:1});ev.push(`Through the Jobs Guarantee, ${m.name} worked 25 hours a week for six months. A reference at last.`)}
+ else if(v==='swap'&&rel){H.sw=sw;H.cv.push(`a placement in ${swT} work`);fx(F,'A placement',{p:2});ev.push(`The Relief office found ${m.name} a six-week course and placement in ${swT} work, with a guaranteed interview at the end.`)}
+ else if(v==='wx'){add(far.tr,.12);H.cv.push(`work experience (${farT})`);fx(F,'Work experience',{p:1});ev.push(`${m.name} did a few weeks' unpaid work experience as ${/^[aeiou]/i.test(farT)?'an':'a'} ${farT}.`)}
+ else if(v==='temp'){m.hPay=(m.hPay||0)+hPay6(m,16);add('all',.04);H.cv.push('temp work');fx(F,'Temp shifts',{f:-1,p:1});ev.push(`${m.name} took temp and agency shifts between applications.`)}
+ else if(v==='course'&&liquid(m)>=fee){const how=pay(F,fee);m.xp+=4000;F.cs.skill=(F.cs.skill||0)+fee;add(far.tr,.15);H.cv.push(`a course (${farT})`);fx(F,'A short course',{p:2});ev.push(`${m.name} paid ${C(fee)} (${how}) for a short course in ${farT} work.`)}
+ else if(v==='unpaid'&&liquid(m)>=costs(m)/2){add(far.tr,.25);H.cv.push(`six months' unpaid work (${farT})`);fx(F,'Unpaid work',{p:2});ev.push(`${m.name} worked unpaid for six months as ${/^[aeiou]/i.test(farT)?'an':'a'} ${farT}, living off savings, for the experience and a reference.`)}
+ else if(v==='push'){H.push=1;H.mo-=6;const how=pay(F,300);fx(F,'All evenings on applications',{f:-2,r:-2});ev.push(`${m.name} threw everything at the job hunt: every evening, every weekend.`);return'push'}
+ else if(v==='off'){m.ucOffY=1;add('all',-.03);fx(F,'A break from looking',{f:3,h:1,p:-3});ev.push(`${m.name} stopped applying for a while. It felt good, then it didn't.`)}
+ else{add('all',.05);H.cv.push('volunteering');fx(F,'Volunteering',{r:2,p:2});ev.push(`${m.name} volunteered at the community kitchen between applications.`)}
+ try{if(S.phase==='plan')render()}catch(e){}}
+/* the board as a letter, for later rounds: tick openings, then send */
+function hBoardMo(F){const m=F.m,O=hBoard(m);if(window.__audit)return O.map((o,i)=>i).sort((a,b)=>hP(m,O[b])-hP(m,O[a])).slice(0,3);
+ return new Promise(res=>{const ov=document.createElement('div');ov.className='mo choose';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');const A=new Set();
+  const draw=()=>{ov.innerHTML=`<div class="mocard"><div class="mofaces">${moFace(m.fs,m.age)}</div><h2>New openings</h2>${hNews(m)}<p class="moline">Tick up to four.</p><div class="chopts">${O.map((o,i)=>`<button class="${A.has(i)?'go':'alt'}" data-hbo="${i}" data-tip="${esc(jobInfo(m,o.tr,o.l))}" aria-pressed="${A.has(i)}">${A.has(i)?'✓ ':''}${esc(hTitle(o))} · ${hWord(hP(m,o))}<small>${o.n?esc(o.n):HKW[o.k]}${m.hunt.sw===o.tr?', guaranteed interview':''}. ${hPayS(m,o.tr,o.l)}. ${esc(m.name)} ${JLW(jlOf(m,o.tr))}.</small></button>`).join('')}<button class="go" data-ck="send" ${A.size?'':'disabled'}>Send the applications<small>${A.size?`About ${A.size*6} applications.`:'Tick at least one.'}</small></button></div></div>`;
+   ov.querySelectorAll('[data-hbo]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hbo;if(A.has(i))A.delete(i);else if(A.size<4)A.add(i);draw()});
+   const s=ov.querySelector('[data-ck=send]');if(s)s.onclick=()=>{if(!A.size)return;ov.classList.add('out');setTimeout(()=>{ov.remove();res([...A])},RM?0:300)}};
+  draw();document.body.appendChild(ov)})}
+/* one stop in the turn: up to two rounds (six months each) before a year's money runs */
+function hStop(F,first){return hDrive(hStopG(F,first))}
+function hDrive(g,v){for(;;){const r=g.next(v);if(r.done)return r.value;if(r.value&&typeof r.value.then==='function')return r.value.then(x=>hDrive(g,x));v=r.value}}
+/* Support is claimed, not paid by itself (Loutra 20 Dec): an 18-year-old with little saved chooses whether to sign on.
+   Asked again at the next turn if they said not yet. */
+function* hSignOn(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(H.signed||H.ncAt===S.ch||!hRelief(m))return;const a=hUC(m);if(!a)return;H.ncAt=S.ch;
+ const v=window.__audit||!F.human?'sign':yield choiceMo({art:moFace(m.fs,m.age),title:'Signing on?',line:`While ${nm} looks for work, Hearth Relief could pay about ${C(a)} a year towards rent and food. It has to be claimed.`,cur:'sign',opts:[
+  {k:'sign',l:'Sign on at the Relief office',s:`The first payment takes five weeks. ${nm} agrees to look for work most of the week and meets a work coach every fortnight. Turning down a suitable job means a sanction. The work coach can open doors to training and placements.`},
+  {k:'no',l:'Not yet: get by on family and savings',s:`Nothing to sign, no work coach, and no Relief: about ${C(a)} a year less. ${nm} can sign on at the start of the next five years.`}]});
+ if(v==='sign'){H.signed=1;(m.claim??={}).hr=1}else{H.noclaim=1;F.cs.ev.push(`${m.name} decided not to sign on, and got by on family help and savings.`)}}
+function* hStopG(F,first){const m=F.m,H=m.hunt;if(!hOn(m))return;const key=S.ch*10+S.y+(first?0:1);if(H.stop===key)return;H.stop=key;H.rich=!hRelief(m)?1:0;
+ if(first&&m.gapDone&&!H.gap){H.gap=1;m.noJob=1;m.hPay=(m.hPay||0)+hPay6(m,30)*2;F.cs.ev.push(`${m.name} spent the gap year working in a bar and travelling. The job hunt could wait.`);return}
+ yield* hSignOn(F);
+ for(let k=0;k<2&&hOn(m);k++){
+  if(first&&k===0&&H.train&&!H.trDone){H.trDone=1;H.mo+=6;H.rec[H.train]=(H.rec[H.train]||0)+.25;H.lv1=[H.train].filter(t=>!(needDeg(t,1)&&!m.grad));H.cv.push('a training course');H.b=null;continue}
+  let apps=first&&k===0?(H.ap||[]):[];H.ap=[];if(!apps.length)apps=yield hBoardMo(F);
+  const r=yield* hLetters(F,apps,k===1);if(!r||r.job)break;if(r.int)continue;
+  if(H.sw&&apps.some(i=>(hBoard(m)[i]||{}).tr===H.sw))H.sw=null;
+  if((yield* hNext(F,r.lines))==='push')k--}
+ H.push=0;if(hOn(m))m.noJob=Math.max(m.noJob||0,1);if(F.human)try{render()}catch(e){}}
+/* v71.19 (Loutra, 20 Dec): a safety net that starts or stops is part of the story, told when it happens, with the reason,
+   and counted in the budget while it lasts. Signing on: the claimant commitment, a work coach, sanctions (GOV.UK, Universal Credit). */
+function snTrack(F,src,age){const m=F.m,cs=F.cs,ev=(cs.ev??=[]),on=(src.hr||0)>1,was=!!m.snHR,cap=means(m)-(age<66?(m.shel||0):0),nm=esc(m.name);
+ const say=(k,t,l,s)=>{if(m.snAt&&m.snAt[k]===S.ch)return;(m.snAt??={})[k]=S.ch;m.snN=(m.snN||0)+1;if(m.snN<=8)addMo(m,{k:'sn',pics:[moFace(m.fs,age)],title:t,line:l,sub:s});ev.push(l.replace(/<[^>]+>/g,''))};
+ if(on&&!was){const a=Math.round(((src.hr||0)+(src.ctr||0))/100)*100,old=age>=66,hu=m.hunt&&!m.hunt.got;
+  if(!(hu&&m.hunt.signed&&!m.hunt.snTold&&(m.hunt.snTold=1)))say('hr',old?'Hearth Relief: the pension top-up':'Signing on',old?`The Relief office tops up ${nm}'s pension: about ${C(a)} a year.`:`${nm} signed on for Hearth Relief: about ${C(a)} a year towards rent and food.`,
+   old?`<p>It is counted in the budget as money in, for as long as ${nm} qualifies.</p><p class="mut"><small>(= Pension Credit)</small></p>`:`<p>${cs.ucWait?'The first payment took five weeks to come. ':''}${hu?`${nm} signed an agreement to look for work most of the week, and meets a work coach every fortnight. Turning down a suitable job means a sanction: payments stop for a while.`:'It is counted in the budget as money in, for as long as '+nm+' qualifies.'}</p><p class="mut"><small>(= Universal Credit: the claimant commitment, a work coach, and Council Tax Reduction)</small></p>`)}
+ else if(!on&&was&&age<66){const why=cap>=relLim()?`savings are over ${C(relLim())} now`:m.grad&&m.gradAt>age?`full-time students can't claim`:(src.pay||0)>1?`${nm} is earning enough now`:`things changed`;
+  say('hrx','Hearth Relief stops',`No more Hearth Relief: ${why}.`,`<p>The budget doesn't count it any more.</p>`)}
+ m.snHR=on;
+ if((src.jsa||0)>1&&!m.snJSA){m.snJSA=1;say('jsa',"Jobseeker's",`${nm} gets new-style Jobseeker's: about ◕95 a week for six months.`,`<p>It comes from the National Insurance ${nm} paid at work, whatever their savings.</p><p class="mut"><small>(= new-style Jobseeker's Allowance)</small></p>`)}else if(!((src.jsa||0)>1))m.snJSA=0;
+ if(m.hunt&&!m.hunt.got&&!on&&!m.snSav&&age<66&&cap>=relLim()){m.snSav=1;say('sav','No Hearth Relief',`Savings of ${C(cap)} rule out Hearth Relief while ${nm} looks for work: the limit is ${C(relLim())}.`,`<p>${m.inhNew||(m.anc||[]).length?'The money the family left is':'Savings are'} the safety net for now.</p><p class="mut"><small>(= the Universal Credit capital limit)</small></p>`)}}
+
+/* Crier headlines in the job-hunt season (Loutra 20 Dec): one per round, at most four in a hunt, never repeated.
+   Real figures in the tooltip: ISE Student Recruitment Survey 2025 (140 applications per graduate vacancy; apprentice +8%, graduate -8%);
+   Totaljobs 2024 (Gen Z ~24 applications before a first job); Adzuna via HRreview, June 2025 (entry-level vacancies -32% since ChatGPT's launch);
+   ONS NEET Jul-Sep 2026 (18-24: 14.6%); Gallup State of the Global Workplace (about 1 UK worker in 10 engaged). */
+const HNEWS=[
+ ['A hundred and forty letters for every trainee post','Young people send about two dozen applications before a first yes.','Real figures: about 140 applications per graduate vacancy (ISE, 2025); young job seekers send about 24 applications before a first job, older ones 11 to 13 (Totaljobs, 2024).'],
+ ['Thinking machines take the first rung','Starter openings are down by a third since chat machines arrived. Firms say they still want people who learn fast.','Real figure: UK entry-level vacancies fell about 32% after ChatGPT launched (Adzuna, 2025).'],
+ ['One young adult in seven neither working nor learning','The hardest part, they say, is the silence after sending an application.','Real figure: 14.6% of 18 to 24 year olds were not in work, education or training (ONS, July to September 2026).'],
+ ['Apprentice posts up as trainee schemes shrink','Learn-while-you-earn places rose this year. Graduate schemes fell.','Real figures: apprentice vacancies up 8%, graduate vacancies down 8% (ISE, 2025).']];
+function hNews(m){const H=m.hunt;if(!H)return'';H.nw??=0;const i=H.nw;if(i>=HNEWS.length||H.nwR===H.r)return i&&H.nwR===H.r?hNewsHTML(i-1):'';H.nwR=H.r;H.nw++;return hNewsHTML(i)}
+function hNewsHTML(i){const[h,l,src]=HNEWS[i];return`<p class="hnews" data-tip="${esc(l+' '+src)}"><b>In the Crier:</b> ${h}</p>`}
+function hQQ(m){if(m.hunt.qq)return;m.hunt.qq=1;addMo(m,{k:'policy',pics:[],title:'In the Crier',line:crierMini('Quiet quitting: one worker in ten feels fired up','Most do what is asked and not a minute more. Bosses blame the workers; workers blame the work.',''),sub:'<p class="mut"><small>Real figure: about 1 UK worker in 10 says they are engaged at work (Gallup, State of the Global Workplace). Liking the work you do matters as much as getting the job.</small></p>'})}
+
+function hPayS(m,tr,l){const T=TRACKS[tr],rp=REG[regFor(m,tr)].p,p=T.p.map(x=>x*rp),mid=p[Math.min(p.length-1,Math.floor(p.length/2))];return`Starts ${C(p[l])}, typical ${C(mid)}`}
+function hTrim(o){o=o.filter(x=>!x.hide);if(o.length>6)o=o.filter(x=>x.k!=='vol');if(o.length>6)o=o.filter(x=>x.k!=='course');return o}
