@@ -78,6 +78,16 @@ const CARD_RULES=[
   {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
   {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,needs:'has lived some of this life (nothing can repeat on day one)',ok:x=>x.lived>0},
   {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver}];
+// v71.14 (coordinator, 20 Dec): the people around the meeple must fit too ("Fabian, 15, chef, moves in" for an 18-year-old).
+// Runs in the page; returns one line per person who doesn't fit. Rules: partners (and the partner on offer) at least 18;
+// a career rung that fits the age (top rungs not before 25, nobody working under 16, retired not before 55);
+// children younger than their parent, own children born when the parent was at least 16.
+function peopleState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!m.alive)return[];const out=[];
+  const adult=(who,a,job,lvl,retd)=>{if(a<18)out.push(`${who} is ${a}: partners must be at least 18`);if(job&&a<16)out.push(`${who} is ${a} but works as ${job}`);if(lvl>=2&&a<25)out.push(`${who} is ${a} but already ${job} (rung ${lvl+1})`);if(retd&&a<55)out.push(`${who} is retired at ${a}`)};
+  const p=m.pt;if(p&&p.on){const a=m.age+(p.off||0);adult(`partner ${p.name}`,a,p.job,p.lvl||0,p.retd)}
+  const c=m.ptC;if(c){const a=(c.at||m.age)+(c.off||0);let job='';try{job=TRACKS[c.track].t[c.lvl]}catch(e){}adult(`partner on offer ${c.name}`,a,job,c.lvl||0,0)}
+  for(const k of m.kids||[]){if(k.born==null)continue;const ka=m.age-k.born;if(ka>=m.age)out.push(`child ${k.name} is ${ka}, not younger than ${m.name} (${m.age})`);else if(!k.adopt&&!k.step&&k.born<16)out.push(`child ${k.name} was born when ${m.name} was ${k.born}`)}
+  return out.map(t=>`${m.name}, ${m.age}: ${t}`)}
 function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
   let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
   return{name:m.name,age:m.age,lived:m.age-18,owns:m.home>0,flat:m.flat||0,ownedEver:(m.hNo||0)>0||!!m.homeType||!!m.mortFree,rents:!(m.home>0),liquid:Math.round(liq),partnerEver:!!m.pt,job:m.jobTBC?'looking':m.noJob>0?'between jobs':m.job||'none'}}
@@ -211,6 +221,7 @@ async function playGame(g,browser){
     empty=0;
     if(st.dlg&&same===0&&st.dtitle!==stat.lastT&&!/intro|tutcard/.test(st.dlg)&&st.phase!=='setup'){const hit=/\badv\b/.test(st.dlg)?[]:CARD_RULES.filter(r=>r.card.test(r.body?st.dtitle+' '+st.dbody:st.dtitle));
       if(hit.length){const x=await p.evaluate(lifeState);if(x)for(const r of hit)if(!r.ok(x))await issue(`card doesn't fit the meeple's life: ${st.dtitle.slice(0,40)}`,`"${st.dtitle}" needs: ${r.needs}. ${x.name}, ${x.age}: ${x.job}, ${x.owns?'owns':'rents'}, ◕${x.liquid} to hand`,st)}}
+    if(same===0&&st.phase!=='setup'&&(st.dlg?st.dtitle!==stat.lastT:st.age!==stat.pplAge)){stat.pplAge=st.age;const bad=await p.evaluate(peopleState).catch(()=>[]);for(const t of bad)if(!(stat.ppl||(stat.ppl=new Set())).has(t)){stat.ppl.add(t);await issue(`person doesn't fit their life: ${t.replace(/^[^:]*: /,'').replace(/\d+/g,'#').slice(0,50)}`,`${t}${st.dtitle?` (on "${st.dtitle}")`:''}`,st)}}
     if(!st.dlg)stat.lastT='';
     if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
       /* a Mira chat asks several questions under one title: count it once per chat (title + turn) */const chatK=/\badv\b/.test(st.dlg)?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK);if(chatK)stat.chats.add(chatK);
@@ -282,7 +293,7 @@ async function playGame(g,browser){
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
   // Everything else (errors, stuck, broken text, money, reload, handover) fails the run.
   // Card logic is a warning while its rules are new; make it fail once they have run clean for a while.
-  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
+  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
   if(process.env.GITHUB_ACTIONS)Object.entries(all).forEach(([k,v])=>console.log(`::${soft(k)?'warning':'error'}::Journey bot: ${k} (${v.games.join(', ')}) ${String(v.ex).slice(0,150)}`));
   console.log(`journeys ${fin} / ${res.length} finished, issues ${K} (${hard.length} failing, ${K-hard.length} warnings)`);console.log(`report: ${path.join(OUT,'report.md')}`);
   process.exit(fin===res.length&&hard.length===0?0:1);
