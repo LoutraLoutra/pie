@@ -380,6 +380,7 @@ home:{t:'Keys, and a talk with Mira',line:`"Congratulations on the new home!"<br
 inh:{t:'An inheritance',line:''},
 refix:{t:'Your fixed rate ends',line:`${'Mira'} slides a letter across the desk.<br>"Your five-year fix ends this year. Time to choose again."`},
 inv:{t:'Your first investments',line:`${'Mira'} draws a little pie chart on the back of an envelope.<br>"Your money is in the markets now.<br>How much of a bumpy ride suits you?"`},
+will:{t:'Who gets what',line:`${'Mira'} closes the folder and leans back.`},
 lisa:{t:'Your Doorstep Basket opens',line:`${'Mira'} holds up a small brass key.<br>"At 60, your Doorstep Basket is yours to use as you like, with nothing lost."`},
 sp:{t:'The Hearth Pension',line:`${'Mira'} taps the letter from the Hearth.<br>"A steady income for life. That changes a few things."`},
 stop:{t:'Living on what you\'ve built',line:`${'Mira'} spreads three sheets of paper across the table.<br>"Stopping work changes where your money comes from.<br>Let's work out what you'll live on, and where it comes from."`},
