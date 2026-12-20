@@ -16,11 +16,12 @@ P.S=P.newGame(P.S.su);E('S.phase="plan";autoSave()');
 check('Export, game on screen: exports this game, not the last finished one',()=>{const{d,head}=exported();return d.live===1&&d.v===E('PIEV')&&/so far/.test(head)||`got v=${d.v} live=${d.live} "${head}"`});
 check('Export, title screen with an autosave: exports the saved game in progress',()=>{const keep=P.S;E('S.phase="setup"');const{d}=exported();P.S=keep;E('S.phase="plan"');return d.live===1&&d.rs===P.S.rs||`got v=${d.v} live=${d.live}`});
 check('Export, no game in progress: falls back to the last finished game',()=>{const sv=LS.getItem('pie-save');LS.removeItem('pie-save');const keep=P.S;E('S.phase="end"');const{d,head}=exported();P.S=keep;E('S.phase="plan"');LS.setItem('pie-save',sv);return d.v==='v70.99'&&/finished/i.test(head)||`got v=${d.v} "${head}"`});
+check('An old device-wide Mira off (before v71.32) is ignored: a new game starts with Mira on',()=>{LS.setItem('pie-mira','off');P.S=P.newGame(P.S.su);E('S.phase="plan"');const on=E('miraOn()');LS.removeItem('pie-mira');return on===true||'still off'});
 // Mira: "manage on my own" is for this game only, and while she is off the header says so.
-LS.setItem('pie-mira','on');
-check('Mira "manage on my own" switches her off for this game only',()=>{E('miraGameOff();miraBtn()');const off=!E('miraOn()'),dev=LS.getItem('pie-mira'),btn=!w.document.getElementById('miraoffb').hidden;return off&&dev==='on'&&btn||`miraOn=${!off} device=${dev} button shown=${btn}`});
+LS.setItem('pie-mira2','on');
+check('Mira "manage on my own" switches her off for this game only',()=>{E('miraGameOff();miraBtn()');const off=!E('miraOn()'),dev=LS.getItem('pie-mira2'),btn=!w.document.getElementById('miraoffb').hidden;return off&&dev==='on'&&btn||`miraOn=${!off} device=${dev} button shown=${btn}`});
 check('Mira is back in the next game',()=>{P.S=P.newGame(P.S.su);E('S.phase="plan"');return E('miraOn()')===true||'still off in a new game'});
-check('Mira off on the device: the header button shows, and one tap brings her back',()=>{LS.setItem('pie-mira','off');E('S.phase="plan";miraBtn()');const shown=!w.document.getElementById('miraoffb').hidden;E('miraBack()');closeMo();const on=E('miraOn()'),gone=w.document.getElementById('miraoffb').hidden;return shown&&on&&gone||`shown=${shown} on after tap=${on} hidden after=${gone}`});
+check('Mira off on the device: the header button shows, and one tap brings her back',()=>{LS.setItem('pie-mira2','off');E('S.phase="plan";miraBtn()');const shown=!w.document.getElementById('miraoffb').hidden;E('miraBack()');closeMo();const on=E('miraOn()'),gone=w.document.getElementById('miraoffb').hidden;return shown&&on&&gone||`shown=${shown} on after tap=${on} hidden after=${gone}`});
 for(const b of bad)console.log('1 x '+b);
 console.log(`games 1 / 1 errors ${errs}`);
 process.exit(0);
