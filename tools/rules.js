@@ -7,7 +7,7 @@ const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}}}});
 const w=dom.window,P=w.__pie,E=s=>w.eval(s);let errs=0;const bad=[];
 P.S=P.newGame(P.S.su);
-const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,pip:null,pipS:0,care:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1],crg:null,_pe:0});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
+const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,pip:null,pipS:0,care:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1],crg:null,_pe:0,niQ:undefined,niGap:undefined});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
 const D=E("DR_('rel')"),SPA=(()=>{try{return E('spaOf(__pie.S.fam[0].m)')}catch(e){return E("DR_('sp')[1]")}})();
 const near=(a,b)=>Math.abs(a-b)<=Math.max(2,Math.abs(b)*.005);
 function check(name,fn,exp){try{const got=fn();if(!near(got,exp))bad.push(`bad rule: ${name}: game ${Math.round(got)}, rule ${Math.round(exp)}`);else console.log('ok',name)}catch(e){errs++;bad.push(`bad rule: ${name}: ${e.message}`)}}
@@ -70,5 +70,15 @@ check("UC carer amount (£209.34 a month) at 35 hours, less Carer's Allowance",(
 check(`Pension Credit carer amount (£48.15 a week) at pension age (${SPA})`,()=>{const m=carer(3);m.home=1;m.rent=0;const a=aid(m,SPA,0,0,0,0).uc;m.crg=null;return a-aid(m,SPA,0,0,0,0).uc},2504*D);
 check("Paying towards a care home is not caring",()=>{const m=base();m.tmp=[{k:'care',a:4000,y:5,fee:1}];return aid(m,40,0,0,0,0).ca},0);
 check('Caring pay changes are commitments with numeric free time (no NaN on the plan)',()=>{const m=base();m.cmt=[];m.chMult=1;w.cgCmt(m,'cgback','back at work after caring',.9,m.age+5);return m.cmt.every(c=>typeof c.t==='number')?1:0},1);
+// NI qualifying years for the Hearth Pension (v71.78): 35 for the full pension, a 35th each, nothing under 10
+const SPF=E("DR_('sp')[0]");
+check('Full Hearth Pension with 35 qualifying years',()=>{const m=base();m.niQ=35;return w.spA(m,SPA)},SPF);
+check('A 35th for each year: 20 years = 20/35',()=>{const m=base();m.niQ=20;return w.spA(m,SPA)},SPF*20/35);
+check('Under 10 qualifying years: no Hearth Pension',()=>{const m=base();m.niQ=9;return w.spA(m,SPA)},0);
+check('A year at university is a gap',()=>{const m=base();m.niQ=0;m.niH=[0,0];w.niYear(m,19,0);return m.niQ},0);
+check("Caring 20 hours earns a qualifying year (Carer's Credit)",()=>{const m=base();m.niQ=0;m.niH=[0,0];m.crg={on:1,lvl:1,ev:{}};w.niYear(m,40,0);return m.niQ},1);
+check('Raising a child under 12 earns a qualifying year (Child Benefit)',()=>{const m=base();m.niQ=0;m.niH=[0,0];m.kids=[{born:35}];w.niYear(m,40,0);return m.niQ},1);
+check('Pay over the lower earnings limit earns a year',()=>{const m=base();m.niQ=0;m.niH=[1,1];w.niYear(m,40,20000);return m.niQ},1);
+check('Only gaps in the last six years can be filled',()=>{const m=base();m.age=60;m.niGap=[30,50,55,58];return w.niBuy(m)},2);
 for(const b of bad)console.log('1 x '+b);
 console.log(`games 1 / 1 errors ${errs}`);
