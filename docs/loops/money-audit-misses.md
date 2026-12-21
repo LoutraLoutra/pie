@@ -30,3 +30,11 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Why the audit missed it: the audit checks that money adds up, and it did: debt with no cash still adds up. Nothing checked that each loan arrives as money where the real one does, or how a student pays the rent.
 - New audit rule: `tools/uni-check.js` (every pull request) plays three years of study from each family start with shocks off and fails if card debt grows while studying, a study year pays no living-costs loan, the loan at graduation is far from fees plus living costs, or the meeple goes bankrupt before 25.
 - Proof: fails on v71.41 (14 failures across easy, normal and hard starts: "card debt grew while studying", "a study year paid no living-costs loan"); passes on v71.43 (9 games, 6 with three study years).
+
+### 2026-12-21: figures a year out of date, and tooltips that disagreed with the sums (v71.78)
+- Seen by: Claude, while moving every UK figure into the rule book (Loutra asked where our rules come from).
+- What went wrong: the pay that earns a Hearth Pension year was last year's 6,500 (now 129 a week, 6,708); a couple's Pension Credit was rounded to 18,900 (18,889); tooltips said National Insurance stops at 66 and the State Pension is "for everyone"; the footer still gave an old 15% tax on growth and 5% student loan interest.
+- Why the audit missed it: the same rule was typed in several files, with no source or date beside it, and nothing compared the words with the sums.
+- New audit rule: `tools/rulebook-check.js`: every UK figure has a source and date, and known figures may not be typed outside the rule book. `tools/rules.js` also checks the pay that earns a qualifying year.
+- Proof: on v71.78 the checks fail (no rule book, and 6,600 of pay earned a year); on v71.79 they pass.
+- Also found: every yes-or-no check in `tools/rules.js` passed whatever the game did, because its tolerance was a flat 2. Now 0.5 for small numbers; all of them still pass.

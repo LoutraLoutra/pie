@@ -13,7 +13,7 @@
    140 per graduate vacancy; Save the Student 2025: 58% of students work, averaging about £547 a month; OfS: 28.8% of
    graduates got a first in 2023-24, about three in four a first or 2:1. Placement salaries average about £22,000 (estimate
    from ISE and university placement surveys). Bots pick at random among sensible options. */
-const UNI_MLH=9118,UNI_HOME=5000,UNI_PLC=22000,UNI_PLCF=1958,UNI_WK=38,UNI_SUM=3500;
+const UNI_MLH=UK.mlH,UNI_HOME=5000,UNI_PLC=22000,UNI_PLCF=1958,UNI_WK=38,UNI_SUM=3500;
 const uniPlc=m=>!!(m.uni&&m.uni.plcY!=null&&m.uni.plcY===(m.uni.n||0));
 /* pay from the part-time job in a year of study: hours a week x 38 weeks (term-time shifts plus holidays) at the minimum wage */
 const uniWork=(m,h)=>Math.round((h??(m.uni?m.uni.hrs:15))*UNI_WK*NMW(m.age)/100)*100;
@@ -22,7 +22,7 @@ function uniYearPay(m){if(!m.uni)return 6000;if(uniPlc(m))return UNI_PLC;const s
    2026/27 loans (GOV.UK): ◕10,830 away / ◕9,118 at home for household income up to £25,000; minimum ◕5,048 / ◕4,013 from about £62,000;
    about ◕7,700 / ◕6,500 near £45,000 (taper). Family help (Save the Student 2025, by household income): under £25k about £45 a month,
    £35k-55k about £100-160, over £65k about £340. A gen-1 meeple's start sets the family; an heir's comes from the late parent (fees paid = comfortable). */
-const FAMLV={easy:{ml:5048,mlh:4013,help:4100,n:'a comfortable home'},normal:{ml:7700,mlh:6500,help:1500,n:'an ordinary home'},hard:{ml:10830,mlh:9118,help:500,n:'a hard start'}};
+const FAMLV={easy:{ml:5048,mlh:4013,help:4100,n:'a comfortable home'},normal:{ml:7700,mlh:6500,help:1500,n:'an ordinary home'},hard:{ml:UK.mlA,mlh:UK.mlH,help:500,n:'a hard start'}};
 const famLvl=m=>m.heirD?(m.uniPaid?'easy':'normal'):((typeof S!=='undefined'&&S&&S.su&&S.su.diff)||'normal'),famML=(m,home)=>{const L=FAMLV[famLvl(m)]||FAMLV.normal;return home?L.mlh:L.ml};
 function uniYearLoan(m){if(uniPlc(m))return 0;return famML(m,m.uni&&m.uni.home)}
 const uniFamHelp=m=>m.uni&&!uniPlc(m)?(FAMLV[famLvl(m)]||FAMLV.normal).help:0;
