@@ -45,6 +45,8 @@ jobs:
         run: tools/ci-check.sh "University money" node tools/uni-check.js 2
       - name: Student loan repayment check
         run: tools/ci-check.sh "Student loan repayment" node tools/sl-check.js 2
+      - name: Scenes show whole meeples (no floating heads)
+        run: tools/ci-check.sh "Scenes show whole meeples" node tools/scene-check.js
 
   bot-smoke:
     name: Bot smoke test
