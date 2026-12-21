@@ -363,13 +363,32 @@ details.rlines{margin:10px 0}details.rlines>summary{cursor:pointer;font:600 16px
 .hnews{font-family:Georgia,serif;font-style:italic;margin:4px 0 8px;padding:4px 8px;border-left:3px solid currentColor;text-align:left}
 .advn b.pos{color:light-dark(#2f8a14,#7fd36a)}.advn b.neg{color:light-dark(#c2362f,#ff8a7a)}
 .wsig .hand{font:400 1.7em/1 "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT","Apple Chancery",cursive;color:light-dark(#1d3a8a,#b9c8ff);margin:0 .15em;display:inline-block;transform:rotate(-3deg)}
+/* v71.75 Crier ticker (Max): a quiet news band along the bottom; the player chooses whether, how fast and what */
+.tkbar{position:fixed;left:0;right:0;bottom:0;z-index:59;display:flex;align-items:stretch;height:calc(32px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:light-dark(#2b1420,#120609);color:#f8eaf0;font:600 14px/32px Nunito,sans-serif;box-shadow:0 -2px 10px #0003}
+.tkbar[hidden]{display:none}
+.tklab{flex:none;background:var(--gold);color:#3b1a05;font:700 13px/32px Cinzel,Fredoka,serif;letter-spacing:.06em;text-transform:uppercase;padding:0 10px}
+.tkwin{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.tkrun{display:inline-flex;white-space:nowrap;will-change:transform}
+.tkbar:hover .tkrun,.tkbar:focus-within .tkrun{animation-play-state:paused!important}
+@keyframes tkscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tki{padding:0 4px;cursor:default}.tki[data-tip]{cursor:help}
+.tki b{font:700 11.5px/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-right:7px;padding:3px 6px;border-radius:5px;background:#ffffff22;vertical-align:1px}
+.tk-world b{background:#284f85}.tk-rum b{background:#7a4fb0}.tk-mkt b{background:#5a4652}.tk-life b{background:#0d6150}.tk-fun b{background:#8a5508}
+.tki.hot{color:#ffd27a}.tki.hot b{background:#c2362f;color:#fff}
+.tkq{font-style:normal;opacity:.7;font-size:12px}
+.tksep{color:var(--gold);opacity:.6;padding:0 14px;font-size:10px}
+.tkcog{flex:none;min-height:0;height:32px;width:40px;padding:0;border-radius:0;background:#ffffff14;color:#f8eaf0;font-size:17px}
+.tkset{position:fixed;right:10px;bottom:calc(42px + env(safe-area-inset-bottom));z-index:1150;width:min(360px,calc(100vw - 20px));background:var(--panel);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0004;display:grid;gap:8px;font-size:15px}
+.tkrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tkrow>span{width:3.4em;font-weight:700}.tkts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.tkts>span{grid-column:1/-1;width:auto}.tkts label{display:flex;gap:6px;align-items:center;min-height:32px}
+body.tk-on{padding-bottom:34px}body.tk-on .livebar,body.tk-on .pwalk,body.tk-on .notesp,body.tk-on .introskip{bottom:calc(48px + env(safe-area-inset-bottom))}body.tk-on .pcross{bottom:40px}body.tk-on #sndcap{bottom:50px}
+@media(min-width:901px){body.tk-on .board,body.tk-on .plan{max-height:calc(100vh - 54px)}}
 </style>
 </head>
 <body>
 <header class="top band"><div class="wrap">
 <h1><svg class="pwm" viewBox="0 0 420 140" role="img" aria-label="PIE"> <defs> <linearGradient id="pwcrust" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#f6c46a"/><stop offset="1" stop-color="#d98a32"/> </linearGradient> </defs> <g transform="translate(70 70)" stroke="#7a3f12" stroke-width="3" stroke-linejoin="round"> <path d="M0 0 L-18.5 -52.9 A56 56 0 1 1 -52.9 -18.5 Z" fill="url(#pwcrust)"/> <path d="M0 0L29.8 -47.4M0 0L55.7 -6.2M0 0L39.6 39.6M0 0L-6.2 55.7M0 0L-47.4 29.8" fill="none" stroke-width="2.5"/> <circle r="15" fill="#b8452f" opacity=".55" stroke="none"/> </g> <text x="150" y="104" style="font:700 96px Fredoka,Nunito,sans-serif;letter-spacing:4px" fill="url(#pwcrust)" stroke="#7a3f12" stroke-width="3" paint-order="stroke">PIE</text> </svg></h1>
 <p id="blurb">Grow a full life pie: purpose, income and enjoyment. Split your pay into jars, ride the markets and life's bumps, and build a passive income engine that buys your freedom. <button class="lnk" id="blurbx" aria-label="Hide this description" style="color:inherit">✕</button></p>
-<button class="ghost" id="snd" aria-label="Sound settings">🔊 Sound</button><button class="ghost" id="miraoffb" hidden aria-label="Mira is off for this game. Turn her back on" title="Mira, the money adviser, is off for this game. Tap to bring her back.">🙋 Mira is off</button><button class="ghost" id="notesb" aria-label="Playtest notebook (key N)" title="Jot a note while you play (N)">📝 Notes</button><button class="ghost" id="devb" aria-label="Dev team report">🛠 Dev team</button><button class="ghost" id="album" aria-label="Family album">📖 Album</button><button class="ghost" id="thm" aria-label="Settings: look, size and Mira">⚙ Settings</button><button class="ghost" id="howto">How to play</button><button class="ghost" id="rsg" hidden title="Go back to 18, with the same inheritance">↺ Restart this life</button><button class="ghost" id="newg">New game</button>
+<button class="ghost" id="snd" aria-label="Sound settings">🔊 Sound</button><button class="ghost" id="miraoffb" hidden aria-label="Mira is off for this game. Turn her back on" title="Mira, the money adviser, is off for this game. Tap to bring her back.">🙋 Mira is off</button><button class="ghost" id="tkoffb" hidden aria-label="Turn the news ticker back on" title="The news ticker is off. Tap to bring it back.">📰 Ticker</button><button class="ghost" id="notesb" aria-label="Playtest notebook (key N)" title="Jot a note while you play (N)">📝 Notes</button><button class="ghost" id="devb" aria-label="Dev team report">🛠 Dev team</button><button class="ghost" id="album" aria-label="Family album">📖 Album</button><button class="ghost" id="thm" aria-label="Settings: look, size and Mira">⚙ Settings</button><button class="ghost" id="howto">How to play</button><button class="ghost" id="rsg" hidden title="Go back to 18, with the same inheritance">↺ Restart this life</button><button class="ghost" id="newg">New game</button>
 </div></header>
 
 <main class="game band"><div class="wrap">
@@ -436,6 +455,7 @@ details.rlines{margin:10px 0}details.rlines>summary{cursor:pointer;font:600 16px
 <script src="js/21-uni.js"></script>
 <script src="js/22-setoff.js"></script>
 <script src="js/23-window.js"></script>
+<script src="js/24-ticker.js"></script>
 <script src="js/99-boot.js"></script>
 <script src="js/tips.js"></script>
 </body>

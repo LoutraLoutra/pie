@@ -398,6 +398,7 @@ SND.setMode(SND.mode);$('#snd').onclick=()=>SND.setMode((SND.mode+1)%3);$('#albu
 $('#newg').onclick=()=>{const su=S.su;S=newGame(su);render()};$('#rsg').onclick=restartAsk;
 const ro=new ResizeObserver(renderChart);ro.observe($('#chart'));
 if(S.phase==='living')S.phase='plan';
+try{tkInit()}catch(e){console.error(e)}
 render();
 window.__ew=v=>{EARLYW=v};window.__t={budget,costs,wage,liquid,newPartner,foreWarn,drainMo:typeof drainMo!=='undefined'?drainMo:null,pipsAvail};window.__pie={face,avatar,get S(){return S},set S(v){S=v},newGame,startChapter,chooseCard,donePlan,afterPass,liveYears,crashChoice,freeChoice,recapNext,handNext,famScore,nw,ratio,render,newPartner,ptCand,TRACKS,ptEnd,ptNewsHTML,drHow,graveHTML};
 
