@@ -14,6 +14,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - `20-notes.js`: the playtest notebook (📝 Notes / N key; notes in localStorage until "Send all" writes `runs/notes-<id>`).
   - `23-window.js`: the start screen, a window from the kitchen onto the island (saved games as lit houses, settings as places and things on the sill). `isleSVG()` draws the seven regions for other scenes.
   - `24-ticker.js`: the Crier news ticker along the bottom (whole-nation news only, never about the player's meeple, no money advice; settings in localStorage `pie-tk`).
+  - `25-trail.js`: the last dozen screens of the game in progress, saved once a turn as `runs/stop-<id>`, so we can see where people stop (read with `tools/stops.js`).
   - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
   - `tips.js`: tooltips, after the game.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
@@ -51,6 +52,7 @@ When something slips through, fix it and also fix the process that let it throug
 - Loutra reversing a call: `reversals.md`, and propose the `INTENT.md` change;
 - a bot warning seen in a second release: `ignored-warnings.md` (fix, accept with Loutra's yes, or drop the check);
 - before a person plays a build: `bot-predictions.md` (brief in `tools/PREDICT.md`);
+- two games stopping in the same place: `where-players-stop.md`;
 - your own mistake: `claude-slips.md`, and a working rule below.
 Each log has a guard against gaming its own score. Success means humans stop meeting the problem, not a shorter log.
 If a loop starts causing more problems than it solves (busywork, rules that block good changes, noisy checks, gamed numbers), tell Loutra straight away so it can be reviewed, and say which loop and why.

@@ -2,7 +2,7 @@
 
 A single loop fixes the problem in front of us. A double loop also asks why our way of working let it through, and changes that way of working.
 
-PIE runs eight double loops here. Each has one short log. An entry takes two minutes: what happened, why the process missed it, and what changed in the process.
+PIE runs nine double loops here. Each has one short log. An entry takes two minutes: what happened, why the process missed it, and what changed in the process.
 
 | Loop | When it fires | Log | What changes |
 |---|---|---|---|
@@ -12,6 +12,7 @@ PIE runs eight double loops here. Each has one short log. An entry takes two min
 | Show, not tell | The bots' `show-not-tell.md` list, read after every playtest build | [show-not-tell.md](show-not-tell.md) | The screen shows it instead; a kind that comes back becomes a screen rule |
 | Ignored warnings | A bot warning shows up in a second release | [ignored-warnings.md](ignored-warnings.md) | It is fixed, accepted with a limit, or its check is dropped, before that release goes out |
 | Bot predictions | A person is about to play a new build | [bot-predictions.md](bot-predictions.md) | A check or player type for what the bots couldn't see |
+| Where players stop | Two games are left at the same place | [where-players-stop.md](where-players-stop.md) | That place, and the check that would have warned us |
 | Loutra's decisions | Loutra reverses an earlier call | [reversals.md](reversals.md) | `INTENT.md` (Loutra edits or approves) |
 | Claude's advice | Claude gets something wrong | [claude-slips.md](claude-slips.md) | A working rule in `CLAUDE.md` |
 
