@@ -2,10 +2,10 @@
    All game files share one global scope. Files 00-19 hold only functions and plain data, so their order does not matter;
    99-boot.js holds every statement that runs while the page loads, in its original order, and must load last. */
 
-function newGame(setup){const seed=1+Math.floor(Math.random()*2147483000),o={rs:seed};
+function newGame(setup){const seed=setup&&setup.so?soSeed(setup.so):1+Math.floor(Math.random()*2147483000),o={rs:seed};
 const su=setup||{humans:['You'],bots:['sam','hal','cass','sita'],gens:3,mode:'Balanced',secret:false,depth:'full',hard:false,same:true,diff:'normal'};
 const fam=[...su.humans.map((n,i)=>family('h'+i,o,true,n||('Player '+(i+1)),HUMCOL[i])),...su.bots.map(id=>family(id,o,false))];
-if(su.same&&fam.length>1){const base=fam[0].m;fam.slice(1).forEach(f=>{f.m=JSON.parse(JSON.stringify(base))})}if(su.solo)fam.forEach(f=>{if(f.human)f.m.solo=su.solo==='on'});
+/* v71.56 setting off: the player's choices (the recipe card) make the meeple */if(su.so)fam.forEach(f=>{if(f.human)applySO(f.m,su.so)});if(su.same&&fam.length>1){const base=fam[0].m;fam.slice(1).forEach(f=>{f.m=JSON.parse(JSON.stringify(base))})}if(su.solo)fam.forEach(f=>{if(f.human)f.m.solo=su.solo==='on'});
 su.diff=su.diff||(su.hard?'hard':'normal');su.hard=su.diff==='hard';fam.forEach(f=>{const m=f.m;if(su.diff==='easy'){addA(m,'cash',8000);m.d.card=0;m.d.student=0;m.lv.h=Math.min(90,m.lv.h+8);m.lv.r=Math.min(90,m.lv.r+8);m.start='A comfortable start: ◕8,000 of family savings'}else if(su.diff==='hard'){m.d.card+=3000;m.cost+=1500;m.lv.r=Math.max(15,m.lv.r-10);m.lv.h=Math.max(15,m.lv.h-6);m.scar=6;m.start='A hard start: grew up poor, ◕3,000 on a card, and sends money home'}});
 const W0=genWorld(seed^0x5f3759);{const so={rs:seed^0x2a2a2a},P=DRIFT[su.pull||'real'].sh;W0.forEach((w,c)=>{const a=Math.min(2,Math.floor(c/CPA));w.sh=[];for(const k of['climate','unrest','wait','reform'])if(rn(so)<P[k][a])w.sh.push(k);w.shn=Math.floor(rn(so)*3)})}
 return{v:3,seed,rs:o.rs,W:W0,ch:0,y:0,su,gens:su.gens,phase:'setup',mode:su.mode,secret:su.secret,depth:su.depth,fam,cur:0,q:[],log:[],seen:{},hand:null,fast:false,skip:false}}
