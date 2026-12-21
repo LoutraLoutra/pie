@@ -43,6 +43,8 @@ jobs:
         run: tools/ci-check.sh "Names match faces" node tools/name-face.js
       - name: University money (student finance, no card debt)
         run: tools/ci-check.sh "University money" node tools/uni-check.js 2
+      - name: Student loan repayment check
+        run: tools/ci-check.sh "Student loan repayment" node tools/sl-check.js 2
 
   bot-smoke:
     name: Bot smoke test

@@ -38,7 +38,7 @@ const GLOSS=[
 ['Walled Gardens?','Walled Garden','A tax-free growth pot for a child or grandchild. Nobody can touch it, so it compounds quietly and passes to them whole at 18.'],
 ['Baker\'s Half','Baker\'s Half','A workplace pension: you put in 5% of pay and your employer adds a match on top. Free money, but locked away until 58.'],
 ['Table Tithe','Table Tithe','Inheritance tax: the Hearth\'s share of a large estate when someone dies. Gifts made while alive avoid it.'],
-['Kilnbury Plan','Kilnbury Plan','The student loan. You repay 9% of pay above ◕25k. Interest is added, and whatever is left is written off after 40 years, so many never repay it in full.'],
+['Kilnbury Plan','Kilnbury Plan','The student loan (= Plan 5, England). You repay 9% of pay above ◕25,000 through your Tithe, and nothing in years you earn less. Interest follows prices (RPI). Whatever is left 40 years after you finish is written off, and it is cancelled if you die or can never work again. More than 4 in 10 are expected never to repay it in full, so for many it works like a tax on graduates. You can pay extra at any time, but it can\'t be taken back.'],
 ['[Pp]assive income engine|[Pp]assive income','Passive income engine','What your investments could pay you each year without shrinking: about 3.5% of what you hold. When it covers your yearly costs, you are free to stop working.'],
 ['[Mm]oney engine','Money engine','How much of your yearly costs your investments could already pay for. Full means freedom.'],
 ['[Ss]afety jar|Safety','Safety jar','Cash for emergencies. It earns little, but it stops a bad year turning into card debt.'],

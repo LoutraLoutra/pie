@@ -52,6 +52,10 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `node tools/uni-check.js 2` plays a gen-1 meeple's three years at university from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
 
+## Student loan repayment check
+
+`node tools/sl-check.js 2` sends a gen-1 meeple to university, then repays the Kilnbury Plan (Plan 5) four ways from graduation to 45: just the 9%, ◕3,000 extra a year, half of each pay rise, and every spare coin, with shocks off. It fails on any money-audit line for the player's meeple, an extra repayment nobody chose, more extra than chosen, no extra ever paid, a loan still there at 40 after "every spare coin", or a student loan that comes out of the estate at death (Plan 5 is cancelled on death). It runs on every pull request. Added in v71.46 with the repayment rung and Mira's student loan chat.
+
 ## Job hunt and safety nets check
 
 `node tools/hunt-check.js 2` plays a gen-1 meeple's first five years four ways (little saved, ◕40k saved, chose not to sign on, a yes in the first round) with the letters forced, and checks the safety nets against UK rules: no new-style Jobseeker's without a work record, Hearth Relief (Universal Credit) while looking with little saved, none over the capital limit or when not claimed, and every "Relief stops" story line follows a start. It runs on every pull request.
