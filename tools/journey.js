@@ -107,6 +107,9 @@ function familyScan(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!
   if(/\bgrand(child|children|kids?|son|daughter)\b/i.test(dia)&&!m.grand)out.push(['diary names family that does not exist',`${m.name}, ${m.age}: grandchildren in the diary, none in the life`]);
   const fam=[...(m.kids||[]).map(k=>k.name),m.pt&&m.pt.name,...(m.pets||[]).map(p=>p.name)].filter(Boolean);
   if(m.friend&&fam.includes(m.friend)&&dia.includes(m.friend))out.push(['friend shares a name with family',`${m.name}, ${m.age}: friend ${m.friend}`]);
+  /* v71.45: a partner has their own portrait beside the meeple's, and it names the partner they are with now */{const mp=document.querySelector('#meeple');if(mp&&vis(mp)&&!mp.hidden){const pv=mp.querySelector('.pav strong'),P=m.pt&&m.pt.on?m.pt:null;
+    if(P&&!(pv&&pv.textContent.includes(P.name)))out.push(['partner has no portrait',`${m.name}, ${m.age}: with ${P.name}, but no portrait of them beside the meeple`]);
+    if(!P&&pv)out.push(['portrait of a partner who has gone',`${m.name}, ${m.age}: "${pv.textContent}" shown with no partner`])}}
   return out}
 function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
   let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
