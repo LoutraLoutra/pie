@@ -24,11 +24,11 @@ PIE is also how Loutra and Max learn to work well with frontier AI on a complex 
 
 Six scored slices: Security, Health, Relationships, Purpose, Freedom and Fun. The score is their plain average over a life; a values choice counts one of them double.
 
-- **Security**: if things go wrong, are the essentials safe? Money in easy reach (never the home) against a home, food and energy, counted in months if a pay packet stopped. A partner's pay counts.
+- **Security**, the floor under you: if things go wrong, are the essentials safe? Money in easy reach (never the home) against a home, food and energy, counted in months if a pay packet stopped. A partner's pay counts.
 - **Health**: body and mind together. A change says which one it came from.
 - **Relationships**: people and pets the meeple knows.
 - **Purpose**: the meaning the meeple feels.
-- **Freedom**: could they choose differently? Time, work they would choose and could leave, no traps, an open future.
+- **Freedom**, the doors open to you: could they choose a different life? A home nobody can make them leave, money to spare after the basics, time, work they would choose and could leave, and an open future. Debt and other traps only take away. It should be hard to earn.
 - **Fun**: enjoying the days.
 
 Money is a means, not an end. Wealth and the passive income engine are never scored; the engine stays on screen as a gauge because it feeds Security and Freedom.

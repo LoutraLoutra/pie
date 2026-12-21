@@ -17,13 +17,16 @@ const ex=E('__ex');
 for(const[mo,v]of[[0,0],[3,30],[12,60],[60,90]]){const r=ex({mo});if(!near(r.s.mo,mo,.15)||!near(r.s.v,v+(100-v)*r.s.cov,.6))no('security example',`${mo} months gave ${r.s.mo.toFixed(1)} months, ${r.s.v.toFixed(1)} points`)}
 {const a=ex({mo:6}),b=ex({mo:6,m:{home:300000,rent:0}});if(b.s.r!==a.s.r&&b.s.r>a.s.e*.55)no('the home counts as money in reach',b.s.r)}
 {const a=ex({m:{shel:200000}}),b=ex({m:{shel:200000,age:60}});if(a.s.r!==0)no('pension counted before it can be drawn',a.s.r);if(b.s.r!==200000)no('pension not counted at 60',b.s.r)}
-{const a=ex({m:{cash:5000},d:{card:9000}});if(a.s.r!==0||a.f.P[2][1]>10)no('card debt',JSON.stringify([a.s.r,a.f.P[2]]))}
+{const a=ex({m:{cash:5000},d:{card:9000}});if(a.s.r!==0||a.f.P[5][1]>=0)no('card debt',JSON.stringify([a.s.r,a.f.P[5]]))}
 {const a=ex({m:{idx:3e6}});if(!near(a.s.v,100))no('engine covers everything but Security is '+a.s.v,'')}
-{const a=ex({mo:2}),b=ex({mo:9});if(b.f.P[1][1]-a.f.P[1][1]!==10)no('walking away from work',JSON.stringify([a.f.P[1],b.f.P[1]]))}
+{const a=ex({mo:2}),b=ex({mo:9});if(b.f.P[3][1]-a.f.P[3][1]!==8)no('walking away from work',JSON.stringify([a.f.P[3],b.f.P[3]]))}
+/* v71.95 (Loutra: Freedom was too generous): nothing is given for free. No debts earns nothing by itself, and a home of their own beats a mortgage, which beats renting */
+{const r=ex({}),mo=ex({m:{home:200000,mortEnd:65},d:{mort:90000}}),own=ex({m:{home:200000}});if(r.f.P.length!==6||r.f.P[5][1]!==0)no('no traps should earn nothing',JSON.stringify(r.f.P[5]));if(!(own.f.P[0][1]===20&&own.f.P[0][1]>mo.f.P[0][1]&&mo.f.P[0][1]>r.f.P[0][1]))no('home of their own',JSON.stringify([r.f.P[0],mo.f.P[0],own.f.P[0]]));if(r.f.v>50)no('an ordinary renter with nothing saved scores over 50',r.f.v)}
+{const T=E('rawT')(w.__F().m,'c',40)+E('rawT')(w.__F().m,'s',40),TU=E('TUT').map(x=>x[2]).join(' ');for(const[n,t]of[['tooltips',T],['tutorial',TU]])if(!/floor under/.test(t)||!/doors open to/.test(t))no('Security is the floor, Freedom is the doors: missing from the '+n,'')}
 {const a=ex({}),b=ex({m:{lv:{...w.__F().m.lv,h:20}}});if(a.f.v-b.f.v!==10)no('poor health and Freedom',[a.f.v,b.f.v])}
 /* v71.95 (Loutra): a partner's pay counts, and savings grow while they are used */
 {const P={on:1,name:'Pat',off:0,w:60000,noJob:0,bond:60,lv:{},pen:0,fs:1},one=ex({mo:1}),two=ex({mo:1,m:{pt:{...P}}}),rich=ex({mo:1,m:{pt:{...P,w:900000}}}),none=ex({mo:1,m:{pt:{...P,noJob:3}}});
- if(!(two.s.v>one.s.v+20)||two.s.cs.length!==3||two.s.v>75)no('a working partner adds Security, but not full marks with little saved',[one.s.v,two.s.v]);if(!(rich.s.v>=two.s.v))no('a richer partner adds no less',[two.s.v,rich.s.v]);if(!near(none.s.v,one.s.v,2))no('a partner with no pay',[one.s.v,none.s.v]);if(two.f.P[1][1]-one.f.P[1][1]!==10)no('a partner\'s pay lets them walk away',JSON.stringify([one.f.P[1],two.f.P[1]]))}
+ if(!(two.s.v>one.s.v+20)||two.s.cs.length!==3||two.s.v>75)no('a working partner adds Security, but not full marks with little saved',[one.s.v,two.s.v]);if(!(rich.s.v>=two.s.v))no('a richer partner adds no less',[two.s.v,rich.s.v]);if(!near(none.s.v,one.s.v,2))no('a partner with no pay',[one.s.v,none.s.v]);if(two.f.P[3][1]-one.f.P[3][1]!==8)no('a partner\'s pay lets them walk away',JSON.stringify([one.f.P[3],two.f.P[3]]))}
 {const a=ex({m:{cash:100000}}),b=ex({m:{idx:100000}});if(!(b.s.mo>a.s.mo*1.02))no('growth stretches the months',[a.s.mo,b.s.mo])}
 /* body or mind */
 for(const[l,t]of[['Debt stress','mind'],['Loneliness','mind'],['Exercise time ×2','body'],['Getting older','body'],['A stroke','body'],['Losing Rosa','mind'],['Burnt out','mind'],['Money worries at night','mind']])if(E('bodyMind')(l)!==t)no('body or mind',l);

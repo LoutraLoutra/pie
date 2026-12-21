@@ -174,7 +174,7 @@ let EARLYW=1;const WSC=321000,hhW=m=>nw(m)+(m.pt&&m.pt.on?m.pt.pen||0:0),wNow=m=
 function pts(m,mode){const wa=a=>{if(!a||!a.length)return null;let s=0,w=0;a.forEach((v,i)=>{const q=i<3?EARLYW:1;s+=v*q;w+=q});return s/w},hs=k=>Math.max(0,100*Math.pow((wa(m.hist[k])??m.lv[k])/100,.8)-.5*(m.scar||0));const sc=wa(m.hist.c)??cNow(m);return{s:wa(m.hist.s)??sNow(m),h:hs('h'),r:hs('r'),p:hs('p'),c:Math.max(0,100*Math.pow(sc/100,.8)-.5*(m.scar||0)),f:hs('f')}}
 /* v71.95: PAR is provisional, from 60 bot lives (12 family games); the next milestone playtest replaces it. PARAVG is its true average, so a doubled slice no longer adds about 0.7 for nothing.
    v37.1 fairness: weights always total the same (max 100 in every mode), and the extra weight on a doubled slice is measured against a typical life's slice (PAR), so the same play scores the same on average whichever slice is doubled */
-const PAR={s:57,h:41,r:53,p:52,c:64,f:31},PARAVG=Object.values(PAR).reduce((a,b)=>a+b,0)/6;
+const PAR={s:57,h:41,r:53,p:52,c:39,f:31},PARAVG=Object.values(PAR).reduce((a,b)=>a+b,0)/6;
 const score=(m,mode)=>{const p=pts(m,mode),w=MODES[mode]||MODES.Balanced;return clamp(SL.reduce((a,[k],i)=>a+p[k]*w[i]-(w[i]-2)*(PAR[k]-PARAVG),0)/w.reduce((a,b)=>a+b,0),0,100)};
 const famTot=F=>F.gens.reduce((a,g)=>a+g.score*(g.mult||1),0);
 const famScore=F=>F.gens.reduce((a,g)=>a+g.score*(g.mult||1),0)+(F.gens.length<Math.floor(S.ch/CPA)+1&&S.phase!=='end'?score(F.m,F.mode)*(F.m.mult||1):0);

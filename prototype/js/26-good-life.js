@@ -35,21 +35,27 @@ const moW=x=>x===Infinity||x>=600?'for good':x>=24?'for about '+Math.round(x/12)
 /* the same "what if" in words */
 const secSay=(s,c)=>{const q=Math.round(c.cov*100);return(s.a>0||s.b>0?(c.n==='both'?'If both pay packets stopped, ':`If ${c.n}'s pay stopped, `):'With no pay coming in, ')+(q>=100?'other income would still cover the essentials':`the essentials would be safe ${moW(c.mo)}`+(q>=1?`, with other income covering ${q}% of them`:''))};
 
-/* ---------- Freedom: could this meeple choose differently? Four things, 25 points each ---------- */
-const FTIME={hustle:5,steady:12,easy:18,part:21,stop:25},WALK=6;
+/* ---------- Freedom: the doors open to this meeple. Could they choose a different life? Five doors, 20 points each; traps only take away ---------- */
+/* v71.95 (Loutra, 21 Dec: "freedom is too generous"): having no debts used to earn 25 points by itself. Now a home of their own and money to spare after the basics count, and nothing is given for free.
+   UK evidence: 45% feel they have little influence over what happens to them (King's Policy Institute, 2025) */
+const FTIME={hustle:4,steady:10,easy:14,part:17,stop:20},WALK=6;
 /* could they walk away from the job: a yes-or-no question of the same money that Security counts in months */
 const canWalk=m=>{const s=secOfL(m);return s.mo>=WALK};
-function freeParts(F){const m=F.m,P=m.pt&&m.pt.on?m.pt:null,s=secOfL(m),ret=m.age>=68||F.work==='stop',out=!ret&&!m.forced&&(hOn(m)||m.noJob>0||m.sickNJ>0),stud=!ret&&m.study>0,o=[];
- {let v=m.forced?14:ret?25:stud?18:out?12:FTIME[F.work]??12,t=m.forced?'Too ill to work, so the hours were not a choice':ret?'All the hours are their own':stud?'Student hours':out?'Plenty of hours, but not by choice':F.work==='hustle'?'Work takes nearly every hour':F.work==='steady'?'Evenings and weekends':'Shorter hours, by choice';
-  if(cgCare(m)){v-=6;t+='; caring takes many of them'}o.push(['Time',Math.max(0,v),t])}
- {let v,t;if(m.forced){v=lastsM(s,m)?15:8;t='Work ended because of illness'}else if(ret){v=lastsM(s,m)?25:canWalk(m)?18:10;t=lastsM(s,m)?'No need to work':canWalk(m)?'Not working, on savings that will run down':'Not working, but money is short'}
-  else{const j=out||stud?null:jlOf(m,m.track),w=canWalk(m);v=(j==null?(stud?9:4):j<0?0:j>0?15:9)+(w?10:0);t=(j==null?(stud?'Studying':'Looking for work'):j<0?'A job they dread':j>0?'A job they love':'A job they can live with')+(w?', and could afford to walk away':', and could not afford to walk away')}o.push(['Work',v,t])}
- {let v=25,t=[];const c=m.d.card;if(c>costs(m)*.25){v-=15;t.push('card debt keeps growing')}else if(c>500){v-=7;t.push('some card debt')}if(m.bkAge&&m.age-m.bkAge<6||m.miss&&m.age-m.miss<6){v-=6;t.push('lenders say no')}
+/* the first two doors. Home: can anyone make them leave, and does it eat the pay? Money to spare: how much of what comes in is left after the essentials (three fifths left is full marks) */
+function freeHome(F,s,ret){const m=F.m,inc=s.a+s.b+idleY(m)+(ret?s.y:0),mort=m.home>0&&m.d.mort>1?mortPay(m.d.mort,Math.max(1,(m.mortEnd||m.age+25)-m.age),RATE.mort):0,q=inc>0?(m.home>0?mort:rentOf(m))/inc:1,left=inc>0?1-s.e/inc:0;
+ const H=m.study>0&&m.uni&&m.uni.home&&!m.home?[6,'Still in the family home, not one of their own']:m.home>0?(mort<1?[20,'Theirs outright, and nobody can make them leave']:q<.25?[14,'Theirs, with a mortgage they can manage']:q<.35?[10,'Theirs, but the mortgage takes a big share of the pay']:[6,'Theirs, but only while they can keep up a heavy mortgage']):q<.25?[6,'Rented: the rent is manageable, but the landlord decides']:q<.35?[4,'Rented, and the rent takes a big share of the pay']:[1,'Rented, and the rent takes more than a third of what comes in'];
+ return[['Home',...H],['Money to spare',clamp(20*left/.6,0,20),left<=0?'The basics take everything that comes in':`${Math.round(left*100)}% of what comes in is left after the basics`]]}
+function freeParts(F){const m=F.m,P=m.pt&&m.pt.on?m.pt:null,s=secOfL(m),ret=m.age>=68||F.work==='stop',out=!ret&&!m.forced&&(hOn(m)||m.noJob>0||m.sickNJ>0),stud=!ret&&m.study>0,o=[];let tr;
+ {let v=m.forced?11:ret?20:stud?14:out?10:FTIME[F.work]??10,t=m.forced?'Too ill to work, so the hours were not a choice':ret?'All the hours are their own':stud?'Student hours':out?'Plenty of hours, but not by choice':F.work==='hustle'?'Work takes nearly every hour':F.work==='steady'?'Evenings and weekends':'Shorter hours, by choice';
+  if(cgCare(m)){v-=5;t+='; caring takes many of them'}o.push(['Time',Math.max(0,v),t])}
+ {let v,t;if(m.forced){v=lastsM(s,m)?12:6;t='Work ended because of illness'}else if(ret){v=lastsM(s,m)?20:canWalk(m)?14:8;t=lastsM(s,m)?'No need to work':canWalk(m)?'Not working, on savings that will run down':'Not working, but money is short'}
+  else{const j=out||stud?null:jlOf(m,m.track),w=canWalk(m);v=(j==null?(stud?7:3):j<0?0:j>0?12:7)+(w?8:0);t=(j==null?(stud?'Studying':'Looking for work'):j<0?'A job they dread':j>0?'A job they love':'A job they can live with')+(w?', and could afford to walk away':', and could not afford to walk away')}o.push(['Work',v,t])}
+ {let v=0,t=[];const c=m.d.card;if(c>costs(m)*.25){v-=15;t.push('card debt keeps growing')}else if(c>500){v-=7;t.push('some card debt')}if(m.bkAge&&m.age-m.bkAge<6||m.miss&&m.age-m.miss<6){v-=6;t.push('lenders say no')}
   if(P&&(P.bond??60)<40){const mine=(m.age<68?(ret||out?0:wage(m)):spA(m)+dbNow(m))*.75,th=ptShare(m,m.age);if((mine+th)/1.5>1&&mine/((mine+th)/1.5)<.6){v-=10;t.push(`staying with ${P.name} because leaving costs too much`)}}
-  o.push(['No traps',Math.max(0,v),t.length?t.join(', ').replace(/^./,x=>x.toUpperCase()):'Nothing holding them back'])}
- {let v,t;if(ret||m.forced){v=lastsM(s,m)?25:longM(s)?18:10;t=lastsM(s,m)?'The years ahead are paid for':longM(s)?'Most of the years ahead are paid for':'Not sure how the years ahead will be paid for'}
-  else{const T=TRACKS[m.track]||{},ai=T.ai||0;v=12+8*(1-Math.exp(-m.xp/60000))+(m.grad||m.uni||m.lvl>=2?5:0)-4*ai;t=ai&&!stud?'Thinking machines are learning this trade':v>=18?'Skills that people want':'Skills still growing'}o.push(['Open future',clamp(v,0,25),t])}
- return o}
+  tr=['Traps',v,t.length?t.join(', ').replace(/^./,x=>x.toUpperCase()):'Nothing holding them back']}
+ {let v,t;if(ret||m.forced){v=lastsM(s,m)?20:longM(s)?14:8;t=lastsM(s,m)?'The years ahead are paid for':longM(s)?'Most of the years ahead are paid for':'Not sure how the years ahead will be paid for'}
+  else{const T=TRACKS[m.track]||{},ai=T.ai||0;const sk=7*(1-Math.exp(-m.xp/60000))+(m.grad||m.uni||m.lvl>=2?5:0)-4*ai;v=sk+(s.mo>=60?8:s.mo>=12?4:0);t=(ai&&!stud?'Thinking machines are learning this trade':sk>=6?'Skills that people want':'Skills still growing')+(s.mo>=60?', and years of essentials put by':s.mo>=12?', and a year or more of essentials put by':', but little put by for the years ahead')}o.push(['Future',clamp(v,0,20),t])}
+ o.unshift(...freeHome(F,s,ret));o.push(tr);return o}
 /* poor health closes doors: the pull from Health, the one slice that acts on Freedom directly */
 const FRPULL=10;
 function freeOfL(F){const P=freeParts(F),pull=F.m.lv.h<WEBLO.h?-FRPULL:0;return{P,pull,v:clamp(P.reduce((a,x)=>a+x[1],0)+pull,0,100)}}
