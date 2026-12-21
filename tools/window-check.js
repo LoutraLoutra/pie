@@ -29,7 +29,7 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   for(const id of MUST){const e=await p.$('#'+id);if(!e){fail(name+' missing spot '+id);continue}const v=await e.isVisible();if(!v)fail(name+' spot not visible: '+id)}
   for(const x of B.filter(x=>!x.l)){if(x.w<44||x.h<44)fail(name+' target under 44 px: '+x.id,`${Math.round(x.w)}x${Math.round(x.h)}`);if(x.x<0||x.x+x.w>vw+1)fail(name+' spot off screen: '+x.id)}
   const L=B.filter(x=>x.l||(!x.l&&x.txt&&x.w>44));for(const x of L){if(x.fs<11)fail(name+' label text under 11 px: '+x.id)}
-  // v71.84 (Loutra, iPhone): region names were SVG text that shrank with the scene to about 5 px. Any text in the scene must read at 11 px or more.
+  // v71.88 (Loutra, iPhone): region names were SVG text that shrank with the scene to about 5 px. Any text in the scene must read at 11 px or more.
   const svgT=await p.evaluate(()=>[...document.querySelectorAll('.hw svg text')].map(t=>({t:t.textContent,h:t.getBoundingClientRect().height})).filter(x=>x.h&&x.h<11));for(const x of svgT)fail(name+' scene text under 11 px: '+x.t,Math.round(x.h)+' px');
   const regs=B.filter(x=>x.l&&!x.pri&&/^(Saltmarsh|Hollow Downs|Sparkwright|Longfield|Kilnbury|Gildhaven|Brightwater)$/.test(x.txt));if(regs.length<7)fail(name+' region names missing on the map',regs.length+' of 7');
   const map=B.filter(x=>x.l);for(let i=0;i<map.length;i++)for(let j=i+1;j<map.length;j++){const a=map[i],c=map[j];if(a.x<c.x+c.w-2&&c.x<a.x+a.w-2&&a.y<c.y+c.h-2&&c.y<a.y+a.h-2)fail(name+' labels overlap: '+a.id+' and '+c.id)}

@@ -8,7 +8,7 @@
    Near = your own things on the sill: candles (game length), mugs (players), the radio (sound), Billy, the pie (the story again).
    Letters on the sill (a friend's start) appear once the setting-off phase provides seedLetters(). */
 
-/* v71.84 (Loutra, iPhone): region names in the window are HTML text with a readable minimum size, not SVG text that shrinks with the scene (about 5 px on a phone). */
+/* v71.88 (Loutra, iPhone): region names in the window are HTML text with a readable minimum size, not SVG text that shrinks with the scene (about 5 px on a phone). */
 /* The island: seven regions keyed as in REG, drawn in a 1200x690 scene. isleSVG() is shared with the setting-off phase (region moment). */
 const ISLE={
 salt:{d:'M170 470q20-110 150-160l70 40l-40 120z',f:'#c4b37a',lx:205,ly:430,hx:272,hy:398},
