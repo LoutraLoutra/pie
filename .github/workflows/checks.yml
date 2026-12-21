@@ -49,6 +49,8 @@ jobs:
         run: tools/ci-check.sh "Giving and foundations" node tools/fnd-check.js 2
       - name: Scenes show whole meeples (no floating heads)
         run: tools/ci-check.sh "Scenes show whole meeples" node tools/scene-check.js
+      - name: Dream prices on screen match the game
+        run: tools/ci-check.sh "Dream prices" node tools/dream-costs.js
 
   bot-smoke:
     name: Bot smoke test
@@ -78,6 +80,9 @@ jobs:
       # the same engine %, no work lines after retiring, no line in more than 4 diaries of one game.
       - name: Diary matches the screen (2 games)
         run: G=3 node tools/diary-check.js 2
+      # Setting off: the recipe card round-trips, the same card gives the same life, chosen loves and dreads come back.
+      - name: Setting off and recipe cards (2 cards x 2 runs)
+        run: tools/ci-check.sh "Setting off" node tools/setoff-check.js 2
 
   journey:
     name: Journey bots
@@ -97,6 +102,9 @@ jobs:
       # Whole three-generation games played like a person, in a real browser:
       # a new adult on a computer and a 10-year-old on an iPhone.
       # Layout findings are warnings; errors, stuck screens, broken text, money and handover checks fail.
+      # The start screen is a window on Hearthmere: every start and settings action must stay reachable in 2 taps or fewer.
+      - name: Start window (every spot works, desktop and iPhone)
+        run: tools/ci-check.sh "Start window" node tools/window-check.js
       - name: Two journeys (new adult on desktop, 10-year-old on iPhone)
         run: PERSONA=newbie,kid OUT=journeys node tools/journey.js 2
       - uses: actions/upload-artifact@v4

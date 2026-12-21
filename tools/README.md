@@ -27,6 +27,8 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
 
+`node tools/setoff-check.js 2` checks the setting-off phase: it walks the five moments by tapping (at most 9 taps and 45 words a moment on a first game, 2 taps for a repeat player), sets off an heir, and every recipe card reads back to the same choices, the same card plays the same life whatever the browser's own dice do, the meeple's love and dread show when you meet them and the love comes back in play, and it prints scores by love and region (a quick sample, not a balance verdict).
+
 ## Journey bots (a player's whole game, in a real browser)
 
 `node tools/journey.js 6` plays six three-generation games from the title screen to the end, in Chromium, tapping only what is on screen, alternating desktop and iPhone 13. Unlike the audits it runs without `__audit`, so it walks everything a playtester sees: the intro, Mira, moments, asks, the funeral, the heir meeting, autosave and reload. About a minute per game.
@@ -58,6 +60,10 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 `node tools/sl-check.js 2` sends a gen-1 meeple to university, then repays the Kilnbury Plan (Plan 5) four ways from graduation to 45: just the 9%, ◕3,000 extra a year, half of each pay rise, and every spare coin, with shocks off. It fails on any money-audit line for the player's meeple, an extra repayment nobody chose, more extra than chosen, no extra ever paid, a loan still there at 40 after "every spare coin", or a student loan that comes out of the estate at death (Plan 5 is cancelled on death). It runs on every pull request. Added in v71.46 with the repayment rung and Mira's student loan chat.
 
 `node tools/fnd-check.js 2` checks giving and foundations. Worked examples first: Giver's Lift (Gift Aid) relief of a fifth of the grossed-up gift only on income above ◕50,270 (a quarter above ◕125,140), the share of pay chosen, and a will gift of a tenth that cuts the Table Tithe on the rest to 36% (◕1m estate, ◕325,000 band: ◕100,000 to the cause, ◕207,000 Tithe). Then a gen-1 meeple, shocks off, answers Mira's giving chat (feed hungry children, a tenth of pay) and plays to 70. It fails if the chat never comes or doesn't set the cause, share and Giver's Lift; the plan has no giving slider; giving over the working years is far from a tenth of pay; the cause gets less than 125% of it; nobody the giving helped ever writes or comes back; the money audit reports the player's meeple; or the will gift at death isn't a tenth, isn't taxed at 36% or doesn't add up. It runs on every pull request. Added in v71.51.
+
+## Dream prices check
+
+`node tools/dream-costs.js` gives a meeple a partner with each "make room" dream (by the sea, study, café, band, the big job, fostering) and applies each answer. It fails when the icons on an answer (⏳ time, 💼 career, 📍 place, 🪙 coins) don't match what the game actually took, when "Not now" takes a price, when making room doesn't meet the dream or earn a favour, or when the taking-turns favour doesn't halve the next own-dream price. It runs on every pull request. Added in v71.52 with dreams that cost more than money (working rule 3: screen and engine read the same thing).
 
 ## Job hunt and safety nets check
 

@@ -3,7 +3,7 @@
    99-boot.js holds every statement that runs while the page loads, in its original order, and must load last. */
 
 /* v38 partners: one household, two pies. A candidate shows a few tells; more is learned by living together. */
-const PDR={coast:['live by the sea',6000],cafe:['run their own café',10000],study:['go back to study',7000],isles:['see the Ember Isles',4000],garden:['grow their own food',2000],band:['play in a band',1500],family:['have a big family',0]};
+const PDR={coast:['live by the sea',6000],cafe:['run their own café',10000],study:['go back to study',7000],isles:['see the Ember Isles',4000],garden:['grow their own food',2000],band:['play in a band',1500],family:['have a big family',0],bigjob:['take the big job they have worked towards',0],foster:['foster children who need a home',0]};
 const PSP={free:['spends freely',3000],careful:['careful with money',-1000],normal:['',0]};
 /* v68 partners follow ONS Sexual orientation, UK: 2024 (men: gay 2.9%, bisexual 1.1%; women: gay or lesbian 1.4%, bisexual 2.0%) */
 /* Happier alone (Max): about 1 in 12 meeples are content on their own. From their own seed, so it doesn't move other random draws and old saves get it too */const soloOf=m=>m.solo??=nHash(m.fs>>>0,91)%12===0,SOLO_TIP='**Happy alone**\nContent in their own company. Being single doesn\'t make them lonely, a breakup hurts less, and love comes along less often.\nIt changes feelings, not money.';
