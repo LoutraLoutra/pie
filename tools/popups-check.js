@@ -1,5 +1,5 @@
 // Pop-up check: news that comes round again folds into one recap line, and no pop-up runs over 120 words.
-// Added in v71.91 (Loutra, 21 Dec: fix both of the old bot warnings). Before it, one game could show the same card 34 times.
+// Added in v71.93 (Loutra, 21 Dec: fix both of the old bot warnings). Before it, one game could show the same card 34 times.
 // Rules:
 //  - repeated news (safety net, rent letter, red envelope, the Crier) gets 2 or 3 full cards a game, then a recap line that says what happened;
 //  - help claimed twice is claimed as before, with a recap line; help turned down waits on the plan with a button that works;

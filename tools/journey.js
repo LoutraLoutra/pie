@@ -29,7 +29,7 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 
 // Buttons around the game (sound, notes, album...) that a player mostly leaves alone.
 // "New game" and "restart this life" would throw the run away, so the bot never presses them.
-const CHROME=['blurbx','snd','notesb','devb','album','thm','howto','recx','recexp','fbo','newg','openreg','rsg','nbtn','notesfab'];
+const CHROME=['snd','notesb','devb','album','thm','howto','recx','recexp','fbo','newg','openreg','rsg','nbtn','notesfab'];
 const FORWARD=['newfam','begin','go','nx','ok','live','hgo'];
 
 // Personas: who is playing. They follow PIE's audiences (Loutra, 20 Dec): new or experienced,

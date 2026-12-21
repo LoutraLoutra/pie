@@ -5,7 +5,7 @@
 
 /* v71.16 (Loutra, journey bots): uncovered bills after the first few in a game come as this one recap line instead of a pop-up each */
 function billFoldHTML(F){const L=(F.cs&&F.cs.billF)||[];if(!L.length)return'';return`<p class="twhy"><b>Knocks with no cover:</b> ${joinL(L.map(x=>x.c>0?`${esc(x.t.toLowerCase())} (${C(x.c)})`:esc(x.t.toLowerCase())))}.</p>`}
-/* v71.91: what came round again in these years, and how this meeple dealt with it, in one line (foldOk, hKeepLine, claimAsk, runAsk) */
+/* v71.93: what came round again in these years, and how this meeple dealt with it, in one line (foldOk, hKeepLine, claimAsk, runAsk) */
 function foldHTML(F){const L=[hKeepLine(F),...((F.cs&&F.cs.foldL)||[])].filter(Boolean);if(!L.length)return'';return`<p class="twhy"><b>And as before:</b> ${esc(L.join(' '))}</p>`}
 /* v71.87 (Loutra, 21 Dec, honest pull): each recap ends with ONE question that is truly open in this life, and the next recap answers it. Rules: the answer is never known to the game when it asks and never teased; every kind here has an answer (a) that reads the same state the money and life code uses; a question the game can't answer must not be added. Checked on every build by tools/pull-check.js and tools/journey.js.
    Each entry: k = kind, w = weight (highest true one wins), q(m,F) = null or [question, data], a(m,F,data) = the answer in plain words. No random draws here, so games play the same. */

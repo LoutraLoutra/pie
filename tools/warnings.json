@@ -22,7 +22,7 @@
       "v71.77"
     ],
     "verdict": "fix",
-    "by": "v71.91",
+    "by": "v71.93",
     "why": "Loutra chose to fix it, 21 Dec: every pop-up is cut to 120 words or fewer."
   },
   "same pop-up again and again": {
@@ -31,7 +31,7 @@
       "v71.77"
     ],
     "verdict": "fix",
-    "by": "v71.91",
+    "by": "v71.93",
     "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap."
   }
 }

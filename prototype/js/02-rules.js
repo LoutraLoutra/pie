@@ -14,7 +14,7 @@ function penTip(F,m,x){const g=wage(m)*wkInc(F,m),F2={penX:{...(F.penX||{}),...x
 /* v70.82 (Loutra): what you have to play with is a yearly budget (take-home plus family money due), which savings can top up; not the size of your savings */
 /* v71.30 (Loutra: claiming without the chore): "Help I get", the safety nets paid last year, one line under take-home, each explained in the tooltip */
 function higLine(F){return owedLine(F)+higGot(F)}
-/* v71.91: help turned down isn't asked about again in that life; it waits here, one tap to claim */
+/* v71.93: help turned down isn't asked about again in that life; it waits here, one tap to claim */
 function owedLine(F){const O=F.m.owedP,K=O?Object.keys(O).filter(k=>CLT[k==='hr'&&F.m.age>=spaOf(F.m)?'pc':k]):[];if(!K.length||!F.human)return'';return`<span class="hig">✋ Not claimed: ${K.map(k=>`${CLT[k==='hr'&&F.m.age>=spaOf(F.m)?'pc':k][0]}, about ${C(O[k])} a year`).join(' · ')} <button class="lnk" data-clmp>Claim it</button></span>`}
 function higGot(F){const r=((F.pcs||{}).rows||[]).slice(-1)[0];if(!r||!r.src)return'';const L=SRC.filter(([k])=>SNK.includes(k)&&r.src[k]>1);if(!L.length)return'';
  return`<span class="hig tipu" data-tip="${esc('**Help I get** (last year)\n'+L.map(([k,,l])=>`${l}: ${C(r.src[k])}`+(SNT[k]?'\n'+SNT[k].split('\n')[0]:'')).join('\n\n')+'\n\nHelp stops by itself when it is no longer due. New help has to be claimed.')}">✋ Help I get: ${L.map(([k,,l])=>`${l} ${C(r.src[k])}`).join(' · ')}</span>`}

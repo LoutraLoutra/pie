@@ -20,7 +20,7 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 ### Round 1, 2026-12-21 (v71.85)
 - Faint text: **fix**. First seen in v71.23, still there in v71.77. The greens, reds, mood labels, partner names and missed dreams are darker now, and "passive income engine" on the title screen no longer sits in pink on pink, where nobody could read it. Greyed-out buttons no longer count.
 - Overlapping text: **drop**. It was an open tooltip lying over the buttons, by design; the bots looked for it under the wrong name. Any other overlap still counts.
-- Too much text in pop-ups, and the same pop-up again and again: **fixed** in v71.91 (Loutra, 21 Dec: "fix both").
+- Too much text in pop-ups, and the same pop-up again and again: **fixed** in v71.93 (Loutra, 21 Dec: "fix both").
   - News folds into one "And as before" recap line after two full cards a game (three for the Crier).
   - Choices fold only into the player's own earlier answer: help claimed twice, the same answer to losing work three times running, and a job hunt that carries on as chosen until a yes or the next plan. Help turned down waits on the plan with a button.
   - A claim card for one kind of help now names it in the title, because each kind is a different lesson.
