@@ -10,6 +10,7 @@ G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | 
 
 - `tools/rules.js` checks the safety nets against the rules they mirror: test households (single renter, parent, carer, someone too ill to work, someone just under and at pension age) and the amounts GOV.UK's 2026/27 rates say they should get. Update its expected figures when the rates are uprated each April.
 - `tools/playtest-tools.js` checks the tools a human tester relies on: "Export this run" exports the game in progress (from the game or the title screen) and falls back to the last finished game only when there is none; Mira's "I'll manage on my own" lasts one game, and while she is off a header button says so and brings her back. Added in v71.35 after both slipped through to Loutra.
+- `tools/scene-check.js` checks the small moving scenes (walk in the park, pony ride, a dog running across): no bare portrait, every face drawn on a body, and the dog's lead joining the meeple's hand to the collar. Added in v71.44 after the walk showed a floating head.
 - `tools/name-face.js` checks that a meeple's name matches their face: every given name is tagged a man's, a woman's or one that fits anyone (`FEMN`/`NEUT` in 02-rules.js, `MALE` is the rest), dealt meeples, partners, children and grandchildren get a face of the same sex, and hair follows the face's sex. Added in v71.38 after Gabe and Hugo were drawn with women's faces.
 
 - Clean = "games N / N errors 0" and no "bad" lines (like "rich on relief" or "mortgage without home").
@@ -51,6 +52,10 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 ## University money check
 
 `node tools/uni-check.js 2` plays a gen-1 meeple's university years (with the v71.47 uni season's choices made at random) from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. Since v71.47 it also fails when a season beat is skipped, a graduate has no degree class, or a graduate has no job, no offers and no job hunt, and it prints the spread of degree classes and offers. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
+
+## Student loan repayment check
+
+`node tools/sl-check.js 2` sends a gen-1 meeple to university, then repays the Kilnbury Plan (Plan 5) four ways from graduation to 45: just the 9%, ◕3,000 extra a year, half of each pay rise, and every spare coin, with shocks off. It fails on any money-audit line for the player's meeple, an extra repayment nobody chose, more extra than chosen, no extra ever paid, a loan still there at 40 after "every spare coin", or a student loan that comes out of the estate at death (Plan 5 is cancelled on death). It runs on every pull request. Added in v71.46 with the repayment rung and Mira's student loan chat.
 
 ## Job hunt and safety nets check
 
