@@ -24,6 +24,6 @@ After each playtest build, the bots list where the game explains (`OUT/show-not-
   2. **How free time works** ("Each ticked activity changes its slices every turn…", "Health keeps you going longer…"), about 40 times a game. Show it: tick an activity and its slice of the pie swells there and then.
   3. **Bankruptcy** ("Purpose −10 · Fun −8 · Health −6 · People −4"), the same pop-up up to 10 times in one life. Show it: the home scene empties (sofa, telly and car gone) and stays bare for years; the numbers wait for the recap; a second time is told differently.
 - Already on its way: the Earn / Spend / Invest plan screen (PR 110) moves the jar notes into tooltips. In one game on each build, words read per turn were about a third lower.
-- Chosen: waiting for Loutra
+- Chosen: 3, bankruptcy empties the home, by Loutra on 21 Dec, built in v71.82. While building it: the moment had been showing after the recap, so the numbers came first, and the emptied home lasted one turn instead of ten years. `tools/bk-check.js` now guards both. Picks 1 and 2 stay open.
 - Next build: to fill in
 - Kind seen before? Partly: screen rule 1 already sends explanations to tooltips. What it lacks is "say it once". Proposed if captions top the list again in round 2.
