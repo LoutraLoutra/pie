@@ -67,10 +67,11 @@ function donePlan(){const F=ME();try{bkFrugal(F)}catch(e){}if(!has('ins'))F.ins=
 if(S.q.length){S.cur=S.q[0];S.phase='pass';render();return}S.cur=aliveH()[0];S.skip=false;if(S.skipFast){S.fast=false;S.skipFast=0}liveYears(!RM)}
 async function liveYears(anim){const w=S.W[S.ch+(S.epi||0)]||S.W[S.ch];S.phase='living';render();if(ME()?.moq?.length)await drainMo(ME());{const h=$('#homesc'),t=$('#tbl');if(!window.__audit){if(h&&!h.hidden&&anim&&window.PIEHome&&PIEHome.play&&window.__hsPrev)S.hsHold=1;else if(h&&!h.hidden&&anim){h.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});await new Promise(r=>setTimeout(r,RM?300:1600))}if(t&&t.scrollIntoView)t.scrollIntoView({behavior:anim&&!RM?'smooth':'auto',block:'start'})}}
 if(S.y===0)for(const F of S.fam)if(F.human&&F.m.alive&&hOn(F.m)){const hp=hStop(F,1);if(hp&&hp.then)await hp}
+for(const F of S.fam)if(F.human&&F.m.alive){const up=uniPause(F);if(up&&up.then)await up}
 for(const F of S.fam)if(F.human&&F.m.alive)askFlush(F);
 while(S.y<YPC){const wy=w.yrs[S.y],fl={};S.fam.forEach(F=>{if(F.m.alive)year(F,wy,F===ME()?fl:null)});S.fam.forEach(F=>{if(F.m.alive)try{askAfterYear(F)}catch(e){if(window.__audit)console.error(e)}});
 if(anim&&!S.skip)await animYear(fl);else renderTable();if(ME()?.moq?.length)await drainMo(ME());
-for(const F of S.fam)if(F.m.alive){const cp=claimPause(F);if(cp)await cp;if(F.human){const jp=jobPause(F);if(jp)await jp}}
+for(const F of S.fam)if(F.m.alive){const cp=claimPause(F);if(cp)await cp;if(F.human){const jp=jobPause(F);if(jp)await jp;if(S.y<YPC-1){const up=uniPause(F);if(up&&up.then)await up}}}
 S.y++;
 if(w.type==='crash'&&S.y-1===w.cy){S.fam.forEach(F=>{if(F.id==='cass'&&F.m.alive){F.m.panic=1;let v=0;for(const k of['idx','star','stock']){v+=take1(F.m,k,F.m[k])}addA(F.m,'cash',v)}});
  }
