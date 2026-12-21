@@ -169,11 +169,12 @@ body.atwin .game .wrap{display:block}body.atwin .board,body.atwin .low{display:n
 .hws{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
 .hws .lab{display:none}.hws:focus-visible{outline:3px solid #ffd65a;outline-offset:2px}
 .hwl{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;cursor:pointer;font:600 clamp(11px,1.15vw,15px) Fredoka,Nunito,sans-serif;color:#2a1a10;background:#fff8ec;border-radius:12px;padding:3px 10px;box-shadow:0 1px 3px #0003}
+.hwregs{position:absolute;left:0;top:0;width:100%;aspect-ratio:1200/690;pointer-events:none}.hwr{position:absolute;transform:translateY(-50%);white-space:nowrap;font:600 clamp(11px,1.2vw,15px) Fredoka,Nunito,sans-serif;color:#26330f;text-shadow:0 0 3px #f4f8e8,0 0 3px #f4f8e8,0 0 2px #f4f8e8}
 .hwl.pri{border:2px solid #ffd65a}.hwl:hover,.hws:hover+.hwl,.hws:focus-visible+.hwl{background:#ffe9a8}
 .hws.glow::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:4px solid #ffd65a;animation:hwg 1.6s ease-in-out infinite}
 @keyframes hwg{50%{transform:scale(1.25);opacity:.4}}.hw.first .hwsill{opacity:.5}.hw.first .hwsill:hover,.hw.first .hwsill:focus-within{opacity:1}
 .hwline{text-align:center;margin:10px 0 4px}.hwfoot{display:block;text-align:center;margin:4px 0}
-@media (max-width:640px){.hwsill{position:static;aspect-ratio:auto;text-align:center;margin-top:8px;pointer-events:auto}.hwsill .hwl{display:none}.hwsill .hws{position:static;transform:none;width:auto;height:auto;min-height:44px;border-radius:12px;margin:4px;background:#fff8ec;color:#2a1a10;box-shadow:0 1px 3px #0003}.hwsill .hws .lab{display:inline-block;padding:10px 12px;font:600 14px Fredoka,Nunito,sans-serif}.hwl.pri{font-size:11px;padding:2px 6px}}
+@media (max-width:640px){.hwl[for=newfam]{top:89%!important}.hwr{font-size:11px}.hwsill{position:static;aspect-ratio:auto;text-align:center;margin-top:8px;pointer-events:auto}.hwsill .hwl{display:none}.hwsill .hws{position:static;transform:none;width:auto;height:auto;min-height:44px;border-radius:12px;margin:4px;background:#fff8ec;color:#2a1a10;box-shadow:0 1px 3px #0003}.hwsill .hws .lab{display:inline-block;padding:10px 12px;font:600 14px Fredoka,Nunito,sans-serif}.hwl.pri{font-size:11px;padding:2px 6px}}
 @media (prefers-reduced-motion:reduce){.hws.glow::before{animation:none}}
 
 #story{color:var(--berry);text-decoration:underline}.unl ul{margin:6px 0 0;padding-left:4px;list-style:none;font-size:14px}.unl summary{cursor:pointer;font-size:14px}
