@@ -22,7 +22,7 @@ After each playtest build, the bots list where the game explains (`OUT/show-not-
 - Picks:
   1. **Colour and height captions on the money panels** ("Heights are to scale…", "Debt: the darker the red…", "Compounding colour…", "Darker green grows faster…"), on screen every turn for three lives. Show it: on the first few paydays the green coins visibly breed and the red ones eat the stack; after that the captions live in a tooltip.
   2. **How free time works** ("Each ticked activity changes its slices every turn…", "Health keeps you going longer…"), about 40 times a game. Show it: tick an activity and its slice of the pie swells there and then.
-  3. **Bankruptcy** ("Purpose −10 · Fun −8 · Health −6 · People −4"), the same pop-up up to 11 times in one life. Show it: the home scene empties (sofa, telly and car gone) and stays bare for years; the numbers wait for the recap; a second time is told differently.
+  3. **Bankruptcy** ("Purpose −10 · Fun −8 · Health −6 · People −4"), the same pop-up up to 10 times in one life. Show it: the home scene empties (sofa, telly and car gone) and stays bare for years; the numbers wait for the recap; a second time is told differently.
 - Already on its way: the Earn / Spend / Invest plan screen (PR 110) moves the jar notes into tooltips. In one game on each build, words read per turn were about a third lower.
 - Chosen: waiting for Loutra
 - Next build: to fill in
