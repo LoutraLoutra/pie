@@ -53,7 +53,8 @@ const TK_MKT_TIP='**The pundits**\nForecasts of where markets go next turn out r
 
 /* Coming up: news of changes that really are coming for the next generation (read from Stoker's drift, so they always come true).
    The tooltip explains the rule; deciding what to do about it is the player's job. */
-function tkLeaks(a){if(!S.gens||a+1>=S.gens)return[];const P=pull(),n=x=>DRX(P[x],a,x),f=x=>DRX(P[x],a+1,x),sh=x=>DRX(P.sh[x],a,'sh'),shf=x=>DRX(P.sh[x],a+1,'sh'),L=[],o=nation(a),q=nation(a+1);
+const TK_ENG={id:'eng',h:'Sparkwright makers say thinking machines will change office, design and newsroom work within twenty years. Nobody agrees how much.',tip:'**Thinking machines**\nMachines that can write, draw and work things out. Some jobs shrink, some change, and some new ones appear. (In the real world: artificial intelligence. Studies disagree on how many jobs it will affect.)'};
+function tkLeaks(a){/* the machines can cost a job in any generation and on every setting, so the warning always runs */if(!S.gens||a+1>=S.gens)return[TK_ENG];const P=pull(),n=x=>DRX(P[x],a,x),f=x=>DRX(P[x],a+1,x),sh=x=>DRX(P.sh[x],a,'sh'),shf=x=>DRX(P.sh[x],a+1,'sh'),L=[TK_ENG],o=nation(a),q=nation(a+1);
  const[s0,g0]=n('sp'),[s1,g1]=f('sp');
  if(g1>g0)L.push({id:'spAge',h:`Commons papers seen by the Crier: the Hearth Pension age to rise to ${g1} for the next generation.`,tip:`**Hearth Pension age**\nThe age the Hearth Pension starts. It is ${g0} now and ${g1} for the next generation. (In the real world: the State Pension age is rising, to 67 and then 68.)`});
  if(s1==='mt'&&s0!=='mt')L.push({id:'spMt',h:'Leaked Treasury note: within a generation, the Hearth Pension may go only to those with little saved.',tip:'**A means-tested pension**\nPaid only to people whose savings and income are below a limit.'});
@@ -63,7 +64,7 @@ function tkLeaks(a){if(!S.gens||a+1>=S.gens)return[];const P=pull(),n=x=>DRX(P[x
  if(q.rent>o.rent)L.push({id:'rent',h:`Lettings agents expect rents to take ${q.rent}% of pay within a generation, up from ${o.rent}% now.`});
  if(q.yrs>o.yrs+.3)L.push({id:'hp',h:`Estate agents\' long view: a starter home will cost about ${q.yrs} years\' pay within a generation, up from ${o.yrs}.`,tip:'**House prices**\nHomes have grown dearer than pay for decades, in the real world as in Hearthmere.'});
  if(f('care')>n('care')+.01)L.push({id:'care',h:'Care home owners warn fees will rise “faster than anyone\'s pension” over the next generation.',tip:'**Care costs**\nLater-life care is costly, and the Hearth only helps once savings are low. (In the real world: council-funded care is means-tested.)'});
- if(f('jobW')>n('jobW')+.01)L.push({id:'jobs',h:'Sparkwright report: thinking machines could take a third of office and call-centre jobs within twenty years.'});
+ if(f('jobW')>n('jobW')+.01)L.push({id:'jobs',h:'Employers\' guild memo: firms expect to let people go more readily over the next generation.'});
  if(f('mt')<n('mt')-.001)L.push({id:'mt',h:`Employers\' guild memo: pension matching for new starters to be cut to ${Math.round(f('mt')*100)}%.`,tip:'**Employer matching**\nMany employers add to a worker\'s pension when the worker pays in. (In the real world: workplace pension employer contributions.)'});
  if(shf('climate')>sh('climate')*1.3)L.push({id:'clim',h:'Weather office: storms and floods to come “noticeably more often” over the next generation. Insurers are redrawing their maps.'});
  if(shf('unrest')>sh('unrest')*1.3)L.push({id:'unrest',h:'Hearth Council report warns of “growing anger” over rents and wages. Ministers call it alarmist.'});
