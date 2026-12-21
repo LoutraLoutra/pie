@@ -51,7 +51,7 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 ## University money check
 
-`node tools/uni-check.js 2` plays a gen-1 meeple's three years at university from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
+`node tools/uni-check.js 2` plays a gen-1 meeple's university years (with the v71.47 uni season's choices made at random) from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. Since v71.47 it also fails when a season beat is skipped, a graduate has no degree class, or a graduate has no job, no offers and no job hunt, and it prints the spread of degree classes and offers. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
 
 ## Student loan repayment check
 
