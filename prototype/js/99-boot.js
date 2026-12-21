@@ -104,7 +104,7 @@ const CARDS=[...OFFERS.map(offerCard),
 {id:'redund',ty:'Shock',st:'BP',t:'Laid off',x:()=>'The company shut a whole department. Two years of half pay while you find new work.',c:[
  {l:'Get through it',tag:'safe',f:m=>{m.noPay+=2;return'Two half-pay years.'}}]},
 {id:'carer',ty:'Milestone',st:'P',t:'Caring for a parent',x:()=>'An elderly parent needs help.',c:[
- {l:'Cut my hours',s:'20% less pay for five years; people and purpose up',tag:'family',f:m=>{m.chMult*=.8;m.lv.r+=12;m.lv.p+=8;return'Time well given.'}},
+ {l:'Cut my hours',s:'20% less pay for five years; people and purpose up',tag:'family',f:m=>{chFor(m,.8);m.lv.r+=12;m.lv.p+=8;return'Time well given.'}},
  {l:'Pay for a carer',s:'◕3,000 a year for five years',tag:'smart',f:m=>{m.tmp.push({a:3000,y:5});m.lv.r+=3;return'Help is arranged.'}}]},
 /* v70.70 (Loutra): the doctor's warning fits the life lived. It comes from 35, mostly when Health is low or habits are thin, and the swing is smaller for someone who already exercises and cooks fresh */
 {id:'doctor',ty:'Shock',st:'PSF',t:'Doctor\'s warning',ok:m=>m.age>=35&&(m.lv.h<65||docHab(m)<2),x:m=>docHab(m)>=2?`"Your blood pressure is up a little. Keep doing what you're doing, and do a bit more of it."`:`"Your heart needs looking after."${docHab(m)?' The doctor nods at what you already do. "That helps. It isn\'t quite enough."':''}`,c:[
@@ -117,7 +117,7 @@ const CARDS=[...OFFERS.map(offerCard),
  {l:'Buy it',s:'◕40,000, big fun',tag:'fun',f:(m,F)=>{const h=pay(F,40000);m.fb+=14;return'Paid '+h+'. Wind in your hair.'}},
  {l:'Admire it',tag:'smart',f:()=>'It looked good on someone else.'}]},
 {id:'volunteer',ty:'Opportunity',st:'SF',t:'Volunteering',x:()=>'A local charity needs help two days a week.',c:[
- {l:'Help out',s:'Purpose and people up; 20% less pay if working',tag:'family',f:m=>{m.vol=1;m.chMult*=.8;m.lv.p+=15;m.lv.r+=5;return'Making a difference.'}},
+ {l:'Help out',s:'Purpose and people up; 20% less pay if working',tag:'family',f:m=>{m.vol=1;chFor(m,.8);m.lv.p+=15;m.lv.r+=5;return'Making a difference.'}},
  {l:'Not now',tag:'safe',f:()=>'Busy enough.'}]},
 {id:'cruise',ty:'Temptation',st:'F',t:'World cruise',x:()=>'A three-month world cruise. ◕15,000.',c:[
  {l:'Book it',s:'◕15,000, huge fun',tag:'fun',f:(m,F)=>{const h=pay(F,15000);m.fb+=15;m.lv.r+=4;return'Paid '+h+'. Bon voyage.'}},
@@ -180,7 +180,7 @@ const KCARDS=[
 {id:'kanx',ty:'Family',st:'BPS',max:1,t:'Not getting up',ok:m=>{const k=kOf(m,13,17,'teen');return!!k&&nHash(k.fs>>>0,13)%3===0},pic:m=>{const k=kO(m,13,17,'teen');return k?dFace(k.fs,kidAge(m,k)):''},x:m=>{const k=kO(m,13,17,'teen');return`${k.name}, ${kidAge(m,k)}, won't get out of bed, or go to school. The doctor says anxiety, and the free service has a waiting list.`},c:[
  {l:'The free service',s:'A waiting list of a year or more',tag:'safe',f:(m,F)=>{const k=kO(m,13,17,'teen');k.teen=1;k.scar=(k.scar||0)+1;kTie(m,k,-1,'calm',2);kMem(k,'I waited fourteen months for someone to talk to. {P} sat on the end of my bed most nights.',2,'calm',false);seenF('kteen');return'On the list. Fourteen months.'}},
  {l:'Private therapy',s:'About ◕5,000 for a course',tag:'smart',f:(m,F)=>{const k=kO(m,13,17,'teen');k.teen=1;kTie(m,k,3,'calm',2);kMem(k,'There was a quiet room on Tuesdays where I learned to breathe again. {P} never said what it cost.',2,'calm',true);seenF('kteen');return'Paid '+pay(F,5000)+'. Tuesdays, for a year.'}},
- {l:'Cut your hours to be there',s:'A fifth less pay and pension for five years',tag:'family',f:(m,F)=>{const k=kO(m,13,17,'teen');k.teen=1;m.chMult*=.8;kTie(m,k,5,'time',2);kMem(k,'{P} cut back at work that year. I only understood what it cost when I had children of my own.',2,'time',true);seenF('kteen');return'Home by three, most days.'}}]},
+ {l:'Cut your hours to be there',s:'A fifth less pay and pension for five years',tag:'family',f:(m,F)=>{const k=kO(m,13,17,'teen');k.teen=1;chFor(m,.8);kTie(m,k,5,'time',2);kMem(k,'{P} cut back at work that year. I only understood what it cost when I had children of my own.',2,'time',true);seenF('kteen');return'Home by three, most days.'}}]},
 {id:'kbill',ty:'Family',st:'BPS',max:1,t:'◕600 of upgrades',ok:m=>{const k=kOf(m,13,17,'teen');return!!k&&nHash(k.fs>>>0,13)%3===1},pic:m=>{const k=kO(m,13,17,'teen');return k?dFace(k.fs,kidAge(m,k)):''},x:m=>{const k=kO(m,13,17,'teen');return`The card statement: ◕600 of game upgrades, in two weeks. ${k.name}, ${kidAge(m,k)}, says everyone has them.`},c:[
  {l:'Pay it and talk it through',s:'◕600 and an evening',tag:'smart',f:(m,F)=>{const k=kO(m,13,17,'teen');k.teen=1;kLean(k,'w');kTie(m,k,2,'money',2);kMem(k,'We sat at the kitchen table and {P} showed me what ◕600 meant. I still check every subscription.',2,'money',true);seenF('kteen');return'Paid '+pay(F,600)+'.'}},
  {l:'They work it off',s:'You pay now; they wash cars for two months',tag:'safe',f:(m,F)=>{const k=kO(m,13,17,'teen');k.teen=1;kLean(k,'w',2);kTie(m,k,-1,'room',2);kMem(k,'I washed cars for two months to pay back ◕600. Fair enough, really.',2,'money',true);seenF('kteen');return'Paid '+pay(F,600)+'. The cars have never been cleaner.'}},

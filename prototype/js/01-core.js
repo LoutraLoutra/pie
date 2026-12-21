@@ -121,3 +121,7 @@ function titleLL(){const own=store.get('pie-lastlines',[]);if(own.length&&Math.r
 /* v71.35: while Mira is off in a game, a small header button says so and turns her back on in one tap */
 function miraBtn(){const b=document.getElementById('miraoffb');if(!b)return;const show=!window.__audit&&!!(S&&S.fam)&&!['setup','end'].includes(S.phase)&&!miraOn();b.hidden=!show}
 function miraBack(){setMira(true);miraBtn();try{render()}catch(e){}try{notesToast('Mira is back. She will drop by at the next big money moment.')}catch(e){}}
+
+/* v71.54: a card that cuts (or raises) pay "for five years" used to change m.chMult for the rest of the career. chFor records each change with the age it ends, and chEnd (at the start of each year) undoes it once that age is reached. */
+function chFor(m,x,y){m.chMult*=x;(m.chT??=[]).push({x,to:m.age+(y||YPC)})}
+function chEnd(m){if(!m.chT||!m.chT.length)return;m.chT=m.chT.filter(t=>{if(m.age>=t.to){m.chMult/=t.x;return false}return true});if(!m.chT.length)m.chMult=Math.round(m.chMult*1e6)/1e6}
