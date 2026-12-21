@@ -48,6 +48,10 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `G=3 node tools/diary-check.js 2` plays bot games and reads every recap diary beside the screen. It fails when the diary's "covers about N%" differs from the Passive income engine panel, when a retired meeple writes about work, when one sentence turns up in more than 4 diaries of a game (`MAXREP=`), when the ghost meeple states its sum at the graveside, when a retired meeple's thought bubble talks about work or paydays, or when the farewell letter writes to a pet that has died or talks about what's left in a way the estate doesn't back up. It runs on every pull request. On v71.14 it found 72 problems in 2 games.
 
+## University money check
+
+`node tools/uni-check.js 2` plays a gen-1 meeple's three years at university from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
+
 ## Job hunt and safety nets check
 
 `node tools/hunt-check.js 2` plays a gen-1 meeple's first five years four ways (little saved, ◕40k saved, chose not to sign on, a yes in the first round) with the letters forced, and checks the safety nets against UK rules: no new-style Jobseeker's without a work record, Hearth Relief (Universal Credit) while looking with little saved, none over the capital limit or when not claimed, and every "Relief stops" story line follows a start. It runs on every pull request.
