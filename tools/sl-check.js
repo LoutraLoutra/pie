@@ -5,7 +5,8 @@
 //  - "just the 9%" takes anything extra;
 //  - a chosen extra repayment is not taken from spare pay, or takes more than was chosen;
 //  - "every spare coin" still leaves a loan at 40;
-//  - the student loan still reduces the estate at death (Plan 5 is cancelled on death).
+//  - the student loan still reduces the estate at death (Plan 5 is cancelled on death);
+//  - the interest is not 1% above prices before 392 AC (2030) and 0% from then (RPI aligned with CPIH).
 // Prints "games N / N errors E" and "<n> x <problem>" lines, so tools/ci-check.sh can run it.
 // Usage: node tools/sl-check.js [runs per way]   (HTML=/path/to/index.html for another copy)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -42,6 +43,9 @@ for(const[mode,amt]of WAYS)for(let g=0;g<N;g++){total++;const way=mode==='fix'&&
   games++;
  }catch(e){errs++;console.log('EXC',way,e.stack.split('\n').slice(0,3).join(' | '))}
  w.close()}
+// v71.50: interest is RPI (1% above prices) until 392 AC (2030), then RPI = CPIH, so it matches prices
+{const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}}}});const w=dom.window,r=w.eval('[slR({by:370},21),slR({by:370},22),slR({by:400},18),RATE.student]');
+ if(r[0]!==r[3])bad('interest before 392 AC is not RPI (1% above prices)',r[0]);if(r[1]!==0||r[2]!==0)bad('interest from 392 AC does not just match prices',JSON.stringify(r));w.close()}
 console.log('graduates who chose a way to repay:',grads);
 console.log('games',games,'/',total,'errors',errs);
 if(!grads){console.log('1 x no meeple graduated (check is not testing anything)');process.exitCode=1}
