@@ -7,6 +7,7 @@
 //  - "every spare coin" still leaves a loan at 40;
 //  - the student loan still reduces the estate at death (Plan 5 is cancelled on death);
 //  - the interest is not 1% above prices before 392 AC (2030) and 0% from then (RPI aligned with CPIH);
+//  - lenders don't count the 9% against what they will lend (v71.59);
 //  - the ◕25,000 line does not rise ~1% a year to 392 AC (promise kept) or lose ~2% a year (frozen), then hold.
 // Prints "games N / N errors E" and "<n> x <problem>" lines, so tools/ci-check.sh can run it.
 // Usage: node tools/sl-check.js [runs per way]   (HTML=/path/to/index.html for another copy)
@@ -38,6 +39,8 @@ for(const[mode,amt]of WAYS)for(let g=0;g<N;g++){total++;const way=mode==='fix'&&
   if(mode==='fix'&&!yrs.some(y=>y.x>1))bad(`${way}: no extra repayment was ever made`,`${yrs.length} years`);
   if(mode==='fix'&&amt>=1e9&&m.d.student>1&&m.age>=40)bad(`all: every spare coin, and the loan is still there at 40`,`${Math.round(m.d.student)}`);
   const L=(w.__auditLog||[]).filter(e=>e.who==='H'||e.who===F.id);if(L.length)bad(`${way}: money audit on the player's meeple`,JSON.stringify(L[0]).slice(0,200));
+  // v71.59: lenders count the 9% — with a loan and pay over the line, the most a bank will lend is lower than without it
+  if(m.d.student>1&&w.eval('wage')(m)>30000&&!(m.noJob>0)){const lc=w.eval('lendAff'),s0=m.d.student,a1=lc(m,F);m.d.student=0;const a0=lc(m,F);m.d.student=s0;if(!(a1.x45<a0.x45-1&&a1.aff<a0.aff))bad(`${way}: the student loan does not count against what lenders will lend`,JSON.stringify({with:Math.round(a1.x45),without:Math.round(a0.x45)}))}
   // death: the loan is cancelled, not paid from the estate (runs the game's own end-of-life handover)
   if(m.d.student>1){const owed=m.d.student,nw0=w.eval('nw')(m);w.eval('handover()');const row=(P.S.hand&&P.S.hand.rows||[]).find(r=>r.F===F);
    if(!row)bad(`${way}: no handover row to check the estate`,'');else if(row.est<Math.max(0,nw0+owed)-2)bad(`${way}: the student loan came out of the estate`,`estate ${Math.round(row.est)}, should be ${Math.round(nw0+owed)}`)}
