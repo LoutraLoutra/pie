@@ -59,9 +59,6 @@ check('Unclaimed Relief is not paid, and is counted as owed',()=>{const m=base()
 check('Claimed Relief is paid',()=>{const m=base();m.claim={hr:1};const A=w.aid(m,30,0,0,0,0),cs={};w.claimGate(m,A,30,cs);return A.uc},(5099+5400)*D);
 check('A Relief claim closes in a year with nothing due',()=>{const m=base();m.claim={hr:1};m.cash=30000;const A=w.aid(m,30,0,0,0,0);w.claimGate(m,A,30,{});return m.claim.hr?1:0},0);
 check('Old saves: adults count as having claimed',()=>{const m=base();m.claim=undefined;m.age=40;return w.claimOf(m).hr?1:0},1);
-// Time-limited pay changes end (v71.54): "a fifth less pay for five years" used to last the whole career
-check('A pay cut for five years ends after five years',()=>{const m=base();m.chMult=1;m.chT=[];w.chFor(m,.8,5);m.age=34;w.chEnd(m);const mid=m.chMult;m.age=35;w.chEnd(m);return (mid<.81?0:9)+m.chMult},1);
-check('Two overlapping pay changes both end',()=>{const m=base();m.chMult=1;m.chT=[];w.chFor(m,.8,5);m.age=32;w.chFor(m,1.2,5);m.age=40;w.chEnd(m);return m.chMult},1);
 // The caring years (v71.55): the caring slider's lines match the rules for carers
 const carer=(lvl)=>{const m=base();m.crg={on:1,lvl,who:'Mum',fs:1,from:40,to:50,die:1,ev:{}};return m};
 check("Caring 20 hours: no Carer's Allowance",()=>{const m=carer(1);return aid(m,40,w.cgPay(m,30000),w.cgPay(m,30000),0,0).ca},0);

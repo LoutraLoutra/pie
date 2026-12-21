@@ -34,3 +34,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: checking what foundations do, I said the help with keeping a home was dead code. It worked: it lowers the chance of losing the home. I corrected the message within the hour.
 - Why: the game's lines are thousands of characters long, and my search printed only the first use of the variable on the line, so I missed the second.
 - Working rule: "Before calling code dead or broken, read the whole statement around it, not a cut-off search line."
+
+### 2026-12-21: "fixed" pay cuts that already ended
+- What happened: I told Loutra that cards promising "less pay for five years" cut pay for life, and opened PR 102 to fix it. They didn't: `setupFam` resets `m.chMult` to 1 at the start of every turn (five years). I found this while merging, closed PR 102 unmerged and took the fix out of PR 107 before it shipped.
+- Why: I searched for every place that changes `m.chMult` but not for the place that resets it, because that reset sits in the middle of a very long line in `10-turns.js`.
+- Working rule: rule 4 already covers it (read the whole statement around it); I'm adding nothing new. For a value said to "never reset", search for plain assignments (`x=`) as well as changes (`x*=`), and check one real game before calling it a bug.

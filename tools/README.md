@@ -61,6 +61,10 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `node tools/fnd-check.js 2` checks giving and foundations. Worked examples first: Giver's Lift (Gift Aid) relief of a fifth of the grossed-up gift only on income above ◕50,270 (a quarter above ◕125,140), the share of pay chosen, and a will gift of a tenth that cuts the Table Tithe on the rest to 36% (◕1m estate, ◕325,000 band: ◕100,000 to the cause, ◕207,000 Tithe). Then a gen-1 meeple, shocks off, answers Mira's giving chat (feed hungry children, a tenth of pay) and plays to 70. It fails if the chat never comes or doesn't set the cause, share and Giver's Lift; the plan has no giving slider; giving over the working years is far from a tenth of pay; the cause gets less than 125% of it; nobody the giving helped ever writes or comes back; the money audit reports the player's meeple; or the will gift at death isn't a tenth, isn't taxed at 36% or doesn't add up. It runs on every pull request. Added in v71.51.
 
+## Dream prices check
+
+`node tools/dream-costs.js` gives a meeple a partner with each "make room" dream (by the sea, study, café, band, the big job, fostering) and applies each answer. It fails when the icons on an answer (⏳ time, 💼 career, 📍 place, 🪙 coins) don't match what the game actually took, when "Not now" takes a price, when making room doesn't meet the dream or earn a favour, or when the taking-turns favour doesn't halve the next own-dream price. It runs on every pull request. Added in v71.52 with dreams that cost more than money (working rule 3: screen and engine read the same thing).
+
 ## Job hunt and safety nets check
 
 `node tools/hunt-check.js 2` plays a gen-1 meeple's first five years four ways (little saved, ◕40k saved, chose not to sign on, a yes in the first round) with the letters forced, and checks the safety nets against UK rules: no new-style Jobseeker's without a work record, Hearth Relief (Universal Credit) while looking with little saved, none over the capital limit or when not claimed, and every "Relief stops" story line follows a start. It runs on every pull request.
