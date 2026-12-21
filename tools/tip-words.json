@@ -1,0 +1,10 @@
+{
+  "note": "Money and official words a newcomer may not know. journey.js warns when one is on screen with no tooltip. When a person reports a missing tooltip, add the word here AND its neighbours (the words of the same kind), then explain them in GLOSS (prototype/js/tips.js). Regular expressions, any case.",
+  "words": [
+    "sanction(?:s|ed)?", "work coach", "CV", "redundan(?:t|cy)", "income protection", "life insurance", "premiums?",
+    "deposit", "remortgage", "fixed rate", "negative equity", "stamp duty", "landlord insurance", "eviction", "bailiffs?",
+    "credit file", "credit score", "interest(?! in)", "inflation", "rising prices", "APR", "fiscal drag", "personal allowance", "tax relief", "salary sacrifice",
+    "dividends?", "net worth", "annuity", "lump sum", "probate", "estate", "(?:a|the|your|my|no) will(?! \\w+ (?:be|have))", "trustees?", "means[- ]tested",
+    "Disaster shield", "Jobseeker's(?: pay| Allowance)?", "sick pay", "apprenticeship", "degree class"
+  ]
+}

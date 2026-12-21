@@ -13,7 +13,7 @@ PIE is also how Loutra and Max learn to work well with frontier AI on a complex 
 
 ## Pillars
 
-1. **Lives, not spreadsheets.** Meeples should feel real. Show the feeling first and the numbers one beat later. Births, deaths and dreams are moments, not statistics.
+1. **Lives, not spreadsheets.** Meeples should feel real. Show the feeling first and the numbers one beat later. Births, deaths and dreams are moments, not statistics. Show, don't tell: let the player see it happen before anyone explains it, and explain a thing once, not every turn.
 2. **Credible money.** Every figure adds up year by year. Money rules mirror current UK rules (tax, NI, ISAs, pensions, benefits, housing, inheritance) unless Loutra says otherwise. Grounded in real evidence, deviating as little as possible.
 3. **Win-win, not a race.** Rules, not villains, shape outcomes. Old Stoker (the Moloch pressure) is felt but never named or flagged.
 4. **Fiction on screen, reality underneath.** Hearthmere names and Pie Coins (◕) on screen; real UK terms only in tooltips.
