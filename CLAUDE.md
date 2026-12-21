@@ -36,6 +36,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - every changed file in `prototype/js/`, served as `js/<name>.js`
   - only add the `sounds/` files if they changed.
 - Check the published sha256s (`list_files`) match `sha256sum prototype/index.html prototype/js/*.js`.
+- Before publishing, run the journey bots on main and then `node tools/warnings.js --release vNN.NN <OUT>/report.json`. If it finds an ignored warning, settle it first (`docs/loops/ignored-warnings.md`), and commit the updated `tools/warnings.json`.
 - Never publish from a branch that has not been merged, so the live game and the default branch stay the same.
 
 ## Rules that matter most
@@ -48,6 +49,8 @@ When something slips through, fix it and also fix the process that let it throug
 - a complaint that comes back from playtest notes: `screen-patterns.md`, plus a screen rule;
 - a money lesson a player missed: `missed-lessons.md`, plus a bot check of what is on screen;
 - Loutra reversing a call: `reversals.md`, and propose the `INTENT.md` change;
+- a bot warning seen in a second release: `ignored-warnings.md` (fix, accept with Loutra's yes, or drop the check);
+- before a person plays a build: `bot-predictions.md` (brief in `tools/PREDICT.md`);
 - your own mistake: `claude-slips.md`, and a working rule below.
 Each log has a guard against gaming its own score. Success means humans stop meeting the problem, not a shorter log.
 If a loop starts causing more problems than it solves (busywork, rules that block good changes, noisy checks, gamed numbers), tell Loutra straight away so it can be reviewed, and say which loop and why.

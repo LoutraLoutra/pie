@@ -1,0 +1,22 @@
+{
+  "faint text": {
+    "seen": ["v71.23", "v71.77"],
+    "verdict": "fix",
+    "by": "v71.85",
+    "why": "Hard to read, above all on a phone in daylight. Greens, reds, mood labels and missed dreams were darkened; greyed-out buttons no longer count, because they are meant to look off."
+  },
+  "text overlaps": {
+    "seen": ["v71.77"],
+    "verdict": "drop",
+    "by": "v71.85",
+    "why": "False alarm: an open tooltip lies over the buttons by design, and the bots looked for it under the wrong name. They now skip it; any other overlap still counts."
+  },
+  "too much text in pop-ups": {
+    "seen": ["v71.23", "v71.77"],
+    "verdict": null
+  },
+  "same pop-up again and again": {
+    "seen": ["v71.23", "v71.77"],
+    "verdict": null
+  }
+}
