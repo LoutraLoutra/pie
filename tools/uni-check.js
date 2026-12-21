@@ -41,7 +41,8 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   games++;
  }catch(e){errs++;console.log('EXC',diff,e.stack.split('\n').slice(0,3).join(' | '))}
  w.close()}
-console.log('games',games,'/',total,'errors',errs,'| studied for three years:',went);
+console.log('studied for three years:',went);
+console.log('games',games,'/',total,'errors',errs);
 if(!went){console.log('1 x no meeple studied (check is not testing anything)');process.exitCode=1}
 for(const k in agg)console.log(agg[k].n,'x',k,'| e.g.',agg[k].ex);
 if(Object.keys(agg).length||errs)process.exitCode=1;
