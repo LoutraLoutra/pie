@@ -7,7 +7,7 @@ const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}}}});
 const w=dom.window,P=w.__pie,E=s=>w.eval(s);let errs=0;const bad=[];
 P.S=P.newGame(P.S.su);
-const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,pip:null,pipS:0,care:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1]});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
+const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,pip:null,pipS:0,care:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1],crg:null,_pe:0});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
 const D=E("DR_('rel')"),SPA=(()=>{try{return E('spaOf(__pie.S.fam[0].m)')}catch(e){return E("DR_('sp')[1]")}})();
 const near=(a,b)=>Math.abs(a-b)<=Math.max(2,Math.abs(b)*.005);
 function check(name,fn,exp){try{const got=fn();if(!near(got,exp))bad.push(`bad rule: ${name}: game ${Math.round(got)}, rule ${Math.round(exp)}`);else console.log('ok',name)}catch(e){errs++;bad.push(`bad rule: ${name}: ${e.message}`)}}
@@ -62,5 +62,15 @@ check('Old saves: adults count as having claimed',()=>{const m=base();m.claim=un
 // Time-limited pay changes end (v71.54): "a fifth less pay for five years" used to last the whole career
 check('A pay cut for five years ends after five years',()=>{const m=base();m.chMult=1;m.chT=[];w.chFor(m,.8,5);m.age=34;w.chEnd(m);const mid=m.chMult;m.age=35;w.chEnd(m);return (mid<.81?0:9)+m.chMult},1);
 check('Two overlapping pay changes both end',()=>{const m=base();m.chMult=1;m.chT=[];w.chFor(m,.8,5);m.age=32;w.chFor(m,1.2,5);m.age=40;w.chEnd(m);return m.chMult},1);
+// The caring years (v71.55): the caring slider's lines match the rules for carers
+const carer=(lvl)=>{const m=base();m.crg={on:1,lvl,who:'Mum',fs:1,from:40,to:50,die:1,ev:{}};return m};
+check("Caring 20 hours: no Carer's Allowance",()=>{const m=carer(1);return aid(m,40,w.cgPay(m,30000),w.cgPay(m,30000),0,0).ca},0);
+check("Caring 35 hours: pay kept at the limit, Carer's Allowance paid",()=>{const m=carer(2);const g=w.cgPay(m,30000);return aid(m,40,g,g,0,0).ca},4495);
+check("Caring full-time: no pay, Carer's Allowance paid",()=>{const m=carer(3);return w.cgPay(m,30000)+aid(m,40,0,0,0,0).ca},4495);
+check("Half of pension contributions don't count as earnings (◕520 over, ◕1,113 paid in)",()=>{const m=carer(2);m.crg.cap=520;m._pe=1113;const g=w.cgPay(m,30000);return aid(m,40,g,g,0,0).ca},4495);
+check("Over the limit without the pension: Carer's Allowance lost",()=>{const m=carer(2);m.crg.cap=520;m._pe=0;const g=w.cgPay(m,30000);return aid(m,40,g,g,0,0).ca},0);
+check("UC carer amount (£209.34 a month) at 35 hours, less Carer's Allowance",()=>{const m=carer(3);m.home=1;m.rent=0;return aid(m,40,0,0,0,0).uc},(5099+2512-4495)*D);
+check(`Pension Credit carer amount (£48.15 a week) at pension age (${SPA})`,()=>{const m=carer(3);m.home=1;m.rent=0;const a=aid(m,SPA,0,0,0,0).uc;m.crg=null;return a-aid(m,SPA,0,0,0,0).uc},2504*D);
+check("Paying towards a care home is not caring",()=>{const m=base();m.tmp=[{k:'care',a:4000,y:5,fee:1}];return aid(m,40,0,0,0,0).ca},0);
 for(const b of bad)console.log('1 x '+b);
 console.log(`games 1 / 1 errors ${errs}`);
