@@ -18,7 +18,14 @@ const uniPlc=m=>!!(m.uni&&m.uni.plcY!=null&&m.uni.plcY===(m.uni.n||0));
 /* pay from the part-time job in a year of study: hours a week x 38 weeks (term-time shifts plus holidays) at the minimum wage */
 const uniWork=(m,h)=>Math.round((h??(m.uni?m.uni.hrs:15))*UNI_WK*NMW(m.age)/100)*100;
 function uniYearPay(m){if(!m.uni)return 6000;if(uniPlc(m))return UNI_PLC;const s=m.uni.sum||0;return uniWork(m)+s}
-function uniYearLoan(m){if(uniPlc(m))return 0;return m.uni&&m.uni.home?UNI_MLH:UNI_ML}
+/* v71.59 family backing ladder (Loutra 21 Dec): the living-costs loan is means-tested on family income, and families top up what they can.
+   2026/27 loans (GOV.UK): ◕10,830 away / ◕9,118 at home for household income up to £25,000; minimum ◕5,048 / ◕4,013 from about £62,000;
+   about ◕7,700 / ◕6,500 near £45,000 (taper). Family help (Save the Student 2025, by household income): under £25k about £45 a month,
+   £35k-55k about £100-160, over £65k about £340. A gen-1 meeple's start sets the family; an heir's comes from the late parent (fees paid = comfortable). */
+const FAMLV={easy:{ml:5048,mlh:4013,help:4100,n:'a comfortable home'},normal:{ml:7700,mlh:6500,help:1500,n:'an ordinary home'},hard:{ml:10830,mlh:9118,help:500,n:'a hard start'}};
+const famLvl=m=>m.heirD?(m.uniPaid?'easy':'normal'):((typeof S!=='undefined'&&S&&S.su&&S.su.diff)||'normal'),famML=(m,home)=>{const L=FAMLV[famLvl(m)]||FAMLV.normal;return home?L.mlh:L.ml};
+function uniYearLoan(m){if(uniPlc(m))return 0;return famML(m,m.uni&&m.uni.home)}
+const uniFamHelp=m=>m.uni&&!uniPlc(m)?(FAMLV[famLvl(m)]||FAMLV.normal).help:0;
 /* v71.58 (Loutra 21 Dec): a student's rent and food are at least the real average, about ◕13,700 a year (Save the Student 2025: £1,142 a month);
    at home, about ◕5,000 less. Returns how much to take off the usual living costs (negative = add). Placement years cost what work costs. */
 /* the uplift is the real average less an ordinary young adult's living costs in the game (◕11,000 at 18, rising with age), so extras such as a hard start's money sent home stay on top */
@@ -48,12 +55,12 @@ function* uniB1(F){const m=F.m,U=m.uni,nm=esc(m.name);U.b1=1;
  else F.cs.ev.push(`${m.name} found ${U.hrs} hours a week of shop and bar work.`);try{seenF('uni')}catch(e){}}
 function uniB1Mo(F){const m=F.m,nm=esc(m.name),cost0=uniLive(m);
  return new Promise(res=>{const ov=document.createElement('div');ov.className='mo choose';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');let home=0,hrs=12;
-  const draw=()=>{const pay=uniWork(m,hrs),ln=home?UNI_MLH:UNI_ML,need=cost0-(home?UNI_HOME:0),left=pay+ln-need;
+  const fh=(FAMLV[famLvl(m)]||FAMLV.normal).help;const draw=()=>{const pay=uniWork(m,hrs),ln=famML(m,home),need=cost0-(home?UNI_HOME:0),left=pay+ln+fh-need;
    ov.innerHTML=`<div class="mocard"><div class="mofaces">${uniArt(m)}</div><h2>Starting university</h2><p class="moline">Where will ${nm} live, and how much will ${nm} work?</p>
-   <div class="chopts" style="grid-template-columns:1fr 1fr"><button class="${home?'alt':'go'}" data-uh="0" aria-pressed="${!home}">${home?'':'✓ '}Halls<small>Loan ${C(UNI_ML)} a year. New friends, own front door.</small></button><button class="${home?'go':'alt'}" data-uh="1" aria-pressed="${!!home}">${home?'✓ ':''}At home<small>Loan ${C(UNI_MLH)}, and about ${C(UNI_HOME)} a year less rent. Quieter.</small></button></div>
+   <div class="chopts" style="grid-template-columns:1fr 1fr"><button class="${home?'alt':'go'}" data-uh="0" aria-pressed="${!home}">${home?'':'✓ '}Halls<small>Loan ${C(famML(m,0))} a year. New friends, own front door.</small></button><button class="${home?'go':'alt'}" data-uh="1" aria-pressed="${!!home}">${home?'✓ ':''}At home<small>Loan ${C(famML(m,1))}, and about ${C(UNI_HOME)} a year less rent. Quieter.</small></button></div>
    <label class="unisl" style="display:block;margin-top:12px"><b>Part-time work: ${hrs} hours a week</b> <span class="mut">(${C(pay)} a year)</span><input type="range" min="0" max="25" step="1" value="${hrs}" id="unihrs" style="width:100%" aria-label="Hours of part-time work a week" list="unimk"><datalist id="unimk"><option value="0"></option><option value="15"></option><option value="25"></option></datalist>
    <small style="display:flex;justify-content:space-between"><span>0: time to study</span><span data-tip="${esc('**15 hours a week**\nThe most many universities advise in term time. Students who work more tend to get lower marks.')}">15: advised most ▲</span><span>25</span></small></label>
-   <p class="moline" style="margin-top:8px">${hrs>15?'<b>More than advised:</b> marks and Fun will suffer. ':hrs===0?'Time for clubs and the library. ':''}Each year: work ${C(pay)} + loan ${C(ln)} − rent and food ${C(need)} = <b class="${left<0?'neg':'pos'}">${left<0?'short '+C(-left):C(left)+' spare'}</b>${left<0?'. Savings, then a card, fill the gap.':''}</p>
+   <p class="moline" style="margin-top:8px">${hrs>15?'<b>More than advised:</b> marks and Fun will suffer. ':hrs===0?'Time for clubs and the library. ':''}Each year: work ${C(pay)} + loan ${C(ln)}${fh?` + family ${C(fh)}`:''} − rent and food ${C(need)} = <b class="${left<0?'neg':'pos'}">${left<0?'short '+C(-left):C(left)+' spare'}</b>${left<0?'. Savings, then a card, fill the gap.':''}</p>
    <div class="chopts"><button class="go" data-ck="go">Off to university</button></div></div>`;
    ov.querySelectorAll('[data-uh]').forEach(b=>b.onclick=()=>{home=+b.dataset.uh;draw()});
    const r=ov.querySelector('#unihrs');r.oninput=()=>{hrs=+r.value;const f=document.activeElement===r;draw();if(f){const r2=ov.querySelector('#unihrs');r2&&r2.focus()}};
