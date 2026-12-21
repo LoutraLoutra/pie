@@ -55,6 +55,10 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `G=3 node tools/diary-check.js 2` plays bot games and reads every recap diary beside the screen. It fails when the diary's "covers about N%" differs from the Passive income engine panel, when a retired meeple writes about work, when one sentence turns up in more than 4 diaries of a game (`MAXREP=`), when the ghost meeple states its sum at the graveside, when a retired meeple's thought bubble talks about work or paydays, or when the farewell letter writes to a pet that has died or talks about what's left in a way the estate doesn't back up. It runs on every pull request. On v71.14 it found 72 problems in 2 games.
 
+## Honest pull check
+
+`node tools/pull-check.js 2` plays bot games and reads every recap. It fails when a recap has no open question while a turn is still to come, when the next recap doesn't answer it (or the answer disagrees with the game), when the ✦ card celebrates something that wasn't decided in an earlier turn, and on the story contradictions listed at the top of the file. `V=1` prints every question, answer and celebration, `SEED=` picks the games. `journey.js` checks the same in a real browser, and closes and reopens the game on a recap; its `report.md` lists them under "Honest pull".
+
 ## University money check
 
 `node tools/uni-check.js 2` plays a gen-1 meeple's university years (with the v71.47 uni season's choices made at random) from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. Since v71.47 it also fails when a season beat is skipped, a graduate has no degree class, or a graduate has no job, no offers and no job hunt, and it prints the spread of degree classes and offers. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.

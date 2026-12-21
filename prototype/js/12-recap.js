@@ -5,6 +5,66 @@
 
 /* v71.16 (Loutra, journey bots): uncovered bills after the first few in a game come as this one recap line instead of a pop-up each */
 function billFoldHTML(F){const L=(F.cs&&F.cs.billF)||[];if(!L.length)return'';return`<p class="twhy"><b>Knocks with no cover:</b> ${joinL(L.map(x=>x.c>0?`${esc(x.t.toLowerCase())} (${C(x.c)})`:esc(x.t.toLowerCase())))}.</p>`}
+/* v71.83 (Loutra, 21 Dec, honest pull): each recap ends with ONE question that is truly open in this life, and the next recap answers it. Rules: the answer is never known to the game when it asks and never teased; every kind here has an answer (a) that reads the same state the money and life code uses; a question the game can't answer must not be added. Checked on every build by tools/pull-check.js and tools/journey.js.
+   Each entry: k = kind, w = weight (highest true one wins), q(m,F) = null or [question, data], a(m,F,data) = the answer in plain words. No random draws here, so games play the same. */
+const oqJob=m=>!(m.noJob>0)&&!m.jobTBC&&!hOn(m)&&wage(m)>0,oqN=v=>v<1?'nothing':C(v),
+oqPay=(F,m)=>F.work==='stop'||m.forced||m.age>=68;
+const OQ=[
+{k:'dream',w:100,q:m=>{const d=(m.dr||[]).find(d=>!DR[d.id].q&&drLast(m,d));return d?[`The next five years are the last chance to ${DR[d.id].fr}. Will ${m.name} take it?`,{id:d.id}]:null},
+ a:(m,F,o)=>{const d=(m.dr||[]).find(x=>x.id===o.id);return!d?'That dream was put away.':d.at?`Yes. It came true at ${d.at}.`:d.gone?'No. That one stays a dream.':'Not yet.'}},
+{k:'prom',w:95,q:m=>{const p=promOpen(m).find(p=>{const[a,b]=promWin(m,p);return b>=m.age&&b<m.age+YPC*2&&a<=m.age+YPC});return p?[`${m.name} promised ${p.to} to ${p.t}. Time is running short. Will the promise hold?`,{id:p.id,at:p.at,to:p.to}]:null},
+ a:(m,F,o)=>{const p=(m.prom||[]).find(x=>x.id===o.id&&x.at===o.at&&x.to===o.to);return!p||p.lapsed?'Life moved on before it could be kept.':p.done?(p.kept?'It did. The promise was kept.':'It didn\'t. The promise was broken.'):'Not kept yet, and not broken either.'}},
+{k:'job',w:90,q:(m,F)=>!oqPay(F,m)&&!(m.study>0)&&(m.noJob>0||m.jobTBC||hOn(m))?[`${m.name} is still looking for work. Will someone say yes?`,{}]:null,
+ a:(m,F)=>oqPay(F,m)?'The looking is over. Work has stopped.':oqJob(m)?(m.job?`Someone did: ${m.name} is ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)} now.`:'Someone did.'):m.study>0?`${m.name} went back to studying instead.`:'Not yet.'},
+{k:'bond',w:80,q:m=>m.pt&&m.pt.on&&m.pt.bond<40?[`It has gone quiet between ${m.name} and ${m.pt.name}. Will they find their way back?`,{n:m.pt.name}]:null,
+ a:(m,F,o)=>!m.pt||m.pt.name!==o.n||!m.pt.on?(m.pt&&m.pt.name===o.n&&m.pt.end==='death'?`They ran out of time. ${o.n} died.`:`They didn't. ${o.n} is gone.`):m.pt.bond>=45?'They did, slowly.':'Not yet. It is still quiet.'},
+{k:'mkt',w:75,q:m=>['crash','slump'].includes((S.W[S.ch]||{}).type)&&m.idx+m.shel>2000?[`The markets fell, and ${C(m.idx+m.shel)} is still in them. Will it grow back?`,{ix:m.ixF||1}]:null,
+ a:(m,F,o)=>{const r=(m.ixF||1)/o.ix;return r>=1.02?`It grew. Every ${C(1000)} left alone became ${C(1000*r)}.`:r<=.98?`Not yet. Every ${C(1000)} left alone is ${C(1000*r)} now.`:'It barely moved.'}},
+{k:'card',w:70,q:m=>m.d.card>=1500?[`${C(m.d.card)} is on the card. Will it be smaller five years from now, or bigger?`,{v:m.d.card}]:null,
+ a:(m,F,o)=>F.cs.bk?'It grew until it could never be repaid.':m.d.card<1?'Gone, every coin of it.':m.d.card<o.v*.98?`Smaller: ${C(m.d.card)}.`:m.d.card>o.v*1.02?`Bigger: ${C(m.d.card)}.`:`About the same: ${C(m.d.card)}.`},
+{k:'folk',w:66,q:m=>{const a=(m.anc||[])[0];if(!a||a.at==null||a.at<=m.age)return null;const g=Math.round(a.age-(a.at-m.age));return g>=76?[`${esc(a.name)} is ${g} now. How many more Sundays will there be?`,{n:a.name,at:a.at,ag:a.age}]:null},
+ a:(m,F,o)=>o.at<=m.age?`Fewer than ${m.name} hoped. ${esc(o.n)} died at ${o.ag}.`:`Some, still. ${esc(o.n)} is ${Math.round(o.ag-(o.at-m.age))} and answers on the second ring.`},
+{k:'free',w:62,q:(m,F)=>{const r=ratio(m);return m.freeAge==null&&F.work!=='stop'&&m.age<66&&r>=.55&&r<1?[`${m.name}'s money pays ${Math.floor(r*100)}% of the bills. Will it ever pay them all?`,{r}]:null},
+ a:m=>m.freeAge!=null&&m.freeAge>0?`It did, at ${m.freeAge}.`:`Not yet. It pays ${Math.floor(ratio(m)*100)}% now.`},
+{k:'pens',w:60,q:(m,F)=>m.age>=60&&m.age<68&&F.work!=='stop'&&!m.forced?[`The last working years are here. Will there be enough to live on after them?`,{}]:null,
+ a:m=>`${ratio(m)>=1?'There is':ratio(m)>=.8?'Nearly':'Not quite'}. Pensions and savings pay ${Math.floor(ratio(m)*100)}% of the bills now.`},
+{k:'keys',w:55,q:m=>!(m.home>0)&&m.age>=23&&m.age<50&&!(m.d.card>1)&&!(m.bkAge&&m.age<m.bkAge+6)&&m.cash+(m.lisa||0)+(m.hts||0)>=8000?[`${C(m.cash+(m.lisa||0)+(m.hts||0))} is put by. Will it turn into a front door?`,{}]:null,
+ a:m=>m.home>0?'It did. There are keys on the hook now.':`Not yet. ${m.name} still rents.`},
+{k:'kid',w:50,q:m=>{const k=m.kids.find(k=>{const a=kidAge(m,k);return a>=13&&a<18});return k?[`${esc(k.name)} is ${kidAge(m,k)}, and nearly grown. Will they still ring home, five years from now?`,{fs:k.fs}]:null},
+ a:(m,F,o)=>{const k=m.kids.find(x=>x.fs===o.fs);return!k?'The house is quieter now.':k.tieN&&k.tie/k.tieN<45?`Not often. ${esc(k.name)} is ${kidAge(m,k)}, and rarely calls.`:`They do. ${esc(k.name)} is ${kidAge(m,k)}, and still visits.`}},
+{k:'jar',w:45,q:(m,F)=>m.age<68&&!(m.d.card>=1500)&&m.cash<costs(m)/6?[`There is ${oqN(m.cash)} in the Safety jar. What if something breaks?`,{}]:null,
+ a:(m,F)=>F.cs.bump>=300?`Something did, and it cost ${C(F.cs.bump)}. The jar holds ${oqN(m.cash)} now.`:`Nothing big did, this time. The jar holds ${oqN(m.cash)} now.`},
+{k:'love',w:40,q:(m,F)=>!(m.pt&&m.pt.on)&&!soloOf(m)&&m.age>=20&&m.age<50?[`${m.name} still lays the table for one. Will that change?`,{}]:null,
+ a:m=>m.pt&&m.pt.on?`It did. ${esc(m.pt.name)} is here now.`:'Not yet.'},
+{k:'low',w:20,q:m=>{const k=['h','r','p','f'].sort((a,b)=>m.lv[a]-m.lv[b])[0],v=m.lv[k];return v<45?[{h:`${m.name} is tired more days than not. Will their health come back?`,r:`The phone hasn't rung much. Will ${m.name} find their people again?`,p:`Some mornings ${m.name} can't say what it is all for. Will that change?`,f:`${m.name} can't remember the last good laugh. Will there be more of them?`}[k],{k,v}]:null},
+ a:(m,F,o)=>{const d=m.lv[o.k]-o.v;return d>=4?'Yes, a little at a time.':d<=-4?'No. It got harder.':'Not yet.'}},
+{k:'good',w:0,q:m=>{const v=(m.lv.h+m.lv.r+m.lv.p+m.lv.f)/4;const i=(m.oqH||[]).filter(k=>k==='good').length%3;return[(v>=55?[`These are good years. Will they last?`,`Life has found its rhythm. What will the next five years do to it?`,`${m.name} would keep things just as they are. Will life agree?`]:[`Not the best years, not the worst. Which way will the next five go?`,`The next five years could tip either way. Which will it be?`,`${m.name} keeps going. Will it get easier from here?`])[i],{v}]},
+ a:(m,F,o)=>{const d=(m.lv.h+m.lv.r+m.lv.p+m.lv.f)/4-o.v;return d>=3?'Things got better.':d<=-3?'Things got harder.':'Things held, more or less.'}}];
+/* true when no turn follows this recap in this life, so nothing may be left hanging */
+const lifeOver=F=>!F.m.alive||S.ch%CPA===CPA-1&&!F.epi;
+function oqTurn(F,R){const m=F.m,o=m.oq;R.oqa=null;R.oq=null;if(o){const K=OQ.find(x=>x.k===o.k);if(K&&m.alive)R.oqa={k:o.k,q:o.q,a:K.a(m,F,o.d)};m.oq=null}
+if(lifeOver(F))return;const past=(m.oqH??=[]);/* the same kind waits three turns, so it never reads like a form; "good" is the last resort */
+for(const K of OQ){if(past.slice(-3).includes(K.k)&&K.k!=='good')continue;let x=null;try{x=K.q(m,F)}catch(e){console.error(e)}if(!x)continue;m.oq={k:K.k,q:x[0],d:x[1],age:m.age};R.oq=m.oq.q;past.push(K.k);return}}
+const oqaHTML=R=>R.oqa?`<p class="oqa"><small>Five years ago: “${R.oqa.q}”</small><b>${R.oqa.a}</b></p>`:'',oqHTML=R=>R.oq?`<p class="oqn"><i>${R.oq}</i></p>`:'';
+
+/* v71.83 (Loutra, honest pull): the one celebration on a recap belongs to something the player decided in an EARLIER turn that has now paid off. Never for luck, a windfall or just finishing a turn. m.decs notes each decision and the age it was made; payoff() looks for its result in this turn's books. */
+const DECN={big:'Disaster shield',gad:'checkout cover',ip:'income protection'};
+function decNote(F){const m=F.m,D=(m.decs??={}),a0=m.age-YPC,L=m.advLog||[],last=id=>L.filter(e=>e.id===id).slice(-1)[0],put=(k,on,a,n)=>{if(!on)delete D[k];else if(!D[k])D[k]={a:a??a0,n};else if(n)D[k].n=n};
+const s=last('safe'),sm=F.plan.safeM||0;put('jar',sm>0&&(s||sm!==3),s&&s.age,sm===1?'a month':sm===3?'three months':sm===6?'six months':'some');
+for(const k in DECN)put(k,!!F.ins[k]);const p=last('pen')||last('match')||last('extra');put('pen',F.pen&&p&&/^(yes|join)/i.test(p.a),p&&p.age);const d=last('debt');put('debt',d&&/^(yes|a little)/i.test(d.a),d&&d.age);const i=last('idx');put('idx',i&&!/^not/i.test(i.a),i&&i.age);
+if(m.home>0&&m.homeFrom!=='parents')put('home',1,m.homeAge);else put('home',0);D.io={};for(const k in DECN)D.io[k]=insT(m)[k]?insT(m)[k][1]:0}
+function payoff(F,R){const m=F.m,cs=F.cs,D=m.decs||{},a0=R.age0,ok=k=>D[k]&&D[k].a<a0?D[k]:null,n=esc(m.name),out=[],add=(k,a,t)=>out.push({k,a,t});let d;
+if(m.alive&&!cs.bk){
+if(cs.promK&&cs.promK.at<a0)add('prom',cs.promK.at,`At ${cs.promK.at}, ${n} promised ${esc(cs.promK.to)} to ${cs.promK.t}. ${n} kept that promise.`);
+if((d=ok('jar'))&&!(cs.card>100)){const b=(cs.jarB||[]).filter(x=>x.c>=500).sort((x,y)=>y.c-x.c)[0];if(b)add('jar',d.a,`${esc(b.t)}: ${C(b.c)}, and not a coin of it on the card. At ${d.a}, ${n} chose to keep ${d.n==='some'?'cash':d.n+' of costs'} for bad days. This was one of them.`)}
+for(const k in DECN)if((d=ok(k))){const g=(insT(m)[k]||[0,0])[1]-((D.io||{})[k]||0);if(g>=500)add('ins',d.a,`The ${DECN[k]} ${n} has paid for since ${d.a} gave back ${C(g)} when it was needed.`)}
+if(m.held&&m.held.a<a0&&(m.ixF||1)>=m.held.ix){add('held',m.held.a,`When the markets fell at ${m.held.a}, ${n} held on. Everything that stayed in has now grown back, and more.`)}
+if((d=ok('debt'))&&cs.card0>=500&&m.d.card<1)add('debt',d.a,`At ${d.a}, ${n} chose to chip away at what they owed. The last of the card is gone.`);
+if((d=ok('home'))&&cs.mort0>1&&m.d.mort<1&&cs.homeLost==null)add('home',d.a,`${n} bought a home at ${d.a}. The last payment has gone out, and every brick is paid for.`);
+if((d=ok('pen'))&&a0<58&&m.age>=58&&m.shel>5000)add('pen',d.a,`The work pension ${n} chose at ${d.a} opens now. ${C(m.shel)} is waiting in it.`);
+if((d=ok('idx'))&&m.freeAge!=null&&m.freeAge>a0)add('free',d.a,`At ${d.a}, ${n} put the first coins to work. From ${m.freeAge}, their money pays every bill.`)}
+/* the same kind waits 15 years, so it stays special */const A=(m.payA??={}),p=out.find(x=>!(A[x.k]&&m.age-A[x.k]<YPC*3))||null;if(p)A[p.k]=m.age;if(p&&p.k==='held'||m.held&&cs.bk)m.held=null;decNote(F);return p}
+const payHTML=R=>R.pay?`<div class="payo" data-from="${R.pay.a}"><i aria-hidden="true">✦</i><p>${R.pay.t}</p></div>`:'';
 function buildRecap(F,d){F.cs.work=F.work;const m=F.m,cs=F.cs,w=S.W[S.ch],why=[],add=(t,k)=>why.push({t,k}),T=F.trig;try{runLog(F)}catch(e){}(cs.wev||[]).forEach(t=>add(t,'#8a5cd6'));
 add(`<b>${WEV[w.type][0]}.</b> ${WEV[w.type][1]} <i class="mut">The papers called it ${pick(m,NICK[w.type]||['the Quiet Bake'])}.</i>`,'#999');
 add(`You earned ${C(cs.inc)} and living costs took ${C(cs.cost)}.${cs.fun>0?` You spent ${C(cs.fun)} on fun.`:''}`,'#f2a93b');
@@ -209,7 +269,7 @@ function recapDiary(F,R){const m=F.m,cs=F.cs,N=lbNames(m),who=N.talk,L=m.lv,l0=c
 const say=(k,i)=>{const P=RDP[k][i],t=rdPick(F,m,P,k+i);return lbFill(t,{...N,who,place:N.place})||t.replace(/\{\w+\}/g,(x,o)=>o?'someone':'Someone')};
 const S0=[];const dir=v=>v>=2?0:v<=-2?1:2;
 ['h','r','p','f'].forEach(k=>{const d=(L[k]||0)-(l0[k]||0),i=dir(d);S0.push({k,v:Math.abs(d),flat:i===2,t:say(k==='p'?rdPurp(F,m):k,i)})});
-{const dw=(nw(m)-(cs.nw0??R.w0??0))/c*1.5,i=dw>=1?0:dw<=-1?1:2;S0.push({k:'w',v:Math.abs(dw)*2,flat:i===2,t:say('w',i)})}
+{const dw=(nw(m)-(cs.nw0??R.w0??0))/c*1.5,i=cs.bk||m.d.card>c*.25?1:dw>=1?0:dw<=-1?1:2;/* v71.83: no smiling at the sums in the turn of a bankruptcy, or under a heavy card */S0.push({k:'w',v:Math.abs(dw)*2,flat:i===2,t:say('w',i)})}
 {const d=e1-e0;const o=e1<.02?{flat:1,t:m.age>=68?"The pension keeps the lights on. The rest is up to me.":"Nothing is working for me yet; every coin I have, I earned with my own hands."}:d>=.03?{t:pct>=100?rdPick(F,m,RDE.full,'ef'):rdPick(F,m,RDE.up,'eu').replace('{pct}',pct)}:d<=-.02?{t:rdPick(F,m,RDE.down,'ed')}:{flat:1,t:pct>=100?'The savings still cover everything we spend. I check, now and then, out of habit.':`The savings quietly pay for about ${pct}% of our costs now.`};
 /* the same "nothing changed" money line every turn reads like a form: say it only when it has not been said in the last two diaries */
 const pk=o.t.replace(/\d+%/,'#'),Z=(F.rdPi??=[]);if(!o.flat||!Z.slice(-2).includes(pk))S0.push({k:'pi',v:Math.abs(d)*100,flat:o.flat,t:o.t});Z.push(pk);if(Z.length>6)Z.shift()}

@@ -65,6 +65,9 @@ function heirScan(hv){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m,out=[];i
     if(/Retired/.test(mj))out.push(['heir shown as retired',`${m.name}, ${m.age}`]);
     if(S.phase==='plan'&&m.job&&!m.jobTBC&&!(m.noJob>0)&&m.fjNo==null&&!m.fjDone&&!m.uni&&!(m.study>0))out.push(['heir has a job without applying',`${m.name}, ${m.age}: ${m.job}`])}
   return out}
+// Runs in the page, on a recap: the saved line, the open question, the answer to the last one, and the ✦ card.
+function pullFacts(){const S=__pie.S,F=S.fam[S.cur],m=F.m,t=s=>{const e=document.querySelector(s);return e&&(!e.checkVisibility||e.checkVisibility())?e.textContent.replace(/\s+/g,' ').trim():''},e=document.querySelector('.payo');
+  return{alive:m.alive,more:m.alive&&/Next five years|Next player/.test(t('#nx')),saved:/^Saved\./.test(t('#svd')),q:t('.oqn'),was:t('.oqa small'),a:t('.oqa b'),pay:t('.payo p'),from:e?+e.dataset.from:null,age0:F.recap.age0}}
 // Runs in the page: babies born to the human meeple, and whether a partner was ever there.
 function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;return{name:m.name,age:m.age,ch:S.ch,kids:(m.kids||[]).filter(k=>!k.adopt&&!k.step).length,names:(m.kids||[]).map(k=>k.name),pt:!!(m.pt&&(m.pt.on||m.pt.met!=null)),ptOn:!!(m.pt&&m.pt.on)}}
 
@@ -201,7 +204,7 @@ async function playGame(g,browser){
   await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
-  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
+  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],pull:{recaps:0,saved:0,asked:0,answered:0,pays:0,q:null,list:[]},will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
   let shots=0;const log=SCAN.make();
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
@@ -211,7 +214,7 @@ async function playGame(g,browser){
   p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
-  const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0;
+  const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(process.env.RELOAD==='0'?[]:[1,8]);
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
     try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
@@ -243,6 +246,16 @@ async function playGame(g,browser){
       // Save and reload, the way a phone drops a tab: the game should come back to the same turn.
       if(reloadAt.has(stat.turns)){reloadAt.delete(stat.turns);const before={ch:st.ch,age:st.age,name:st.name};await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(800);stat.reloads++;
         const a=await p.evaluate(look,{chrome:CHROME,overlap:false});if(a.ch!==before.ch||a.age!==before.age||a.name!==before.name)await issue('reload lost the game',`before ${JSON.stringify(before)} after ${JSON.stringify({phase:a.phase,ch:a.ch,age:a.age,name:a.name})}`,a);continue}}
+    /* v71.83 (Loutra, honest pull): every recap says it is saved, asks one open question while a turn is still to come, and answers the last one; and closing the game on a recap brings that same recap back */
+    if(st.phase==='recap'&&!st.dlg&&st.human){const id=[st.ch,st.age,st.name,st.cur].join('|');if(id!==stat.recapId){stat.recapId=id;await p.waitForTimeout(100);const H=stat.pull;H.recaps++;
+      const x=await p.evaluate(pullFacts);if(H.name!==st.name){H.q=null;H.name=st.name}
+      if(x.saved)H.saved++;else await issue('recap does not say it is saved',`${st.name}, ${st.age}`,st);
+      if(x.more){if(x.q)H.asked++;else await issue('recap has no open question',`${st.name}, ${st.age}`,st)}else if(x.q)await issue('question left open at the end of a life',`${st.name}, ${st.age}: ${x.q}`,st);
+      if(H.q&&x.alive){if(x.a&&x.was.includes(H.q))H.answered++;else await issue('open question never answered',`${st.name}, ${st.age}: "${H.q}"`,st)}
+      H.q=x.q||null;H.list.push(`${st.name}, ${st.age}: ${x.a?`“${x.was.replace(/^Five years ago: /,'').replace(/[“”]/g,'')}” ${x.a} | `:''}${x.q?`asks “${x.q}”`:'(last recap)'}${x.pay?` | ✦ ${x.pay}`:''}`);
+      if(x.pay){H.pays++;if(!(x.from<x.age0))await issue('celebrates something the player did not decide earlier',`${st.name}, ${st.age}: ${x.pay}`,st)}
+      if(recapReload.has(H.recaps)){recapReload.delete(H.recaps);await p.reload();await p.waitForTimeout(800);stat.reloads++;const a=await p.evaluate(look,{chrome:CHROME,overlap:false}),y=await p.evaluate(pullFacts).catch(()=>({}));
+        if(a.phase!=='recap'||a.ch!==st.ch||a.age!==st.age||a.name!==st.name||y.q!==x.q)await issue('closing on a recap lost the turn',`before ${JSON.stringify({age:st.age,name:st.name,q:x.q})} after ${JSON.stringify({phase:a.phase,age:a.age,name:a.name,q:y.q})}`,a);continue}}}
     if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
     // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
@@ -346,6 +359,7 @@ async function playGame(g,browser){
   md+=`\n## Issues\n\n`+(K?Object.entries(all).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`- **${k}** (${v.n}x, ${v.games.join(', ')}) at ${v.at}. ${String(v.ex).slice(0,300)}${v.shot?` [screenshot](${v.shot})`:''}`).join('\n'):'None.')+'\n';
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
   md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
+  md+=`\n## Honest pull (Loutra, 21 Dec: a real stopping point, one open question, celebrations earned by a decision)\n\n`+res.map(r=>{const H=r.stat.pull;return`- ${r.tag}: ${H.recaps} recaps, ${H.saved} say they are saved, ${H.asked} open questions, ${H.answered} answered, ${H.pays} celebrations\n${H.list.map(l=>'  - '+l).join('\n')}`}).join('\n')+'\n';
   md+=`\n## Claiming help (taps per claim, Loutra 20 Dec: support without the chore)\n\n`+res.map(r=>`- ${r.tag}: ${r.stat.claim.cards} claim cards, ${r.stat.claim.taps} taps${r.stat.claim.cards?` (${(r.stat.claim.taps/r.stat.claim.cards).toFixed(1)} per card)`:''}`).join('\n')+'\n';
   md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
   fs.writeFileSync(path.join(OUT,'show-not-tell.md'),SCAN.tellMd(res));fs.writeFileSync(path.join(OUT,'peaks.md'),SCAN.peakMd(res));

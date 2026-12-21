@@ -54,7 +54,7 @@ return`<div class="hw${first?' first':''}"><div class="hwscene">${windowSVG(sv,o
 <p class="lline hwline">${S.tl}</p>
 <p class="hwfoot"><button class="lnk" id="openreg2">All settings on one page</button> · <button class="lnk" id="pastesv">Paste a save</button></p>
 <small class="mut hwfoot" id="cloudst">${CLOUD.st==='on'?(CLOUD.meta?'':'Your account has no saved game yet.'):CLOUD.st?'Saves to your account can\'t be reached here, so only games played on this device show. To move a game, use Copy my save on the other device, then Paste a save here.':'Checking your account for a saved game…'}</small>
-${sv?'<small class="mut hwfoot">Your game saves itself at the start of every turn. A lit window is a game you can go back to.</small>':''}</div>`}
+${sv?'<small class="mut hwfoot">Your game saves itself at the start and end of every turn. A lit window is a game you can go back to.</small>':''}</div>`}
 const lastSu=()=>{const l=store.get('pie-lastsu',null);if(l)Object.assign(S.su,l);return S.su},keepSu=()=>store.set('pie-lastsu',JSON.parse(JSON.stringify(S.su)));
 const WCANDLES=()=>[{k:'1',l:'One candle: one life',s:'About 15 minutes.'},{k:'3',l:'Three candles: a family',s:'Three generations, each inheriting from the last.',lock:has('gens')?'':'Opens after your first game.'},{k:'e',l:'Candles that never go out',s:'The family carries on for as long as you like.',lock:has('gens')?'':'Opens after your first game.'}];
 async function windowSpot(id){const su=lastSu(),again=()=>renderPlan();
