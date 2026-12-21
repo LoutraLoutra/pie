@@ -9,6 +9,7 @@ const RULESRC={
  cgt:'https://www.gov.uk/capital-gains-tax/rates',
  cga:'https://www.gov.uk/capital-gains-tax/allowances',
  iht:'https://www.gov.uk/inheritance-tax',
+ ann:'https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances',
  gift:'https://www.gov.uk/inheritance-tax/gifts',
  sdlt:'https://www.gov.uk/stamp-duty-land-tax/residential-property-rates',
  isa:'https://www.gov.uk/individual-savings-accounts',
@@ -29,16 +30,17 @@ const RULESRC={
  sl:'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
  sf:'https://www.gov.uk/student-finance/new-fulltime-students',
  care:'https://www.gov.uk/government/publications/social-care-charging-for-local-authorities-2026-to-2027/social-care-charging-for-care-and-support-2026-to-2027-local-authority-circular',
- fee:'https://www.carehome.co.uk'};
+ fee:'https://www.carehome.co.uk/advice/care-home-fees-and-costs-how-much-do-you-pay?faq=1'};
 
 /* v = the figure exactly as published; p = how it is published ('w' a week, 'm' a month, otherwise a year or a plain figure or rate);
    s = source above; y = tax year; c = date checked; next = a change already published {v, from, st:'announced'|'proposed'}; g = the rounded yearly figure the game uses, when it is not simply v x 52 or v x 12 */
 const RULEBOOK=(()=>{const Y='2026/27',C='2026-12-21',R={},add=(s,o)=>{for(const k in o){const e=o[k];R[k]={n:e[0],v:e[1],p:e[2]||'',s,y:Y,c:C,...(e[3]||{})}}},nx=(v,st='proposed')=>({next:{v,from:'2027-04',st}});
 add('it',{pa:['Tax-free allowance',12570],basic:['Income taxed at the basic rate',37700],hi:['Higher rate starts',50270],taper:['Allowance starts to shrink',100000],add:['Additional rate starts',125140],rb:['Basic rate',.2],rh:['Higher rate',.4],ra:['Additional rate',.45]});
-add('ni',{niR:['National Insurance rate',.08],niU:['National Insurance rate above the higher line',.02],lel:['Lower earnings limit: pay that earns a qualifying year',129,'w'],ni3:['Filling a missing year (Class 3)',18.40,'w']});
+add('ni',{niR:['National Insurance rate',.08],niU:['National Insurance rate above the higher line',.02],lel:['Lower earnings limit: pay that earns a qualifying year',129,'w',nx(133)],ni3:['Filling a missing year (Class 3)',18.40,'w',nx(19.05)]});
 add('cgt',{cgB:['Capital gains tax, basic rate',.18],cgH:['Capital gains tax, higher rate',.24]});
 add('cga',{cga:['Gains free of tax each year',3000]});
-add('iht',{nrb:['Estate passed on free of tax',325000],rnrb:['Extra when a home goes to children',175000],rnrT:['Estate size where the home extra starts to shrink',2000000],ihR:['Inheritance tax',.4],ihC:['Inheritance tax when a tenth goes to charity',.36]});
+add('iht',{nrb:['Estate passed on free of tax',325000],ihR:['Inheritance tax',.4],ihC:['Inheritance tax when a tenth goes to charity',.36]});
+add('ann',{rnrb:['Extra when a home goes to children',175000,'',nx(175000)],rnrT:['Estate size where the home extra starts to shrink',2000000,'',nx(2000000)]});
 add('gift',{gx:['Gifts free of tax each year',3000]});
 add('sdlt',{sd1:['Stamp duty starts',125000],sd2:['Stamp duty 5% band starts',250000],sd3:['Stamp duty 10% band starts',925000],sd4:['Stamp duty 12% band starts',1500000],sdF:['First-time buyers pay nothing up to',300000],sdX:['First-time buyer help ends above',500000]});
 add('isa',{isa:['ISA limit',20000]});
@@ -56,7 +58,7 @@ add('dwp',{sp:['Full State Pension',241.30,'w',{...nx(250.70),g:12500}],
  ca:["Carer's Allowance",86.45,'w',nx(89.50)],caE:["Carer's Allowance earnings limit",204,'w',nx(212)],
  pipD:['PIP daily living, standard',76.70,'w',nx(79.40)],pipDE:['PIP daily living, enhanced',114.60,'w',nx(118.60)],pipM:['PIP mobility, standard',30.30,'w',nx(31.35)],pipME:['PIP mobility, enhanced',80,'w',nx(82.80)],
  jsa:["Jobseeker's and sickness pay, 25 and over",95.55,'w',nx(98.90)],jsaY:["Jobseeker's and sickness pay, under 25",75.65,'w',nx(78.30)],esaS:['Sickness pay, support part',50.35,'w',nx(52.10)],ssp:['Statutory Sick Pay',123.25,'w',nx(127.55)]});
-add('cb',{cb1:['Child Benefit, first child',27.05,'w'],cb2:['Child Benefit, each other child',17.90,'w']});
+add('cb',{cb1:['Child Benefit, first child',27.05,'w',nx(28)],cb2:['Child Benefit, each other child',17.90,'w',nx(18.55)]});
 add('hic',{hic:['Child Benefit starts to be clawed back',60000],hicE:['Child Benefit all clawed back',80000]});
 add('ucw',{ucT:['Relief lost for each 1 earned',.55]});
 add('ucs',{ucS:['Universal Credit lost a month for each 250 of savings over the lower line',4.35,'m',{g:.2088}]});

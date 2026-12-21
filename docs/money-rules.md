@@ -11,6 +11,8 @@ Loutra chose this rhythm on 21 December 2026: an April patch, a note after the a
 Where no official figure exists, use the best source and mark the rule `est:1`.
 Only rules in force change the game. Announced changes go in `next`.
 
+Quickest first look: the Treasury's "Annex A: rates and allowances", published with each Budget, lists most tax figures for this year and next on one page (`RULESRC.ann`). DWP's proposed rates (`RULESRC.dwp`) do the same for benefits. Both addresses change every year.
+
 ## Monthly check (read-only)
 1. Read each page in `RULESRC` and compare its figures with `v`, and with `next.v` for the coming year.
 2. Compare figures, not page dates: GOV.UK's "updated" date often doesn't move when a figure does.
