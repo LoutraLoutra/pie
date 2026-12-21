@@ -384,7 +384,7 @@ const ADVK={acct:{t:'A first bank account',line:`${'Mira'} at the Hearth Bank sl
 job:{t:'Your first proper pay',line:`${'Mira'} has your first payslips spread out on the desk.<br>"Now that the pay is coming in, a few things to decide."`},
 home:{t:'Keys, and a talk with Mira',line:`"Congratulations on the new home!"<br>${'Mira'} turns the form round.<br>"A home changes what can go wrong, and who depends on you."`},
 inh:{t:'An inheritance',line:''},
-sl:{t:'Your Kilnbury Plan',line:`Mira slides your first Kilnbury Plan statement across the desk.`},
+give:{t:'Something to care about',line:`Mira puts the forms to one side for a moment.`},sl:{t:'Your Kilnbury Plan',line:`Mira slides your first Kilnbury Plan statement across the desk.`},
 refix:{t:'Your fixed rate ends',line:`${'Mira'} slides a letter across the desk.<br>"Your five-year fix ends this year. Time to choose again."`},
 inv:{t:'Your first investments',line:`${'Mira'} draws a little pie chart on the back of an envelope.<br>"Your money is in the markets now.<br>How much of a bumpy ride suits you?"`},
 step:{t:'The hidden cost of stepping back',line:`${'Mira'} turns a payslip over and draws a long line on the back.<br>"Cutting back is often the right thing. It's worth seeing the whole price, though."`},

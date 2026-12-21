@@ -51,11 +51,13 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 ## University money check
 
-`node tools/uni-check.js 2` plays a gen-1 meeple's three years at university from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
+`node tools/uni-check.js 2` plays a gen-1 meeple's university years (with the v71.47 uni season's choices made at random) from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. Since v71.47 it also fails when a season beat is skipped, a graduate has no degree class, or a graduate has no job, no offers and no job hunt, and it prints the spread of degree classes and offers. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
 
 ## Student loan repayment check
 
 `node tools/sl-check.js 2` sends a gen-1 meeple to university, then repays the Kilnbury Plan (Plan 5) four ways from graduation to 45: just the 9%, ◕3,000 extra a year, half of each pay rise, and every spare coin, with shocks off. It fails on any money-audit line for the player's meeple, an extra repayment nobody chose, more extra than chosen, no extra ever paid, a loan still there at 40 after "every spare coin", or a student loan that comes out of the estate at death (Plan 5 is cancelled on death). It runs on every pull request. Added in v71.46 with the repayment rung and Mira's student loan chat.
+
+`node tools/fnd-check.js 2` checks giving and foundations. Worked examples first: Giver's Lift (Gift Aid) relief of a fifth of the grossed-up gift only on income above ◕50,270 (a quarter above ◕125,140), the share of pay chosen, and a will gift of a tenth that cuts the Table Tithe on the rest to 36% (◕1m estate, ◕325,000 band: ◕100,000 to the cause, ◕207,000 Tithe). Then a gen-1 meeple, shocks off, answers Mira's giving chat (feed hungry children, a tenth of pay) and plays to 70. It fails if the chat never comes or doesn't set the cause, share and Giver's Lift; the plan has no giving slider; giving over the working years is far from a tenth of pay; the cause gets less than 125% of it; nobody the giving helped ever writes or comes back; the money audit reports the player's meeple; or the will gift at death isn't a tenth, isn't taxed at 36% or doesn't add up. It runs on every pull request. Added in v71.51.
 
 ## Dream prices check
 
