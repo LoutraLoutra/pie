@@ -100,6 +100,9 @@ jobs:
       # Whole three-generation games played like a person, in a real browser:
       # a new adult on a computer and a 10-year-old on an iPhone.
       # Layout findings are warnings; errors, stuck screens, broken text, money and handover checks fail.
+      # The start screen is a window on Hearthmere: every start and settings action must stay reachable in 2 taps or fewer.
+      - name: Start window (every spot works, desktop and iPhone)
+        run: tools/ci-check.sh "Start window" node tools/window-check.js
       - name: Two journeys (new adult on desktop, 10-year-old on iPhone)
         run: PERSONA=newbie,kid OUT=journeys node tools/journey.js 2
       - uses: actions/upload-artifact@v4
