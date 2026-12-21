@@ -4,7 +4,7 @@
 //  - an open question that the very next recap of that life doesn't answer, or an answer to nothing;
 //  - the same kind of question twice in four recaps (except the fallback), or an answer that disagrees with the game;
 //  - a celebration (the ✦ card) that doesn't name a decision from an EARLIER turn, that lands in the turn of a
-//    bankruptcy, or that never appears at all across the games;
+//    bankruptcy, or that never appears at all across the games (unless every game was played by the careless player);
 //  - story contradictions: a "no card debt" dream met by a bankruptcy, "divorced" for a couple who never married,
 //    good-news money lines in the turn of a bankruptcy, "nobody will lend" beside new card debt.
 // The save at the recap needs a real browser: tools/journey.js reloads there.
@@ -12,7 +12,7 @@
 const {JSDOM}=require('jsdom');
 const html=require('./page.js')();
 const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const N=+process.argv[2]||3,G=+(process.env.G||3),SEED=+(process.env.SEED||0);
+let planner=0;/* games by a player who plans (careful or mixed) */const N=+process.argv[2]||3,G=+(process.env.G||3),SEED=+(process.env.SEED||0);
 const HAPPY=/for once, smiled|fuller than I thought|stopped being the first thing I worry|Why it turned/;
 const bad=new Map();let games=0,recaps=0,asked=0,answered=0,pays=0,bks=0,errs=0;const kinds={},pk={};
 const flag=(k,ex)=>{const b=bad.get(k)||{n:0,ex};b.n++;bad.set(k,b)};
@@ -23,7 +23,7 @@ for(let g=0;g<N;g++){
  let S=P.S;S.su.gens=G;S.su.depth='full';P.S=P.newGame(S.su);P.S.phase='deal';P.render();q('#go').click();
  let prev=null,lastKey='',hist=[],seenM=null,cardMet=null;
  // One careful, one careless, one in between: so good and bad outcomes both get checked.
- const style=['careful','careless','mixed'][(g+SEED)%3];
+ const style=['careful','careless','mixed'][(g+SEED)%3];if(style!=='careless')planner++;
  try{for(let i=0;i<9000;i++){S=P.S;const ph=S.phase,F=S.fam[S.cur],m=F&&F.m;
   if(ph==='end'){games++;break}
   if(ph==='card'){const b=qa('[data-c]');b[Math.floor(R()*b.length)].click()}
@@ -64,7 +64,8 @@ for(let g=0;g<N;g++){
   else{const b=q('#nx')||q('#ok');if(b)b.click();else{flag('stuck',ph);break}}}}catch(e){errs++;console.log('EXC',e.stack.split('\n').slice(0,3).join(' | '))}
  dom.window.close();
 }
-if(!pays)flag('no celebration of a player\'s own decision in any game',`${recaps} recaps`);
+/* v71.90: CI plays one game per process, so "across the games" had become "in every game", and a careless player who saves nothing can honestly earn none (v71.88 fails the same way on SEED=4). A careful or mixed player must still earn one */
+if(!pays&&planner)flag('no celebration of a player\'s own decision in any game',`${recaps} recaps`);
 console.log('questions by kind',JSON.stringify(kinds),'| celebrations by kind',JSON.stringify(pk),'| bankruptcies',bks);
 for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);
 console.log('recaps',recaps,'asked',asked,'answered',answered,'celebrations',pays);
