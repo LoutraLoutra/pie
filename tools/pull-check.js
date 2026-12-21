@@ -67,5 +67,6 @@ for(let g=0;g<N;g++){
 if(!pays)flag('no celebration of a player\'s own decision in any game',`${recaps} recaps`);
 console.log('questions by kind',JSON.stringify(kinds),'| celebrations by kind',JSON.stringify(pk),'| bankruptcies',bks);
 for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);
-console.log('games',games,'/',N,'errors',errs,'| recaps',recaps,'asked',asked,'answered',answered,'celebrations',pays);
+console.log('recaps',recaps,'asked',asked,'answered',answered,'celebrations',pays);
+console.log('games',games,'/',N,'errors',errs);
 process.exitCode=games===N&&!errs&&!bad.size?0:1;
