@@ -76,6 +76,9 @@ jobs:
       # the same engine %, no work lines after retiring, no line in more than 4 diaries of one game.
       - name: Diary matches the screen (2 games)
         run: G=3 node tools/diary-check.js 2
+      # Setting off: the recipe card round-trips, the same card gives the same life, chosen loves and dreads come back.
+      - name: Setting off and recipe cards (2 cards x 2 runs)
+        run: tools/ci-check.sh "Setting off" node tools/setoff-check.js 2
 
   journey:
     name: Journey bots
