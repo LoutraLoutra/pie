@@ -27,6 +27,8 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
 
+`node tools/setoff-check.js 2` checks the setting-off phase: every recipe card reads back to the same choices, the same card plays the same life whatever the browser's own dice do, the meeple's love and dread show when you meet them and the love comes back in play, and it prints scores by love and region (a quick sample, not a balance verdict).
+
 ## Journey bots (a player's whole game, in a real browser)
 
 `node tools/journey.js 6` plays six three-generation games from the title screen to the end, in Chromium, tapping only what is on screen, alternating desktop and iPhone 13. Unlike the audits it runs without `__audit`, so it walks everything a playtester sees: the intro, Mira, moments, asks, the funeral, the heir meeting, autosave and reload. About a minute per game.
