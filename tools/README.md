@@ -57,6 +57,10 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `node tools/sl-check.js 2` sends a gen-1 meeple to university, then repays the Kilnbury Plan (Plan 5) four ways from graduation to 45: just the 9%, ◕3,000 extra a year, half of each pay rise, and every spare coin, with shocks off. It fails on any money-audit line for the player's meeple, an extra repayment nobody chose, more extra than chosen, no extra ever paid, a loan still there at 40 after "every spare coin", or a student loan that comes out of the estate at death (Plan 5 is cancelled on death). It runs on every pull request. Added in v71.46 with the repayment rung and Mira's student loan chat.
 
+## Dream prices check
+
+`node tools/dream-costs.js` gives a meeple a partner with each "make room" dream (by the sea, study, café, band, the big job, fostering) and applies each answer. It fails when the icons on an answer (⏳ time, 💼 career, 📍 place, 🪙 coins) don't match what the game actually took, when "Not now" takes a price, when making room doesn't meet the dream or earn a favour, or when the taking-turns favour doesn't halve the next own-dream price. It runs on every pull request. Added in v71.52 with dreams that cost more than money (working rule 3: screen and engine read the same thing).
+
 ## Job hunt and safety nets check
 
 `node tools/hunt-check.js 2` plays a gen-1 meeple's first five years four ways (little saved, ◕40k saved, chose not to sign on, a yes in the first round) with the letters forced, and checks the safety nets against UK rules: no new-style Jobseeker's without a work record, Hearth Relief (Universal Credit) while looking with little saved, none over the capital limit or when not claimed, and every "Relief stops" story line follows a start. It runs on every pull request.
