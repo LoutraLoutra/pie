@@ -37,6 +37,15 @@ Loutra (21 Dec 2026) wants to know whether the strong moments really hit home, a
 
 `peaks.md` only counts; it can't tell whether a moment moves anyone. Never report its numbers as proof of feeling. The real test is Loutra and Max: compare this section with their next notes, and if they felt something the reader missed (or the other way round), change this brief.
 
+## Honest pull (a required section of every build report)
+
+Loutra (21 Dec 2026) wants the "one more turn" pull to come from the story, never from tricks. The scripts check that it is there (`report.md`, "Honest pull"); the reader judges whether it is any good. Report:
+
+1. **Stopping:** does the recap feel like a real place to stop? Quote anything that hurries the player on.
+2. **The open questions:** the best one and the weakest, with quotes. Would a player still be glad of it if we told them how it works? Any that repeats too often, or whose answer feels like a form?
+3. **Celebrations:** does each ✦ line name something this player really chose? Quote any that would ring false. Did a big result of a player's choice go by without one?
+4. **Contradictions:** every place where two screens disagree about the same life. Each new kind becomes a check in `tools/pull-check.js`.
+
 ## The double loop
 
 When the same kind of flag turns up in two rounds, turn it into a scripted check in `journey.js` (as `CARD_RULES` did for cards that don't fit the meeple's life) and log it in `ESCAPES.md`. Scripted checks are free and repeatable; the reader then spends its attention on new kinds of problem.

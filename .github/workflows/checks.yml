@@ -89,6 +89,11 @@ jobs:
       # the same engine %, no work lines after retiring, no line in more than 4 diaries of one game.
       - name: Diary matches the screen (2 games)
         run: G=3 node tools/diary-check.js 2
+      # Honest pull (Loutra, 21 Dec): every recap asks one open question and the next one answers it; the ✦ card only
+      # celebrates a decision from an earlier turn; known story contradictions stay fixed. One game per process.
+      # The save at the recap is checked in a real browser by the journey bots below.
+      - name: Honest pull (open questions, celebrations, contradictions; 2 games)
+        run: for i in 0 1; do SEED=$i tools/ci-check.sh "Honest pull, game $i" node tools/pull-check.js 1 || exit 1; done
       # Setting off: the recipe card round-trips, the same card gives the same life, chosen loves and dreads come back.
       - name: Setting off and recipe cards (2 cards x 2 runs)
         run: tools/ci-check.sh "Setting off" node tools/setoff-check.js 2

@@ -9,6 +9,8 @@ When the same kind of complaint comes back from playtest notes (for example "too
 1. **Dense screens follow what worked.** Sliders with gameplay markers, figures and charts that tell one clear story, lessons inside emotional moments. Few sections (earn, spend, invest). Explanations go in tooltips. (From the Odile playtest, 19 Dec.)
 2. **The meeple's voice reads the same facts as the screen.** A diary, thought or letter line that quotes a figure uses the same function as the panel beside it (for the engine, `engPay`), and a line about work, a partner or a place checks the status shown under the meeple's name. Pools of lines are shared by the whole family and filtered by age and stage of life, so heirs don't repeat their parents. `tools/diary-check.js` checks this on every pull request. (From Loutra's 19 Dec rule "narrative lines must match actual game events" and story-check trial 1, 20 Dec.)
 
+3. **A recap closes one thing and opens one.** It says the game is saved and that this is a good place to stop, answers last turn's question, and ends on one question that is truly open in this life. Never two, never a tease the game already knows the answer to, and never anything that costs the player for stopping. Celebration (the ✦ card and its chime) belongs to a decision from an earlier turn that paid off, not to luck or to finishing a turn. `tools/pull-check.js` and `tools/journey.js` check this on every pull request. (From Loutra's 21 Dec go-ahead on the ethical engagement research.)
+
 ## Entry format
 
 ```
@@ -29,3 +31,9 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Notes: Loutra, 19 Dec ("so I sold" with no panic sale; narrative lines must match game events); story-check trial 1 on v71.14, 20 Dec ("work is work" after retiring, diary 85% vs panel 37%, "Engine pays half" met with ◕0 invested, the same lines in all three lives)
 - Screen rule: 2
 - Other screens checked: the recap's pie-change row now says "Savings and pensions together" when it counts pensions; the ghost meeple at the funeral; the dream check. Not yet checked: thought bubbles and the farewell letter (they draw on other pools)
+
+### 2026-12-21: the story contradicts itself, again
+- Notes: story checks on v71.14, v71.23 and v71.36, then six bot games on v71.81 (bankruptcy "with no credit" beside new card debt, "No card debt" dream met by going bankrupt, "divorced" with no marriage, the move into care told after the death, "Turn 12" then "Turn 14 of 14", Mira looking back on ◕0 then and ◕0 now)
+- Screen rule: 2, now also for moments, dreams and Mira
+- Process change: earlier rounds fixed the lines and left the finding to a reader. `tools/pull-check.js` now fails on the ones a script can see, and the story-check brief asks for the rest every time.
+- Other screens checked: the funeral, the will line on the handover, retirement choices with Mira, the partner news card

@@ -256,7 +256,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('[d
 {const _ng=newGame;newGame=function(){const g=store.get('pie-lbseen',[]);g.unshift([]);store.set('pie-lbseen',g.slice(0,4));return _ng.apply(this,arguments)}}
 {const _ef=endFam;endFam=function(F){const r=_ef.apply(this,arguments);try{lzTrack(F)}catch(e){if(window.__audit)console.error(e)}return r}}
 {const _br=buildRecap;buildRecap=function(F){const R=_br.apply(this,arguments);try{if(F.human&&R)R.dp=diaryPage(F,R)}catch(e){if(window.__audit)console.error(e)}return R}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#photo');if(!b)return;const F=ME();if(!F||!F.m||F.m.photo)return;F.m.photo=snapPhoto(F.m);(F.photos??=[]).push(F.m.photo);try{SND.play&&SND.play('cookie')}catch(_){}const w=document.getElementById('photow');if(w)w.innerHTML=photoHTML(F.m.photo,'new');b.remove()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#photo');if(!b)return;const F=ME();if(!F||!F.m||F.m.photo)return;F.m.photo=snapPhoto(F.m);(F.photos??=[]).push(F.m.photo);try{SND.play&&SND.play('cookie')}catch(_){}const w=document.getElementById('photow');if(w)w.innerHTML=photoHTML(F.m.photo,'new');b.remove();saveK=null;try{autoSave()}catch(_){}});
 
 
 /* ---- sound (v30): synth cues from the art board, Keepsake music for big moments ---- */
