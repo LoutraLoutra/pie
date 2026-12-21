@@ -93,6 +93,6 @@ const timeUsed=F=>((F.dec&&F.dec.keep&&(F.m.prom||[]).some(p=>!p.done&&p.id===F.
 const pipsAvail=F=>Math.max(0,WM[F.work].pips-timeUsed(F));
 function trimPips(F){const a=pipsAvail(F);let u=PIPS.reduce((s,[k])=>s+(F.pips[k]||0),0);for(const[k]of PIPS.slice().reverse())while(u>a&&F.pips[k]>0){F.pips[k]--;u--}}
 const actC=(x,m)=>(typeof x.c==='function'?x.c(m):(x.c||0))*((x.k==='trips'||x.k==='travel')&&m.lv.r>=65?.65:1);
-function actMoney(F,w){const A=F.acts||{},m=F.m;let c=0,inc=0;ACTS.forEach(x=>{if(A[x.k]&&(!x.ok||x.ok(m))&&x.c)c+=actC(x,m)});if(A.gig)inc+=3000;return{c,inc,give:A.give?(w>0?w*.05:Math.max(600,.05*((spA(m)||0)+dbNow(m)))):0,save:0}}
+function actMoney(F,w){const A=F.acts||{},m=F.m;let c=0,inc=0;ACTS.forEach(x=>{if(A[x.k]&&(!x.ok||x.ok(m))&&x.c)c+=actC(x,m)});if(A.gig)inc+=3000;return{c,inc,give:A.give?(()=>{/* v71.51: the giver chooses the share (Mira's chat or the giving slider); 5% until they do */const r=F.giveR??.05;return w>0?w*r:Math.max(600*r/.05,r*((spA(m)||0)+dbNow(m)))})():0,save:0}}
 /* ---------- families ---------- */
 function family(id,o,human,name,col){const m=deal(Math.floor(rn(o)*2147483000)+1,false);return{id,human,name:human?name:BOTS[id].n,col:human?col:BOTS[id].col,mode:'Balanced',m,gens:[],nw:[{x:0,v:nw(m)}],plan:{...BLANK,safeM:3,fun:25,debt:30,skill:10,idx:15},pips:{h:1,r:1,f:1,l:1},work:'steady',ins:{big:false,gad:false},pen:true,auto:false,cs:null,trig:[],seenC:{},card:null,recap:null,cardMsg:null,acts:{},dec:{}}}

@@ -29,3 +29,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: v71.24's quiet job hunt returned before setting `m.noJob`, so a jobless heir was paid the leftover starter job's wage from 18 to 59 while the status line said "Looking for work" (journey bots' story check, v71.36).
 - Why: the screen read one flag (`m.jobTBC`) and the engine another (`m.noJob`); the new code path updated only one, and the jsdom check skipped the human-only path.
 - Working rule: "A status shown on screen and the money engine must read the same flag; add a check that fails when they disagree."
+
+### 2026-12-21: told Loutra the foundation's housing help did nothing
+- What happened: checking what foundations do, I said the help with keeping a home was dead code. It worked: it lowers the chance of losing the home. I corrected the message within the hour.
+- Why: the game's lines are thousands of characters long, and my search printed only the first use of the variable on the line, so I missed the second.
+- Working rule: "Before calling code dead or broken, read the whole statement around it, not a cut-off search line."

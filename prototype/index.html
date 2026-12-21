@@ -183,6 +183,14 @@ details.story>summary{cursor:pointer;color:var(--berry);margin:4px 0 8px}.live{d
 @keyframes oof{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.av.yay,.av.oof{animation:none}}
 @media(max-width:600px){.meeple{grid-template-columns:86px minmax(0,1fr);gap:10px}.meeple .av svg{width:86px;height:95px}.bub{font-size:15px}}
+/* v71.45: the partner's own portrait, beside the meeple's */
+.meeple{grid-template-columns:auto minmax(0,1fr)}.duo{display:flex;gap:10px;align-items:flex-start}
+.pav{position:relative;text-align:center;cursor:help;border-radius:14px}.pav:focus-visible{outline:2px solid #b3245a}
+.pav svg{width:120px;height:132px;display:block}.pav .prm{position:absolute;top:2px;right:2px;margin:0}
+.pcap{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.25;width:120px;margin-top:2px}
+.pcap strong{color:#b3245a;font-size:13.5px}.pcap .pmood{font:800 12.5px Nunito,sans-serif;color:#fff;background:var(--pc);border-radius:10px;padding:1px 8px;margin-top:3px}
+#lface .pav{margin-top:10px}#lface .pav svg{width:120px;height:auto}
+@media(max-width:600px){.meeple.withpt{grid-template-columns:minmax(0,1fr)}.meeple.withpt .duo{justify-content:center}.meeple.withpt>*,.meeple.withpt>.cmp{grid-column:auto}.meeple .pav svg{width:86px;height:95px}.meeple .pcap{width:100px}}
 .ba{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--bg);border-radius:14px;padding:8px}.ba div{text-align:center;font-size:13px;font-weight:700}.ba svg{width:84px;height:92px;display:block}.ba .arr{font-size:26px;color:var(--mut)}
 .why svg.face{width:48px;height:48px;float:left;margin:0 8px 4px 0}
 .story{font:500 16px/1.5 Nunito,sans-serif;margin:0;background:light-dark(#fffaf0,#2a2216);border-radius:12px;padding:10px 12px}
@@ -279,7 +287,7 @@ details.facts{margin-top:14px}.livebar{position:fixed;right:16px;bottom:16px;z-i
 .pwalk{position:fixed;right:14px;bottom:14px;z-index:61;display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid #c98a4a;border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0003;animation:pin .5s ease-out;max-width:320px}.pwalk .pbody svg{width:54px;height:54px}.pwalk.sad .pbody svg{transform:rotate(8deg) translateY(4px);filter:saturate(.7)}@keyframes pin{from{transform:translateY(120%)}to{transform:none}}
 .pheart{position:fixed;z-index:80;color:#e0457b;font-size:22px;pointer-events:none;animation:pheart 1.2s ease-out forwards;transform:translate(-50%,0)}@keyframes pheart{to{transform:translate(-50%,-50px);opacity:0}}
 .petted{animation:petted .5s ease}@keyframes petted{30%{transform:scale(1.15) rotate(-6deg)}60%{transform:scale(1.05) rotate(5deg)}}.fam .petf{cursor:pointer}
-.pwpark{position:relative;height:120px;overflow:hidden;background:linear-gradient(light-dark(#dff0d4,#1f2c1a) 70%,light-dark(#8dbb6a,#35502a) 70%);border-radius:10px;margin-bottom:10px}.pwpark .pwm{position:absolute;left:30%;bottom:22px;animation:pwalkm 8s linear forwards}.pwpark .pwd{position:absolute;left:46%;bottom:16px;animation:pwalkm 8s linear forwards}.pwpark .pwd .leg{animation:pleg .22s ease-in-out infinite alternate;transform-origin:top}.pwpark .tr{position:absolute;bottom:30px;z-index:0;animation:pscroll 8s linear forwards}.pwpark .pwm,.pwpark .pwd{z-index:1}.pwpark .pwm svg{width:64px;height:64px}.pwpark .t1{left:70%}.pwpark .t2{left:95%}.pwpark .t3{left:120%}
+.pwpark{position:relative;height:120px;overflow:hidden;background:linear-gradient(light-dark(#dff0d4,#1f2c1a) 70%,light-dark(#8dbb6a,#35502a) 70%);border-radius:10px;margin-bottom:10px}.pwpark .pwm{position:absolute;left:30%;bottom:22px;animation:pwalkm 8s linear forwards}.pwpark .pwd{position:absolute;left:46%;bottom:16px;animation:pwalkm 8s linear forwards}.pwpark .pwd .leg{animation:pleg .22s ease-in-out infinite alternate;transform-origin:top}.pwpark .tr{position:absolute;bottom:30px;z-index:0;animation:pscroll 8s linear forwards}.pwpark .pwm,.pwpark .pwd{z-index:1}.pwpark .pwgo{left:24%;bottom:8px}.pwpark .pwme{animation:pbob .36s ease-in-out infinite alternate}.pwpark .pwm svg{width:64px;height:64px}.pwpark .t1{left:70%}.pwpark .t2{left:95%}.pwpark .t3{left:120%}
 @keyframes pwalkm{from{transform:translateX(-10px)}to{transform:translateX(40px)}}@keyframes pscroll{to{transform:translateX(-300px)}}
 .webn{margin:8px 0 4px;padding:6px 10px;border-left:3px solid light-dark(#d9c9b0,#4a4130);font-size:14px}.webn p{margin:2px 0}.lbinh{font-style:italic;margin:0 0 8px}.finh{text-align:center;font-style:italic;margin:10px auto;max-width:560px}
 .mo.bk .mocard{background:light-dark(#f4efe9,#201c1a);border:3px solid #6b5b4f}.bkhs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.bkh{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}.bkh .mof svg{width:46px;height:46px}
@@ -413,6 +421,7 @@ details.rlines{margin:10px 0}details.rlines>summary{cursor:pointer;font:600 16px
 <script src="js/18-jobs-advisor.js"></script>
 <script src="js/19-start.js"></script>
 <script src="js/20-notes.js"></script>
+<script src="js/21-uni.js"></script>
 <script src="js/99-boot.js"></script>
 <script src="js/tips.js"></script>
 </body>

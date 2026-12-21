@@ -663,5 +663,7 @@ async function lifeReel(el,frames,opt={}){
   const nt=document.createElement('div');nt.className='ph-night';nt.innerHTML=opt.title?`<span>${opt.title}</span>`:'';el.appendChild(nt);
   await sleep(rm?800:2600);el.removeEventListener('click',sk);
 }
-root.PIEHome={sceneState,render,bind,diff,play,lifeReel,CSS,fitOf,version:'0.24'};
+/* v0.25 the whole meeple, dressed as in the home scene, for small scenes elsewhere (the dog walk) */
+const figure=(m,o={})=>{const h=hsh(m.name||m.fs||'me');return meeple(o.x||0,o.y||0,o.sc||1,{face:o.face||'',fit:o.fit||'casual',cs:CASUAL[h%8],h,col:o.col,grey:o.grey,stick:o.stick})};
+root.PIEHome={sceneState,render,bind,diff,play,lifeReel,CSS,fitOf,figure,version:'0.25'};
 })();
