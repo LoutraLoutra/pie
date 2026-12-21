@@ -29,9 +29,8 @@ jobs:
         working-directory: tools
       - name: One life (3 games)
         run: G=1 tools/ci-check.sh "Money audit, one life" node tools/audit.js 3
-      # v71.67: one game per process. jsdom keeps about 1.5 GB per three-generation game even after the page is closed,
-      # so three games in one process passed the 5 GB limit (PR 111; main too, now and then).
-      - name: Three generations (3 games, one per process)
+      # One game per process: a three-generation game peaks near 1.7 GB, and three in one process ran close to the 5 GB heap limit.
+      - name: Three generations (3 x 1 game)
         run: for i in 1 2 3; do G=3 tools/ci-check.sh "Money audit, three generations, game $i" node tools/audit3.js 1 || exit 1; done
       - name: Endless (1 game)
         run: tools/ci-check.sh "Money audit, endless" node tools/auditE.js 1
