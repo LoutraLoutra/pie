@@ -100,8 +100,10 @@ function tkItems(){if(!S||!S.fam||!TK_PHASES.includes(S.phase))return[];const a=
 
 function tkItemHTML(x){const tag=TK_TAG[x.tag||x.t];return`<span class="tki tk-${x.tag||x.t}${x.hot?' hot':''}"${x.tip?` data-tip="${esc(x.tip)}" tabindex="0"`:''}><b>${tag}</b>${esc(x.h)}${x.tip?' <i class="tkq" aria-hidden="true">ⓘ</i>':''}</span>`}
 
+/* the audits and checks run the game in jsdom: a ticker timer there would keep them from ever finishing */
+const tkHeadless=()=>!!window.__audit||/jsdom/i.test(navigator.userAgent||'');
 let tkKey='',tkStepI=0,tkStepT=0;
-function tkRender(force){const bar=document.getElementById('tkbar');if(!bar)return;const set=tkSet(),show=set.on&&!window.__audit&&!!(S&&S.fam)&&TK_PHASES.includes(S.phase);
+function tkRender(force){const bar=document.getElementById('tkbar');if(!bar)return;const set=tkSet(),show=set.on&&!tkHeadless()&&!!(S&&S.fam)&&TK_PHASES.includes(S.phase);
  document.body.classList.toggle('tk-on',show);bar.hidden=!show;{const b=document.getElementById('tkoffb');if(b)b.hidden=!(!set.on&&S&&S.fam&&TK_PHASES.includes(S.phase))}
  if(!show){tkKey='';return}
  const L=tkItems(),key=set.sp+'|'+(RM?'s':'m')+'|'+L.map(x=>x.id).join(',');if(key===tkKey&&!force)return;tkKey=key;
@@ -121,7 +123,7 @@ function tkPanel(){let p=document.getElementById('tkset');if(p){p.remove();retur
  p.querySelectorAll('[data-tkt]').forEach(c=>c.onchange=()=>{const s=tkSet();s.t[c.dataset.tkt]=c.checked?1:0;tkSave(s);tkRender(1)});
  p.querySelector('#tkoff').onclick=()=>{const s=tkSet();s.on=0;tkSave(s);p.remove();tkRender(1)}}
 function tkOn(){const s=tkSet();s.on=1;tkSave(s);tkRender(1)}
-function tkInit(){if(document.getElementById('tkbar'))return;const bar=document.createElement('div');bar.id='tkbar';bar.className='tkbar';bar.hidden=true;bar.setAttribute('role','region');bar.setAttribute('aria-label','News ticker');
+function tkInit(){if(tkHeadless()||document.getElementById('tkbar'))return;/* the audits run in jsdom: a timer would keep them from ever finishing */const bar=document.createElement('div');bar.id='tkbar';bar.className='tkbar';bar.hidden=true;bar.setAttribute('role','region');bar.setAttribute('aria-label','News ticker');
  bar.innerHTML='<span class="tklab" aria-hidden="true">Crier</span><div class="tkwin"><div class="tkrun"></div></div><button class="tkcog" id="tkcog" aria-label="Ticker settings" title="Ticker: speed, topics, off">⚙</button>';document.body.appendChild(bar);
  bar.querySelector('#tkcog').onclick=tkPanel;{const b=document.getElementById('tkoffb');if(b)b.onclick=tkOn}
  setInterval(()=>{try{tkRender()}catch(e){}},1500)}
