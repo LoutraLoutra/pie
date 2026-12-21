@@ -8,6 +8,7 @@
    Near = your own things on the sill: candles (game length), mugs (players), the radio (sound), Billy, the pie (the story again).
    Letters on the sill (a friend's start) appear once the setting-off phase provides seedLetters(). */
 
+/* v71.88 (Loutra, iPhone): region names in the window are HTML text with a readable minimum size, not SVG text that shrinks with the scene (about 5 px on a phone). */
 /* The island: seven regions keyed as in REG, drawn in a 1200x690 scene. isleSVG() is shared with the setting-off phase (region moment). */
 const ISLE={
 salt:{d:'M170 470q20-110 150-160l70 40l-40 120z',f:'#c4b37a',lx:205,ly:430,hx:272,hy:398},
@@ -15,15 +16,15 @@ hollow:{d:'M320 310q90-50 200-60l20 90l-160 40z',f:'#9cc77a',lx:350,ly:318,hx:43
 spark:{d:'M520 250q130-10 230 20l-40 100l-170-30z',f:'#b6d68e',lx:640,ly:350,hx:603,hy:306},
 long:{d:'M750 270q140 30 200 120l-110 40l-120-60z',f:'#8fbf74',lx:860,ly:395,hx:890,hy:352},
 kiln:{d:'M380 390l160-40l170 30l-10 90l-330 0z',f:'#a3cb80',lx:430,ly:452,hx:585,hy:420},
-gild:{d:'M700 410l140 20l90 40h-240z',f:'#c9d993',lx:740,ly:465,hx:800,hy:440},
-bright:{d:'M900 400q60 40 70 70h-120z',f:'#d8c89a',lx:868,ly:496,hx:912,hy:452}};
+gild:{d:'M700 410l140 20l90 40h-240z',f:'#c9d993',lx:765,ly:470,hx:800,hy:440},
+bright:{d:'M900 400q60 40 70 70h-120z',f:'#d8c89a',lx:880,ly:516,hx:912,hy:452}};
 function isleSVG(o={}){return`<path d="M130 470q30-150 200-200q120-40 260-30q170-10 300 40q170 60 170 190z" fill="#a9cf86"/>${Object.entries(ISLE).map(([k,r])=>`<path class="isr" data-reg="${k}" d="${r.d}" fill="${r.f}"${o.hl===k?' stroke="#ffd65a" stroke-width="5"':''}><title>${VOICE[k]}</title></path>`).join('')}${o.labels===false?'':Object.entries(ISLE).map(([k,r])=>`<text x="${r.lx}" y="${r.ly}" font-size="14" font-weight="600" fill="#2f3d14" font-family="Fredoka,Nunito,sans-serif">${VOICE[k]}</text>`).join('')}`}
 const wHouse=(x,y,roof,lit)=>`<g><rect x="${x-14}" y="${y-10}" width="28" height="22" fill="#f4e1c1" stroke="#8a5a3a"/><path d="M${x-18} ${y-8}l18-14l18 14z" fill="${roof}"/><rect x="${x-4}" y="${y-4}" width="8" height="8" fill="${lit?'#ffd65a':'#8fa3ad'}"/>${lit?`<circle cx="${x}" cy="${y}" r="26" fill="#ffd65a" opacity=".28" class="hwglow"/>`:''}</g>`;
 function windowSVG(sv,ov){const H=[];if(sv)H.push(wHouse(ISLE[sv.reg]?.hx??ISLE.kiln.hx,ISLE[sv.reg]?.hy??ISLE.kiln.hy,'#3f6fb0',1));if(ov){const r=ISLE[ov.reg]||ISLE.hollow,same=sv&&(sv.reg||'kiln')===(ov.reg||'hollow');H.push(wHouse(r.hx+(same?44:0),r.hy+(same?-8:0),'#5a8a3a',1))}
 return`<svg viewBox="0 0 1200 690" class="hwsvg" role="img" aria-label="From inside the kitchen, looking out of the window over the island of Hearthmere, with the pie on the windowsill">
 <defs><linearGradient id="hwsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d9a8"/><stop offset="1" stop-color="#cfe8f3"/></linearGradient><linearGradient id="hwsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc3de"/><stop offset="1" stop-color="#5f9cc0"/></linearGradient></defs>
 <rect width="1200" height="690" fill="#e9d2b4"/><rect x="60" y="30" width="1080" height="520" rx="10" fill="#7a4a2e"/><rect x="80" y="48" width="1040" height="486" fill="url(#hwsky)"/><circle cx="980" cy="120" r="34" fill="#fbe7a1"/><rect x="80" y="240" width="1040" height="294" fill="url(#hwsea)"/>
-${isleSVG()}
+${isleSVG({labels:false})}
 <g><rect x="470" y="370" width="54" height="40" fill="#f4e1c1" stroke="#8a5a3a"/><path d="M464 372l33-26l33 26z" fill="#c0533a"/><rect x="508" y="334" width="8" height="18" fill="#8a5a3a"/><path d="M512 330q6-10 0-18q10 6 4 18" fill="#e9eef5" opacity=".8"/></g>
 <g><rect x="640" y="380" width="60" height="34" fill="#efe6d8" stroke="#9a8a78"/><path d="M634 382l36-20l36 20z" fill="#9a8a78"/><rect x="648" y="388" width="6" height="22" fill="#b8a894"/><rect x="664" y="388" width="6" height="22" fill="#b8a894"/><rect x="680" y="388" width="6" height="22" fill="#b8a894"/></g>
 <g><rect x="770" y="350" width="70" height="40" fill="#efe6d8" stroke="#9a8a78"/><path d="M764 352l41-24l41 24z" fill="#8a7a6a"/><rect x="802" y="318" width="2" height="12" fill="#555"/><path d="M804 318h12l-3 3l3 3h-12z" fill="#c0533a"/></g>
@@ -50,7 +51,7 @@ if(typeof seedLetters==='function')S0.push(['hwletters',385,526,'Letters: a frie
 return{first,spots:S0}}
 function windowHTML(){const sl=store.get('pie-save',null),sv=CLOUD.meta&&(!sl||CLOUD.meta.t>sl.t+1000)?{...CLOUD.meta,cloud:1}:sl,ol=store.get('pie-save-old',null),ov0=CLOUD.old&&(!ol||CLOUD.old.t>ol.t+1000)?{...CLOUD.old,cloud:1}:ol,ov=ov0&&sv&&ov0.rs!==sv.rs?ov0:null,last=store.get('pie-lastsu',null);S.tl??=titleLL();
 const{first,spots}=windowSpots(sv,ov,last);
-return`<div class="hw${first?' first':''}"><div class="hwscene">${windowSVG(sv,ov)}${[1,0].map(P=>`<div class="${P?'hwmap':'hwsill'}">${spots.filter(x=>!!x[4]===!!P).map(([id,x,y,l,p,t,lx,ly])=>`<button class="hws${p?' pri':''}${id==='newfam'&&(first||!sv)?' glow':''}" id="${id}" style="left:${(x/12).toFixed(2)}%;top:${(y/6.9).toFixed(2)}%" title="${t}" aria-label="${t}"><span class="lab">${l}</span></button><label class="hwl${p?' pri':''}" for="${id}" style="left:${(lx/12).toFixed(2)}%;top:${(ly/6.9).toFixed(2)}%">${l}</label>`).join('')}</div>`).join('')}</div>
+return`<div class="hw notip${first?' first':''}"><div class="hwscene">${windowSVG(sv,ov)}<div class="hwregs" aria-hidden="true">${Object.entries(ISLE).map(([k,r])=>`<span class="hwr" style="left:${(r.lx/12).toFixed(2)}%;top:${((r.ly-5)/6.9).toFixed(2)}%">${VOICE[k]}</span>`).join('')}</div>${[1,0].map(P=>`<div class="${P?'hwmap':'hwsill'}">${spots.filter(x=>!!x[4]===!!P).map(([id,x,y,l,p,t,lx,ly])=>`<button class="hws${p?' pri':''}${id==='newfam'&&(first||!sv)?' glow':''}" id="${id}" style="left:${(x/12).toFixed(2)}%;top:${(y/6.9).toFixed(2)}%" title="${t}" aria-label="${t}"><span class="lab">${l}</span></button><label class="hwl${p?' pri':''}" for="${id}" style="left:${(lx/12).toFixed(2)}%;top:${(ly/6.9).toFixed(2)}%">${l}</label>`).join('')}</div>`).join('')}</div>
 <p class="lline hwline">${S.tl}</p>
 <p class="hwfoot"><button class="lnk" id="openreg2">All settings on one page</button> · <button class="lnk" id="pastesv">Paste a save</button></p>
 <small class="mut hwfoot" id="cloudst">${CLOUD.st==='on'?(CLOUD.meta?'':'Your account has no saved game yet.'):CLOUD.st?'Saves to your account can\'t be reached here, so only games played on this device show. To move a game, use Copy my save on the other device, then Paste a save here.':'Checking your account for a saved game…'}</small>
