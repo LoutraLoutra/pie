@@ -112,7 +112,9 @@ const crIn=m=>{const v=m.idx+m.inh+m.star+m.stock;return v>1500&&!((m.crOut||0)>
 /* v70.30 money clarity, stage A: explain every swing, name every sale */
 /* v70.42: lenders check two things (FCA affordability): about 4.5× household pay, and that the payment at a 7% stress rate fits in half of take-home pay left after committed spending (card at 3% a month, children). Half is set so a debt-free, childless single still reaches 4.5×, as UK lenders allow. */
 const lNet=g=>g>0?g-incomeTax(g)-natI(g)-.05*g:0,stressF=n=>(1-Math.pow(1.07,-n))/.07;
-function lendAff(m,F){const g=m.age<68&&!(F&&F.work==='stop')&&!(m.noJob>0)&&!m.forced?wage(m):0,pg=ptGross(m,m.age)||0,th=lNet(g)+lNet(pg),free=Math.max(0,th-cardLeft(m)*.36-kidCost(m)),n=Math.max(5,Math.min(25,78-m.age));return{x45:Math.max(0,4.5*(g+pg)-cardCommit(m)),aff:.5*free*stressF(n),th,kids:kidCost(m)}}
+/* v71.59 (Loutra 21 Dec): lenders count the student loan's 9% as money already spoken for: it comes off take-home pay in the affordability test, and off the pay that 4.5 times is taken of */
+const slYr=(m,g)=>m.d.student>1?Math.min(m.d.student,slPay(g,slT(m,m.age))):0,slCommit=m=>Math.round(4.5*slYr(m,m.age<68&&!(m.noJob>0)&&!m.forced?wage(m):0));
+function lendAff(m,F){const g=m.age<68&&!(F&&F.work==='stop')&&!(m.noJob>0)&&!m.forced?wage(m):0,pg=ptGross(m,m.age)||0,th=lNet(g)+lNet(pg),free=Math.max(0,th-cardLeft(m)*.36-kidCost(m)-slYr(m,g)),n=Math.max(5,Math.min(25,78-m.age));return{x45:Math.max(0,4.5*(g+pg)-cardCommit(m)-4.5*slYr(m,g)),aff:.5*free*stressF(n),th,kids:kidCost(m)}}
 function lendCap(m,F){const L=lendAff(m,F);return Math.max(0,Math.min(L.x45,L.aff))}
 /* v70.42 safety valve: before the card ruins a homeowner, the home's equity can clear it */
 function consCap(m,F){if(!(m.home>0)||m.age>=65)return 0;const g=m.age<68&&!(F&&F.work==='stop')&&!(m.noJob>0)&&!m.forced?wage(m):0,pg=ptGross(m,m.age)||0;return Math.max(0,Math.min(m.d.card,m.home*.75-m.d.mort,4.5*(g+pg)-m.d.mort)-1000)}
