@@ -195,7 +195,7 @@ function cgHome(m){const g=(m.pend||[]).filter(x=>x.k==='inh');if(g.length)g.for
 /* a lasting pay change from caring (carer's leave, the way back) uses the commitments list, which setupFam re-applies each turn (cmtPay), and applies it now for the rest of this turn */
 /* t is free-time points in a commitment (a number), so the label goes in why; a text t showed "Free time: NaN" on the plan (journey bots, v71.70) */
 function cgCmt(m,k,why,pay,a1){(m.cmt??=[]).push({k,t:0,pay,a0:m.age,a1,why});m.chMult*=pay}
-/* v71.77 NI qualifying years (Loutra 21 Dec: "yes, if that is a truer reflection of the rules"). As in the UK new State Pension (GOV.UK 2026/27, £241.30 a week):
+/* v71.78 NI qualifying years (Loutra 21 Dec: "yes, if that is a truer reflection of the rules"). As in the UK new State Pension (GOV.UK 2026/27, £241.30 a week):
    35 qualifying years for the full Hearth Pension, a 35th of it for each year, nothing under 10. A year counts when pay is over the lower earnings limit,
    or it is credited: Relief, Jobseeker's, sickness help, Carer's Allowance, caring 20+ hours (Carer's Credit), or the lower-earning parent of a child under 12
    (Child Benefit). Years at university, or stopped work early without credits, are gaps. Up to six recent gaps can be bought back at ◕957 a year (Class 3).
