@@ -43,7 +43,7 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('pie-lastsu')||'{}');l.humans=[''];l.billy=0;localStorage.setItem('pie-lastsu',JSON.stringify(l));localStorage.setItem('pie-intro','1')});
   await p.click('#newfam');let name0=null;
   for(let i=0;i<80;i++){const ph=await p.evaluate(()=>__pie.S.phase);if(ph==='plan'){name0=await p.evaluate(()=>__pie.S.fam.find(f=>f.human).m.name);break}
-    const c=await p.$('.mo [data-ck]:not([disabled]), .mo .go, .mo button:not(.alt), #go, #nx, #ok, #begin, #live, .plan .go');if(c){await c.click().catch(()=>{})}await p.waitForTimeout(250)}
+    /* setting-off moments (v71.68): tap the case's go button, else a thing in the picture */const c=(await p.$('.mo.somo .go'))||(await p.$('.mo.somo [data-so]:not([data-so="more"]):not([data-so="all"])'))||await p.$('.mo [data-ck]:not([disabled]), .mo .go, .mo button:not(.alt), #go, #nx, #ok, #begin, #live, .plan .go');if(c){await c.click().catch(()=>{})}await p.waitForTimeout(250)}
   if(!name0){fail(name+' could not reach the first plan turn to make a save');await b.close();return}
   await p.evaluate(()=>localStorage.setItem('pie-live','0'));await p.goto('file://'+HTML);await toWindow(p);
   const lit=await p.evaluate(()=>{const c=document.querySelector('#cont'),l=document.querySelector('label[for=cont]');return c&&{lab:l&&l.textContent,glow:!!document.querySelector('.hwglow')}});
