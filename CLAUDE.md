@@ -11,7 +11,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - `00-money.js`: the money engine (tax, pay, costs, pensions, ISAs, benefits, debts, the yearly `year()` loop, moving money, selling up).
   - `01-…` to `19-…`: the rest by topic (core helpers, rules, cards, dreams, plan, events, turns, recap, panels, scenes, save, plan UI, extras, jobs and Mira, start).
   - `20-notes.js`: the playtest notebook (📝 Notes / N key; notes in localStorage until "Send all" writes `runs/notes-<id>`).
-  - `21-window.js`: the start screen, a window from the kitchen onto the island (saved games as lit houses, settings as places and things on the sill). `isleSVG()` draws the seven regions for other scenes.
+  - `23-window.js`: the start screen, a window from the kitchen onto the island (saved games as lit houses, settings as places and things on the sill). `isleSVG()` draws the seven regions for other scenes.
   - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
   - `tips.js`: tooltips, after the game.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
@@ -54,3 +54,4 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 1. Check the code before proposing a change (grep for the feature first).
 2. Reserve a version number up front when another thread is building.
 3. A status shown on screen and the money engine must read the same flag; add a check that fails when they disagree.
+4. Before calling code dead or broken, read the whole statement around it, not a cut-off search line.

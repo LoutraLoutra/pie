@@ -2,7 +2,7 @@
    All game files share one global scope. Files 00-21 hold only functions and plain data, so their order does not matter;
    99-boot.js holds every statement that runs while the page loads, and must load last. */
 
-/* v71.49 (Loutra 21 Dec, option A): the start menu is a view from inside the kitchen, past the pie on the windowsill, out over the island.
+/* v71.66 (Loutra 21 Dec, option A): the start menu is a view from inside the kitchen, past the pie on the windowsill, out over the island.
    Far = the world's rules: saved games are lit houses in their region, the Register of Births starts a family, the Bakehouse Bank sets
    changing times, Commons Hall holds every rule on one page, boats in the harbour are the other timelines, Mira's lamp switches her on or off.
    Near = your own things on the sill: candles (game length), mugs (players), the radio (sound), Billy, the pie (the story again).

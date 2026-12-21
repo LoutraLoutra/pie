@@ -1,4 +1,4 @@
-// Window check: the start screen is a window on Hearthmere (v71.49). In a real browser, on a desktop and an iPhone,
+// Window check: the start screen is a window on Hearthmere (v71.66). In a real browser, on a desktop and an iPhone,
 // it checks that every start and settings action is still reachable from the scene, in few taps, with readable labels.
 //  1. A new player sees the window with the Register glowing; one tap on it starts the story.
 //  2. Every spot has a label and a 44 px target inside the screen; labels on the map don't overlap each other.
