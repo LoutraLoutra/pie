@@ -19,7 +19,10 @@ const uniPlc=m=>!!(m.uni&&m.uni.plcY!=null&&m.uni.plcY===(m.uni.n||0));
 const uniWork=(m,h)=>Math.round((h??(m.uni?m.uni.hrs:15))*UNI_WK*NMW(m.age)/100)*100;
 function uniYearPay(m){if(!m.uni)return 6000;if(uniPlc(m))return UNI_PLC;const s=m.uni.sum||0;return uniWork(m)+s}
 function uniYearLoan(m){if(uniPlc(m))return 0;return m.uni&&m.uni.home?UNI_MLH:UNI_ML}
-const uniHomeCut=m=>m.uni&&m.uni.home&&!uniPlc(m)?UNI_HOME:0;
+/* v71.58 (Loutra 21 Dec): a student's rent and food are at least the real average, about ◕13,700 a year (Save the Student 2025: £1,142 a month);
+   at home, about ◕5,000 less. Returns how much to take off the usual living costs (negative = add). Placement years cost what work costs. */
+/* the uplift is the real average less an ordinary young adult's living costs in the game (◕11,000 at 18, rising with age), so extras such as a hard start's money sent home stay on top */
+const UNI_LIVE=13700,uniUp=m=>Math.max(0,UNI_LIVE-(11000+coreUp(m))),uniLive=m=>costs(m)+uniUp(m),uniHomeCut=m=>!m.uni||uniPlc(m)?0:costs(m)-uniLive(m)+(m.uni.home?UNI_HOME:0);
 /* odds for one batch of applications (one tick is about six letters), in the style of hP */
 function uniP(m,tr,kind){const U=m.uni||{};let p=kind==='int'?.2:kind==='plc'?.3:.26;if(U.ret===tr)p+=.3;
  const j=jlOf(m,tr);p+=j>0?.04:j<0?-.04:0;if(m.subjFit==='love')p+=.04;if(m.str==='studious')p+=.05;p+=Math.min(.1,(m.xp||0)/80000);
@@ -43,7 +46,7 @@ function* uniB1(F){const m=F.m,U=m.uni,nm=esc(m.name);U.b1=1;
  if(U.hrs>15){fx(F,'Long shifts beside lectures',{f:-2,h:-1});F.cs.ev.push(`${m.name} worked ${U.hrs} hours a week beside the course. The money helped. The essays were written at 2am.`)}
  else if(U.hrs===0){fx(F,'Time for clubs and friends',{r:2});F.cs.ev.push(`${m.name} didn't take a job, and had time for clubs and friends. Money was tight.`)}
  else F.cs.ev.push(`${m.name} found ${U.hrs} hours a week of shop and bar work.`);try{seenF('uni')}catch(e){}}
-function uniB1Mo(F){const m=F.m,nm=esc(m.name),cost0=costs(m);
+function uniB1Mo(F){const m=F.m,nm=esc(m.name),cost0=uniLive(m);
  return new Promise(res=>{const ov=document.createElement('div');ov.className='mo choose';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');let home=0,hrs=12;
   const draw=()=>{const pay=uniWork(m,hrs),ln=home?UNI_MLH:UNI_ML,need=cost0-(home?UNI_HOME:0),left=pay+ln-need;
    ov.innerHTML=`<div class="mocard"><div class="mofaces">${uniArt(m)}</div><h2>Starting university</h2><p class="moline">Where will ${nm} live, and how much will ${nm} work?</p>
