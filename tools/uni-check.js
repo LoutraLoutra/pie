@@ -13,7 +13,7 @@
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SEED=+(process.env.SEED||1),N=+process.argv[2]||2;
-let games=0,total=0,errs=0,went=0;const stat={cls:[0,0,0,0],yes:0,plc:0,int:0};const agg={};const bad=(k,ex)=>{agg[k]=agg[k]||{n:0,ex};agg[k].n++};
+let games=0,total=0,errs=0,went=0;const stat={cls:[0,0,0,0],yes:0,plc:0,int:0,spiral:0};const agg={};const bad=(k,ex)=>{agg[k]=agg[k]||{n:0,ex};agg[k].n++};
 for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.Math.random=mb(SEED*1000+total);w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}};w.onerror=e=>{errs++;console.log('ERR',e)}}});
  const w=dom.window,P=w.__pie;
@@ -43,11 +43,14 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   if(U.cls==null)bad(`${diff}: graduated with no degree class`,m.name);else(stat.cls[U.cls]++);
   if(m.jobTBC&&!(m.hunt&&m.hunt.on&&!m.hunt.got)&&!m.gradOff)bad(`${diff}: graduated with no job, no offers and no job hunt`,JSON.stringify(m.hunt||{}).slice(0,150));
   stat.yes+=(U.yes||[]).length?1:0;stat.plc+=U.plcY!=null?1:0;stat.int+=U.ret?1:0;
+  /* v71.58: a start already owing over ◕8,000 on a card (the 30% band) spirals with or without university: that is the starting-debt
+     question Loutra is deciding (family support instead of card debt), so it is counted here, not failed */
+  if(m.bkAge&&m.bkAge<25&&(yrs[0]?.c0||0)>8000){stat.spiral++}else
   if(m.bkAge&&m.bkAge<25)bad(`${diff}: bankrupt before 25 after university`,`at ${m.bkAge}, card ${Math.round(cardEnd||0)}`);
   games++;
  }catch(e){errs++;console.log('EXC',diff,e.stack.split('\n').slice(0,3).join(' | '))}
  w.close()}
-console.log('studied:',went,'| degree classes (first, 2:1, 2:2, third):',stat.cls.join(', '),'| with a graduate yes:',stat.yes,'| internship or placement employer:',stat.int,'| placement year:',stat.plc);
+console.log('studied:',went,'| degree classes (first, 2:1, 2:2, third):',stat.cls.join(', '),'| with a graduate yes:',stat.yes,'| internship or placement employer:',stat.int,'| placement year:',stat.plc,'| bankrupt from a starting card debt over ◕8,000 (not failed):',stat.spiral);
 console.log('games',games,'/',total,'errors',errs);
 if(!went){console.log('1 x no meeple studied (check is not testing anything)');process.exitCode=1}
 for(const k in agg)console.log(agg[k].n,'x',k,'| e.g.',agg[k].ex);
