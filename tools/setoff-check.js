@@ -35,4 +35,12 @@ codes.forEach((code,g)=>{const a=play(code,100+g,900+g,1),b=play(code,500+g,900+
 // 4. no best pick (quick sample; information only below 8 games per pick)
 const avg=x=>x.reduce((s,v)=>s+v,0)/x.length,rep=(n,o)=>Object.entries(o).map(([k,v])=>`${k} ${avg(v).toFixed(1)} (${v.length})`).join(', ');
 console.log('score by love:',rep('love',byLove));console.log('score by region:',rep('reg',byReg));
-console.log('games',games,'/',total,'errors',errs);for(const k in agg)console.log(agg[k].n,'x',k,'| e.g.',agg[k].ex)
+// 5. the moments themselves: walk them by tapping, count taps and words, and check an heir's own setting-off
+(async()=>{const w=page(21),d=w.document;let taps=0,maxW=0,maxT='';const tapper=setInterval(()=>{const mo=d.querySelector('.mo.somo:not(.out)');if(!mo)return;const t=mo.querySelector('h2').textContent+' '+mo.querySelector('.moline').textContent,n=t.split(/\s+/).length;if(n>maxW){maxW=n;maxT=t}
+ const b=[...mo.querySelectorAll('[data-so]')],k=b.find(x=>x.dataset.so==='go')||b.find(x=>!['more','all'].includes(x.dataset.so));if(k){taps++;mo.classList.add('out');k.dispatchEvent(new w.Event('click'))}},5);
+ try{w.eval("soRepeat=()=>false");const su=await w.eval("setOff(S.su)");if(!su.so)bad('first setting off made no card','');if(taps>9)bad('first setting off takes too many taps',taps);if(maxW>45)bad('a moment has too many words',maxW+': '+maxT);console.log('first game: taps',taps,'most words',maxW);
+  taps=0;w.eval("soRepeat=()=>true");await w.eval("setOff(S.su)");if(taps>2)bad('a repeat player cannot set off in two taps',taps);console.log('repeat game: taps',taps);
+  taps=0;const r=await w.eval("(async()=>{const su=S.su;su.humans=['You'];su.bots=[];S=newGame(su);const h=deal(77,true,null,S.fam[0].m);h.lv={h:50,r:50,p:45,f:45};const before=JSON.stringify([h.love,h.str]);await soHeir(h,S.fam[0].m);return JSON.stringify({before,love:h.love,dread:h.dread,str:h.str,dr:h.dr.length,ok:!!(LOVES[h.love]&&LOVES[h.dread]&&h.love!==h.dread)})})()");const o=JSON.parse(r);
+  if(!o.ok)bad('heir setting off did not set love and dread',r);if(o.dr<3)bad('heir has fewer than three dreams',r);console.log('heir: taps',taps,r)}catch(e){errs++;console.log('EXC moments',e.stack.split('\n').slice(0,3).join(' | '))}
+ clearInterval(tapper);w.close();
+ console.log('games',games,'/',total,'errors',errs);for(const k in agg)console.log(agg[k].n,'x',k,'| e.g.',agg[k].ex);process.exit(0)})()
