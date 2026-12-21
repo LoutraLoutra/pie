@@ -13,7 +13,7 @@
 // It prints one summary line per game and "journeys N / N finished, issues K".
 // Every issue gets a screenshot in OUT, and OUT/report.md lists them all.
 const {chromium,devices}=require('playwright');
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js');
 
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
@@ -202,7 +202,7 @@ async function playGame(g,browser){
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
   const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
-  let shots=0;
+  let shots=0;const log=SCAN.make();
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
     issues[k].n++};
@@ -253,6 +253,8 @@ async function playGame(g,browser){
           if(st.phase==='plan'){const x=await p.evaluate(lifeState).catch(()=>null);if(x){const sl=`[state] ${x.job}, ${x.owns?'owns a home':'rents'}, ◕${x.liquid} to hand${x.partnerEver?', has had a partner':''}`;if(sl!==storyState){story.push(sl);storyState=sl}}}}
         for(const l of L){if(storySeen.has(l))continue;storySeen.add(l);story.push(l)}}}
     if(process.env.TRAIL&&fp!==last)console.log('TRAIL',st.phase,'gen',Math.floor((st.ch||0)/14)+1,'age',st.age,st.name,st.dlg?'['+st.dlg.replace(/\b(mo|out)\b/g,'').trim()+'] '+st.dtitle:'', '| btns:',st.btns.slice(0,5).map(b=>b.lab).join(' ; ').slice(0,200));
+    // Tooltips, telling and emotional peaks: read each new screen once (screen-scan.js).
+    if(fp!==last&&st.phase!=='setup'&&(st.phase!=='living'||st.dlg)){const x=await p.evaluate(SCAN.page,SCAN.WORDS).catch(e=>{if(process.env.DEBUG)console.log('SCAN',e.message);return null});if(x)SCAN.add(log,x)}
     if(fp===last)same++;else{same=0;last=fp;checkNext=true}
     if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
     if(!st.btns.length){empty++;if(empty>60){await issue('stuck: nothing to click',`${st.phase} ${st.dlg} "${st.dtitle}"`,st);break}await p.waitForTimeout(250);continue}
@@ -316,13 +318,16 @@ async function playGame(g,browser){
   if(D.repeats.length)issues['same pop-up again and again']={n:D.repeats.length,ex:D.repeats.slice(0,4).join('; '),at:''};
   if(D.small.length)issues['text too small to read']={n:D.small.length,ex:D.small.slice(0,4).join('; '),at:''};
   if(D.faint.length)issues['faint text (low contrast)']={n:D.faint.length,ex:D.faint.slice(0,4).join('; '),at:''};
+  const gaps=[...log.gaps.values()].sort((a,b)=>b.n-a.n);stat.tips=gaps;
+  if(gaps.length)issues['hard word with no tooltip']={n:gaps.length,ex:gaps.map(g=>`${g.word} (${g.why}) x${g.n}: "${g.ctx.slice(0,60)}"`).join('; '),at:gaps[0].at};
+  for(const[k,x]of log.bad)issues[k]={n:x.n,ex:x.ex.join('; '),at:''};
   delete stat.small;delete stat.faint;stat.wordy=D.wordy;
   if(!done&&!Object.keys(issues).some(k=>k.startsWith('stuck')||k.startsWith('took')))await issue('did not reach the end',`stopped at ${st&&st.phase} age ${st&&st.age}`,st);
   const end=done?await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human);return{gens:S.gens,chapters:S.ch+1,score:F?Math.round(__pie.famScore(F)):null,lives:F?F.gens.map(g=>g.age):[],gensRaw:F?F.gens.map(g=>({name:g.name,age:g.age,end:g.end,score:Math.round(g.score||0)})):[]}}):null;
   try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
   if(STORY)fs.writeFileSync(path.join(OUT,`${tag}-story.md`),`# Story transcript: ${tag}\n\nWho: ${P.who}. Each heading is a new screen; lines shown earlier are not repeated.\n`+story.join('\n')+'\n');
   await ctx.close();
-  return{tag,persona,device,done,end,secs:Math.round((Date.now()-t0)/1000),issues,stat};
+  return{tag,persona,device,done,end,log,secs:Math.round((Date.now()-t0)/1000),issues,stat};
 }
 
 (async()=>{
@@ -343,11 +348,13 @@ async function playGame(g,browser){
   md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
   md+=`\n## Claiming help (taps per claim, Loutra 20 Dec: support without the chore)\n\n`+res.map(r=>`- ${r.tag}: ${r.stat.claim.cards} claim cards, ${r.stat.claim.taps} taps${r.stat.claim.cards?` (${(r.stat.claim.taps/r.stat.claim.cards).toFixed(1)} per card)`:''}`).join('\n')+'\n';
   md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
-  fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
+  fs.writeFileSync(path.join(OUT,'show-not-tell.md'),SCAN.tellMd(res));fs.writeFileSync(path.join(OUT,'peaks.md'),SCAN.peakMd(res));
+  md+=`\n## Show, not tell, and emotional peaks\n\n`+res.map(r=>{const T=SCAN.telling(r.log),P=SCAN.peaks(r.log);return`- ${r.tag}: ${T.length} telling lines (${T.reduce((a,x)=>a+x.read,0)} words read); ${P.length} peaks, ${P.filter(p=>SCAN.flags(p).length).length} to look at`}).join('\n')+'\n\nDetails: show-not-tell.md and peaks.md, beside this file.\n';
+  fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,(k,v)=>k==='log'?undefined:v,1));
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
   // Everything else (errors, stuck, broken text, money, reload, handover) fails the run.
   // Card logic is a warning while its rules are new; make it fail once they have run clean for a while.
-  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit|pet written|the dead lend|diary names family|friend shares|child appears|screen jumped)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
+  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit|pet written|the dead lend|diary names family|friend shares|child appears|screen jumped|hard word)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
   if(process.env.GITHUB_ACTIONS)Object.entries(all).forEach(([k,v])=>console.log(`::${soft(k)?'warning':'error'}::Journey bot: ${k} (${v.games.join(', ')}) ${String(v.ex).slice(0,150)}`));
   console.log(`journeys ${fin} / ${res.length} finished, issues ${K} (${hard.length} failing, ${K-hard.length} warnings)`);console.log(`report: ${path.join(OUT,'report.md')}`);
   process.exit(fin===res.length&&hard.length===0?0:1);

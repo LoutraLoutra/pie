@@ -263,7 +263,7 @@ function tree(s,x,gy){
   const se=SEAS[s.season];
   if(s.tree<=0)return`<g><title>A pot with a seedling: nothing in shares or funds yet</title><path d="M${x-7} ${gy} l2 -10 h10 l2 10Z" fill="#b5653b"/><path d="M${x} ${gy-10} v-5" stroke="#6a8a4a" stroke-width="1.5"/></g>`;
   const g=s.tree,h=26+g*150,r=10+g*54,lf=se.leaf;
-  let o=`<g><title>The apple tree: shares and funds, ${C(s.invest)}. Fruit = what all the money earns on its own, about ${C(s.income)} a year</title>
+  let o=`<g><title>The apple tree: shares and funds, ${C(s.invest)}. ${s.income<0?'No fruit: the money is losing ground this year':`Fruit = what all the money earns on its own, about ${C(s.income)} a year`}</title>
 <path d="M${x-4-g*5} ${gy} Q ${x-2} ${gy-h*.5} ${x-3} ${gy-h*.75} L ${x+3} ${gy-h*.75} Q ${x+2} ${gy-h*.5} ${x+5+g*5} ${gy}Z" fill="#7a5233"/><path d="M${x-4-g*5} ${gy} Q ${x-2} ${gy-h*.5} ${x-3} ${gy-h*.75} L ${x} ${gy-h*.75} L ${x-1} ${gy}Z" fill="#fff" opacity=".12"/>
 <g class="ph-sway"><circle cx="${x}" cy="${gy-h*.82}" r="${r}" fill="${lf}"/><circle cx="${x-r*.5}" cy="${gy-h*.76}" r="${r*.7}" fill="${lf}"/><circle cx="${x+r*.52}" cy="${gy-h*.74}" r="${r*.66}" fill="${mix(lf,'#000000',.15)}"/><circle cx="${x-r*.28}" cy="${gy-h*.94}" r="${r*.45}" fill="#fff" opacity=".18"/>`;
   if(s.season==='spring'&&g>.15)for(let i=0;i<6;i++)o+=`<circle cx="${x+Math.cos(i*1.9)*r*.7}" cy="${gy-h*.82+Math.sin(i*1.9)*r*.6}" r="2.6" fill="${se.bloom}"/>`;

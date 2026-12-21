@@ -38,6 +38,8 @@ It checks for: script errors, stuck screens, buttons covered or off screen, brok
 
 Players (`PERSONA=`, comma-separated; default all six in turn): `newbie` (new adult, follows suggestions), `kid` (a 10-year-old: quick taps, fun first), `saver` (money-savvy, plays for the score), `story` (people and moments over money), `spender` (impulsive), `explorer` (presses anything). Other settings: `TRAIL=1` (print every screen and dialog in order), `DEVICE=desktop|iphone`, `GENS=1|3`, `SEED=`, `RELOAD=0` (or turn numbers), `OUT=` (default `/tmp/journeys`: `report.md` plus a screenshot per issue).
 
+Each run also writes two lists beside `report.md` (from `tools/screen-scan.js`): `show-not-tell.md`, the lines where the game explains, repeats, names a feeling or puts numbers on a big moment (read it with `tools/SHOW-NOT-TELL.md`); and `peaks.md`, every big emotional moment with its lead-up, what crowds it and whether it is called back later (read it with `tools/STORY-CHECK.md`). It warns about words with no tooltip (the glossary plus `tools/tip-words.json`) and fails on a tooltip that opens empty, broken or off the screen.
+
 Setup: `cd tools && npm install && npx playwright install chromium`.
 
 The `newbie` bot walks the golden path (`tools/GOLDEN-PATH.md`); re-check that file after every major rebuild.
