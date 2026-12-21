@@ -17,7 +17,7 @@ After each playtest build, the bots list where the game explains (`OUT/show-not-
 
 ## Entries
 
-### Round 1, 2026-12-21 (v71.80, five three-generation games)
+### Round 1, 2026-12-21 (v71.81, five three-generation games)
 - Words read: about 30,000 to 37,000 a game (new adult 32,000, story player 37,000, saver 30,000). Nearly all are captions repeated every turn. Lines that name a feeling or say a lesson are rare, at most 6 a game.
 - Picks:
   1. **Colour and height captions on the money panels** ("Heights are to scale…", "Debt: the darker the red…", "Compounding colour…", "Darker green grows faster…"), on screen every turn for three lives. Show it: on the first few paydays the green coins visibly breed and the red ones eat the stack; after that the captions live in a tooltip.
