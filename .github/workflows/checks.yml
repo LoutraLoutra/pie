@@ -29,8 +29,9 @@ jobs:
         working-directory: tools
       - name: One life (3 games)
         run: G=1 tools/ci-check.sh "Money audit, one life" node tools/audit.js 3
-      - name: Three generations (3 games)
-        run: G=3 tools/ci-check.sh "Money audit, three generations" node tools/audit3.js 3
+      # One game per process: a three-generation game peaks near 1.7 GB, and three in one process ran close to the 5 GB heap limit.
+      - name: Three generations (3 x 1 game)
+        run: for i in 1 2 3; do G=3 tools/ci-check.sh "Money audit, three generations, game $i" node tools/audit3.js 1 || exit 1; done
       - name: Endless (1 game)
         run: tools/ci-check.sh "Money audit, endless" node tools/auditE.js 1
       - name: Job hunt and safety nets (4 scenarios x 2)
@@ -74,8 +75,8 @@ jobs:
         run: node tools/first-year.js
       - name: One life (4 x 3 games)
         run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
-      - name: Three generations (2 x 2 games)
-        run: for i in 1 2; do G=3 tools/ci-check.sh "Bot smoke, three generations, batch $i" node tools/audit3.js 2 || exit 1; done
+      - name: Three generations (4 games, one per process)
+        run: for i in 1 2 3 4; do G=3 tools/ci-check.sh "Bot smoke, three generations, game $i" node tools/audit3.js 1 || exit 1; done
       # The meeple's diary must agree with the screen (screen rule 2 in docs/loops/screen-patterns.md):
       # the same engine %, no work lines after retiring, no line in more than 4 diaries of one game.
       - name: Diary matches the screen (2 games)

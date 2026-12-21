@@ -21,6 +21,8 @@ function play(code,rs,botSeed,G){total++;const w=page(rs),P=w.__pie,ev=s=>w.eval
 {const w=page(7),ev=s=>w.eval(s);const r=ev(`(()=>{let bad=[];for(let i=0;i<3000;i++){const so=randomSO({gens:1,pull:'real',diff:'normal',mode:'Balanced'});const c=recipeCode(so),b=readRecipe(c);if(!b||SOF.some(([k])=>b[k]!==so[k])||b.luck!==so.luck){bad.push(c);if(bad.length>3)break}}return JSON.stringify({bad,luckN:soLuckN(),ex:recipeCode(randomSO({}))})})()`);const o=JSON.parse(r);
  console.log('recipe example:',o.ex,'| worlds per meeple:',o.luckN);o.bad.forEach(c=>bad('card does not round-trip',c));if(o.luckN<10000)bad('too few worlds per meeple',o.luckN);
  if(ev(`readRecipe('Apple · Apple · Apple · Apple · Apple · Zzz · 01')`)!==null)bad('a nonsense card was accepted','Zzz');
+ // the three curated letters are valid cards that read back to the start their letter describes
+ JSON.parse(ev(`JSON.stringify(SOCUR.map(c=>{const so=soCurSO(c),b=readRecipe(recipeCode(so)),P=soDrPool();return{t:c.t,ok:!!b&&b.name===NAMES.indexOf(c.name)&&SOREG[b.reg]===c.reg&&SOLOVE[b.love]===c.love&&P[b.d1]===c.dr[0]&&P[b.d2]===c.dr[1]&&drOk([c.dr[0]],c.dr[1])}}))`)).forEach(o=>{if(!o.ok)bad('curated letter is not a valid card',o.t)});
  // the card shown on the deal screen is the card the game was built from
  const c=ev(`(()=>{const so=randomSO({gens:1,pull:'real',diff:'normal',mode:'Balanced'});S.su.humans=['You'];S.su.bots=[];S.su.same=true;soToSu(so,S.su);S=newGame(S.su);S.phase='deal';render();return recipeCode(so)+'|'+curRecipe()+'|'+(document.querySelector('.recipe')?1:0)})()`).split('|');
  if(c[0]!==c[1])bad('deal screen shows a different card',c.join(' vs '));if(c[2]!=='1')bad('no recipe card on the deal screen','')}
