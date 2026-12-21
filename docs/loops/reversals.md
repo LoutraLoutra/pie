@@ -30,7 +30,7 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 
 ### 2026-12-21: six new slices
 - Before: Wealth, Passive income engine, Health, People, Purpose, Freedom and fun.
-- Now: Security, Health, Relationships, Purpose, Freedom and Fun, averaged (v71.93). Wealth and the engine are not scored; the engine is a gauge.
+- Now: Security, Health, Relationships, Purpose, Freedom and Fun, averaged (v71.95). Wealth and the engine are not scored; the engine is a gauge.
 - Why: the good-life research showed money was a third of the score and counted twice. Loutra: the engine "is a means rather than an end, and we do not want to double-count wealth".
 - INTENT.md: "The pie" rewritten in the same PR for Loutra to approve.
 

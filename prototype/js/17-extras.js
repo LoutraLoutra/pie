@@ -185,7 +185,7 @@ const WEB={r:{u:[['h',3.5,'Loved and looked after'],['f',3,'Good company'],['p',
 p:{u:[['h',2.5,'A reason to get up'],['r',1,'Shared purpose']],d:[['h',-3.5,'Empty days'],['f',-1.5,'Empty days']]},
 h:{u:[['f',2,'Energy to spare'],['p',1.5,'Energy to spare']],d:[['f',-3,'Too unwell to do much'],['p',-2,'Too unwell to do much'],['c',-10,'Poor health closes doors']]},
 f:{u:[['r',1.5,'Shared adventures'],['h',1,'Joy keeps you well']],d:[['r',-2,'Too worn out to see people'],['h',-1,'Run down']]},
-/* v71.93: Security lets people sleep; three months of essentials is the line below which worry starts. Freedom feeds Purpose and Fun, and feeling trapped wears on the mind. The low end of Security acts from 22, once a first job has had time to fill the jar */
+/* v71.95: Security lets people sleep; three months of essentials is the line below which worry starts. Freedom feeds Purpose and Fun, and feeling trapped wears on the mind. The low end of Security acts from 22, once a first job has had time to fill the jar */
 s:{u:[['f',1.5,'No money worries'],['h',1,'Sleep at night']],d:[['h',-1.5,'Money worries at night']]},
 c:{u:[['f',1.5,'Time that is their own'],['p',1.5,'Doing it by choice']],d:[['h',-1.5,'Feeling trapped']]}},
 WEBHI=60,WEBLO={s:30,h:30,r:30,p:30,c:30,f:30},WEBT={},webNm=(k,dir,fn)=>{const a=((WEB[k]||{})[dir]||[]).map(x=>(fn||(j=>SLN[j]))(x[0]));return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('')},webTh=k=>WEB[k]?(WEB[k].d.length?[30,60]:[60]):[];

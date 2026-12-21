@@ -24,7 +24,7 @@ PIE is also how Loutra and Max learn to work well with frontier AI on a complex 
 
 Six scored slices: Security, Health, Relationships, Purpose, Freedom and Fun. The score is their plain average over a life; a values choice counts one of them double.
 
-- **Security**: if things go wrong, are the essentials safe? Money in easy reach (never the home) against a home, food and energy, counted in months.
+- **Security**: if things go wrong, are the essentials safe? Money in easy reach (never the home) against a home, food and energy, counted in months if a pay packet stopped. A partner's pay counts.
 - **Health**: body and mind together. A change says which one it came from.
 - **Relationships**: people and pets the meeple knows.
 - **Purpose**: the meaning the meeple feels.

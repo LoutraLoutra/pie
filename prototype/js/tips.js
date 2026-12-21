@@ -75,7 +75,7 @@ const GLOSS=[
 ['Rental property','Rental property','A home you let out. Rent comes in, but repairs, empty months and selling fees bite.'],
 ['[Gg]ains tax','Gains tax','Tax on profit when investments grow outside a pension, Hearth Basket or Walled Garden. The first ◕'+ukn('cga')+' of gains a year is free, then '+ukpc('cgB')+', or '+ukpc('cgH')+' for higher earners.'],
 ['Hearth Pension|[Ss]tate pension','Hearth Pension','◕'+ukn('sp')+' a year from 68, whatever you saved, if you have 35 years of Hearth dues paid or credited. Fewer years pay less, and under 10 pay nothing.'],
-['(?!x)x','Security','If things went wrong, would the essentials be safe? Money you can reach quickly (safety jar, Hearth Basket and other savings, less card debt) set against a home, food and energy. 3 months reaches 30, a year reaches 60. The home itself doesn\'t count: you can\'t buy supper with a wall.'],
+['(?!x)x','Security','If things went wrong, would the essentials be safe? Money you can reach quickly (safety jar, Hearth Basket and other savings, less card debt) set against a home, food and energy, if a pay packet stopped. With two earners, the other one\'s pay still counts. 3 months reaches 30, a year reaches 60. The home itself doesn\'t count: you can\'t buy supper with a wall.'],
 ['(?!x)x','Wealth','Everything you own minus everything you owe. It isn\'t a slice of the pie: it matters for what it makes possible.'],
 ['(?!x)x','Health','Grows with Health time; falls with age, overwork and money stress. Low health brings illness and a shorter life.'],
 ['(?!x)x','Relationships','Friends, family, a partner, children and pets. Fed by Relationships time; hurt by overwork and money fights.'],

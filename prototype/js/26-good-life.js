@@ -1,4 +1,4 @@
-/* PIE game script: the good life (v71.93). The two slices that are worked out from the meeple's life each time, Security and Freedom,
+/* PIE game script: the good life (v71.95). The two slices that are worked out from the meeple's life each time, Security and Freedom,
    and whether a Health change came from the body or the mind.
    Loutra, 21 Dec: six scored slices, Security (was Wealth), Health, Relationships (was People), Purpose, Freedom and Fun.
    The passive income engine is a means, not an end, so it left the score and became a gauge in the middle of the pie.
@@ -12,29 +12,42 @@ function essY(m){const b=m.bud||{},B=baseB(m),fe=B*(.6+BUDM[(b.food||0)+1]*.35+B
 /* money in easy reach: safety jar, Hearth Basket, other savings and investments, less card debt. Pensions only from 58; the first-home basket at three quarters before 60. Never the home */
 const penOpen=m=>m.age>=58||!!m.forced;
 function reachM(m){const P=m.pt&&m.pt.on?m.pt:null;return Math.max(0,liquid(m)+(m.lisa||0)*(m.age>=60?1:.75)+(penOpen(m)?m.shel||0:0)+(P&&(P.retd||m.age+P.off>=58)?P.pen||0:0)-m.d.card)}
-/* income that arrives without working: what savings earn, rent from property, pensions being paid, and sickness benefit for those too ill to work */
-function idleY(m){const P=m.pt&&m.pt.on?m.pt:null;return Math.max(0,passive(m)+m.d.card*.2+m.d.car*.08-(penOpen(m)?0:(m.shel||0)*.035)+(m.ann||0)+(m.forced&&m.age<spaOf(m)&&m.esaOK?52*(ESAA+ESAS):0)+(P&&(P.retd||m.age+P.off>=68)?ptShare(m,m.age):0))}
+/* what that money earns in a year if left alone (the same rates as the engine). It stretches the months, because savings keep growing while they are being used up */
+function growY(m){const P=m.pt&&m.pt.on?m.pt:null;return m.cash*.01+m.bond*.03+(m.idx+m.inh+m.fam+m.star+(m.lisa||0)+(penOpen(m)?m.shel||0:0)+(P&&(P.retd||m.age+P.off>=58)?P.pen||0:0))*.035+m.stock*.02}
+/* income that keeps coming whoever stops work, without using anything up: rent from property, pensions being paid, and sickness benefit for those too ill to work */
+function idleY(m){const P=m.pt&&m.pt.on?m.pt:null;return Math.max(0,m.flat*FLY+(m.room||0)+(m.age>=68?spA(m):0)+dbNow(m)+(m.ann||0)+(m.forced&&m.age<spaOf(m)&&m.esaOK?52*(ESAA+ESAS):0)+(P&&(P.retd||m.age+P.off>=68)?ptShare(m,m.age):0))}
+/* each pay packet in the home, after tax */
+function payMe(m){const F=FofM(m);if(m.age>=68||m.forced||m.study>0||m.noJob>0||m.sickNJ>0||!F||F.work==='stop'||hOn(m))return 0;const w=wage(m)*wkInc(F,m)*(m.chMult||1);return Math.max(0,w-incomeTax(w)-natI(w))}
+function payPt(m){const P=m.pt;return P&&P.on&&!P.retd&&m.age+P.off<68&&!(P.noJob>0)?Math.max(0,ptShare(m,m.age)):0}
 /* months of essentials to points: 3 months reaches the 30 line, a year the 60 line, five years 90, ten years 100 */
 const SECPT=[[0,0],[3,30],[12,60],[60,90],[120,100]];
 function moPts(x){for(let i=1;i<SECPT.length;i++){const[a,p]=SECPT[i-1],[b,q]=SECPT[i];if(x<=b)return p+(q-p)*(x-a)/(b-a)}return 100}
-/* the share of essentials that income without work covers is safe for good; savings keep the rest safe for so many months */
-function secOfL(m){const e=essY(m),u=idleY(m),r=reachM(m),cov=Math.min(1,u/e),mo=cov>=1?Infinity:12*r/(e-u);return{e,u,r,cov,mo,v:clamp(100*cov+(1-cov)*moPts(mo),0,100)}}
+/* one "what if": income u still arrives, savings r earning y a year fill the gap. The part u covers is safe; the rest is safe for so many months */
+function secCase(e,u,r,y){const cov=Math.min(1,u/e),g=e-u,i=r>0?y/r:0;let mo;if(g<=0||r*i>=g)mo=Infinity;else mo=i>1e-4?-12*Math.log(1-r*i/g)/i:12*r/g;return{u,cov,mo,v:clamp(100*cov+(1-cov)*moPts(mo),0,100)}}
+/* v71.95 (Loutra): a partner's pay counts. With two pay packets, half of Security asks "what if one stopped?" (each in turn, with the other still coming in) and half asks "what if both did?", because a partner's pay is a real cushion but, unlike savings, could stop too. So a divorce costs Security, and a couple with nothing saved is still only half safe. cov and mo at the top are for the meeple's own pay stopping, which is what Freedom asks */
+function secOfL(m){const e=essY(m),u=idleY(m),r=reachM(m),gross=r+m.d.card,y=gross>0?growY(m)*r/gross:0,a=payMe(m),b=payPt(m),me={n:m.name,...secCase(e,u+b,r,y)},K=(n,x)=>({n,...secCase(e,u+x,r,y)});let cs,v;
+ if(a>0&&b>0){cs=[me,K(m.pt.name,a),K('both',0)];v=(cs[0].v+cs[1].v)/4+cs[2].v/2}else{cs=[b>0?K(m.pt.name,0):me];v=cs[0].v}return{e,r,y,a,b,cs,cov:me.cov,mo:me.mo,v}}
+/* does the money last a lifetime (to 95), or most of the way */
+const lastsM=(s,m)=>s.cov>=.9||s.mo>=12*Math.max(5,95-m.age),longM=s=>s.cov>=.6||s.mo>=120;
 const sNow=m=>secOfL(m).v;
 const moW=x=>x===Infinity||x>=600?'for good':x>=24?'for about '+Math.round(x/12)+' years':x<1?'for less than a month':'for about '+Math.round(x)+' month'+(Math.round(x)===1?'':'s');
+
+/* the same "what if" in words */
+const secSay=(s,c)=>{const q=Math.round(c.cov*100);return(s.a>0||s.b>0?(c.n==='both'?'If both pay packets stopped, ':`If ${c.n}'s pay stopped, `):'With no pay coming in, ')+(q>=100?'other income would still cover the essentials':`the essentials would be safe ${moW(c.mo)}`+(q>=1?`, with other income covering ${q}% of them`:''))};
 
 /* ---------- Freedom: could this meeple choose differently? Four things, 25 points each ---------- */
 const FTIME={hustle:5,steady:12,easy:18,part:21,stop:25},WALK=6;
 /* could they walk away from the job: a yes-or-no question of the same money that Security counts in months */
-const canWalk=m=>{const s=secOfL(m);return s.cov>=1||s.mo>=WALK};
+const canWalk=m=>{const s=secOfL(m);return s.mo>=WALK};
 function freeParts(F){const m=F.m,P=m.pt&&m.pt.on?m.pt:null,s=secOfL(m),ret=m.age>=68||F.work==='stop',out=!ret&&!m.forced&&(hOn(m)||m.noJob>0||m.sickNJ>0),stud=!ret&&m.study>0,o=[];
  {let v=m.forced?14:ret?25:stud?18:out?12:FTIME[F.work]??12,t=m.forced?'Too ill to work, so the hours were not a choice':ret?'All the hours are their own':stud?'Student hours':out?'Plenty of hours, but not by choice':F.work==='hustle'?'Work takes nearly every hour':F.work==='steady'?'Evenings and weekends':'Shorter hours, by choice';
   if(cgCare(m)){v-=6;t+='; caring takes many of them'}o.push(['Time',Math.max(0,v),t])}
- {let v,t;if(m.forced){v=s.cov>=1?15:8;t='Work ended because of illness'}else if(ret){v=s.cov>=.9?25:canWalk(m)?18:10;t=s.cov>=.9?'No need to work':canWalk(m)?'Not working, on savings that will run down':'Not working, but money is short'}
+ {let v,t;if(m.forced){v=lastsM(s,m)?15:8;t='Work ended because of illness'}else if(ret){v=lastsM(s,m)?25:canWalk(m)?18:10;t=lastsM(s,m)?'No need to work':canWalk(m)?'Not working, on savings that will run down':'Not working, but money is short'}
   else{const j=out||stud?null:jlOf(m,m.track),w=canWalk(m);v=(j==null?(stud?9:4):j<0?0:j>0?15:9)+(w?10:0);t=(j==null?(stud?'Studying':'Looking for work'):j<0?'A job they dread':j>0?'A job they love':'A job they can live with')+(w?', and could afford to walk away':', and could not afford to walk away')}o.push(['Work',v,t])}
  {let v=25,t=[];const c=m.d.card;if(c>costs(m)*.25){v-=15;t.push('card debt keeps growing')}else if(c>500){v-=7;t.push('some card debt')}if(m.bkAge&&m.age-m.bkAge<6||m.miss&&m.age-m.miss<6){v-=6;t.push('lenders say no')}
   if(P&&(P.bond??60)<40){const mine=(m.age<68?(ret||out?0:wage(m)):spA(m)+dbNow(m))*.75,th=ptShare(m,m.age);if((mine+th)/1.5>1&&mine/((mine+th)/1.5)<.6){v-=10;t.push(`staying with ${P.name} because leaving costs too much`)}}
   o.push(['No traps',Math.max(0,v),t.length?t.join(', ').replace(/^./,x=>x.toUpperCase()):'Nothing holding them back'])}
- {let v,t;if(ret||m.forced){v=s.cov>=.9?25:s.cov>=.6?18:10;t=s.cov>=.9?'The years ahead are paid for':s.cov>=.6?'Most of the years ahead are paid for':'Not sure how the years ahead will be paid for'}
+ {let v,t;if(ret||m.forced){v=lastsM(s,m)?25:longM(s)?18:10;t=lastsM(s,m)?'The years ahead are paid for':longM(s)?'Most of the years ahead are paid for':'Not sure how the years ahead will be paid for'}
   else{const T=TRACKS[m.track]||{},ai=T.ai||0;v=12+8*(1-Math.exp(-m.xp/60000))+(m.grad||m.uni||m.lvl>=2?5:0)-4*ai;t=ai&&!stud?'Thinking machines are learning this trade':v>=18?'Skills that people want':'Skills still growing'}o.push(['Open future',clamp(v,0,25),t])}
  return o}
 /* poor health closes doors: the pull from Health, the one slice that acts on Freedom directly */
@@ -44,13 +57,12 @@ function cNow(m){const F=FofM(m);return F?freeOfL(F).v:50}
 /* the partner's own Freedom, for their small pie: hours, work and whether they could leave */
 function ptFree(m){const P=m.pt;if(!P||!P.on)return 50;const old=P.retd||m.age+P.off>=68;return clamp((old?85:P.noJob>0?45:55)+(P.ptm&&!old?10:0)-(m.d.card>costs(m)*.25?15:0)-((P.bond??60)<40&&(P.out??1)<.6?20:0)-(P.ill?10:0),0,100)}
 /* a snapshot kept at the start of a turn, so the recap can say what moved */
-function glSnap(F){try{const s=secOfL(F.m),f=freeOfL(F);return{s:{r:s.r,mo:s.mo===Infinity?1e6:s.mo,cov:s.cov,e:s.e},c:f.P.map(x=>x[1]),pull:f.pull}}catch(e){return null}}
+function glSnap(F){try{const s=secOfL(F.m),f=freeOfL(F);return{s:{r:s.r,e:s.e,cs:s.cs.map(c=>({n:c.n,cov:c.cov,mo:c.mo===Infinity?1e6:c.mo}))},c:f.P.map(x=>x[1]),pull:f.pull}}catch(e){return null}}
 /* the reasons behind a change in Security or Freedom, biggest first: [points or text, words] */
 function glWhy(F,k){const m=F.m,o=(F.cs||{}).gl0,D=[];if(!o)return D;
  if(k==='s'){const s=secOfL(m),z=x=>x>=1e6?Infinity:x;const dr=s.r-o.s.r;if(Math.abs(dr)>=100)D.push([(dr>=0?'+':'−')+C(Math.abs(dr)),`Money in easy reach, now ${C(s.r)}`]);
-  const a=Math.round(o.s.cov*100),b=Math.round(s.cov*100);if(a!==b)D.push([(b>a?'+':'−')+Math.abs(b-a)+' pts',`Income without work now covers ${b}% of the essentials (was ${a}%)`]);
   const de=s.e-o.s.e;if(Math.abs(de)>=300)D.push([(de>=0?'+':'−')+C(Math.abs(de)),`Essentials now cost ${C(s.e)} a year`]);
-  D.push(['',s.mo===Infinity?'The essentials are safe for good':`If all pay stopped, the essentials would be safe ${moW(s.mo)} (was ${moW(z(o.s.mo))})`])}
+  s.cs.forEach(c=>{const q=(o.s.cs||[]).find(x=>x.n===c.n);D.push(['',secSay(s,c)+(q&&moW(z(q.mo))!==moW(c.mo)?` (was ${moW(z(q.mo))})`:'')])});(o.s.cs||[]).filter(x=>!s.cs.some(c=>c.n===x.n)).forEach(x=>D.push(['',x.n==='both'?'One pay packet now, not two':`${x.n}'s pay no longer comes in`]))}
  else{const f=freeOfL(F);f.P.map((x,i)=>[Math.round(x[1]-o.c[i]),`${x[0]}: ${x[2].replace(/^./,q=>q.toLowerCase())}`]).filter(x=>x[0]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).forEach(x=>D.push(x));if(f.pull!==o.pull)D.push([f.pull-o.pull,f.pull?'Poor health closes doors':'Health no longer closes doors'])}
  return D}
 
@@ -62,7 +74,7 @@ function healthBM(d){const o={body:0,mind:0};((d&&d.fx&&d.fx.h)||[]).forEach(x=>
 const bmTag=l=>`<em class="bm ${bodyMind(l)}">${bodyMind(l)}</em>`;
 function bmLine(d){const o=healthBM(d),f=v=>(v>=0?'+':'−')+Math.abs(Math.round(v));return Math.abs(o.body)<1&&Math.abs(o.mind)<1?'':`Body ${f(o.body)} · Mind ${f(o.mind)}`}
 
-/* ---------- saved games from before v71.93 ---------- */
+/* ---------- saved games from before v71.95 ---------- */
 /* Wealth's past becomes Security's, and "Freedom and fun" stands in for both Freedom and Fun; values choices, partners' favourites and children's leanings move to the nearest new slice */
 const GLK={w:'s',pi:'s'};
 function goodLifeSave(st){if(!st||st.gl)return st;const seen=new Set(),kid=k=>{if(k&&k.lean){for(const a in GLK)if(k.lean[a]){k.lean[GLK[a]]=(k.lean[GLK[a]]||0)+k.lean[a];delete k.lean[a]}}},fixP=p=>{if(!p)return;const f=p.fav;if(GLK[f])p.fav=GLK[f]},
