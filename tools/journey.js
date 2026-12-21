@@ -13,7 +13,7 @@
 // It prints one summary line per game and "journeys N / N finished, issues K".
 // Every issue gets a screenshot in OUT, and OUT/report.md lists them all.
 const {chromium,devices}=require('playwright');
-const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js');
+const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js'),WARN=require('./warnings.js');
 
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
@@ -161,20 +161,20 @@ function look({chrome,overlap}){
     const bgOf=e=>{let col=[255,255,255];const stack=[];for(let q=e;q;q=q.parentElement){const c=getComputedStyle(q);if(c.backgroundImage&&c.backgroundImage!=='none')return null;const b=rgb(c.backgroundColor);if((b[3]??1)>0){stack.push(b);if((b[3]??1)>=1)break}}
       for(let i=stack.length-1;i>=0;i--){const b=stack[i],a=b[3]??1;col=col.map((v,j)=>Math.round(b[j]*a+v*(1-a)))}return col};
     const small=new Set(),faint=new Set();const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n,seen=0;
-    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#notesp,#notesfab,[hidden],script,style'))continue;
+    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#notesp,#notesfab,#tipbox,[hidden],script,style'))continue;
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
-      const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width<2)continue;seen++;
+      const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width<2)continue;seen++;const off=el.closest('button:disabled');// meant to look off, so its faintness is not a finding
       const c=getComputedStyle(el),fs=parseFloat(c.fontSize),bold=+c.fontWeight>=700;if(fs<11)small.add(`${Math.round(fs*10)/10}px "${t.slice(0,40)}"`);
       const bg=bgOf(el);if(!bg)continue;const fg=rgb(c.color),a=(fg[3]??1)*(+c.opacity||1),fgm=fg.slice(0,3).map((v,j)=>v*a+bg[j]*(1-a));
       const L1=lum(fgm),L2=lum(bg),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),large=fs>=24||(bold&&fs>=18.66);
-      if(ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}"`)}
+      if(!off&&ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}"`)}
     return{small:[...small].slice(0,8),faint:[...faint].slice(0,8)}}
   // Two pieces of text drawn on top of each other (in the open dialog, or on the page when none is open).
   function textOverlap(root){
     // A full-screen scene (the life reel) floats over the page: nothing underneath is readable, so don't judge it.
     if(!root&&[...document.querySelectorAll('body *')].some(e=>{const c=getComputedStyle(e);if(c.position!=='fixed'||c.visibility==='hidden'||+c.opacity<.2)return false;const r=e.getBoundingClientRect();return r.width*r.height>.4*innerWidth*innerHeight}))return null;
     const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),L=[];let n,k=0;
-    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip,.notestoast,#tkbar'))continue;
+    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip,#tipbox,.notestoast,#tkbar'))continue;
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
       const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight)L.push({r,k,t,el})
       k++}
@@ -344,6 +344,8 @@ async function playGame(g,browser){
   let md=`# Journey bot report, ${ver}\n\n${fin} of ${res.length} games reached the end. ${K} distinct issue${K===1?'':'s'}.\n\n| Game | Who | Finished | Score | Time | Clicks | Turns | Dialogs | Longest dialog (words) | Wordy | Repeats | Small | Faint |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n`;
   res.forEach(r=>{const d=Object.values(r.stat.dialogs).reduce((a,b)=>a+b,0);md+=`| ${r.tag} | ${PERSONAS[r.persona].who} | ${r.done?'yes':'**no**'} | ${r.end?r.end.score:''} | ${r.secs}s | ${r.stat.clicks} | ${r.stat.turns} | ${d} | ${r.stat.maxWords.n} (${r.stat.maxWords.t.replace(/\|/g,'/')}) | ${r.stat.design.wordy} | ${r.stat.design.repeats} | ${r.stat.design.small} | ${r.stat.design.faint} |\n`});
   md+=`\n## Issues\n\n`+(K?Object.entries(all).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`- **${k}** (${v.n}x, ${v.games.join(', ')}) at ${v.at}. ${String(v.ex).slice(0,300)}${v.shot?` [screenshot](${v.shot})`:''}`).join('\n'):'None.')+'\n';
+  // Ignored-warnings loop: where each warning stands (tools/warnings.js; the release lead settles them before publishing).
+  md+=`\n## Warnings, and how long they have been let through\n\n`+WARN.table(WARN.judge(WARN.tally([res]),WARN.ledger()));
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
   md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
   md+=`\n## Claiming help (taps per claim, Loutra 20 Dec: support without the chore)\n\n`+res.map(r=>`- ${r.tag}: ${r.stat.claim.cards} claim cards, ${r.stat.claim.taps} taps${r.stat.claim.cards?` (${(r.stat.claim.taps/r.stat.claim.cards).toFixed(1)} per card)`:''}`).join('\n')+'\n';
