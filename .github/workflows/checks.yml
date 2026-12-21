@@ -52,6 +52,8 @@ jobs:
         run: tools/ci-check.sh "Giving and foundations" node tools/fnd-check.js 2
       - name: Scenes show whole meeples (no floating heads)
         run: tools/ci-check.sh "Scenes show whole meeples" node tools/scene-check.js
+      - name: Thinking machines (choice, redundancy pay, ticker warning)
+        run: tools/ci-check.sh "Thinking machines" node tools/ai-check.js
       - name: Dream prices on screen match the game
         run: tools/ci-check.sh "Dream prices" node tools/dream-costs.js
 
