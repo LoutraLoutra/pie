@@ -24,6 +24,8 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   const first=await p.evaluate(()=>({first:!!document.querySelector('.hw.first'),glow:!!document.querySelector('#newfam.glow'),lit:!!document.querySelector('#cont')}));
   if(!first.first||!first.glow)fail(name+' new player: the Register should glow and the rest stay quiet',JSON.stringify(first));
   if(first.lit)fail(name+' new player: a lit house with no saved game');
+  // the logo is really there, and it is the only thing said beside the buttons
+  const top=await p.evaluate(()=>{const i=document.querySelector('.top .logo');return{ok:!!i&&i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().height>=90&&i.alt==='PIE',p:document.querySelectorAll('.top p').length}});if(!top.ok)fail(name+' the PIE logo is missing, too small or did not load');if(top.p)fail(name+' the banner has a paragraph again');
   // 2. every action reachable, labelled, big enough, on screen
   const B=await boxes(p),vw=opts.viewport?opts.viewport.width:390;
   for(const id of MUST){const e=await p.$('#'+id);if(!e){fail(name+' missing spot '+id);continue}const v=await e.isVisible();if(!v)fail(name+' spot not visible: '+id)}

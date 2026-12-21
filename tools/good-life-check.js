@@ -1,9 +1,9 @@
-// Good life check (v71.90): the six slices. Usage: node tools/good-life-check.js
+// Good life check (v71.93): the six slices. Usage: node tools/good-life-check.js
 //  1. Worked examples of Security and Freedom with known answers.
 //  2. One bot game: every slice stays between 0 and 100, the bars on screen show the same figures the score uses,
 //     each turn adds one entry to every slice's history, the score is the plain average in Balanced,
 //     and working out the slices never changes the meeple (it only reads the money).
-//  3. A game saved before v71.90 (Wealth, engine, "Freedom and fun", Tycoon) loads with all six slices.
+//  3. A game saved before v71.93 (Wealth, engine, "Freedom and fun", Tycoon) loads with all six slices.
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const bad=[];let errs=0;const no=(t,x)=>bad.push(t+' | '+x);
 const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -37,7 +37,7 @@ for(let i=0;i<3000;i++){const S=P.S,ph=S.phase,F=S.fam[S.cur],q=s=>w.document.qu
  else if(ph==='crash')P.crashChoice(R()<.3);else if(ph==='free')P.freeChoice(R()<.5);else if(ph==='pass')P.afterPass();
  else{const b=q('#nx')||q('#ok');if(!b){no('stuck phase',ph);break}b.click()}}
 if(turns<3||!done)no('the life did not finish',turns+' turns');
-/* 3: a save from before v71.90 */
+/* 3: a save from before v71.93 */
 {const st={su:{mode:'Tycoon'},fam:[{mode:'Tycoon',gens:[{pts:{w:20,pi:10,h:30,r:40,p:50,f:33}}],m:{hist:{w:[10,20],pi:[5,6],h:[50,51],r:[50,51],p:[45,46],f:[44,45]},pt:{fav:'pi'},kids:[{lean:{w:2,pi:1,r:1}}]}}]};E('goodLifeSave')(st);const F=st.fam[0];
  if(F.mode!=='Treasure Keeper'||st.su.mode!=='Treasure Keeper'||F.m.hist.s.join()!=='10,20'||F.m.hist.c.join()!=='44,45'||F.m.pt.fav!=='s'||F.m.kids[0].lean.s!==3||F.gens[0].pts.s!==20||F.gens[0].pts.c!==33)no('old save',JSON.stringify(st))}
 console.log('games',bad.length||errs?0:1,'/ 1 errors',errs);bad.slice(0,20).forEach(b=>console.log('1 x bad good life:',b));process.exit(bad.length||errs?1:0);

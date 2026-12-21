@@ -1,4 +1,4 @@
-/* PIE game script: the good life (v71.90). The two slices that are worked out from the meeple's life each time, Security and Freedom,
+/* PIE game script: the good life (v71.93). The two slices that are worked out from the meeple's life each time, Security and Freedom,
    and whether a Health change came from the body or the mind.
    Loutra, 21 Dec: six scored slices, Security (was Wealth), Health, Relationships (was People), Purpose, Freedom and Fun.
    The passive income engine is a means, not an end, so it left the score and became a gauge in the middle of the pie.
@@ -62,7 +62,7 @@ function healthBM(d){const o={body:0,mind:0};((d&&d.fx&&d.fx.h)||[]).forEach(x=>
 const bmTag=l=>`<em class="bm ${bodyMind(l)}">${bodyMind(l)}</em>`;
 function bmLine(d){const o=healthBM(d),f=v=>(v>=0?'+':'−')+Math.abs(Math.round(v));return Math.abs(o.body)<1&&Math.abs(o.mind)<1?'':`Body ${f(o.body)} · Mind ${f(o.mind)}`}
 
-/* ---------- saved games from before v71.90 ---------- */
+/* ---------- saved games from before v71.93 ---------- */
 /* Wealth's past becomes Security's, and "Freedom and fun" stands in for both Freedom and Fun; values choices, partners' favourites and children's leanings move to the nearest new slice */
 const GLK={w:'s',pi:'s'};
 function goodLifeSave(st){if(!st||st.gl)return st;const seen=new Set(),kid=k=>{if(k&&k.lean){for(const a in GLK)if(k.lean[a]){k.lean[GLK[a]]=(k.lean[GLK[a]]||0)+k.lean[a];delete k.lean[a]}}},fixP=p=>{if(!p)return;const f=p.fav;if(GLK[f])p.fav=GLK[f]},

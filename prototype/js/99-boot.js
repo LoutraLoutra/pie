@@ -352,7 +352,6 @@ setTimeout(()=>{if(!window.__audit)cloudMeta()},50);/* v71.33 (Loutra: ticking "
    A label (an activity) is anchored by the checkbox inside it; data-tip text is shared by other elements and changes as the plan changes,
    so it used to anchor on a different element and scroll by the gap between them. */document.addEventListener('pointerdown',e=>{let c=e.target.closest&&e.target.closest('#plan button,#plan input,#plan select,#plan label');if(!c){rpA=null;return}if(c.tagName==='LABEL'){const i=c.querySelector('input,select');if(i)c=i}const at=[...c.attributes].filter(a=>(a.name.startsWith('data-')&&a.name!=='data-tip')||a.name==='id'||a.name==='name').map(a=>a.name==='id'?'#'+CSS.escape(a.value):`[${a.name}="${CSS.escape(a.value)}"]`).join('');rpA=at?{sel:c.tagName.toLowerCase()+at,top:c.getBoundingClientRect().top,t:Date.now()}:null},true);
 addEventListener('resize',()=>{if(tutI>=0)tutorial(tutI)});
-{const bx=$('#blurbx'),hide=()=>{const b=$('#blurb');if(b)b.hidden=true};if(store.get('pie-blurb',0))hide();if(bx)bx.onclick=()=>{store.set('pie-blurb',1);hide()}}
 CARDS.push(...DCARDS);
 {const c=CARDS.find(x=>x.id==='carer');if(c)c.ok=()=>false}
 /* v70.16 card audit (Loutra 17 Dec): no card or bump that contradicts the meeple's life. Each guard is added to any guard the card already has. */

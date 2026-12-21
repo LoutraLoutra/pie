@@ -64,7 +64,7 @@ for(let g=0;g<N;g++){
   else{const b=q('#nx')||q('#ok');if(b)b.click();else{flag('stuck',ph);break}}}}catch(e){errs++;console.log('EXC',e.stack.split('\n').slice(0,3).join(' | '))}
  dom.window.close();
 }
-/* v71.90: CI plays one game per process, so "across the games" had become "in every game", and a careless player who saves nothing can honestly earn none (v71.88 fails the same way on SEED=4). A careful or mixed player must still earn one */
+/* v71.93: CI plays one game per process, so "across the games" had become "in every game", and a careless player who saves nothing can honestly earn none (v71.88 fails the same way on SEED=4). A careful or mixed player must still earn one */
 if(!pays&&planner)flag('no celebration of a player\'s own decision in any game',`${recaps} recaps`);
 console.log('questions by kind',JSON.stringify(kinds),'| celebrations by kind',JSON.stringify(pk),'| bankruptcies',bks);
 for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);

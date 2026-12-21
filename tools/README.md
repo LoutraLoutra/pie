@@ -35,7 +35,7 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 ## Good life check
 
-`node tools/good-life-check.js` checks the six slices: worked examples of Security (3 months of essentials gives 30, a year 60, five years 90) and Freedom, that the bars on screen match the score, that Balanced is a plain average, that working the slices out never changes the meeple, and that a save from before v71.90 loads. It runs on every pull request. Added in v71.90 with the new slices (working rule 3).
+`node tools/good-life-check.js` checks the six slices: worked examples of Security (3 months of essentials gives 30, a year 60, five years 90) and Freedom, that the bars on screen match the score, that Balanced is a plain average, that working the slices out never changes the meeple, and that a save from before v71.93 loads. It runs on every pull request. Added in v71.93 with the new slices (working rule 3).
 
 ## Journey bots (a player's whole game, in a real browser)
 
