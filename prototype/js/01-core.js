@@ -42,7 +42,7 @@ const ACTS=[
 {k:'trips',s:'r',n:'Holidays with loved ones',dn:m=>m.lv.r>=65?' With so many friends to stay with, it costs about a third less.':'',c:m=>2000+1000*((m.partner?1:0)+m.kids.filter(k=>kidAge(m,k)>=0&&kidAge(m,k)<18).length),fx:{r:5,f:4},d:'A week away together every year: about ◕2,000, plus ◕1,000 for each partner or child who comes too.'},
 {k:'vol',adv:'more',s:'p',n:'Volunteer',t:1,fx:{p:8,r:2},d:'Uses 1 free-time point.'},
 {k:'side',adv:'more',s:'p',n:'Passion project',c:1500,fx:{p:6,f:2},d:'Write, build, make. Grows skills a little.'},
-{k:'give',s:'p',n:'Give to charity',fx:{p:7},d:'Every year, 5% of your pay goes to a cause you love (once retired, 5% of your pension, at least ◕600). Lifts Purpose, and every coin counts towards the slice baked for strangers.'},
+{k:'give',s:'p',n:'Give to charity',fx:{p:7},d:'Every year, a share of your pay goes to a cause you love (5% unless you choose another share; once retired, the same share of your pension). Lifts Purpose (more for a bigger share, with less for each extra coin), and every coin counts towards the slice baked for strangers.'},
 {k:'travel',s:'f',n:'Adventure travel',c:4000,fx:{f:8},d:'See the world.'},
 {k:'hobby',s:'f',n:'A hobby',c:900,fx:{f:4,p:2},d:'Music, climbing, gardening.'},
 /* v70.88 (Loutra): the cryptic crossword: cheap, shareable, and passed down the family. Evidence: puzzle habits go with slower memory decline in later life (Bronx Aging Study; Devanand 2022 trial), so a small Health lift from 60 */
