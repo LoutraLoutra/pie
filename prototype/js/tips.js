@@ -81,7 +81,7 @@ const GLOSS=[
 ['(?!x)x','Purpose','Work that matters, learning, teaching and giving. It sags when work is a grind and nothing new is growing.'],
 ['(?!x)x','Freedom and fun','Play, rest and not having to work. Fun fades each turn, so it needs topping up; being free from work adds a lot.'],
 ['[Cc]are fund','Care fund','Money ring-fenced for care in old age, kept in steady bonds. It can only be spent on care; whatever is left goes to your heirs.'],
-["Giver's Lift","Giver's Lift",'The Hearth adds a quarter to what you give to good causes. If you pay the 40% Tithe, you claim a further share back.'],
+["Giver's Lift","Giver's Lift",'(Gift Aid) The cause claims back the basic-rate Tithe you already paid: 25p on every ◕1 you give. If some of your pay is taxed at 40%, you claim a fifth of the grossed-up gift back on that part (a quarter at 45%).'],['Leave a tenth','Leave a tenth to a cause','Gifts to causes in a will are free of the Table Tithe (Inheritance Tax). If they are at least a tenth of the estate above the tax-free band, the rest is taxed at 36% instead of 40%, so heirs lose much less than the gift.'],
 ['Swap pay for pension','Swap pay for pension','Give up part of your pay and your employer puts it in your pension instead. No Tithe or Hearth dues on it, and it lowers the income the traps look at.'],
 ['Hearth Draw','Hearth Draw','The national lottery. About half of each ticket goes back out as prizes.'],
 ['Gifts for heirs','Gifts for heirs','Money set aside for your children, shared when you die. Gifts made in life are free of the Table Tithe and land at the ages you choose.'],
