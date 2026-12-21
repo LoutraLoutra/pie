@@ -385,19 +385,19 @@ PSV2.billy=`<svg class="" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24"
 const SUART={cradle:`<svg viewBox="0 0 200 100" width="220" height="110" aria-hidden="true"><rect width="200" height="100" rx="12" fill="#f3ece4"/>${[[40,'#8fbf6a','#f4e1c1'],[100,'#e2a85a','#f4e1c1'],[160,'#9a8f99','#d9d2c6']].map(([x,r,w],i)=>`<g transform="translate(${x} 62)"><path d="M-24 0q24 22 48 0z" fill="${r}"/><path d="M-26 0h52" stroke="#6b4a2a" stroke-width="3"/><circle cx="-6" cy="-6" r="7" fill="#e9c4a0"/><path d="M-2 -8q14 -4 20 6" fill="${w}"/><path d="M-20 22l-6 10M20 22l6 10" stroke="#6b4a2a" stroke-width="2"/></g>`).join('')}</svg>`,
 cake:`<svg viewBox="0 0 200 100" width="220" height="110" aria-hidden="true"><rect width="200" height="100" rx="12" fill="#fbeef2"/><rect x="50" y="56" width="100" height="30" rx="6" fill="#e2a85a"/><rect x="50" y="56" width="100" height="10" rx="5" fill="#fff3f6"/><path d="M40 88h120" stroke="#b5654a" stroke-width="4"/>${[78,100,122].map(x=>`<rect x="${x-2}" y="38" width="4" height="18" fill="#7fb7d6"/><path d="M${x} 30q5 5 0 9q-5-4 0-9z" fill="#f6c453"/>`).join('')}</svg>`,
 window:`<svg viewBox="0 0 200 100" width="220" height="110" aria-hidden="true"><rect width="200" height="100" rx="12" fill="#eef0f3"/><rect x="40" y="10" width="120" height="80" rx="4" fill="#6b4a2a"/><rect x="46" y="16" width="52" height="68" fill="#bfe2f2"/><rect x="102" y="16" width="52" height="68" fill="#8a97a6"/><circle cx="64" cy="34" r="9" fill="#f6c453"/><path d="M110 36q8-10 18-4q10-6 18 4z" fill="#5d6876"/><path d="M116 46l-3 8M126 46l-3 8M136 46l-3 8" stroke="#dfe7ee" stroke-width="2"/><path d="M146 56l-6 10h6l-4 10" stroke="#f6c453" stroke-width="2" fill="none"/></svg>`};
-const ADVK={acct:{t:'A first bank account',line:`${'Mira'} at the Hearth Bank slides a form across the desk.<br>"A few questions to set things up.<br>You can change any answer later, on your plan."`},
+const ADVK={acct:{t:'A first bank account',line:`${'Mira'} at the Hearth Bank slides a form across the desk.<br>"A few questions. You can change any answer later, on your plan."`},
 job:{t:'Your first proper pay',line:`${'Mira'} has your first payslips spread out on the desk.<br>"Now that the pay is coming in, a few things to decide."`},
-home:{t:'Keys, and a talk with Mira',line:`"Congratulations on the new home!"<br>${'Mira'} turns the form round.<br>"A home changes what can go wrong, and who depends on you."`},
+home:{t:'Keys, and a talk with Mira',line:`"Congratulations on the new home!"<br>${'Mira'} turns the form round.`},
 inh:{t:'An inheritance',line:''},
-give:{t:'Something to care about',line:`Mira puts the forms to one side for a moment.`},sl:{t:'Your Kilnbury Plan',line:`Mira slides your first Kilnbury Plan statement across the desk.`},
-refix:{t:'Your fixed rate ends',line:`${'Mira'} slides a letter across the desk.<br>"Your five-year fix ends this year. Time to choose again."`},
-inv:{t:'Your first investments',line:`${'Mira'} draws a little pie chart on the back of an envelope.<br>"Your money is in the markets now.<br>How much of a bumpy ride suits you?"`},
-step:{t:'The hidden cost of stepping back',line:`${'Mira'} turns a payslip over and draws a long line on the back.<br>"Cutting back is often the right thing. It's worth seeing the whole price, though."`},
+give:{t:'Something to care about',line:`Mira puts the forms aside.`},sl:{t:'Your Kilnbury Plan',line:`Mira slides your first statement across the desk.`},
+refix:{t:'Your fixed rate ends',line:`${'Mira'} slides a letter across the desk.<br>"Your fix ends this year. Time to choose again."`},
+inv:{t:'Your first investments',line:`${'Mira'} draws a little pie chart on the back of an envelope.<br>"Your money is in the markets now."`},
+step:{t:'The hidden cost of stepping back',line:`${'Mira'} turns a payslip over and draws a long line on the back.<br>"Cutting back is often the right thing. Here is the whole price, though."`},
 will:{t:'Who gets what',line:`${'Mira'} closes the folder and leans back.`},
 lisa:{t:'Your Doorstep Basket opens',line:`${'Mira'} holds up a small brass key.<br>"At 60, your Doorstep Basket is yours to use as you like, with nothing lost."`},
 sp:{t:'The Hearth Pension',line:`${'Mira'} taps the letter from the Hearth.<br>"A steady income for life. That changes a few things."`},
-stop:{t:'Living on what you\'ve built',line:`${'Mira'} spreads three sheets of paper across the table.<br>"Stopping work changes where your money comes from.<br>Let's work out what you'll live on, and where it comes from."`},
-retire:{t:'Getting ready to stop work',line:`${'Mira'} pours two cups of tea.<br>"Your pension can be opened from 58.<br>Money you'll spend soon needs to be safer than money for later."`}};
+stop:{t:'Living on what you\'ve built',line:`${'Mira'} spreads three sheets of paper across the table.<br>"Let's work out what you'll live on, and where it comes from."`},
+retire:{t:'Getting ready to stop work',line:`${'Mira'} pours two cups of tea.<br>"Your pension opens at 58. Money you'll spend soon needs to be safer."`}};
 const FOLDRE=/^(Budget|Move money|Sell investments|Use your wealth|Financial adviser|Money on its way|Later-life care|Pension drawdown)/,FOPEN=new Set();recNote();
 SND.setMode(SND.mode);$('#snd').onclick=()=>SND.setMode((SND.mode+1)%3);$('#album').onclick=albumOpen;$('#devb').onclick=devRep;$('#notesb').onclick=notesOpen;$('#miraoffb').onclick=miraBack;notesBadge();notesRetryArm(10000);notesTapInit();document.addEventListener('keydown',notesKey);document.addEventListener('focusin',notesFocus);['pointerdown','keydown'].forEach(k=>document.addEventListener(k,e=>{if(k==='pointerdown'||e.key==='Tab')NOTE_USR=Date.now()},true));devDot();$('#howto').onclick=async()=>{if(S.phase==='setup'){await introSeq();return}if(S.phase!=='plan'){if(S.phase==='setup'||S.phase==='deal'){tutorial(0);return}}tutorial(0)};
 $('#newg').onclick=()=>{const su=S.su;S=newGame(su);render()};$('#rsg').onclick=restartAsk;
@@ -407,4 +407,5 @@ try{tkInit()}catch(e){console.error(e)}
 try{trailInit()}catch(e){console.error(e)}
 render();
 window.__ew=v=>{EARLYW=v};window.__t={budget,costs,wage,liquid,newPartner,foreWarn,drainMo:typeof drainMo!=='undefined'?drainMo:null,pipsAvail};window.__pie={face,avatar,get S(){return S},set S(v){S=v},newGame,startChapter,chooseCard,donePlan,afterPass,liveYears,crashChoice,freeChoice,recapNext,handNext,famScore,nw,ratio,render,newPartner,ptCand,TRACKS,ptEnd,ptNewsHTML,drHow,graveHTML};
-
+/* v71.91: claim, from the plan, help that was turned down before */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-clmp]');if(!b)return;const F=ME();if(F&&F.m.owedP){claimLater(F);render()}});
