@@ -1,65 +1,73 @@
 /* PIE game script: the Crier ticker (Max's idea, Loutra 20 Dec).
-   A news ticker along the bottom of the screen: the player chooses whether to read it, how fast it runs and what it covers.
-   Five kinds of item: your family (what happened last turn), Hearthmere (the state of the nation and world events as they happen),
-   leaks and gossip (true leaks of rule changes coming for the next generation; market gossip that is pure noise),
-   titbits (small, in-world hints about how the money works) and the lighter side.
-   Old Stoker is felt (the street keeps upgrading, things get dearer) but never named.
+   A news band along the bottom of the screen: the player chooses whether to read it, how fast it runs and what it covers.
+   Loutra 21 Dec: only news a paper would print for the whole of Hearthmere, never about the player's own meeple, and no money advice.
+   It builds the world, drops hints of big changes coming that a shrewd player can plan around, and tells lighter stories.
+   Kinds of item: Hearthmere (the state of the nation, and world events once their year has come), Coming up (leaked plans
+   and forecasts that come true, read from Stoker's drift), Markets (pundits, who are no better than a coin toss),
+   Around Hearthmere (stories from the regions) and the lighter side. Old Stoker is felt (everyone upgrading, things dearer) but never named.
    Files 00-19 rule: only functions and plain data here; tkInit() is called from 99-boot.js. */
 
-const TK_TOPICS=[['you','Your family','What happened to your family last turn'],['world','Hearthmere','The state of the nation, and crashes, booms and price rises as they happen'],['rum','Leaks and gossip','Leaked plans for the next generation, and market gossip (which is often wrong)'],['tip','Titbits','Small stories with a useful idea inside'],['fun','Lighter side','Jokes and odd stories from around Hearthmere']];
+const TK_TOPICS=[['world','Hearthmere','The state of the nation, and crashes, booms and price rises as they happen'],['rum','Coming up','Leaked plans and forecasts about the years ahead'],['mkt','Markets','What the pundits at the Counting Rows are saying'],['life','Around Hearthmere','Stories from the towns and regions'],['fun','Lighter side','Odd and cheerful stories']];
 const TK_SPEED={slow:38,normal:60,fast:95};
-const TK_TAG={you:'Family',world:'Hearthmere',rum:'Leaked',gos:'Gossip',tip:'Titbit',fun:'And finally'};
+const TK_TAG={world:'Hearthmere',rum:'Coming up',mkt:'Markets',life:'Around Hearthmere',fun:'And finally'};
 const TK_PHASES=['plan','card','living','recap','pass','crash','free'];
 
-function tkSet(){const d={on:1,sp:'normal',t:{you:1,world:1,rum:1,tip:1,fun:1}},s=store.get('pie-tk',null)||{};return{...d,...s,t:{...d.t,...(s.t||{})}}}
+function tkSet(){const d={on:1,sp:'normal',t:{world:1,rum:1,mkt:1,life:1,fun:1}},s=store.get('pie-tk',null)||{};return{...d,...s,t:{...d.t,...(s.t||{})}}}
 function tkSave(s){store.set('pie-tk',s)}
 
 /* a small seeded shuffle, so the order holds steady within a turn */
 function tkRng(n){let a=(n*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function tkShuffle(L,r){for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}
-const tkStrip=s=>String(s).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 
-/* Titbits: in-world stories with a lesson folded inside; the tooltip says it plainly, with the real-world name.
-   ok(m,F) says when a titbit is worth showing. */
-const TK_TIPS=[
- {id:'match',ok:m=>m.age<45&&!!m.job,h:'Bakehouse apprentice, 19, pays 5% of her wages into her pension “because the boss puts in the same”. Workmates call it the only free bread in Kilnbury.',tip:'**Employer match**\nMany employers add to your pension when you do. Not taking it is turning down part of your pay. (In the real world: workplace pension employer contributions.)'},
- {id:'early',ok:m=>m.age<35,h:'Gildhaven great-grandmother, 101, explains her fortune: “I started at eighteen and then I forgot about it.”',tip:'**Starting early**\nMoney invested young has decades to grow on its own growth. A small start at 18 can beat a big start at 40.'},
- {id:'basket',ok:m=>m.age>=18,h:'Tithe Office reminder: this year\'s Hearth Basket allowance does not carry over. Use it or lose it, say the clerks, every single year.',tip:'**Hearth Basket**\nGrowth inside it is never taxed, but the yearly allowance resets. (In the real world: an ISA, £20,000 a year.)'},
- {id:'jar',ok:m=>(m.cash||0)<costs(m)/4,h:'Survey: households with three months of bills in a jar report sleeping “noticeably better”. The rest were too tired to answer.',tip:'**Safety jar**\nA few months of costs in cash means a bad year doesn\'t force you onto the card or into selling investments at a bad time.'},
- {id:'card',ok:m=>(m.d&&m.d.card||0)>500,h:'Crier reader asks: is paying off a store card “really an investment”? Our money desk: it is the best one in Hearthmere, at 20% a year guaranteed.',tip:'**Card debt**\nPaying off debt that charges 20% earns you 20%, with no risk. Few investments come close.'},
- {id:'panic',ok:m=>m.age>=25,h:'Brightwater man who sold everything in the last crash says he is “waiting for the right moment” to get back in. It has been eleven years.',tip:'**Selling in a crash**\nSelling after a fall turns a dip on paper into a real loss, and the recovery often comes before anyone feels ready.'},
- {id:'ip',ok:(m,F)=>m.age>=25&&m.age<60&&!(F.ins&&F.ins.ip),h:'Saltmarsh fishermen\'s union: “Hearth sick pay runs out sooner than anyone thinks. Ask the lads who found out.”',tip:'**Income protection**\nThe Hearth\'s sick pay is low and short. Cover that pays part of your wage while you can\'t work is cheap when you\'re young and well. (In the real world: Statutory Sick Pay, then ESA.)'},
- {id:'will',ok:m=>m.age>=40,h:'Will-writing week at the Bakehouse. Clerks remind readers that without one, the Hearth\'s rules decide who gets the last slice.',tip:'**A will**\nWithout a will the law decides who inherits, and it may not be who you would choose. (In the real world: the rules of intestacy.)'},
- {id:'bucket',ok:m=>m.age>=55,h:'Retired baker keeps two years of bread money in a jar “so I never have to sell in a storm”. Her neighbours call her old-fashioned. She calls it sleeping.',tip:'**A cash bucket in retirement**\nLiving off cash in a bad year leaves your investments alone to recover. (In the real world: guarding against sequence-of-returns risk.)'},
- {id:'relief',ok:m=>m.age>=22&&m.age<68,h:'Tithe Office confirms: coins paid into a pension come back with the tithe on them. “We hand it back,” said a clerk, “and almost nobody says thank you.”',tip:'**Pension tax relief**\nMoney paid into a pension is taxed less, so a coin in the pension costs you less than a coin. Higher-rate payers get more back.'},
- {id:'gaid',ok:m=>m.age>=30,h:'Long Table carvers note a quirk of the rules: give a coin to a good cause and the Hearth quietly adds a quarter more.',tip:'**Gift Aid**\nWhen a taxpayer gives to a registered charity, the government adds 25%. (In the real world: Gift Aid.)'},
- {id:'people',ok:m=>m.age>=35,h:'Hundred-year study of Longfield villagers finds the happiest old folk had good friends, not big houses. Researchers “a bit embarrassed it took a hundred years”.',tip:'**People slice**\nTime with friends and family pays back for the rest of a life. Money is a means; people are much of the point.'},
- {id:'fees',ok:m=>m.age>=25,h:'Counting Rows fund manager charging 2% a year admits his fund “did about what the index did, before my fee”.',tip:'**Fees**\nA small yearly fee compounds too. Over a lifetime, 2% a year can eat a third of what you would have had.'},
- {id:'insure',ok:m=>m.age>=22&&m.age<70,h:'Kilnbury household that skipped home cover “just this once” finds out what a burst pipe costs in January.',tip:'**Insurance**\nCover is for the big losses you couldn\'t pay for yourself. Small ones you can cover from your safety jar.'}];
+/* Around Hearthmere: the regions and their people, the way a paper reports them. g = the earliest generation (0-2) a story fits */
+const TK_LIFE=[
+ [0,'Hollow Downs pit museum opens in the old winding house. Former miners give the tours; most say it is the first time anyone has asked.'],
+ [0,'Kilnbury Bakehouse marks four hundred years of the Register of Births. The first entry, a baker\'s daughter, is on show behind glass.'],
+ [0,'Brightwater dockers end a three-week strike with a deal on pay and Sunday shifts.'],
+ [0,'Saltmarsh fishing fleet down to forty boats, from three hundred in living memory. The harbour café now opens only at weekends.'],
+ [0,'Hearth Service nurses vote on pay. A Longfield ward sister says she has “never seen the corridors this full”.'],
+ [0,'Commons Hall roof leaks again. Repairs to cost ◕40 million; members debate whether to fix it or move.'],
+ [0,'Gildhaven: one house in four stands empty all winter as second homes. Locals queue for the few flats to rent.'],
+ [0,'Sparkwright\'s biggest thinking-machine firm is now worth more than every business in the Hollow Downs put together.'],
+ [0,'Longfield farmers report the earliest harvest on record. Older hands are not sure it is good news.'],
+ [0,'Ember Isles ferry fares double over the summer. Islanders say the visitors keep the place alive, and price them out of it.'],
+ [0,'Kilnbury food banks served more working families this winter than out-of-work ones, for the first time.'],
+ [0,'New cars on Baker\'s Row: three this month. “Everyone\'s upgrading,” says a neighbour, who then upgraded.'],
+ [0,'Ember Isles bookings up again. “If you haven\'t been, you haven\'t lived,” says the advert.'],
+ [0,'Birthday parties for six-year-olds now average a pony, a magician and a bouncy castle, survey finds.'],
+ [0,'Price of a loaf up again. Bakers blame flour; millers blame the weather; the weather is unavailable.'],
+ [1,'Last Saltmarsh cannery closes. The building will become flats; the smell, residents say, will take longer to go.'],
+ [1,'Hollow Downs gets its first new factory in thirty years: batteries, two hundred jobs. Four thousand people applied.'],
+ [1,'Hearth Council trims library hours in seven towns. Volunteers keep three of them open on Saturdays.'],
+ [1,'Kitchen islands now in “nearly every home worth visiting”, claims a Gildhaven showroom. Showroom owner has two.'],
+ [2,'Sea wall at Saltmarsh raised for the third time this century. Some streets behind it are being let go.'],
+ [2,'More Hearthians over seventy still at work than ever recorded. “I like it,” says a Kilnbury bus driver, 74. “Mostly.”'],
+ [2,'Long Table carvers report fewer names of givers to strangers this year, for the fifth year running.']];
 
 /* Lighter side: warmth and the world, with no lesson */
-const TK_FUN=['Brightwater gull steals third pasty this week from the same tourist. “He knows me now,” says the tourist.','Kilnbury Bake-Off final ends in a tie. Judges blame the oven; the oven declined to comment.','Loaf found in a Sparkwright bakery bearing a strong likeness to the Speaker of the Commons. The Speaker “can\'t see it”.','Ember Isles ferry runs on time for a whole week. Islanders suspect a mistake.','Hollow Downs brass band plays the old miners\' song for the 400th year. Nobody remembers the second verse; everybody sings it anyway.','Saltmarsh lighthouse keeper, 88, retires. Her cat has refused to.','Longfield sheep escape, visit the library, return. Librarian: “Quieter than most readers.”','Gildhaven sandcastle contest won by a nine-year-old with a model of the Counting Rows. It collapsed by teatime, which judges called “accurate”.','Kilnbury pigeon learns to ride the tram. Pays no fare. Inspectors “looking into it”.','Record crowds at the Long Table as the Compact Day loaf is broken. Crumbs, as ever, go to the ducks.','Sparkwright inventor unveils a toaster that tells you your future. It says “toast”.','Bakehouse Bank’s new coin design shows a pie with a slice missing. Officials say it “just looked nicer”.'];
+const TK_FUN=['Brightwater gull steals third pasty this week from the same tourist. “He knows me now,” says the tourist.','Kilnbury Bake-Off final ends in a tie. Judges blame the oven; the oven declined to comment.','Loaf found in a Sparkwright bakery bearing a strong likeness to the Speaker of the Commons. The Speaker “can\'t see it”.','Ember Isles ferry runs on time for a whole week. Islanders suspect a mistake.','Hollow Downs brass band plays the old miners\' song for the 400th year. Nobody remembers the second verse; everybody sings it anyway.','Saltmarsh lighthouse keeper, 88, retires. Her cat has refused to.','Longfield sheep escape, visit the library, return. Librarian: “Quieter than most readers.”','Gildhaven sandcastle contest won by a nine-year-old with a model of the Counting Rows. It collapsed by teatime, which judges called “accurate”.','Kilnbury pigeon learns to ride the tram. Pays no fare. Inspectors “looking into it”.','Record crowds at the Long Table as the Compact Day loaf is broken. Crumbs, as ever, go to the ducks.','Sparkwright inventor unveils a toaster that tells you your future. It says “toast”.','Bakehouse Bank\'s new coin design shows a pie with a slice missing. Officials say it “just looked nicer”.'];
 
-/* Felt, never named: the pull to keep up with the street, and things quietly getting dearer */
-const TK_STREET=['New cars on Baker\'s Row: three this month. “Everyone\'s upgrading,” says a neighbour, who then upgraded.','Ember Isles bookings up again. “If you haven\'t been, you haven\'t lived,” says the advert.','Kitchen islands now in “nearly every home worth visiting”, claims a Gildhaven showroom.','Birthday parties for six-year-olds now average a pony, a magician and a bouncy castle, survey finds.','“The bigger house was a stretch, but you only live once,” says Sparkwright couple, both now working Saturdays.','Price of a loaf up again. Bakers blame flour; millers blame the weather; the weather is unavailable.'];
+/* Markets: what the pundits say. It is noise, whatever happens next; the tooltip says so plainly */
+const TK_MKT=['Counting Rows veteran in a very nice hat: “A crash is coming.” He has said so every spring since he was thirty.','Sparkwright newsletter, ◕99 a month, calls Hype coins “the future of money”. Its founder is selling his.','Bakehouse Bank economists expect “modest growth, give or take”. Rival economists expect the opposite, give or take.','Brightwater fund manager tops this year\'s league table. Last year he was near the bottom.','Pundits split on the Counting Rows: half say too high, half say too low. Both halves are on the radio.'];
+const TK_MKT_TIP='**The pundits**\nForecasts of where markets go next turn out right about as often as a coin toss. Over long stretches, markets have tended to grow; nobody reliably knows which year.';
 
-/* Market gossip: honest noise. It is a coin toss whatever happens next, and the tooltip says so. */
-const TK_GOSSIP=[['Man in a very nice hat at the Counting Rows: “A crash is coming. Sell everything.”',0],['Sparkwright tipster: “Hype coins only go one way.” He would not say which.',1],['Brightwater barber says shares are “definitely about to soar”. Third time this year.',1],['Gildhaven newsletter, ◕99 a month, predicts “the big one” any day now. It has said so for nine years.',0],['Your cousin\'s friend\'s colleague has a “sure thing” on a single company. Ask your cousin.',1]];
-const TK_GOSSIP_TIP='**Market gossip**\nNobody knows what markets will do next. Tips like these turn out right about as often as a coin toss. Steady investors stay spread out and don\'t trade on them.';
-
-/* Leaks: rule changes that really are coming for the next generation (read from Stoker's drift, so they always come true) */
-function tkLeaks(a){if(!S.gens||a+1>=S.gens)return[];const P=pull(),n=x=>DRX(P[x],a,x),f=x=>DRX(P[x],a+1,x),L=[],o=nation(a),q=nation(a+1);
+/* Coming up: news of changes that really are coming for the next generation (read from Stoker's drift, so they always come true).
+   The tooltip explains the rule; deciding what to do about it is the player's job. */
+function tkLeaks(a){if(!S.gens||a+1>=S.gens)return[];const P=pull(),n=x=>DRX(P[x],a,x),f=x=>DRX(P[x],a+1,x),sh=x=>DRX(P.sh[x],a,'sh'),shf=x=>DRX(P.sh[x],a+1,'sh'),L=[],o=nation(a),q=nation(a+1);
  const[s0,g0]=n('sp'),[s1,g1]=f('sp');
- if(g1>g0)L.push({id:'spAge',h:`Commons papers seen by the Crier: the Hearth Pension age will rise to ${g1} for the next generation.`,tip:`**Hearth Pension age**\nYour heirs will wait longer for the Hearth Pension than you do (${g0} now, ${g1} for them). Their own savings will need to cover the gap. (In the real world: the State Pension age is rising, to 67 and then 68.)`});
- if(s1==='mt'&&s0!=='mt')L.push({id:'spMt',h:'Leaked Treasury note: the Hearth Pension may go only to those with little saved, within a generation.',tip:'**Means-tested pension**\nIf the Hearth Pension is only for those with little saved, a family\'s own pensions matter far more.'});
- else if(typeof s1==='number'&&typeof s0==='number'&&s1<s0)L.push({id:'spAmt',h:`Leaked Treasury note: the Hearth Pension is set to shrink to ${C(s1)} a year for the next generation.`,tip:'**A smaller Hearth Pension**\nYour heirs will get less from the Hearth in old age, so what they save themselves counts for more.'});
- if(f('rel')<n('rel')-.01)L.push({id:'rel',h:`Cabinet papers left on a Kilnbury tram: Hearth Relief to be trimmed by about ${Math.round((1-f('rel')/n('rel'))*100)}% over the coming years.`,tip:'**Thinner safety nets**\nWhen relief shrinks, a family\'s own safety jar and insurance have to do more of the work. (In the real world: Universal Credit and other benefits.)'});
- if(f('bnd')<n('bnd')-.01)L.push({id:'bnd',h:'Tithe Office insider: the tax bands will stay frozen “for the foreseeable future”. More workers will pay the higher rate as pay rises.',tip:'**Frozen tax bands**\nWhen bands are frozen and pay rises, more of each pay rise is taxed at the higher rate. Pension contributions get relief at that higher rate. (In the real world: frozen income tax thresholds, sometimes called fiscal drag.)'});
- if(q.rent>o.rent)L.push({id:'rent',h:`Lettings agents expect rents to take ${q.rent}% of pay within a generation, up from ${o.rent}% now.`,tip:'**Rising rents**\nIf rents keep climbing faster than pay, a home of your own (or a family deposit) is worth more to the next generation.'});
- if(q.yrs>o.yrs+.3)L.push({id:'hp',h:`Estate agents\' forecast: a starter home will cost about ${q.yrs} years\' pay by the time your heirs are buying, up from ${o.yrs}.`,tip:'**House prices**\nForecasts are guesses, but this one follows a long trend: homes have grown dearer than pay for decades.'});
- if(f('care')>n('care')+.01)L.push({id:'care',h:'Care home owners warn of fees “rising faster than anyone\'s pension” over the next generation.',tip:'**Care costs**\nLater-life care can cost a lot, and the Hearth only helps once savings are low. Planning for it protects what passes on.'});
- if(f('jobW')>n('jobW')+.01)L.push({id:'jobs',h:'Sparkwright report: thinking machines could take a third of clerks\' and call-centre jobs within twenty years.',tip:'**Changing jobs**\nSkills that machines find hard (care, trades, judgement, people) are safer bets for the next generation.'});
- if(f('mt')<n('mt')-.001)L.push({id:'mt',h:`Employers\' guild memo: the Baker\'s Half (pension matching) to be cut to ${Math.round(f('mt')*100)}% for new starters.`,tip:'**Employer match shrinking**\nWhile the match lasts, it is the best return going. Take it in full.'});
+ if(g1>g0)L.push({id:'spAge',h:`Commons papers seen by the Crier: the Hearth Pension age to rise to ${g1} for the next generation.`,tip:`**Hearth Pension age**\nThe age the Hearth Pension starts. It is ${g0} now and ${g1} for the next generation. (In the real world: the State Pension age is rising, to 67 and then 68.)`});
+ if(s1==='mt'&&s0!=='mt')L.push({id:'spMt',h:'Leaked Treasury note: within a generation, the Hearth Pension may go only to those with little saved.',tip:'**A means-tested pension**\nPaid only to people whose savings and income are below a limit.'});
+ else if(typeof s1==='number'&&typeof s0==='number'&&s1<s0)L.push({id:'spAmt',h:`Leaked Treasury note: the Hearth Pension to shrink to ${C(s1)} a year for the next generation.`,tip:'**The Hearth Pension**\nA pension paid by the Hearth to everyone who reaches pension age. (In the real world: the State Pension.)'});
+ if(f('rel')<n('rel')-.01)L.push({id:'rel',h:`Cabinet papers left on a Kilnbury tram: Hearth Relief to be trimmed by about ${Math.round((1-f('rel')/n('rel'))*100)}% over the coming years.`,tip:'**Hearth Relief**\nHelp from the Hearth for households on low pay or out of work. (In the real world: Universal Credit.)'});
+ if(f('bnd')<n('bnd')-.01)L.push({id:'bnd',h:'Tithe Office insider: tax bands to stay frozen “for the foreseeable future”. More workers will pay the higher rate as pay rises.',tip:'**Frozen tax bands**\nWhen bands stay put while pay rises, more of each pay rise falls into the higher rate. (In the real world: frozen income tax thresholds, sometimes called fiscal drag.)'});
+ if(q.rent>o.rent)L.push({id:'rent',h:`Lettings agents expect rents to take ${q.rent}% of pay within a generation, up from ${o.rent}% now.`});
+ if(q.yrs>o.yrs+.3)L.push({id:'hp',h:`Estate agents\' long view: a starter home will cost about ${q.yrs} years\' pay within a generation, up from ${o.yrs}.`,tip:'**House prices**\nHomes have grown dearer than pay for decades, in the real world as in Hearthmere.'});
+ if(f('care')>n('care')+.01)L.push({id:'care',h:'Care home owners warn fees will rise “faster than anyone\'s pension” over the next generation.',tip:'**Care costs**\nLater-life care is costly, and the Hearth only helps once savings are low. (In the real world: council-funded care is means-tested.)'});
+ if(f('jobW')>n('jobW')+.01)L.push({id:'jobs',h:'Sparkwright report: thinking machines could take a third of office and call-centre jobs within twenty years.'});
+ if(f('mt')<n('mt')-.001)L.push({id:'mt',h:`Employers\' guild memo: pension matching for new starters to be cut to ${Math.round(f('mt')*100)}%.`,tip:'**Employer matching**\nMany employers add to a worker\'s pension when the worker pays in. (In the real world: workplace pension employer contributions.)'});
+ if(shf('climate')>sh('climate')*1.3)L.push({id:'clim',h:'Weather office: storms and floods to come “noticeably more often” over the next generation. Insurers are redrawing their maps.'});
+ if(shf('unrest')>sh('unrest')*1.3)L.push({id:'unrest',h:'Hearth Council report warns of “growing anger” over rents and wages. Ministers call it alarmist.'});
+ if(shf('wait')>sh('wait')+.03)L.push({id:'wait',h:`Hearth Service planners expect hospital waits to stretch to ${q.wait} weeks within a generation.`});
  return L}
 
 /* The state of the nation, as the Crier's front page shows it, in one line each */
@@ -70,7 +78,7 @@ function tkNation(a){const n=nation(a),one=p=>`1 in ${Math.max(2,Math.round(100/
  {id:'n-wait',h:`Typical hospital wait: ${n.wait} weeks.`},
  {id:'n-storm',h:`${n.storms} storm and flood warnings this year.`},
  {id:'n-trust',h:`Trust in the Hearth Council: ${n.trust}%.`},
- {id:'n-reg',h:'Estate agents\' league table: homes in Saltmarsh and Longfield cost about two-thirds of the average; Kilnbury, about one and a half times. Kilnbury pay runs a fifth higher.',tip:'**Where you live**\nPay and house prices both vary by region, and not by the same amount. (In the real world: London pay is about 20% above average, homes about twice the average.)'}]}
+ {id:'n-reg',h:'Estate agents\' league table: homes in Saltmarsh and Longfield cost about two-thirds of the average; Kilnbury, about one and a half times. Kilnbury pay runs a fifth higher.'}]}
 
 /* World events as they happen this turn (never before the years they fall in) */
 const TK_WEV={crash:['Markets fall a third at the Counting Rows. Old hands: “Stay calm. Stay spread out.”','Second day of panic selling at the Counting Rows.'],slump:['Firms cut jobs as Hearthmere\'s economy shrinks. Index fund slides.'],boom:['Boom times: Hype coins soar, and everyone\'s cousin is suddenly an expert.'],infl:['Prices up 8% this year. Coins in the jar buy less every month.'],rates:['Bakehouse Bank raises rates. Loans cost more; savers and bonds earn more.'],flat:['Markets go nowhere for another year. “Boring,” say traders. “Normal,” say their grandparents.'],calm:['Quiet year at the Counting Rows. Steady growth, no headlines.']};
@@ -78,18 +86,16 @@ function tkWorld(){const w=S.W&&(S.W[S.ch+(S.epi||0)]||S.W[S.ch]);if(!w)return[]
  const cy=w.cy??0,past=S.phase==='recap'?YPC:S.y;if(past<=cy)return[];const L=TK_WEV[w.type]||[];return L.slice(0,w.type==='crash'&&w.slide?2:1).map((h,i)=>({id:'w-'+w.type+i,t:'world',h,hot:['crash','slump','infl','rates'].includes(w.type)}))}
 
 /* What happened to the family last turn: the recap's events, already seen, now as headlines */
-function tkFamily(){const F=ME();if(!F||!F.human)return[];const ev=['plan','card','pass'].includes(S.phase)?(F.pcs&&F.pcs.ev)||[]:S.phase==='recap'?(F.cs&&F.cs.ev)||[]:[];return ev.slice(-4).map((e,i)=>({id:'f'+S.ch+'-'+i,t:'you',h:tkStrip(e)})).filter(x=>x.h.length>8&&x.h.length<260)}
 
-function tkItems(){if(!S||!S.fam||!TK_PHASES.includes(S.phase))return[];const F=ME();if(!F)return[];const m=F.m,a=act(),r=tkRng(S.ch*131+a*7+(S.epi||0)),set=tkSet(),out=[];
- const fam=tkFamily(),world=tkWorld();
+function tkItems(){if(!S||!S.fam||!TK_PHASES.includes(S.phase))return[];const a=act(),r=tkRng(S.ch*131+a*7+(S.epi||0)),set=tkSet(),out=[];
+ const world=tkWorld();
  const nat=tkShuffle(tkNation(a).map(x=>({...x,t:'world'})),r).slice(0,3);
- const street=tkShuffle(TK_STREET.slice(),r).slice(0,1+(a>0?1:0)).map((h,i)=>({id:'st'+i,t:'world',h}));
- const leaks=(S.ch%CPA>=3?tkShuffle(tkLeaks(a),r).slice(0,2):[]).map(x=>({...x,t:'rum'}));
- const gos=tkShuffle(TK_GOSSIP.slice(),r).slice(0,1).map(([h])=>({id:'g-'+h.slice(0,12),t:'rum',tag:'gos',h,tip:TK_GOSSIP_TIP}));
- const tips=tkShuffle(TK_TIPS.filter(x=>{try{return x.ok(m,F)}catch(e){return false}}),r).slice(0,2).map(x=>({...x,t:'tip'}));
+ const leaks=tkShuffle(tkLeaks(a),r).slice(0,S.ch%CPA>=4?3:2).map(x=>({...x,t:'rum'}));
+ const mkt=tkShuffle(TK_MKT.slice(),r).slice(0,1).map(h=>({id:'m-'+h.slice(0,14),t:'mkt',h,tip:TK_MKT_TIP}));
+ const life=tkShuffle(TK_LIFE.filter(([g])=>g<=a),r).slice(0,3).map(([,h])=>({id:'l-'+h.slice(0,14),t:'life',h}));
  const fun=tkShuffle(TK_FUN.slice(),r).slice(0,2).map((h,i)=>({id:'fun'+i,t:'fun',h}));
  /* fresh news first, then the rest woven together so no kind bunches up */
- out.push(...world,...fam);const rest=[nat,leaks,tips,street,gos,fun];let more=true;for(let i=0;more;i++){more=false;for(const L of rest)if(L[i]){out.push(L[i]);more=true}}
+ out.push(...world);const rest=[nat,leaks,life,mkt,fun];let more=true;for(let i=0;more;i++){more=false;for(const L of rest)if(L[i]){out.push(L[i]);more=true}}
  return out.filter(x=>set.t[x.t])}
 
 function tkItemHTML(x){const tag=TK_TAG[x.tag||x.t];return`<span class="tki tk-${x.tag||x.t}${x.hot?' hot':''}"${x.tip?` data-tip="${esc(x.tip)}" tabindex="0"`:''}><b>${tag}</b>${esc(x.h)}${x.tip?' <i class="tkq" aria-hidden="true">ⓘ</i>':''}</span>`}
