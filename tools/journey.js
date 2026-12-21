@@ -167,7 +167,7 @@ function look({chrome,overlap}){
       const c=getComputedStyle(el),fs=parseFloat(c.fontSize),bold=+c.fontWeight>=700;if(fs<11)small.add(`${Math.round(fs*10)/10}px "${t.slice(0,40)}"`);
       const bg=bgOf(el);if(!bg)continue;const fg=rgb(c.color),a=(fg[3]??1)*(+c.opacity||1),fgm=fg.slice(0,3).map((v,j)=>v*a+bg[j]*(1-a));
       const L1=lum(fgm),L2=lum(bg),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),large=fs>=24||(bold&&fs>=18.66);
-      if(!off&&ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}"`)}
+      if(!off&&ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}" in ${(el.parentElement.className||el.parentElement.tagName)+">"+(el.className||el.tagName)}`.slice(0,110))}
     return{small:[...small].slice(0,8),faint:[...faint].slice(0,8)}}
   // Two pieces of text drawn on top of each other (in the open dialog, or on the page when none is open).
   function textOverlap(root){
