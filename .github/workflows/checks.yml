@@ -49,6 +49,8 @@ jobs:
         run: tools/ci-check.sh "Giving and foundations" node tools/fnd-check.js 2
       - name: Scenes show whole meeples (no floating heads)
         run: tools/ci-check.sh "Scenes show whole meeples" node tools/scene-check.js
+      - name: Free-at forecast (never changes the game)
+        run: tools/ci-check.sh "Free-at forecast" node tools/free-check.js 3
 
   bot-smoke:
     name: Bot smoke test

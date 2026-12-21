@@ -351,6 +351,25 @@ details.rlines{margin:10px 0}details.rlines>summary{cursor:pointer;font:600 16px
 .hnews{font-family:Georgia,serif;font-style:italic;margin:4px 0 8px;padding:4px 8px;border-left:3px solid currentColor;text-align:left}
 .advn b.pos{color:light-dark(#2f8a14,#7fd36a)}.advn b.neg{color:light-dark(#c2362f,#ff8a7a)}
 .wsig .hand{font:400 1.7em/1 "Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT","Apple Chancery",cursive;color:light-dark(#1d3a8a,#b9c8ff);margin:0 .15em;display:inline-block;transform:rotate(-3deg)}
+/* v71.61 Earn / Spend / Invest plan screen with the pay flow */
+.flowg .flowh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.flowg .free{text-align:right;max-width:30ch}.flowg .free b{display:block;font:600 30px/1.05 Fredoka,sans-serif;color:light-dark(#2f7a12,#8fdc6a)}.flowg .free.no b{color:var(--mut);font-size:22px}.flowg .free small{color:var(--mut);font-size:12.5px;line-height:1.3}
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(54px,1fr);gap:5px;height:230px;margin:12px 0 0;overflow-x:auto;padding-top:16px}
+.fcol{display:flex;flex-direction:column;min-width:0}.fpl{flex:1;position:relative}
+.fslab{position:absolute;left:0;right:0;border-radius:6px;transition:bottom .5s ease,opacity .35s}
+.fv{position:absolute;left:0;right:0;text-align:center;font:600 12px Fredoka,sans-serif;white-space:nowrap}.fv.in{color:#fff}
+.fl{height:40px;padding-top:4px;font-size:11.5px;line-height:1.15;text-align:center;color:var(--mut);overflow:hidden}
+.flowf{display:flex;justify-content:flex-end;margin:2px 0 4px}.flowf .alt{min-height:40px}
+.esi{margin:14px 0 0;padding-top:4px}.esih{font:600 24px Fredoka,sans-serif;margin:6px 0 6px;padding-bottom:4px;border-bottom:3px solid var(--line)}
+details.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--panel)}
+details.fold>summary{cursor:pointer;padding:10px 14px;min-height:44px;font-weight:700;list-style-position:inside}
+details.fold>summary .fh{font-weight:700}details.fold[open]>summary{border-bottom:1px solid var(--line)}
+details.fold>.grp,details.fold>.money,details.fold>div{margin:8px 10px 10px}
+.ladask{border:2px dashed var(--berry);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--panel)}.ladask p{margin:0 0 6px}
+.ladg .rung .grip{border:0;background:none;color:var(--mut);font-size:20px;cursor:grab;touch-action:none;padding:0 4px;min-height:36px;align-self:center}
+.ladg .rung{grid-template-columns:26px 1fr auto auto auto}.ladg .rung.drag{box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:3;border-color:var(--berry)}
+@media(prefers-reduced-motion:reduce){.fslab{transition:none}}
+@media(max-width:600px){.flowg .free{text-align:left}.flow{height:190px}}
 </style>
 </head>
 <body>
