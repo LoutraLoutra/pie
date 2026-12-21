@@ -278,7 +278,7 @@ async function playGame(g,browser){
     // A pick-several pop-up (job openings) can keep a bot ticking and unticking for ever; a person would press send. After 12 presses in one pop-up, press its send or go button.
     if(st.dlg&&st.dtitle===stat.runT)stat.run++;else{stat.runT=st.dtitle;stat.run=0}
     if(!pick&&st.dlg&&stat.run>12)pick=B.find(b=>/send|continue|done|go on|^\S*\s*"(ok|next)/i.test(b.lab))||B.find(b=>/(^|\s)go(\s|$)/.test(b.cls));
-    if(pick){}else if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;
+    if(pick){}else if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;/* setting off (v71.6x): the packed case lets you tap any item to change it, or live the childhood again. A person closes the case after a look or two; a bot that likes 'friends' would loop for ever. Second time on a screen, take its main button. */if(same===0){(stat.setT??={})[st.dtitle]=(stat.setT[st.dtitle]||0)+1}if((stat.setT[st.dtitle]||0)>=2){const g=B.find(b=>/(^|\s)go(\s|$)/.test(b.cls));if(g)pick=g}
       // The second setup card is the number of lives; force the GENS setting.
       const txt=B.map(b=>b.lab).join(' ');if(/candle/i.test(txt))pick=B.find(b=>GENS===1?/One candle/.test(b.lab):/Three candles/.test(b.lab));
       if(!pick)pick=choose(B)}
