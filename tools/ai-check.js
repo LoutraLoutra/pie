@@ -1,4 +1,4 @@
-// The thinking machines (v71.79): losing a job to them works like any other redundancy.
+// The thinking machines (v71.80): losing a job to them works like any other redundancy.
 // Checks: a human gets the "What next?" choice and each answer does what its text says; redundancy pay
 // lands in the Safety jar; one job is lost at most once a turn; the upside card only goes to
 // people with experience in exposed work; and the ticker's warning can show on every setting.

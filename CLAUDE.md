@@ -8,6 +8,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 
 ## Where the game code lives
 - `prototype/index.html` holds the page, styles and markup. The game script is in `prototype/js/`, loaded in order by `<script src>` tags at the end of index.html:
+  - `00-rulebook.js`: every UK money figure the game mirrors, with source, tax year and date checked. Loads first. Never type a UK rule figure anywhere else: use `UK.x` in sums, `ukn('x')` in words. Updating it: `docs/money-rules.md`.
   - `00-money.js`: the money engine (tax, pay, costs, pensions, ISAs, benefits, debts, the yearly `year()` loop, moving money, selling up).
   - `01-…` to `19-…`: the rest by topic (core helpers, rules, cards, dreams, plan, events, turns, recap, panels, scenes, save, plan UI, extras, jobs and Mira, start).
   - `20-notes.js`: the playtest notebook (📝 Notes / N key; notes in localStorage until "Send all" writes `runs/notes-<id>`).

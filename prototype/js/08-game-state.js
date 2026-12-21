@@ -77,15 +77,15 @@ const schC=(lv)=>[
 const kO=(m,lo,hi,f)=>{const k=kOf(m,lo,hi,f);if(k)m._kc=k;return k||(m.kids.includes(m._kc)?m._kc:m.kids[0])};
 function kPath(m,F,p,top){const k=kO(m,16,18,'path'),w=nHash(k.fs>>>0,17)%3===0?'appr':'uni';k.path=p;if(top)k.help=1;if(p!==w){k.push=1;kTie(m,k,-4,'respect');kMem(k,p==='uni'?'I did the course {P} wanted. I switched in the second year.':'{P} talked me out of university. I still wonder.',2,'respect',false)}else{kTie(m,k,3,'respect');kMem(k,KN.respect.y,2,'respect',true)}seenF('kuni');return top?'Paid '+pay(F,12000)+' towards living costs over three years.':p==='appr'?'An apprentice, earning from day one.':'Loans, and Saturday shifts at the bakery.'}
 /* tax traps: salary sacrifice to stay under ◕60k (with children) or ◕100k */
-const ssLine=(m,g,nyk)=>g>100000?100000:nyk>0&&g>60000?60000:0;
+const ssLine=(m,g,nyk)=>g>UK.taper?UK.taper:nyk>0&&g>UK.hic?UK.hic:0;
 /* v70.49 (Loutra): when pay rises, Frugal, Normal and Comfortable hold their standard of living by default; Lavish lets it grow. Bots keep their own settings. */
 function lifeDef(F){if(F.life)return F.life;if(!F.human)return'grow';const b=F.m.bud||{};return BUD.every(([k])=>(b[k]||0)>=2)?'grow':'hold'}
 
 /* v61 tax traps: shown plainly, with one tickbox each to escape them */
-function taxHTML(F){const m=F.m;if(m.age>=68||F.work==='stop')return'';const g0=cgPay(m,wage(m)*wkInc(F,m)*m.chMult),g=g0-g0*penRate(F,m),nyk=m.kids.filter(k=>kidAge(m,k)>=0&&kidAge(m,k)<18).length,u4=m.kids.filter(k=>{const a=kidAge(m,k);return a>=0&&a<4}).length,L=ssLine(m,g,nyk);if(!L&&!(F.ssac&&g>60000))return'';seenF('taxtrap');
+function taxHTML(F){const m=F.m;if(m.age>=68||F.work==='stop')return'';const g0=cgPay(m,wage(m)*wkInc(F,m)*m.chMult),g=g0-g0*penRate(F,m),nyk=m.kids.filter(k=>kidAge(m,k)>=0&&kidAge(m,k)<18).length,u4=m.kids.filter(k=>{const a=kidAge(m,k);return a>=0&&a<4}).length,L=ssLine(m,g,nyk);if(!L&&!(F.ssac&&g>UK.hic))return'';seenF('taxtrap');
 const kr=Math.round(keepRate(m,g,nyk)*1000),sac=L?Math.min(g-L,60000):0,gS=F.ssac&&L?g-sac:g,kr2=Math.round(keepRate(m,gS,nyk)*1000),out=[];
-if(L)out.push(`<p class="${kr<500?'neg':''}" data-tip="${esc(`**Where the Tithe bites**\nBetween ◕60,000 and ◕80,000, the Child Allowance is clawed back.\nBetween ◕100,000 and ◕125,140, the tax-free allowance is taken away, ◕1 for every ◕2.${u4?'\nFree childcare hours stop above ◕100,000.':''}\nPay swapped into your pension doesn't count.`)}">Of your next ◕1,000 of pay, you keep about ◕${(F.ssac?kr2:kr).toLocaleString('en-GB')}.</p>`);
-if(L&&u4&&g>100000)out.push(`<p class="neg">Above ◕100,000, free childcare hours stop: about ◕7,000 a year for each child under 4.</p>`);
+if(L)out.push(`<p class="${kr<500?'neg':''}" data-tip="${esc(`**Where the Tithe bites**\nBetween ◕${ukn('hic')} and ◕${ukn('hicE')}, the Child Allowance is clawed back.\nBetween ◕${ukn('taper')} and ◕${ukn('add')}, the tax-free allowance is taken away, ◕1 for every ◕2.${u4?'\nFree childcare hours stop above ◕'+ukn('taper')+'.':''}\nPay swapped into your pension doesn't count.`)}">Of your next ◕1,000 of pay, you keep about ◕${(F.ssac?kr2:kr).toLocaleString('en-GB')}.</p>`);
+if(L&&u4&&g>UK.taper)out.push(`<p class="neg">Above ◕${ukn('taper')}, free childcare hours stop: about ◕7,000 a year for each child under 4.</p>`);
 if(L||F.ssac)out.push(`<label class="row"><span><input type="checkbox" data-tk="ssac" ${F.ssac?'checked':''}> <b>Swap pay for pension</b>${L?`: about ◕${(Math.round(sac/100)*100).toLocaleString('en-GB')} of your ◕${(Math.round(g/100)*100).toLocaleString('en-GB')} pay a year (after your usual pension), to bring it under ◕${L.toLocaleString('en-GB')}`:''}</span></label>`);
 /* v71.51: Giver's Lift moved to the giving row */
 return`<div class="taxt">${out.join('')}</div>`}

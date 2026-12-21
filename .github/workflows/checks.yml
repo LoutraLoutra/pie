@@ -38,6 +38,8 @@ jobs:
         run: tools/ci-check.sh "Job hunt and safety nets" node tools/hunt-check.js 2
       - name: Benefit rules (test households vs GOV.UK)
         run: tools/ci-check.sh "Benefit rules" node tools/rules.js
+      - name: Rule book (every UK figure has a source; none typed elsewhere)
+        run: tools/ci-check.sh "Rule book" node tools/rulebook-check.js
       - name: Playtest tools (export, Mira switch)
         run: tools/ci-check.sh "Playtest tools" node tools/playtest-tools.js
       - name: Names match faces
