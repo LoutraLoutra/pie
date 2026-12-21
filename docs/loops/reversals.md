@@ -28,3 +28,8 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Why: Loutra, after the Gabe gen-2 run, answering "Should a meeple's name match how their face looks?": "yes". Gabe and Hugo had women's faces, because only ~90 men's names were tagged and every other name was drawn as a woman.
 - INTENT.md: proposed line under the meeple rule: "A meeple's name and face agree (a man's name, a man's face); names that fit anyone keep the face they were dealt." Added in the same PR for Loutra to approve.
 
+### 2026-12-21: six new slices
+- Before: Wealth, Passive income engine, Health, People, Purpose, Freedom and fun.
+- Now: Security, Health, Relationships, Purpose, Freedom and Fun, averaged (v71.90). Wealth and the engine are not scored; the engine is a gauge.
+- Why: the good-life research showed money was a third of the score and counted twice. Loutra: the engine "is a means rather than an end, and we do not want to double-count wealth".
+- INTENT.md: "The pie" rewritten in the same PR for Loutra to approve.

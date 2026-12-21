@@ -95,6 +95,9 @@ jobs:
       - name: Honest pull (open questions, celebrations, contradictions; 2 games)
         run: for i in 0 1; do SEED=$i tools/ci-check.sh "Honest pull, game $i" node tools/pull-check.js 1 || exit 1; done
       # Setting off: the recipe card round-trips, the same card gives the same life, chosen loves and dreads come back.
+      # The six slices (v71.90): worked examples, screen = score, old saves load.
+      - name: Good life (Security, Freedom and the average)
+        run: tools/ci-check.sh "Good life" node tools/good-life-check.js
       - name: Setting off and recipe cards (2 cards x 2 runs)
         run: tools/ci-check.sh "Setting off" node tools/setoff-check.js 2
 
