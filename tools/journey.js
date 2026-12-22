@@ -129,6 +129,8 @@ function storyLines(){const vis=e=>e&&(!e.checkVisibility||e.checkVisibility({op
 // Taps something on the plan and checks it stays put on screen (within 60px) once the plan has redrawn.
 // Finds it again afterwards by its text, since the plan rebuilds its controls on every change.
 async function jumpCheck(p,sel,what,againSel,text,st,issue){
+  // A tap that takes the player to another part of the plan ("Choose which pot gives way" opens Move money) is meant to move the screen: tap it and let its smooth scroll finish, so the next tap isn't measured mid-scroll.
+  if(await p.evaluate(s=>{const e=document.querySelector(s);return !!(e&&e.matches('[data-gomv]'))},sel).catch(()=>false)){await p.click(sel,{timeout:2500}).catch(()=>{});return p.waitForTimeout(1200)}
   // The key: the control's own data-*/id/name attributes (plus the input inside a label), else its text if that is unique.
   const before=await p.evaluate(([s,q])=>{const e=document.querySelector(s);if(!e)return null;e.scrollIntoView({block:'center'});
     const key=x=>[...x.attributes].filter(a=>(a.name.startsWith('data-')&&!/^data-(jb|jt|tip)$/.test(a.name))||a.name==='id'||a.name==='name').map(a=>a.name==='id'?'#'+CSS.escape(a.value):`[${a.name}="${CSS.escape(a.value)}"]`).join('');

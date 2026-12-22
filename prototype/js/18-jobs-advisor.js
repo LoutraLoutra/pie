@@ -360,11 +360,31 @@ function* hPurpose(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(H.purp||!F.human||w
  else{const x=Math.max(0,Math.min(m.idx||0,costs(m)/2-(m.cash||0)));m.idx-=x;m.cash=(m.cash||0)+x;F.cs.ev.push(`${m.name} kept the family money as a cushion.`)}}
 /* after HQR rounds (or from 28) the hunt stops asking twice a year: applications move to the plan (journey bots: 54 boards in one jobless life) */
 const HQR=8;
+/* A way back in (story check v72.06: 3 of 18 bot lives were 'Looking for work' from 18 to retirement).
+   Evidence: ONS, 'Which groups find it hardest to find a job following a period out of work' (Mar 2021, LFS 2007-2020):
+   back in work within three months: 41.4% after <3 months out, 28.5% <6, 23.3% 6-9, falling to 7.1% after 5-8 years;
+   by age 31.5% at 22-24, 20.2% in the thirties, 12.2% in the fifties. ONS (Feb 2019): of ~3.6m adults who never had a
+   paid job, 71% are 16-24 (mostly students); older ones are mostly carers or long-term sick, not job seekers.
+   Each year of a quiet hunt: chance of a real offer = 1-(1-q)^4, q by time out and age; halved when neither signed on
+   (a work coach) nor applying (inactive people return less often). */
+function hBackQ(m){const H=m.hunt,d=m.age-(H.a0||18),a=m.age;let q=d<1?.285:d<2?.2:d<5?.12:.071;q*=a<30?1:a<40?.8:a<50?.65:.5;if(!H.signed&&H.apQ!==S.ch)q*=.5;return q}
+function hBackP(m){return 1-Math.pow(1-hBackQ(m),4)}
+function* hBack(F){const m=F.m,H=m.hunt,nm=esc(m.name);if(m.age>=spaOf(m)-1)return;const x=(hH(m,m.age*31+7)%1000)/1000;if(x>=hBackP(m))return;
+ const O=hBoard(m).filter(o=>o.k!=='int'&&o.k!=='app'),o=O.sort((a,b)=>hP(m,b)-hP(m,a))[0]||{tr:'retail',l:0,k:'job'},t=hTitle(o),onR=H.signed&&hRelief(m);
+ const how=H.signed?`The work coach has a vacancy: ${esc(t.toLowerCase())}, and they'd see ${nm} this week.`:pick(m,[`A friend of a friend needs someone: ${esc(t.toLowerCase())}. They ask if ${nm} is still looking.`,`An agency rings about a ${esc(t.toLowerCase())} job. They liked ${nm}'s old application.`]);
+ const v=window.__audit?'take':yield choiceMo({art:moFace(m.fs,m.age),title:'A way back in',line:how,cur:'take',opts:[{k:'take',l:`Take it: ${esc(t)}`,s:`${nm} ${JLW(jlOf(m,o.tr))}. ${hPayS(m,o.tr,o.l)}.`},{k:'no',l:'Not yet',s:onR?'A sanction: about three months of Relief stopped.':'Nothing changes. Offers like this are rarer the longer the gap.'}]});
+ if(v!=='take'){if(onR){m.ucSan=(m.ucSan||0)+Math.round(UK.ucY*.25);F.cs.ev.push(`${m.name} turned down a job through the work coach, and three months of Relief stopped.`)}else F.cs.ev.push(`${m.name} let a job offer go.`);return}
+ setJob(m,o.tr,o.l);H.got={tr:o.tr,l:o.l,age:m.age,r:H.r,back:1};H.on=0;m.noJob=0;m.fjNo=(m.fjNo||0)+1;hQQ(m);
+ F.cs.ev.push(`After ${m.age-(H.a0||18)} years out of work, ${m.name} started as ${/^[aeiou]/i.test(m.job)?'an':'a'} ${jobLc(m.job)}.`);log(F,`A way back into work: ${m.job}.`)}
+/* worked at some point: had pay from a real job (story check: funerals and income protection for people who never worked) */
+const wkd=m=>!m.jobTBC&&(m.pay1!=null||!(m.hunt&&!m.hunt.got));
 function* hStopG(F,first){const m=F.m,H=m.hunt;if(!hOn(m))return;const key=S.ch*10+S.y+(first?0:1);if(H.stop===key)return;H.stop=key;H.rich=!hRelief(m)?1:0;
  if(first&&m.gapDone&&!H.gap){H.gap=1;m.noJob=1;m.hPay=(m.hPay||0)+hPay6(m,30)*2;F.cs.ev.push(`${m.name} spent the gap year working in a bar and travelling. The job hunt could wait.`);return}
  if(!H.quiet&&(H.r>=HQR||m.age>=28)){H.quiet=1;addMo(m,{k:'sn',pics:[moFace(m.fs,m.age)],title:'The hunt goes quiet',line:`After ${H.sent||0} applications, ${esc(m.name)} stops sending them every week.`,sub:'<p>Openings stay on the plan. Tick some there at the start of any five years, and the letters come back during it.</p>'})}
- if(H.quiet){if(!first)return;let apps=(H.ap||[]).slice();H.ap=[];if(!apps.length&&window.__audit)apps=hBoardMo(F);if(!apps.length){F.cs.ev.push(`${m.name} wasn't applying for jobs.`);return}
-  if(!H.signed&&!H.ncQ&&hRelief(m)){H.ncQ=1;yield* hSignOn(F)}const r=yield* hLetters(F,apps,0);if(r&&r.none&&!r.down)F.cs.ev.push(`${m.name} tried again. No yes this time.`);if(hOn(m))m.noJob=Math.max(m.noJob||0,1);return}
+ if(H.quiet){if(first){let apps=(H.ap||[]).slice();H.ap=[];if(!apps.length&&window.__audit)apps=hBoardMo(F);
+   if(apps.length){H.apQ=S.ch;if(!H.signed&&!H.ncQ&&hRelief(m)){H.ncQ=1;yield* hSignOn(F)}const r=yield* hLetters(F,apps,0);if(r&&r.none&&!r.down)F.cs.ev.push(`${m.name} tried again. No yes this time.`)}
+   else F.cs.ev.push(`${m.name} wasn't applying for jobs.`)}
+  if(hOn(m))yield* hBack(F);if(hOn(m))m.noJob=Math.max(m.noJob||0,1);return}
  yield* hSignOn(F);if(first)yield* hPurpose(F);
  for(let k=0;k<2&&hOn(m);k++){
   if(first&&k===0&&H.unp&&!H.unpDone){H.unpDone=1;H.mo+=6;continue}
