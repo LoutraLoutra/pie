@@ -44,3 +44,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: `tools/popups-check.js` (v71.93) measured the job-hunt pop-up with whatever job titles the game drew. It passed when I merged it, then failed at random on another thread's pull request, at 132 words.
 - Why: I tested a random game and called the pop-up "within 120 words". The longest case was 154 words.
 - Working rule: "A check on a limit (words, size, money) must build the worst case, not measure a random draw."
+
+### 2026-12-22: pushed a broken merge
+- What happened: while merging main into PR 135, my script resolved a second conflict as if it were the version line. That left `PIEV` in twice and dropped another thread's `runDoc` line. The game wouldn't load. CI failed the PR within a minute, so it never reached main.
+- Why: the checks and the push were in one command that kept going after the checks failed.
+- Working rule: "Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first."
