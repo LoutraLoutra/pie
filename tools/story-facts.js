@@ -1,0 +1,41 @@
+// Story facts (story check v72.15): lines about money and family must match what really happened. Fails when:
+//  - an insurance card states a bill other than the one left to pay (a tenant's flood is ◕2,500, not ◕30,000), says "covered"
+//    when most of it was not, or the money that left the meeple differs from the card;
+//  - a dream about one cause comes true on gifts to another, or doesn't come true once its own cause has had enough;
+//  - the will names a cause that got nothing, leaves out one that got something, or the amounts don't add up to what was given;
+//  - a one-off gift goes to a different cause from the one on its button;
+//  - Mira's giving chat doesn't say which cause is the meeple's dream;
+//  - last words don't say they are for the player (a reader took "You didn't give up on me" as said to the heir).
+// Usage (repo root): node tools/story-facts.js   (HTML= for another build)
+const {JSDOM}=require('jsdom');const html=require('./page.js')();
+const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let errs=0,done=0;const bad=new Map(),flag=(k,ex)=>{const b=bad.get(k)||{n:0,ex};b.n++;bad.set(k,b)};
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.Math.random=mb(5);w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}};w.onerror=e=>{errs++;console.log('ERR',e)}}});
+const run=(name,body)=>{try{const out=JSON.parse(dom.window.eval(`(()=>{const out=[],no=(k,x)=>out.push([k,String(x)]);
+ const txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+ S=newGame({...S.su,gens:3});const F=S.fam.find(f=>f.human),m=F.m;m.age=40;m.pend=[];m.cash=50000;F.moq=[];F.cs=newCS(m);
+ ${body}
+ window.__audit=1;return JSON.stringify(out)})()`));out.forEach(([k,x])=>flag(k,name+': '+x));done++}catch(e){errs++;console.log('EXC',name,e.stack.split('\n').slice(0,3).join(' | '))}};
+let N=0;const T=(n,b)=>{N++;run(n,b)};
+// Floods and a burglary, insured: the card's figures are what the insurance paid and what left the meeple's money.
+for(const [n,set,left,id] of [['tenant flood','m.home=0',500,'flood'],['owner flood by the river','m.home=3e5;find(()=>riverHome(m))',500,'flood'],['Kilnbury flood off the river','m.home=3e5;find(()=>!riverHome(m)&&regOf(m)==="kiln")',500,'flood'],['burglary with checkout cover','m.home=0;m.gadTo=99',1500,'burgle']])
+ T(n,`const find=ok=>{for(let i=0;i<9000;i++){m.fs=i+1;m.hNo=i%7;m.reg=Object.keys(FLR)[i%7];if(ok())return}throw new Error('no such home')};${set};F.ins.big=true;m.lv.r=40;window.__audit=0;const c0=m.cash;bump(F,false,false,BUMPS.find(b=>b&&b.id==='${id}'));
+ const o=F.moq.find(x=>x.k==='insok');if(!o)no('no insurance card','');else{const s=txt(o.sub),own=c0-m.cash,paid=F.cs.claim;
+  if(Math.abs(own-${left})>1)no('the bill left to pay is not what the cover leaves',own);
+  if(!s.includes(C(paid))||!s.includes(C(own)))no('an insurance card states the wrong bill',s+' (left the meeple: '+C(own)+')');
+  if(/covered$/.test(o.title)&&!/partly/.test(o.title)&&own>paid/2)no('says covered when most of it was not',o.title+' '+s)}`);
+// Every pair of dream cause and cause given to.
+T('dreams and wills',`const K=Object.keys(CAUSES);F.fnd=null;for(const d of K)for(const g of K){m.dr=[{id:'g_'+d,at:null,gone:0}];m.cg=0;m.helpG=0;delete m.cgK;delete m.helpK;delete m.found;m.bkAge=null;F.cs=newCS(m);
+ m.cause=g;giveTo(F,6000*DRG());checkDreams(F);const met=!!m.dr[0].at;if(met!==(d===g))no(met?'a dream comes true on gifts to another cause':'a dream does not come true when its cause got enough',d+' dream, gave to '+g);
+ if(d!==g){m.cause=d;giveTo(F,5000*DRG());checkDreams(F);if(!m.dr[0].at)no('a dream does not come true when its cause got enough',d+' after '+g)}
+ const r={F,m,est:1e5,band:325000,tax:0,fee:0,net:1e5,N:1,lifePay:0,leg:0,legR:.4,gifts:[],trig:[]},W=txt(willHTML(r,null));
+ for(const k of K){const n=CAUSES[k].n,want=k===g||k===d;if(W.includes(n)!==want)no(want?'the will leaves out a cause that was given to':'the will names a cause that got nothing',n+' / dream '+d+', gave '+g)}
+ if(!W.includes(C(6000*DRG())))no('the will has the wrong amount for a cause',g)}`);
+T('one-off gifts',`F.fnd=null;const K=Object.keys(CAUSES);for(const d of K)for(const g of K){m.dr=[{id:'g_'+d,at:null,gone:0}];m.cause=g;m.cgK={};m.cg=0;m.cash=0;m.idx=2e5;const before={...m.cgK};
+ S.cur=S.fam.indexOf(F);S.phase='plan';F.dec={};render();const b=[...document.querySelectorAll('#plan *')].find(e=>/^(★ )?Donate/.test(e.textContent.trim())&&!e.children.length||/^(★ )?Donate/.test((e.firstChild&&e.firstChild.nodeValue||'').trim()));
+ if(!b)no('no gift button to check',g);else if(!b.textContent.includes(CAUSES[(typeof giftK==='function'?giftK:causeOf)(m)].n))no('the gift button names another cause',b.textContent);
+ if((typeof giftK==='function'?giftK:causeOf)(m)!==d)no('a one-off gift skips the dream',d+' vs '+g)}`);
+T('Mira names the dream',`m.dr=[{id:'g_care',at:null,gone:0}];F.fnd=null;advChat(F,'give');const L=[...document.querySelectorAll('.mo.adv [data-i]')].filter(b=>/'s dream/.test(b.textContent));if(L.length!==1||!/nobody dies alone/i.test(L[0].textContent))no('Mira does not say which cause is the dream',L.length)`);
+T('last words',`m.bkAge=23;m.dAge=78;const s=txt('<p class="'+(funeralHTML({m,F,N:1,h:null},F).split("lastw")[1]||"").slice(0,300));if(!s)no('no last words found','');else if(!/last words, to you, who played this life/.test(s))no('last words do not say who they are for',s)`);
+for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);
+console.log('games',done,'/',N,'errors',errs);process.exitCode=done===N&&!errs&&!bad.size?0:1;
