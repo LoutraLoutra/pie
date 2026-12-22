@@ -108,12 +108,21 @@ function familyScan(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!
     if(mm)out.push(['pet written as a person',`${m.name}, ${m.age}: "${mm[0]}" (${pet.name} is a ${pet.k})`])}
   /* lives overlap by design (Loutra, 20 Dec): an earlier meeple can lend while alive in the heir's years; only after their death (anc.at, in the heir's ages) is it a slip */for(const n of new Set((m.anc||[]).filter(a=>a.name&&(a.at??0)<=m.age).map(a=>a.name))){const mm=txt.match(new RegExp(`\\b(Ask ${rx(n)}\\b[^.\\n]{0,20}for a loan|${rx(n)} lends|${rx(n)} lent)`));
     if(mm)out.push(['the dead lend money',`${m.name}, ${m.age}: "${mm[0]}" (${n} has died by this age in ${m.name}'s life)`])}
+  /* v71.48 (Loutra, seed pot): a named grandchild only in the last life; earlier, the next life must stay free to choose its own children */if(m.grand&&Math.floor(S.ch/CPA)<S.gens-1&&!(S.su&&S.su.endless))out.push(['named grandchild before the last life',`${m.name}, ${m.age}: ${m.grand.name}, while act ${Math.floor(S.ch/CPA)+1} of ${S.gens}`]);
   if(/\bgrand(child|children|kids?|son|daughter)\b/i.test(dia)&&!m.grand)out.push(['diary names family that does not exist',`${m.name}, ${m.age}: grandchildren in the diary, none in the life`]);
   const fam=[...(m.kids||[]).map(k=>k.name),m.pt&&m.pt.name,...(m.pets||[]).map(p=>p.name)].filter(Boolean);
   if(m.friend&&fam.includes(m.friend)&&dia.includes(m.friend))out.push(['friend shares a name with family',`${m.name}, ${m.age}: friend ${m.friend}`]);
   /* v71.45: a partner has their own portrait beside the meeple's, and it names the partner they are with now */{const mp=document.querySelector('#meeple');if(mp&&vis(mp)&&!mp.hidden){const pv=mp.querySelector('.pav strong'),P=m.pt&&m.pt.on?m.pt:null;
     if(P&&!(pv&&pv.textContent.includes(P.name)))out.push(['partner has no portrait',`${m.name}, ${m.age}: with ${P.name}, but no portrait of them beside the meeple`]);
     if(!P&&pv)out.push(['portrait of a partner who has gone',`${m.name}, ${m.age}: "${pv.textContent}" shown with no partner`])}}
+  /* v72.07 (story check v72.06): facts about other lives must match those lives. An earlier meeple's pension age, a pet at a funeral,
+     a grandchild who speaks, a mortgage nobody had. Each was wrong in a played game; each now fails here. */
+  {const said=txt.match(/\b([A-Z][\p{L}'-]+) got theirs at (\d+)/u);if(said){const a=(m.anc||[]).find(x=>x.name===said[1]);if(a&&a.sp!==+said[2])out.push(['wrong fact about an earlier life',`${m.name}, ${m.age}: "${said[0]}" (${a.name}'s pension started ${a.sp?'at '+a.sp:'never'})`])}
+   const nev=txt.match(/\b([A-Z][\p{L}'-]+) never lived to draw theirs/u);if(nev){const a=(m.anc||[]).find(x=>x.name===nev[1]);if(a&&a.sp)out.push(['wrong fact about an earlier life',`${m.name}, ${m.age}: "${nev[0]}" (${a.name} drew it from ${a.sp})`])}}
+  {const r=S.phase==='handover'&&S.hand&&(S.hand.rows||[]).find(x=>x.F===F),d=r&&r.m;if(d){
+    const pm=txt.match(/\b(Billy) came too|\b([A-Z][\p{L}'-]+) (lay by the stone|lay under the table)/u);if(pm&&!(d.pet&&d.pet.name===(pm[1]||pm[2])))out.push(['pet at the funeral of someone who never had it',`${d.name}'s funeral: "${pm[0]}" (${d.name}'s pet: ${d.pet?d.pet.name:'none'})`]);
+    for(const g of txt.matchAll(/\b([A-Z][\p{L}'-]+), grandchild\b/gu))if(!(d.grand&&d.grand.name===g[1]))out.push(['a grandchild who does not exist',`${d.name}'s funeral: "${g[0]}"`])}}
+  if(/last mortgage (letter|payment)|mortgage payment went out/i.test(txt)&&m.mortEnd==null&&!(m.d&&m.d.mort>0))out.push(['mortgage mentioned, but there never was one',`${m.name}, ${m.age}: ${m.home>0?'owns outright':'rents'}, no mortgage this life`]);
   return out}
 function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
   let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
@@ -129,6 +138,8 @@ function storyLines(){const vis=e=>e&&(!e.checkVisibility||e.checkVisibility({op
 // Taps something on the plan and checks it stays put on screen (within 60px) once the plan has redrawn.
 // Finds it again afterwards by its text, since the plan rebuilds its controls on every change.
 async function jumpCheck(p,sel,what,againSel,text,st,issue){
+  // A tap that takes the player to another part of the plan ("Choose which pot gives way" opens Move money) is meant to move the screen: tap it and let its smooth scroll finish, so the next tap isn't measured mid-scroll.
+  if(await p.evaluate(s=>{const e=document.querySelector(s);return !!(e&&e.matches('[data-gomv]'))},sel).catch(()=>false)){await p.click(sel,{timeout:2500}).catch(()=>{});return p.waitForTimeout(1200)}
   // The key: the control's own data-*/id/name attributes (plus the input inside a label), else its text if that is unique.
   const before=await p.evaluate(([s,q])=>{const e=document.querySelector(s);if(!e)return null;e.scrollIntoView({block:'center'});
     const key=x=>[...x.attributes].filter(a=>(a.name.startsWith('data-')&&!/^data-(jb|jt|tip)$/.test(a.name))||a.name==='id'||a.name==='name').map(a=>a.name==='id'?'#'+CSS.escape(a.value):`[${a.name}="${CSS.escape(a.value)}"]`).join('');
@@ -262,7 +273,9 @@ async function playGame(g,browser){
       if(x.pay){H.pays++;if(!(x.from<x.age0))await issue('celebrates something the player did not decide earlier',`${st.name}, ${st.age}: ${x.pay}`,st)}
       if(recapReload.has(H.recaps)){recapReload.delete(H.recaps);await p.reload();await p.waitForTimeout(800);stat.reloads++;const a=await p.evaluate(look,{chrome:CHROME,overlap:false}),y=await p.evaluate(pullFacts).catch(()=>({}));
         if(a.phase!=='recap'||a.ch!==st.ch||a.age!==st.age||a.name!==st.name||y.q!==x.q)await issue('closing on a recap lost the turn',`before ${JSON.stringify({age:st.age,name:st.name,q:x.q})} after ${JSON.stringify({phase:a.phase,age:a.age,name:a.name,q:y.q})}`,a);continue}}}
-    if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
+    if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch)){stat.heirs.push(st.ch);
+      /* v72.07: a named grandchild "will play the final act" must be the one who does */const pr=[...story.join('\n').matchAll(/\b([A-Z][\p{L}'-]+) will play the final act/gu)].pop();
+      if(pr&&Math.floor((st.ch||0)/14)+1===GENS&&GENS>=3&&st.name!==pr[1])await issue('promised heir never played',`"${pr[0]}", but ${st.name} plays the final act`,st)}
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
     // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
     /* v71.31: moments that pop up while the years play (births, deaths, pets, dreams) are story too. Before, the transcript skipped the whole living phase, so the story check saw children with no birth */

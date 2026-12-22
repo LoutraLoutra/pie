@@ -11,6 +11,8 @@ const RULESRC={
  iht:'https://www.gov.uk/inheritance-tax',
  ann:'https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances',
  gift:'https://www.gov.uk/inheritance-tax/gifts',
+ lapse:'https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12084',
+ intest:'https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12124',
  sdlt:'https://www.gov.uk/stamp-duty-land-tax/residential-property-rates',
  isa:'https://www.gov.uk/individual-savings-accounts',
  lisa:'https://www.gov.uk/lifetime-isa',
@@ -77,6 +79,11 @@ return R})();
    uk0('x') = the published figure to the nearest whole one (two keys add up); ukpc('x') = a rate as a percentage; ukp('x') = a rate as pence in each coin */
 const UKP={},UK={};for(const k in RULEBOOK){const e=RULEBOOK[k];UKP[k]=e.v;UK[k]=e.g??(e.p==='w'?Math.round(e.v*52):e.p==='m'?Math.round(e.v*12):e.v)}
 const ukn=(k,to=1)=>(Math.round(UK[k]/to)*to).toLocaleString('en-GB'),ukw=k=>UKP[k]%1?UKP[k].toFixed(2):UKP[k].toLocaleString('en-GB'),uk0=(k,k2)=>Math.round(UKP[k]+(k2?UKP[k2]:0))+'',ukp=k=>Math.round(UK[k]*100)+'p',ukpc=k=>Math.round(UK[k]*1000)/10+'%';
+
+/* rules with no figure in them: n = the rule in words, s = source above, c = date checked. England and Wales */
+const RULELAW={
+ lapse:{n:'An heir who dies before the person leaving the money gets nothing, so it is not in the heir\'s estate. If the heir was that person\'s child (or grandchild) and leaves children, they take the share in equal parts (Wills Act 1837, section 33)',s:'lapse',c:'2026-12-22'},
+ lapseN:{n:'With no will the same holds: the children of a child who died first share that child\'s part equally',s:'intest',c:'2026-12-22'}};
 
 /* where the game knowingly differs from the UK rule, so nobody "fixes" it by accident */
 const RULEGAPS=[
