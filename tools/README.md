@@ -34,6 +34,8 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
 
+`node tools/first-steps-check.js 3` plays the same meeple, luck and answers as a new player and as a returning one, up to 33, in a real browser: every question put off at 18 must still be asked, once, nothing may stay hidden at 28, the opening must stay clearly shorter, and the new player must not end up poorer. It also fails if Mira offers to look back on an old choice.
+
 `node tools/setoff-check.js 2` checks the setting-off phase: it walks the five moments by tapping (at most 9 taps and 45 words a moment on a first game, 2 taps for a repeat player), sets off an heir, checks the three curated letters are valid cards, and every recipe card reads back to the same choices, the same card plays the same life whatever the browser's own dice do, the meeple's love and dread show when you meet them and the love comes back in play, and it prints scores by love and region (a quick sample, not a balance verdict).
 
 ## Good life check

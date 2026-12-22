@@ -128,7 +128,7 @@ async function soMomCase(so){for(;;){const nm=NAMES[so.name],v=await soScene({ag
  if(v==='go')return;if(v==='all'){await soMoments(so);continue}if(v==='reg')await soMomTown(so);else if(v==='home')await soMomHome(so);else if(v==='baby')await soMomBaby(so);else if(v==='love'||v==='dread')await soMomToys(so,nm);else if(v==='good')await soMomSchool(so,nm);else if(v==='dream')await soMomWall(so,nm)}}
 async function soMoments(so){await soMomTown(so);await soMomHome(so);await soMomBaby(so);const nm=NAMES[so.name];await soMomToys(so,nm);await soMomSchool(so,nm);await soMomWall(so,nm)}
 /* New game: first time, live the five moments, then pack the case. Later games open the case straight away, packed at random, to swap any item. */
-function soRepeat(){return store.get('pie-plays',0)>0}
+function soRepeat(){return store.get('pie-plays',0)>0&&!showNew()}
 async function setOff(su){const rep=soRepeat(),so=rep?randomSO(su):{luck:Math.floor(Math.random()*soLuckN())};soFromSu(su,so);if(rep){if(!has('hard')&&SODIFF[so.diff]==='hard')so.diff=0}else await soMoments(so);
  await soMomCase(so);su.diff=SODIFF[so.diff];su.hard=/^hard/.test(su.diff);su.so=so;return su}
 /* An heir sets off too (Loutra 21 Dec: children are not their parents). Home and town are the parent's; the toys on offer lean towards the parent's work and loves. */

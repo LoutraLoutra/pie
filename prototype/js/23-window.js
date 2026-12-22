@@ -69,7 +69,7 @@ if(id==='hwmugs'){const k=await choiceMo({title:'Mugs on the sill',line:'How man
 if(id==='hwcand'){const g=await choiceMo({art:SUART.cake,title:'How many candles?',line:'One candle for one life.<br>Three for a family, passed from parent to child.',cur:su.endless?'e':String(su.gens||1),opts:WCANDLES()});su.gens=g==='1'?1:3;su.endless=g==='e';keepSu();again();return}
 if(id==='hwradio'){const k=await choiceMo({title:'The radio',line:'Sound for the game. Muted plays with captions, for classrooms.',cur:String(SND.mode),opts:SND.LBL.map((l,i)=>({k:String(i),l,s:['Sound and music','Sound effects only','Muted, with captions'][i]||''}))});SND.setMode(+k);again();return}
 if(id==='hwbilly'){const k=await choiceMo({title:'Is Billy home?',line:'A dog like Billy can turn up in a meeple\'s life, now and then.',cur:su.billy?'1':'',opts:[{k:'',l:'As usual',s:'Left to chance.'},{k:'1',l:'Always offered',s:'A dog is offered in every life. Games set this way are marked as custom in the run records.'}]});su.billy=k?1:0;keepSu();again();return}
-if(id==='hwpie'){await introSeq();again();return}
+if(id==='hwpie'){await introSeq();store.set('pie-guide',1);again();return}
 if(id==='hwletters'&&typeof seedLetters==='function'){await seedLetters();return}}
 function bindWindow(el){bindTitle(el);const nf=el.querySelector('#newfam');if(nf)nf.onclick=()=>windowSpot('newfam');
 el.querySelectorAll('.hws').forEach(b=>{if(!['cont','contold','newfam','openreg'].includes(b.id))b.onclick=()=>windowSpot(b.id)});
