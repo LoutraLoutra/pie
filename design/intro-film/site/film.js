@@ -367,8 +367,10 @@ function space(g, s, live, o = {}) {
   box(g, -1500, -1500, 4600, 3900, '#07071a'); const n = g.createRadialGradient(900, 300, 100, 900, 300, 1300); n.addColorStop(0, '#15133a'); n.addColorStop(1, 'rgba(7,7,26,0)'); g.fillStyle = n; g.fillRect(-500, -900, 2700, 2700);
   const near = 1 - S(s, 8.6, 10.4), k = 1 + s * .035; fade(g, .8 * near, () => at(g, 800, 450, k * 1.1, k * 1.1, -.42, () => { g.translate(0, 170); sp(g, 'milky'); }));
   STARS.forEach(([x, y, z, r, c], i) => { const q = ((z - s * .028) % 1 + 1) % 1, f = 1 / (.28 + q), X = 800 + x * 560 * f, Y = 450 + y * 560 * f; if (PORT ? Math.abs(X - 800) > 480 : Math.abs(Y - 450) > 480) return; g.globalAlpha = near * Math.min(1, q * 8, (1 - q) * 6) * (.45 + .3 * Math.sin(live * (1 + rnd(i + 5) * 2) + i)) * (.62 + r * .4); dot(g, X, Y, r * (.95 + f * .3), c); }); g.globalAlpha = 1;
-  // a thin beam of sunlight, with the dot adrift in it
-  if (far > .01 && !o.home) fade(g, far * .5, () => at(g, 800, 450, 1, 1, -1.12, () => { const l = g.createLinearGradient(0, -46, 0, 46); [[0, 0], [.35, .1], [.5, .3], [.65, .1], [1, 0]].forEach(([p, a]) => l.addColorStop(p, `rgba(255,214,170,${a})`)); g.fillStyle = l; g.fillRect(-1500, -46, 3000, 92); }));
+  // bands of scattered sunlight, with the dot adrift in one of them
+  if (far > .01) fade(g, far * (o.home ? .3 : .6), () => at(g, cx, cy, 1, 1, -1.12, () => [[0, 46, .3], [-190, 120, .1], [175, 90, .12], [420, 170, .07]].forEach(([y, h, a]) => { const l = g.createLinearGradient(0, y - h, 0, y + h); [[0, 0], [.35, .33], [.5, 1], [.65, .33], [1, 0]].forEach(([p, v]) => l.addColorStop(p, `rgba(255,208,160,${a * v})`)); g.fillStyle = l; g.fillRect(-1700, y - h, 3400, h * 2); })));
+  // a vast ringed world, sun behind it: the dot hangs small beneath its rings, and we slip past it on the way in
+  const q0 = Math.exp(s * .05 + s * s * .055), away = q0 ** 1.35; if (s < 7) at(g, 800 + (PORT ? -95 : -330) * away, 450 + (PORT ? -400 : -205) * away, (PORT ? 1.25 : 1.75) * q0, (PORT ? 1.25 : 1.75) * q0, 0, () => sp(g, 'ringed'));
   // the moon slides by
   const m = ramp(s, 4.2, 9.6) * 1.35; if (m > 0 && m < 1.35) { const q = Math.exp(lerp(1.9, 4.9, m)), d = lerp(1.9, 5.4, m) ** 2.3; at(g, 800 - d * (PORT ? 9 : 17), 450 + d * (PORT ? 17 : 7.5), q / 100, q / 100, .2, () => sp(g, 'moon')); }
   // the sun waits behind the world, then clears its edge
@@ -406,7 +408,7 @@ function draw(g, W, H, T) {
   if (T > 11.4) { LEAVING = END === 'circle'; scenes(g, W, H, story(T)); }
   else held(HOLD, () => space(g, T, T)); 
   if (T < 13.2) held(HOLD, () => clouds(g, ramp(T, 9.6, 13.2)));
-  fade(g, 1 - S(T, 0, 1.4), () => box(g, 0, 0, W, H, '#000'));
+  fade(g, 1 - S(T, 0, 1.1), () => box(g, 0, 0, W, H, '#000'));
 }
 /* the way back: through the window, up over the island, out to the dot, and the dot is a candle flame at home */
 function leave(g, W, H, T, E, held) {

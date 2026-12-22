@@ -4,7 +4,7 @@ const L = require('./lib.js'), B = require('./billy.js'), KIT = require('./kitch
 const OUT = process.argv[2], T = [], add = (k, x, y, w, h, z, fn, q = .86) => T.push({ k, b: [x, y, w, h], z, fn, q });
 /* 0. the sky and the small blue world */
 const SP = require('./space.js'); add('globe', -500, -500, 1000, 1000, 1.5, SP.globe, .84); add('home', -120, -112, 240, 224, 3.6, SP.home, .84); add('weather', -700, -560, 1400, 1120, .9, SP.weather, .7);
-add('bank0', -800, -450, 1600, 900, .6, SP.bank(3), .7); add('bank1', -800, -450, 1600, 900, .6, SP.bank(29), .7); add('milky', -1200, -260, 2400, 520, .5, SP.milky, .7); add('moon', -101, -101, 202, 202, 2.4, SP.moon);
+add('bank0', -800, -450, 1600, 900, .6, SP.bank(3), .7); add('bank1', -800, -450, 1600, 900, .6, SP.bank(29), .7); add('milky', -1200, -260, 2400, 520, .5, SP.milky, .7); add('ringed', -310, -130, 620, 260, 2.8, SP.ringed, .82); add('moon', -101, -101, 202, 202, 2.4, SP.moon);
 /* A. island */
 add('isle', 100, 224, 1020, 280, 2.5, () => W.view('isle')); 
 ['#c0533a', '#8a6aa0', '#c9853a', '#3f6fb0', '#5b8a4a', '#3f8a8c'].forEach((k, i) => add('hut' + i, -15, -26, 30, 30, 6, () => el(1, 0, 13, 2.4, '#3a4a20', 'opacity=".3"') + W.cot(0, -.5, 1, k, ['#f6e6c8', '#f3dcb4', '#fbf0dc'][i % 3])));
