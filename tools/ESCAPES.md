@@ -43,6 +43,7 @@ Fixing the one tooltip is only the first loop. In the same pull request:
 
 Guard: never take a word off the list to quiet the bot unless a 10-year-old would know it. Marking everything isn't the goal either: one tooltip per word per panel or pop-up.
 Figures in tooltips come from the rule book (`ukn('x')`), so they can't go out of date alone. The words around them still can: when a money rule changes, search `GLOSS` for it in the same pull request.
+| 22 Dec | v72.06 | A dream came true beside a hostel or a bankruptcy ("Half of what we spend…" then "Everything I owned fit in four bags"); the diary thanked "younger me" while homeless (story check v72.06, finding 3; same flag in v71.36) | Dreams were checked at the start of the turn and before the bankruptcy and home checks at its end, and no check read dreams beside collapses | pull-check.js: a dream come true, or an upbeat money line, in the turn of a bankruptcy, a lost home or a rent letter (fails on v72.06, passes on v72.08) | caught |
 
 ## Review notes
 

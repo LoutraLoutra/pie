@@ -5,7 +5,8 @@
 //  - the same kind of question twice in four recaps (except the fallback), or an answer that disagrees with the game;
 //  - a celebration (the ✦ card) that doesn't name a decision from an EARLIER turn, that lands in the turn of a
 //    bankruptcy, or that never appears at all across the games (unless every game was played by the careless player);
-//  - story contradictions: a "no card debt" dream met by a bankruptcy, "divorced" for a couple who never married,
+//  - story contradictions: a dream come true (or an upbeat money line) in the turn of a bankruptcy, a lost home
+//    or a letter about the rent; a "no card debt" dream met by a bankruptcy, "divorced" for a couple who never married,
 //    good-news money lines in the turn of a bankruptcy, "nobody will lend" beside new card debt.
 // The save at the recap needs a real browser: tools/journey.js reloads there.
 // Usage (repo root): node tools/pull-check.js [games]   (G= generations, default 3; HTML= another build; V=1 prints every question)
@@ -13,6 +14,7 @@ const {JSDOM}=require('jsdom');
 const html=require('./page.js')();
 const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let planner=0;/* games by a player who plans (careful or mixed) */const N=+process.argv[2]||3,G=+(process.env.G||3),SEED=+(process.env.SEED||0);
+const UP=/for once, smiled|fuller than I thought|stopped being the first thing I worry|Thank you, younger me|felt like a small raise|Some of the bills pay themselves|without me lifting a finger|work harder than I do/;
 const HAPPY=/for once, smiled|fuller than I thought|stopped being the first thing I worry|Why it turned/;
 const bad=new Map();let games=0,recaps=0,asked=0,answered=0,pays=0,bks=0,errs=0;const kinds={},pk={};
 const flag=(k,ex)=>{const b=bad.get(k)||{n:0,ex};b.n++;bad.set(k,b)};
@@ -55,6 +57,10 @@ for(let g=0;g<N;g++){
     if(on){asked++;const k=m.oq&&m.oq.k||'?';kinds[k]=(kinds[k]||0)+1;if(k!=='good'&&hist.slice(-3).includes(k))flag('same kind of question again within four recaps',`${who}: ${k}`);hist.push(k);prev={q:on,k,card:m.d.card}}else prev=null;
     const pay=q('.payo');if(pay){pays++;const R0=F.recap.pay;pk[R0.k]=(pk[R0.k]||0)+1;if(!(+pay.dataset.from<F.recap.age0))flag('celebrates something not decided in an earlier turn',`${who}: ${pay.textContent}`);
       if(F.cs.bk)flag('celebration in the turn of a bankruptcy',who);if(!/\bat \d+|since \d+/i.test(pay.textContent)||/undefined|NaN/.test(pay.textContent))flag('celebration doesn\'t say when it was decided',`${who}: ${pay.textContent}`);if(process.env.V)console.log(`  ${who} ✦ ${pay.textContent.trim()}`)}
+    // v72.07 (story check v72.06): no dream comes true, and no upbeat money line, in the turn of a collapse
+    {const nr=x=>x!=null&&m.age-x<5,COL=/declared bankrupt|four bags|in a hostel|A letter came about the rent/,col=F.cs.bk||nr(m.homeless)||nr(m.rentW)||COL.test(txt);
+     if(col&&/dream came true/.test(txt))flag('a dream comes true in the turn of a collapse',`${who}: ${(txt.match(COL)||['bankrupt/home lost'])[0]}`);
+     if(col&&!F.cs.bk&&UP.test(txt))flag('good-news money line in the turn of a collapse',`${who}: ${txt.match(UP)[0]}`)}
     if(F.cs.bk){bks++;if(HAPPY.test(txt))flag('good-news money line in the turn of a bankruptcy',`${who}: ${txt.match(HAPPY)[0]}`)}
     const N0=F.cs.ptNews;if(N0&&N0.why==='divorce'&&!N0.mar&&/divorced? /i.test((q('.ptnews')||{}).textContent||''))flag('"divorced", but they never married',who);
     // the card-debt dream: bots have no Mira, so ask the rule directly after a bankruptcy
