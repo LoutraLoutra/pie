@@ -257,9 +257,21 @@ function sillState(t) {   // looking along the sill, then a little from above, s
   return { tilt, f: up, win: [107, 54 - 1500 * l, 1386, 648], sill: [27 - 2600 * l, 710 - 1500 * l, 1546 + 5200 * l, 763 + 1500 * l, 779 + 1700 * l],
     pie: [800, 740 + (-155 * tilt + 118 * mid * (1 - up)) * KP, PR, lerp(.27, 1, tilt)] };
 }
+/* A window, not a poster: clouds drift, water glints, boats bob and now and then a bird goes by. The clouds arrive at their start screen places
+   as the film ends, and no bird is out then, because the last picture is also the start screen's */
+const BIRDS = [[13.2, 6.4, 60, 205, 1160, 118, 1, 2], [19.2, 3.6, 1130, 150, 60, 96, .9, 1], [24.6, 2.4, 60, 170, 1160, 90, 1, 2], [31.7, 3.1, 70, 190, 1150, 100, 1.1, 3]];   // from, for how long, start, finish, size, how many
+function windowLife(g, t, soft, wx, ww, wh) {
+  g.save(); g.beginPath(); g.rect(wx, 54, ww, wh); g.clip(); g.translate(wx - 80 * ww / 1040, 54 - 48 * wh / 486); g.scale(ww / 1040, wh / 486);
+  const both = (k, x, y, s, rot = 0) => at(g, x, y, s, s, rot, () => { if (soft < 1) sp(g, k); if (soft > 0) fade(g, soft, () => sp(g, k + 'S')); });
+  [[260, 120, 1, 9], [560, 92, .8, 6.5], [770, 150, .7, 11]].forEach(([x, y, s, v]) => both('wcloud', x + (t - 36) * v, y, s));
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; for (let i = 0; i < 34; i++) { const y = i < 12 ? 246 + rnd(i) * 60 : 486 + rnd(i) * 44, x = i < 12 ? (i % 2 ? 90 + rnd(i + 60) * 130 : 980 + rnd(i + 60) * 130) : 90 + rnd(i + 60) * 1000; g.lineWidth = 1.5 + (y - 246) / 170 + soft; wave(g, x + Math.sin(t * .9 + i) * 7, y, .55 + (y - 246) / 480, (.12 + .5 * Math.max(0, Math.sin(t * 1.5 + i * 2.1))) * (1 - .4 * soft)); }
+  [[972, 500, 1.1], [1022, 514, .95], [1060, 496, .85]].forEach(([x, y, s], i) => both('wboat', x + Math.sin(t * .5 + i * 2) * 5, y + Math.sin(t * 1.5 + i * 1.7) * 1.8, s, Math.sin(t * 1.2 + i * 2.3) * .06));
+  for (const [t0, d, x0, y0, x1, y1, s, n] of BIRDS) { const u = (t - t0) / d; if (u <= 0 || u >= 1) continue; for (let i = 0; i < n; i++) { const dir = Math.sign(x1 - x0), x = lerp(x0, x1, u) - dir * i * 30, y = lerp(y0, y1, u) + Math.sin(u * 7 + i) * 9 + (i % 2 ? 16 : i * 5), glide = Math.sin(t * 1.3 + i) > .55, f = glide ? 3 : 5 + Math.sin(t * 13 + i * 1.8) * 6; at(g, x, y, s, s, dir * -.12, () => { g.strokeStyle = `rgba(74,62,72,${.85 - .3 * soft})`; g.lineWidth = 2.6 + soft; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-13, -f); g.quadraticCurveTo(-6, -f * .9 - 3, 0, 0); g.quadraticCurveTo(6, -f * .9 - 3, 13, -f); g.stroke(); }); } }
+  g.restore();
+}
 function sill(g, t) {
   const s = sillState(t), [wx, wy, ww, wh] = s.win, [sx, sy, sw, sf, sb] = s.sill, soft = S(t, 18.6, 20.6) * (1 - S(t, 31.4, 33.4));
-  if (s.tilt < .97) { g.save(); g.translate(0, wy - 54); if (soft < 1) g.drawImage(IMG.view, wx, 54, ww, wh); if (soft > 0) fade(g, soft, () => g.drawImage(IMG.viewSoft, wx, 54, ww, wh)); if (soft < 1) fade(g, 1 - soft, () => at(g, wx - 80 * ww / 1040, 54 - 48 * wh / 486, ww / 1040, wh / 486, 0, () => { const l = []; townLife(g, t, l, false); standing(l, g); }));  sp(g, 'frame'); g.restore(); }
+  if (s.tilt < .97) { g.save(); g.translate(0, wy - 54); if (soft < 1) g.drawImage(IMG.view, wx, 54, ww, wh); if (soft > 0) fade(g, soft, () => g.drawImage(IMG.viewSoft, wx, 54, ww, wh)); windowLife(g, t, soft, wx, ww, wh); if (soft < 1) fade(g, 1 - soft, () => at(g, wx - 80 * ww / 1040, 54 - 48 * wh / 486, ww / 1040, wh / 486, 0, () => { const l = []; townLife(g, t, l, false); standing(l, g); }));  sp(g, 'frame'); g.restore(); }
   const k = 25 * (1 - s.tilt), f0 = sf - 1; g.save(); g.beginPath(); g.moveTo(sx + k, sy - 4); g.lineTo(sx + sw - k, sy - 4); g.lineTo(sx + sw, sf); g.lineTo(sx, sf); g.clip(); g.drawImage(IMG.wood, sx, sy - 4, sw, sf - sy + 5); g.restore();
   g.save(); g.translate(0, f0 - 762); if (s.tilt < .3) sp(g, 'edge'); g.restore();
   const taken = t > 22.2, [px, py, pr, sq] = s.pie; g.save(); g.globalAlpha = 1 - s.tilt; g.drawImage(SHADE, px - pr * 1.25, py - pr * .16, pr * 2.6, pr * .62); g.restore();
