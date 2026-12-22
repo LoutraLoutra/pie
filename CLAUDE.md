@@ -69,4 +69,5 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 5. A check on a limit (words, size, money) must build the worst case, not measure a random draw.
 6. Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first.
 7. Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd; checks only find what we already know to look for.
-8. After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main.
+8. Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it.
+9. After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main.

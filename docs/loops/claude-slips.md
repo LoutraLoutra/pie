@@ -55,6 +55,11 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - Why: my checks looked for technical faults (things painted in the wrong order, errors, speed). None asked what a viewer would find odd.
 - Working rule: "Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd." Both glitches are now checks in `tools/film-check.js`.
 
+### 2026-12-22: a job hunt that could last a whole life
+- What happened: v71.24's "quiet" job hunt waited for the player to tick openings on the plan. Nothing else ever brought work, so 3 of 18 bot lives (v72.06 story check) were "Looking for work" from 18 to retirement, with funerals mentioning colleagues and income protection paying out on pay never earned.
+- Why: I capped the pop-ups without asking what a real person's way out of that state is; the fix only measured pop-up counts, not where lives ended up.
+- Working rule: "Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it."
+
 ### 2026-12-22: a pull request whose checks never ran
 - What happened: PR 106 (seed pot) sat open from 21 Dec, and last night's release notes listed it as live although it never merged. Main moved between my last merge and opening the PR, so GitHub found a conflict and ran no checks at all. I ended my turn waiting for check results that were never going to come.
 - Why: I took "no news" as "still running" and never looked for a started check run.
