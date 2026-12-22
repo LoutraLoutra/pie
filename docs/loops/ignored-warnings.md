@@ -54,3 +54,12 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 ### Round 5, 2026-12-22 (v72.15)
 - Same pop-up again and again: **kept**, by Loutra's choice. A story game showed "A yes" (a job offer at the end of a hunt) 5 times: three for one meeple between 19 and 21 (an internship, then two more hunts), then one in each heir's life. Every yes is a different job and a real choice to take it, so folding it would hide a decision. Loutra (22 Dec): "Yes, always show it". It joins "A dream come true" on the bots' `KEEP` list.
   - The guard: if players say the yeses come too often, look at why one meeple hunts three times in three years; don't fold the card.
+
+### Round 6, 2026-12-22 (v72.20)
+- Screen jumped after a tap on the plan: back once in six journeys of v72.18 (▲ on the ladder, 409px), and **fixed** in v72.20. Reopening a saved game draws the plan from inside another draw, and the outer one then noted "start screen" as the last screen shown. So the first tap after reopening a game was treated as a change of screen, and the plan didn't keep its place. Every saved game had it, at any age, on v72.15 too.
+- Faint text: **fixed** in v72.20. A figure inside a pay bar (blue-grey, 4.46:1) fell just short of 4.5:1. The dark ink is darker now.
+- Why they had been let through: the v72.11 fix was tested by tapping a plan that had been played into, never one just reopened, and the bots only hit it when their first tap after a reload happened to move something. The bar colours were checked by whichever bars a bot saw.
+- Changed: `tools/window-check.js` now reopens a saved game and checks the plan knows it is on screen, and measures the figure on every bar colour. Both fail on v72.15.
+- Same pop-up again and again: back in one of six journeys of v72.20. "What next?", the question after losing a job, came 5 times over three lives. The v71.93 fold only applies after the same answer three times running, and this bot varied its answers. Verdict **fix by v72.25**. Keeping the question every time, as with "A yes", would lower the bar, so that is Loutra's call.
+- New: a button in Mira's will chat was covered for a moment on iPhone (one game, three tries). The screenshot shows it clear, so it looks like a tap during a redraw. It may ship once.
+- The release was tested and published as v72.18 plus this PR. PR 153 (v72.19, scoring) merged to main during the release and is not in v72.20.
