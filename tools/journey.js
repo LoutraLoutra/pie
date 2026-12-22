@@ -21,7 +21,7 @@ const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
 const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 // Moments that keep their own pop-up however often they come. Only Loutra adds to this list (docs/loops/ignored-warnings.md).
-const KEEP=['A dream come true','A yes'];
+const KEEP=['A dream come true','A yes','What next?'];
 const STORY=process.env.STORY!=='0';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
