@@ -32,7 +32,9 @@ const RULESRC={
  sl:'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
  sf:'https://www.gov.uk/student-finance/new-fulltime-students',
  care:'https://www.gov.uk/government/publications/social-care-charging-for-local-authorities-2026-to-2027/social-care-charging-for-care-and-support-2026-to-2027-local-authority-circular',
- fee:'https://www.carehome.co.uk/advice/care-home-fees-and-costs-how-much-do-you-pay?faq=1'};
+ fee:'https://www.carehome.co.uk/advice/care-home-fees-and-costs-how-much-do-you-pay?faq=1',
+ hcost:'https://www.which.co.uk/money/pensions-and-retirement/financing-later-life-care/home-care-finance/paying-for-care-at-home-abknm6q9rmu4',
+ cop:'https://www.careadvocate.co.uk/blog/deputyship-uk-family-guide-2026'};
 
 /* v = the figure exactly as published; p = how it is published ('w' a week, 'm' a month, otherwise a year or a plain figure or rate);
    s = source above; y = tax year; c = date checked; next = a change already published {v, from, st:'announced'|'proposed'}; g = the rounded yearly figure the game uses, when it is not simply v x 52 or v x 12 */
@@ -71,8 +73,10 @@ add('red',{red:['Most a week counts for in redundancy pay',751]});
 add('nmw',{nmw:['Minimum wage an hour, 21 and over',12.71,'',nx(13.21,'announced')],nmwY:['Minimum wage an hour, 18 to 20',10.85,'',nx(11.27,'announced')]});
 add('sl',{slT:['Student loan (Plan 5) repaid above',25000],slR:['Student loan share of pay above the line',.09]});
 add('sf',{fee:['University fees',9790],mlA:['Living-costs loan, away from home',10830],mlH:['Living-costs loan, at home',9118]});
-add('care',{cHi:['Savings above this pay full care fees',23250],cLo:['Savings below this are left alone',14250],cPx:['Spending money left in a care home',31.80,'w']});
+add('care',{cHi:['Savings above this pay full care fees',23250],cLo:['Savings below this are left alone',14250],cPx:['Spending money left in a care home',31.80,'w'],mig:['Income left alone when care comes to your home',241.45,'w']});
 add('fee',{careF:['A year in a care home',69000,'',{est:1}]});
+add('hcost',{homeH:['An hour of a home carer',34,'',{est:1,c:'2026-12-22'}]});
+add('cop',{cop:['The Court of Protection, with a solicitor, in the first year',3500,'',{est:1,c:'2026-12-22'}]});
 return R})();
 
 /* UK.x = the yearly figure the sums use; UKP.x = the figure as published (a weekly benefit stays weekly); ukn('x') = the yearly figure for the words, with a comma; ukw('x') = the published figure for the words;
