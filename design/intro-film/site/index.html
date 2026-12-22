@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PIE intro film</title>
-<meta name="claude:search" content="The 36-second opening film for the game PIE, with final drawings, movement and sound. It zooms from an island at dawn to a street, into a dollhouse kitchen and onto a pie on a windowsill, where a black Labrador steals a slice. The viewer plays it with sound, or drags a slider to stop at any second.">
+<title>PIE opening film, new cut</title>
+<meta name="claude:search" content="Rough new cut of the 67-second opening film for the game PIE: from a pale blue dot in space down to a family kitchen and a pie, and back out again. The viewer compares three sounds and two endings.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#2a1a10;--ink:#fff3df;--soft:#dcc3a2;--gold:#f6c46a;--line:#6b4630}
@@ -20,6 +20,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #play{background:var(--gold);color:#2a1a10;border-color:var(--gold);min-width:92px}
 #seek{width:100%;height:44px;margin:0;accent-color:var(--gold)}
 #now{margin:8px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.pick b{flex:0 0 190px}.pick button[aria-pressed=true]{background:var(--gold);color:#2a1a10;border-color:var(--gold)}
 #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 20px;list-style:none;margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
 #list button{width:100%;text-align:left;background:none;border-color:transparent;padding:0 10px;border-radius:10px;font-weight:400}
 #list button[aria-current=true]{background:#4a2f1e;font-weight:700}
@@ -29,26 +30,28 @@ body.fill{overflow:hidden}body.fill #stage{position:fixed;inset:0;max-height:non
 #shut{display:none}body.fill #shut{display:block;position:fixed;z-index:6;top:max(12px,env(safe-area-inset-top));right:12px;background:#2a1a10cc}
 @media(max-width:640px){#go{width:84px;height:84px}#stage{aspect-ratio:auto;height:min(68vh,150vw);max-height:none}#bar{grid-template-columns:auto auto auto;justify-content:space-between}#seek{grid-column:1/-1;grid-row:1}}
 </style></head><body><main>
-<h1>PIE intro film</h1>
+<h1>PIE opening film, new cut</h1>
 <div id="stage" class="wait"><canvas id="cv" role="img" aria-label="The PIE intro film: from an island at dawn, into a house, to a pie on a windowsill and out to the start screen"></canvas>
 <button id="go" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5q0-2 2-1l14 8q1.600 1.500 0 3l-14 8q-2 1-2-1z" fill="#fff8ec"/></svg></button></div>
 <button id="shut">Close</button>
-<div id="bar"><button id="play">Play</button><input id="seek" type="range" min="0" max="36" step="0.05" value="0" aria-label="Position in the film, in seconds"><button id="snd" aria-pressed="true">Sound on</button><button id="fill">Fill screen</button></div>
+<div id="bar"><button id="play">Play</button><input id="seek" type="range" min="0" max="67" step="0.05" value="0" aria-label="Position in the film, in seconds"><button id="snd" aria-pressed="true">Sound on</button><button id="fill">Fill screen</button></div>
 <div id="now">Getting the drawings ready…</div>
+<div class="pick" role="group" aria-label="Sound of the wide shot"><b>Sound from far away</b><button data-pick="snd" data-v="hush" aria-pressed="false">1. Hush</button><button data-pick="snd" data-v="crackle" aria-pressed="false">2. Crackle</button><button data-pick="snd" data-v="swell" aria-pressed="true">3. Sunrise swell</button></div>
+<div class="pick" role="group" aria-label="Ending"><b>Ending</b><button data-pick="end" data-v="circle" aria-pressed="true">A. Full circle, 67 s</button><button data-pick="end" data-v="window" aria-pressed="false">B. Stay at the window, 56 s</button></div>
 <ol id="list"></ol>
-<p>All the pictures are final. The music is still the Storybook sketch, standing in until the full family ensemble is recorded.</p>
+<p>Rough version. Hush is almost silent until the clouds. Crackle is old-radio static that later turns into the candle's own crackle. Sunrise swell starts quiet, then four slow notes of the family tune open into strings, horn and choir as the sun clears the edge of the world. All three fade into the same homely music. The music is still a stand-in until the family ensemble is recorded.</p>
 </main>
-<script src="layers.js"></script><script src="art.js"></script><script src="soundtrack.js"></script><script src="film.js"></script>
+<script src="layers.js"></script><script src="art.js"></script><script src="film.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage');
 let t=0,playing=false,last=0,ready=false;
-const clock=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
-const bytes=Uint8Array.from(atob(SOUNDTRACK),c=>c.charCodeAt(0)),au=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));au.preload='auto';
-$('list').innerHTML=MOMENTS.map(([s,n],i)=>`<li><button data-i="${i}"><b>${clock(s)}</b>${n}</button></li>`).join('');
-const marks=[...document.querySelectorAll('#list button')];
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let snd='swell';const au=new Audio('sound/swell-circle.mp3');au.preload='auto';
+const list=()=>$('list').innerHTML=(marksAt=MOMENTS()).map(([s,n],i)=>`<li><button data-i="${i}"><b>${clock(s)}</b>${n}</button></li>`).join('');
+let marksAt;list();let marks=[...document.querySelectorAll('#list button')];
 let shown='';
-function paint(){if(!ready)return;draw(g,cv.width,cv.height,t);$('seek').value=t;const i=MOMENTS.findLastIndex?MOMENTS.findLastIndex(m=>t>=m[0]-.01):MOMENTS.reduce((a,m,j)=>t>=m[0]-.01?j:a,0),s=clock(t)+' · '+MOMENTS[i][1];if(s!==shown){shown=s;$('now').textContent=s;marks.forEach((b,j)=>b.setAttribute('aria-current',j===i))}}
+function paint(){if(!ready)return;draw(g,cv.width,cv.height,t);$('seek').value=t;const i=marksAt.reduce((a,m,j)=>t>=m[0]-.01?j:a,0),s=clock(t)+' · '+marksAt[i][1];if(s!==shown){shown=s;$('now').textContent=s;marks.forEach((b,j)=>b.setAttribute('aria-current',j===i))}}
 function size(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1920/r.width,2.5)*crisp;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);paint()}
 let slow=0,crisp=1;   // a slower device gets a slightly softer picture rather than a jerky one
 function tick(n){if(!playing)return;const dt=Math.min(.1,(n-last)/1000);slow=Math.max(0,slow+(dt>.03?1:-1));if(slow>24&&crisp>.5){crisp*=.75;slow=0;size()}last=n;t+=dt;
@@ -61,9 +64,10 @@ function go(s){t=s;stage.classList.remove('wait');if(playing)au.currentTime=t;el
 const toggle=()=>playing?stop():start();
 stage.onclick=toggle;$('play').onclick=toggle;
 $('seek').oninput=e=>go(+e.target.value);
-$('list').onclick=e=>{const b=e.target.closest('button');if(b){go(MOMENTS[b.dataset.i][0]);if(!playing)start()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){go(marksAt[b.dataset.i][0]);if(!playing)start()}};
 $('snd').onclick=()=>{au.muted=!au.muted;$('snd').textContent=au.muted?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!au.muted)};
 $('fill').onclick=()=>{document.body.classList.add('fill');size()};$('shut').onclick=()=>{document.body.classList.remove('fill');size()};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const k=b.dataset.pick,v=b.dataset.v;document.querySelectorAll(`[data-pick=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));const was=playing;if(playing)stop();if(k==='snd')snd=v;else{END=v;FILM=ENDS[v].len;$('seek').max=FILM;list();marks=[...document.querySelectorAll('#list button')];shown='';if(t>filmAt(31))t=filmAt(30.2)}au.src=`sound/${snd}-${END}.mp3`;if(k==='snd'&&!was)t=0;paint();if(was)start()});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('shut').onclick();if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
 const ro=new ResizeObserver(()=>size());ro.observe(stage);
 loadArt().then(()=>{ready=true;size()});

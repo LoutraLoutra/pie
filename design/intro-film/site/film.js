@@ -1,10 +1,14 @@
-/* PIE intro film. draw(ctx, W, H, t) paints the whole film at second t, so any moment can be shown,
-   scrubbed or tested. Four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C. */
-const FILM = 36;
-const MOMENTS = [
-  [0, 'Dawn over the island'], [3.4, 'The town hurries, one home does not'], [9, 'The dollhouse opens'],
-  [12, 'The busy kitchen'], [18.4, 'The pie'], [21.2, 'A hand, then Billy'], [24.2, 'Six slices and a gap'],
-  [31, 'We look up'], [33.6, 'The start screen']];
+/* PIE intro film. draw(ctx, W, H, T) paints the whole film at second T, so any moment can be shown, scrubbed or tested.
+   It opens and closes in space (section 0). In between are four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C.
+   Two clocks: T is what the viewer's watch says; t is "story time", which every scene below is written in. CLOCK pairs them,
+   so a stretch can be slowed without touching anything in it. sound.py reads the same table. */
+const CLOCK = [[10.8, -2.6], [18.7, 3.7], [28.6, 12.3], [40.6, 24.3], [47.2, 30.2], [49.2, 31.2]];
+const ENDS = { circle: { up: 51.6, rise: 52.8, sky: 55.2, dot: 63.2, len: 67 }, window: { len: 55.8 } };   // rough version: two endings to choose from
+let END = 'circle', FILM = ENDS[END].len;
+const story = T => { const K = END === 'circle' ? [...CLOCK, [ENDS.circle.up, 33.6]] : [...CLOCK, [FILM, 36]]; let i = 0; while (i < K.length - 2 && T > K[i + 1][0]) i++; const [a, b] = K[i], [c, d] = K[i + 1]; return b + (d - b) * (T - a) / (c - a); };
+const filmAt = t => { let i = 0; while (i < CLOCK.length - 2 && t > CLOCK[i + 1][1]) i++; const [a, b] = CLOCK[i], [c, d] = CLOCK[i + 1]; return a + (c - a) * (t - b) / (d - b); };
+const MOMENTS = () => [[0, 'A pale blue dot'], [5.5, 'One small light'], [10.8, 'Down through the clouds'], [filmAt(3.4), 'The town hurries, one home does not'], [filmAt(9), 'The dollhouse opens'], [filmAt(12), 'The busy kitchen'], [filmAt(18.4), 'The pie'], [filmAt(21.2), 'A hand, then Billy'], [filmAt(24.2), 'The steam becomes PIE'],
+  ...(END === 'circle' ? [[49.4, 'Up and out of the window'], [55.2, 'Back to the dot'], [63, 'The dot is a candle'] ] : [[49.4, 'We look up'], [52, 'The start screen']])];
 
 /* ---------- small helpers ---------- */
 const lerp = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -31,12 +35,12 @@ const PR = 122, KP = PR / 290, near = (x, y) => [800 + (x - 800) * KP, 740 + (y 
 const KD = .38, dToC = (x, y) => [956 + x * KD, 245.8 + y * KD];                       // the windowsill sits inside the kitchen
 const aKey = (t, x, y, w, p) => [t, ...bToA(x, y), w * K, p], dKey = (t, x, y, w, p) => [t, ...dToC(x, y), w * KD, p], pKey = (t, x, y, w, p) => dKey(t, ...near(x, y), w * KP, p), rKey = (t, x, y, w, p) => [t, ...cToB(x, y), w * KR, p];
 const CAM = {
-  A: port => [[0, 800, 450, 1600, .9], [3.7, 742, 405, 350, .6], [5, 772, 412, 330, .6], [6, 808, 610, 640, .62], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
+  A: port => [[-2.6, 800, 150, 2300, .8], [0, 800, 450, 1600, .9], [3.7, 742, 405, 350, .6], [5, 772, 412, 330, .6], [6, 808, 610, 640, .62], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
   B: port => [[7.3, port ? 590 : 780, 400, 1600, .62], [9.1, port ? 570 : 700, 400, 1480, .62], [10.9, port ? 600 : 650, 435, 1060, port ? .62 : .66], rKey(12.3, -170, 555, 1230, .56)],
   C: () => [[12.3, -170, 555, 1230, .56], [14.7, 430, 570, 1120, .56], [17.1, 1040, 550, 1100, .56], dKey(18.9, 800, 490, 1350, .56),
     pKey(21, 800, 490, 1560, .6), pKey(22.15, 780, 480, 1500, .8), dKey(23.2, 790, 478, 1240, .76), dKey(24.1, 800, 455, 1480, .62),
     pKey(25.9, 800, 480, 1700, .5), pKey(28, 800, 425, 1800, .47),
-    pKey(31, 800, 420, 1740, .48), dKey(33.6, 800, 450, 1600, .9), dKey(FILM, 800, 450, 1600, .9)]
+    pKey(31, 800, 420, 1740, .48), dKey(33.6, 800, 450, 1600, .9), dKey(36, 800, 450, 1600, .9)]
 };
 function camAt(keys, t) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
@@ -84,8 +88,8 @@ function billyLeap(g, x, y, s, rot, o = {}) {
 /* steam as one soft haze: x,y = middle of where it leaves, w wide, h tall */
 const MIST = document.createElement('canvas'); MIST.width = MIST.height = 220;
 function haze(g, x, y, w, h, t, a, n = 56) {
-  if (a <= .004) return; const m = MIST.getContext('2d'), W = w * 1.8, T = h + w * .8, kx = 220 / W, ky = 220 / T; m.clearRect(0, 0, 220, 220);   // mixed small, then stretched: it is soft anyway, and phones draw it faster
-  for (let i = 0; i < n; i++) { const u = (t * .13 + i * .754878) % 1, r = w * (.24 + .12 * u), px = W / 2 + ((i * .56984 + .1) % 1 - .5) * w * lerp(.78, .95, u) + Math.sin(t * .7 + i * 1.9) * w * .025; m.globalAlpha = Math.min(1, a * .115 * Math.sin(Math.PI * u) ** .7); m.drawImage(PUFF, (px - r) * kx, (T - w * .4 - u * h - r) * ky, r * 2 * kx, r * 2 * ky); }
+  if (a <= .004) return; const m = MIST.getContext('2d'), W = w * 2.2, T = h + w * .8, kx = 220 / W, ky = 220 / T; m.clearRect(0, 0, 220, 220);   // mixed small, then stretched: it is soft anyway, and phones draw it faster
+  for (let i = 0; i < n; i++) { const u = (t * .13 + i * .754878) % 1, r = w * (.24 + .12 * u), px = W / 2 + ((i * .56984 + .1) % 1 - .5) * w * lerp(.6, 1.12, u) + Math.sin(t * .7 + i * 1.9 + u * 4) * w * lerp(.02, .08, u); m.globalAlpha = Math.min(1, a * .115 * Math.sin(Math.PI * u) ** .7); m.drawImage(PUFF, (px - r) * kx, (T - w * .4 - u * h - r) * ky, r * 2 * kx, r * 2 * ky); }
   g.drawImage(MIST, x - W / 2, y - T + w * .4, W, T);
 }
 const GAP = -Math.PI * .75, ST = Math.PI * 2 / 7;     // seven slices; the gap points upper left
@@ -248,8 +252,8 @@ function kitchen(g, t) {
   const off = ramp(t, 17.35, 18.6); if (off <= 0) { const w = t > 15.6 ? 1 : .4; billySit(g, 1204, 884, .62, { wag: Math.sin(t * 15) * .16 * w, head: -.3 + Math.sin(t * 1.9) * .04 + pulse(t, 16.2, 16.35, 16.6, 16.8) * .1, sq: S(t, 17.1, 17.35) * .1, breath: Math.sin(t * 5) * .006 }); }
   else if (off < 1) { const c = off * 2.4 % 1; billyLeap(g, 1230 + off ** 1.2 * 1000, 790 - Math.sin(c * Math.PI) * 74, .353, -.22 + c * .44, { reach: Math.sin(c * Math.PI), wag: Math.sin(t * 16) * .15, flap: Math.cos(c * 6.28) * .25 }); }
 }
-function sillState(t) {   // looking along the sill, then straight down, then halfway so the steam can rise, then up and out. The pie keeps its size.
-  const up = S(t, 31.2, 33.6), mid = S(t, 26.6, 28.3), tilt = S(t, 24.3, 26) * lerp(1, .45, mid) * (1 - up), l = tilt * KP;
+function sillState(t) {   // looking along the sill, then a little from above, so the gap shows and the steam can rise, then up and out. The pie keeps its size.
+  const up = S(t, 31.2, 33.6), mid = S(t, 26.6, 28.3), tilt = S(t, 24.3, 26.4) * lerp(.6, .45, mid) * (1 - up), l = tilt * KP;
   return { tilt, f: up, win: [107, 54 - 1500 * l, 1386, 648], sill: [27 - 2600 * l, 710 - 1500 * l, 1546 + 5200 * l, 763 + 1500 * l, 779 + 1700 * l],
     pie: [800, 740 + (-155 * tilt + 118 * mid * (1 - up)) * KP, PR, lerp(.27, 1, tilt)] };
 }
@@ -259,11 +263,12 @@ function sill(g, t) {
   const k = 25 * (1 - s.tilt), f0 = sf - 1; g.save(); g.beginPath(); g.moveTo(sx + k, sy - 4); g.lineTo(sx + sw - k, sy - 4); g.lineTo(sx + sw, sf); g.lineTo(sx, sf); g.clip(); g.drawImage(IMG.wood, sx, sy - 4, sw, sf - sy + 5); g.restore();
   g.save(); g.translate(0, f0 - 762); if (s.tilt < .3) sp(g, 'edge'); g.restore();
   const taken = t > 22.2, [px, py, pr, sq] = s.pie; g.save(); g.globalAlpha = 1 - s.tilt; g.drawImage(SHADE, px - pr * 1.25, py - pr * .16, pr * 2.6, pr * .62); g.restore();
-  if (t < 21.2 || t > 24.6 || t > 22.2) haze0(g, t, s); const crown = pie(g, px, py, pr, sq, !taken);
-  haze(g, px, crown + pr * .35, pr * 1.5, pr * 1.35, t, .95 * (1 - s.tilt) * (1 - .7 * pulse(t, 22.7, 22.9, 23.6, 24.2)) * (1 - pulse(t, 26, 26.4, 31.4, 33)));
+  const crown = pie(g, px, py, pr, sq, !taken);
+  // one steam from start to end: it thickens the moment the slice is lifted, never stops, and slowly spreads until the letters can gather in it
+  const open = S(t, 22.2, 22.9) * (1 - S(t, 31.2, 33)), wide = S(t, 23.4, 27.6) * (1 - S(t, 31, 33));
+  haze(g, px, lerp(crown + pr * .35, 700, wide), lerp(pr * 1.5, 294, wide), lerp(pr * 1.35, 235, wide), t, lerp(.9, 1.15, open), 80);
   g.save(); g.translate(800, 740); g.scale(KP, KP); g.translate(-800, -655); title(g, t); g.restore(); snatch(g, t); startScreen(g, t);
 }
-const haze0 = () => {};
 const SHADE = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.scale(1, .25); const r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, 'rgba(50,22,10,.45)'); r.addColorStop(1, 'rgba(50,22,10,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return c; })();
 /* a smooth path through timed points: [time, x, y, ...] */
 function along(keys, t) { if (t <= keys[0][0]) return keys[0].slice(1); let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const p = j => keys[clamp(j, 0, keys.length - 1)], a = p(i), b = p(i + 1), h = b[0] - a[0], u = clamp((t - a[0]) / h), u2 = u * u, u3 = u2 * u;
@@ -282,7 +287,7 @@ function snatch(g, t) {
   if (t > 22.45 && t < 24) { const [x, y] = along(HOP, t), u = ramp(t, 22.45, 23.95), rot = lerp(.34, -.26, smooth(u)); billyLeap(g, x, y, .74, rot, { flip: 1, had, reach: 1 - S(t, 23.3, 23.8) * .55 - (1 - S(t, 22.45, 22.75)) * .4, wag: Math.sin(t * 13) * .14, flap: lerp(.16, -.14, S(t, 22.6, 23.5)) + Math.sin(t * 19) * .05, head: had ? .05 * Math.exp(-(t - TOOK) * 5) : -.05 }); }
   for (let i = 0; i < 6; i++) { const d = t - TOOK - .02 - rnd(i) * .08; if (d > 0 && d < .9) dot(g, 474 + rnd(i + 3) * 80 + d * 260 * (rnd(i + 8) - .6), 380 - 190 * d + 760 * d * d, 3.5 + rnd(i) * 3, i % 3 ? '#e2a85a' : '#a83c28'); }
 }
-/* The title. Three ribbons of steam leave the pie and each writes one letter: P, I, E. It is only ever steam. */
+/* The title. The steam over the pie slowly condenses into P, I, E. It is only ever steam. */
 let PORT = false;
 const LETTERS = (() => {
   const L = (...p) => p, seg = {
@@ -291,14 +296,13 @@ const LETTERS = (() => {
     E: [[1062, 372], ['C', 1010, 366, 960, 370, 916, 366], ['L', 914, 242], ['L', 1034, 238], ['L', 914, 240], ['L', 914, 114], ['C', 960, 106, 1010, 112, 1062, 108]] };
   return Object.entries(seg).map(([k, s], n) => { // walk each stroke in even 6-unit steps
     const raw = [s[0]]; s.slice(1).forEach(q => { const [x0, y0] = raw.at(-1); for (let j = 1; j <= 60; j++) { const u = j / 60, v = 1 - u; raw.push(q[0] === 'L' ? [lerp(x0, q[1], u), lerp(y0, q[2], u)] : [v ** 3 * x0 + 3 * v * v * u * q[1] + 3 * v * u * u * q[3] + u ** 3 * q[5], v ** 3 * y0 + 3 * v * v * u * q[2] + 3 * v * u * u * q[4] + u ** 3 * q[6]]); } });
-    const pts = []; let acc = 0; raw.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]); if (!i || acc >= 6) { pts.push([805 + (p[0] - 805) * .86, 92 + (p[1] - 108) * .86]); acc = 0; } }); return { pts, t0: 27 + n * .3, d: 2.3 };
+    const pts = []; let acc = 0; raw.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]); if (!i || acc >= 6) { pts.push([805 + (p[0] - 805) * .86, 92 + (p[1] - 108) * .86]); acc = 0; } }); return { pts, t0: 25.5 + n * .4, d: 3.9 };
   });
 })();
 const PUFF = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [.35, .72], [.7, .2], [1, 0]].forEach(([s, a]) => r.addColorStop(s, `rgba(255,250,240,${a})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
 function title(g, t, part) {
-  if (t < 26 || t > 33.2) return;
-  if (part !== 'letters') haze(g, 800, 560, 700, 560, t, 1.15 * S(t, 26.1, 28) * (1 - S(t, 31.2, 33)), 80);
-  if (part === 'haze') return;
+  if (t < 25.4 || t > 33.2) return;
+  if (part === 'haze') return haze(g, 800, 560, 700, 560, t, 1.15, 80);   // the logo's own copy
   const puff = (x, y, r, a) => { if (a > .004) { g.globalAlpha = a; g.drawImage(PUFF, x - r, y - r, r * 2, r * 2); } }; g.save(); const base = g.globalAlpha;
   LETTERS.forEach(({ pts, t0, d }, n) => {
     const out = S(t, 30.9 + n * .1, 32.5 + n * .1);
@@ -325,10 +329,10 @@ function logo(g, w) {
   g.save(); frame(g); pie(g, ...back(px, py), pr / KP, sq, false, true); g.restore(); g.drawImage(c, 0, 0); g.save(); frame(g); title(g, LOGO.t, 'letters'); g.restore();
 }
 function startScreen(g, t) {
-  if (t < 32.9) return; const X = x => x * 4 / 3, Y = y => y * 4 / 3 - 10;
+  if (t < 32.9 || LEAVING) return; const X = x => x * 4 / 3, Y = y => y * 4 / 3 - 10;
   [['mug0', 244, 746, 1.5], ['mug1', 298, 746, 1.5], ['mug2', 352, 746, 1.5], ['mug3', 406, 746, 1.5], ['letters', 520, 744, 1], ['candles', 1066, 742, 1.05], ['radio', 1282, 744, 1.12]].filter(([k]) => !(k[1] === 'u' && +k[3] >= OPT.mugs)).forEach(([k, x, y, z], i) => { const u = pop(ramp(t, 33.2 + i * .2, 33.65 + i * .2)) * z; if (u > 0) at(g, x, y, u, u, 0, () => { sp(g, k); if (k === 'candles') [-44, 0, 44].forEach((cx, n) => { const f = OPT.gens < 3 && n !== 1 ? 0 : S(t, 34 + n * .16, 34.2 + n * .16); if (f > 0) at(g, cx, -86, f * (1 + Math.sin(t * 13 + n * 2) * .06), f * (1 + Math.sin(t * 9 + n * 2.3) * .1), Math.sin(t * 6 + n) * .05, () => sp(g, 'flame')); }); }); });   // three candles, one for each generation
   if (PORT) { const b = S(t, 33.5, 34.6); if (b > 0) { if (b < 1) { const c = b * 2 % 1; billyLeap(g, lerp(2300, 1120, b), 1270 - Math.sin(c * Math.PI) * 120, .93, .2 - c * .4, { flip: 1, reach: Math.sin(c * Math.PI), flap: Math.cos(c * 6.28) * .25 }); } else billySit(g, 1090, 1500, 1.63, { flip: 1, wag: Math.sin(t * 14) * .18, head: -.3 + Math.sin(t * 2) * .04, breath: Math.sin(t * 5) * .006 }); } }
-  if (!OPT.labels) return;   // inside the game, the start screen's own names and buttons take over
+  if (!OPT.labels || HUSHED) return;   // inside the game, the start screen's own names and buttons take over
   if (!PORT) fade(g, S(t, 33.8, 34.4), () => WIDE_NAMES.forEach(([s, x, y]) => say(g, s, x, y, 25)));
   if (PORT) fade(g, S(t, 33.8, 34.4), () => PHONE_NAMES.forEach(([s, x, y]) => say(g, s, x, y, 46)));   // big enough to read on an upright phone
   const l = S(t, 34.4, 35), LX = PORT ? 800 : X(497), LY = PORT ? 850 : Y(480), LP = PORT ? 52 : 25; fade(g, l, () => { const k = 1 + .14 * Math.sin((t - 34.4) * 4); g.strokeStyle = '#ffd65a'; g.lineWidth = 7; g.beginPath(); g.arc(X(497), Y(392), 42 * k, 0, 7); g.stroke(); g.font = `600 ${LP}px Fredoka, sans-serif`; g.textAlign = 'center'; const s = 'Begin at the Register of Births', w = g.measureText(s).width + LP * 1.6; g.fillStyle = '#fff8ec'; g.strokeStyle = '#ffd65a'; g.lineWidth = 4; g.beginPath(); const bh = LP * 1.76; g.roundRect ? g.roundRect(LX - w / 2, LY - bh / 2, w, bh, bh * .45) : g.rect(LX - w / 2, LY - bh / 2, w, bh); g.fill(); g.stroke(); g.fillStyle = '#2a1a10'; g.fillText(s, LX, LY + LP * .36); });
@@ -341,14 +345,83 @@ function sceneC(g, t) {
 /* ---------- the film ---------- */
 const BUF = document.createElement('canvas');
 const VIG = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 44, 64, 64, 92); r.addColorStop(0, 'rgba(58,20,8,0)'); r.addColorStop(1, 'rgba(58,20,8,.34)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
-function draw(g, W, H, t) {
-  PORT = W / H < 1;
+/* ---------- 0. space: the pale blue dot, and the long fall towards it ----------
+   s = seconds into the fall. Played backwards, the same function takes us away again.
+   o.x, o.y: where the dot sits. o.home = 1: going away, the one warm light is the last thing left */
+const STARS = Array.from({ length: 520 }, (_, i) => [rnd(i) * 2 - 1, rnd(i + 400) * 2 - 1, rnd(i + 800), .5 + rnd(i + 1200) ** 5 * 1.5, i % 7 === 0 ? '#ffe2b8' : i % 5 === 0 ? '#cfdcff' : '#ffffff']);
+const FALL = [[0, 2.9], [2.6, 3.6], [5, 20], [7, 105], [9, 400], [10.4, 1000], [12.4, 2600]].map(([a, b]) => [a, Math.log(b)]);
+function space(g, s, live, o = {}) {
+  const R = Math.exp(along(FALL, s)[0]), cx = o.x ?? 800, cy = o.y ?? 450, far = 1 - S(s, 2.4, 5), warm = o.home ? 1 - S(s, 2.6, 5) : 0, ang = PORT ? -1.08 : -.66, ux = Math.cos(ang), uy = Math.sin(ang);
+  box(g, -1500, -1500, 4600, 3900, '#07071a'); const n = g.createRadialGradient(900, 300, 100, 900, 300, 1300); n.addColorStop(0, '#15133a'); n.addColorStop(1, 'rgba(7,7,26,0)'); g.fillStyle = n; g.fillRect(-500, -900, 2700, 2700);
+  const near = 1 - S(s, 8.6, 10.4), k = 1 + s * .035; fade(g, .8 * near, () => at(g, 800, 450, k * 1.1, k * 1.1, -.42, () => { g.translate(0, 170); sp(g, 'milky'); }));
+  STARS.forEach(([x, y, z, r, c], i) => { const q = ((z - s * .028) % 1 + 1) % 1, f = 1 / (.28 + q), X = 800 + x * 560 * f, Y = 450 + y * 560 * f; if (PORT ? Math.abs(X - 800) > 480 : Math.abs(Y - 450) > 480) return; g.globalAlpha = near * Math.min(1, q * 8, (1 - q) * 6) * (.45 + .3 * Math.sin(live * (1 + rnd(i + 5) * 2) + i)) * (.62 + r * .4); dot(g, X, Y, r * (.95 + f * .3), c); }); g.globalAlpha = 1;
+  // a thin beam of sunlight, with the dot adrift in it
+  if (far > .01 && !o.home) fade(g, far * .5, () => at(g, 800, 450, 1, 1, -1.12, () => { const l = g.createLinearGradient(0, -46, 0, 46); [[0, 0], [.35, .1], [.5, .3], [.65, .1], [1, 0]].forEach(([p, a]) => l.addColorStop(p, `rgba(255,214,170,${a})`)); g.fillStyle = l; g.fillRect(-1500, -46, 3000, 92); }));
+  // the moon slides by
+  const m = ramp(s, 4.2, 9.6) * 1.35; if (m > 0 && m < 1.35) { const q = Math.exp(lerp(1.9, 4.9, m)), d = lerp(1.9, 5.4, m) ** 2.3; at(g, 800 - d * (PORT ? 9 : 17), 450 + d * (PORT ? 17 : 7.5), q / 100, q / 100, .2, () => sp(g, 'moon')); }
+  // the sun waits behind the world, then clears its edge
+  const kk = lerp(.8, 1.24, S(s, 5.2, 8.7)), sx = cx + ux * R * kk, sy = cy + uy * R * kk, out = S(kk, .95, 1.1), size = Math.min(1, R / 130);
+  if (R > 12) { glow(g, sx, sy, (190 + 330 * out) * size, `rgba(255,214,140,${.5 + .4 * out})`); dot(g, sx, sy, 34 * size, '#fff8e2'); }
+  // the world: a dot first, then a dark ball with a lit edge, then morning
+  const ball = S(R, 9, 26); glow(g, cx, cy, Math.max(R * 1.22, 13 + R * 1.6), `rgba(${warm > .5 ? '255,205,120' : '120,190,255'},${.55 * (1 - .35 * ball)})`);
+  if (ball < 1) { const q = g.createRadialGradient(cx, cy, 0, cx, cy, R); const c = warm > .5 ? ['#fff3cf', '#ffc765'] : ['#eaf6ff', '#8cc6f4']; q.addColorStop(0, c[0]); q.addColorStop(1, c[1]); dot(g, cx, cy, R, q); }
+  if (ball > 0) fade(g, ball, () => {
+    const z = R / 500, lit = S(s, 5.6, 9.6); g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.translate(cx, cy); g.rotate((s - 10.6) * .03); g.scale(z, z); sp(g, 'globe'); sp(g, 'home');
+    fade(g, .92, () => at(g, (s - 9) * 9, 0, 1, 1, (s - 9) * .02, () => { const hole = S(s, 7.4, 9.8); if (hole < 1) fade(g, 1 - hole * .5, () => sp(g, 'weather')); else fade(g, .5, () => sp(g, 'weather')); }));
+    g.restore(); g.save(); g.beginPath(); g.arc(cx, cy, R + 1, 0, 7); g.clip();
+    const gx = cx + ux * R * lerp(1.32, .55, lit), gy = cy + uy * R * lerp(1.32, .55, lit), q = g.createRadialGradient(gx, gy, R * lerp(.42, .75, lit), gx, gy, R * lerp(1.15, 2.1, lit)); q.addColorStop(0, 'rgba(8,8,34,0)'); q.addColorStop(.55, 'rgba(8,8,34,.72)'); q.addColorStop(1, 'rgba(8,8,34,.95)'); g.fillStyle = q; g.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
+    const w = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.1); w.addColorStop(0, `rgba(255,190,120,${.5 * out})`); w.addColorStop(1, 'rgba(255,170,110,0)'); g.fillStyle = w; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore();
+    // the air: a thin bright line round the ball, brightest where the sun is
+    const a = g.createRadialGradient(cx, cy, R * .94, cx, cy, R * 1.07); [[0, 0], [.42, .55], [.5, .8], [1, 0]].forEach(([p, v]) => a.addColorStop(p, `rgba(140,205,255,${v})`)); g.save(); g.globalAlpha *= .5; dot(g, cx, cy, R * 1.07, a); g.restore();
+    const e = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.25); e.addColorStop(0, 'rgba(255,238,205,.95)'); e.addColorStop(.5, 'rgba(160,215,255,.5)'); e.addColorStop(1, 'rgba(120,190,255,0)'); g.strokeStyle = e; g.lineWidth = Math.max(1.2, R * .014); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  });
+  // somebody is up already: one warm light on the dark side
+  const lamp = S(s, 4.6, 5.8) * (1 - S(s, 7.6, 9)); if (lamp > 0 || warm > 0) fade(g, Math.max(lamp, warm), () => { const q = (o.home ? 1.25 : 1) * (1 + .08 * Math.sin(live * 7) + .05 * Math.sin(live * 11.3)); glow(g, cx, cy, (14 + Math.min(12, R * .1)) * q, 'rgba(255,190,90,.85)'); dot(g, cx, cy, 2.4 + Math.min(2, R * .02), '#fff2cc'); });
+  if (out > 0 && near > 0) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, sx, sy, 620 * size, `rgba(255,190,110,${.3 * out * near})`); at(g, sx, sy, 1, .035, 0, () => glow(g, 0, 0, 760 * size, `rgba(255,226,170,${.6 * out * near})`)); g.restore(); }
+}
+/* clouds rush past the camera. u runs 0 to 1 through the bank; the middle is all white, and that is where one scene becomes the next */
+function clouds(g, u) {
+  if (u <= 0 || u >= 1) return; for (let i = 0; i < 7; i++) { const v = (u - i * .09) / .46; if (v <= 0 || v >= 1) continue; const z = .75 * Math.exp(v * 1.9), a = Math.sin(Math.PI * v) ** .8; fade(g, a * .95, () => at(g, 800 + (rnd(i + 70) - .5) * 700 * z, 450 + (rnd(i + 90) - .5) * 380 * z, z * (i % 2 ? -1 : 1), z * (PORT ? 1.7 : 1), (rnd(i) - .5) * .5, () => sp(g, 'bank' + i % 2))); }
+  fade(g, pulse(u, .2, .46, .54, .82) * .96, () => box(g, -2000, -2000, 6000, 5000, grad(g, 0, 900, '#fbe3cf', '#fff3e2')));
+}
+const HOLD = { x: 800, y: 450, w: 1600, p: .55 };   // the camera in space stands still; the world comes to it
+const FLAME = [1066, 742 - 98 * 1.05];              // the middle candle's flame, on the windowsill
+let LEAVING = false, HUSHED = false;   // HUSHED: no names on the island until the room is lit
+function draw(g, W, H, T) {
+  PORT = W / H < 1; LEAVING = false; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
+  const E = ENDS[END], held = (c, fn) => { g.save(); look(g, W, H, c); fn(); g.restore(); };
+  if (E.up && T > E.up) return leave(g, W, H, T, E, held);
+  if (T > 11.4) { LEAVING = END === 'circle'; scenes(g, W, H, story(T)); }
+  else held(HOLD, () => space(g, T, T)); 
+  if (T < 13.2) held(HOLD, () => clouds(g, ramp(T, 9.6, 13.2)));
+  fade(g, 1 - S(T, 0, 1.4), () => box(g, 0, 0, W, H, '#000'));
+}
+/* the way back: through the window, up over the island, out to the dot, and the dot is a candle flame at home */
+function leave(g, W, H, T, E, held) {
+  const t = 33.6 + T - E.up, over = buf(W, H); LEAVING = true;
+  const paint = (q, c, fn) => { q.save(); look(q, W, H, c); fn(q); q.restore(); }, mix2 = (a, fn) => { if (a >= 1) return fn(g); const q = over; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, H); fn(q); fade(g, a, () => g.drawImage(BUF, 0, 0)); };
+  const u = smooth(ramp(T, E.up, E.rise + .7)) * .5, w = 1600 * (PORT ? .26 : .5) ** (u * 2), y = lerp(450, 378, S(u, 0, .4)), p = lerp(.9, .6, S(u, 0, .4));
+  if (T < E.rise + .7) paint(g, { x: dToC(800, y)[0], y: dToC(800, y)[1], w: w * KD, p }, q => sceneC(q, t));
+  // the island through the glass and the island itself line up, so one can melt into the other
+  const A = { x: (800 - 107) / 1.3327 + 280, y: (y - 54) / 1.3333 + 38, w: w / 1.333, p }, up = S(T, E.rise + .5, E.sky + .6), cam = { x: lerp(A.x, 800, up), y: lerp(A.y, 60, up), w: A.w * (2300 / A.w) ** up, p: lerp(p, .8, up) };
+  if (T > E.rise && T < E.sky + .3) mix2(S(T, E.rise, E.rise + .7), q => paint(q, cam, z => sceneA(z, t)));
+  fade(g, 1 - S(T, E.up, E.rise), () => g.drawImage(VIG, 0, 0, W, H));
+  const back = lerp(11.6, 0, ramp(T, E.sky, E.dot)), home = S(T, E.dot - 2.6, E.dot - .1);
+  if (T >= E.sky + .3) held(HOLD, () => { const port = clamp((1.5 - W / H) / .9), vis = 1600 * lerp(1, .9, port), z = Math.max(W / vis, port ? 0 : H / (vis * 9 / 16)), v2 = 1600 * lerp(1, .55, port), z2 = Math.max(W / v2, port ? 0 : H / (v2 * 9 / 16)); space(g, back, T, { home: 1, x: lerp(800, 800 + (FLAME[0] - 800) * z / z2, home), y: lerp(450, 450 + (FLAME[1] - 450) * z / z2, home) }); });
+  held(HOLD, () => clouds(g, 1 - ramp(T, E.sky - 1.6, E.sky + 1.9)));
+  const wake = ramp(T, E.dot, E.dot + 3); LEAVING = false; if (wake >= 1) return scenes(g, W, H, 35 + ramp(T, E.dot + 3, FILM));
+  // candlelight fills the room, from the flame outwards
+  if (wake > 0) { const port = clamp((1.5 - W / H) / .9), vis = 1600 * lerp(1, .9, port), z = Math.max(W / vis, port ? 0 : H / (vis * 9 / 16)), fx = W / 2 + (FLAME[0] - 800) * z, fy = H / 2 + (FLAME[1] - 450) * z, far = Math.hypot(W, H);
+    fade(g, S(wake, .05, .75) * .9, () => box(g, 0, 0, W, H, '#150a08'));
+    mix2(.9999, q => { HUSHED = true; scenes(q, W, H, 35); HUSHED = false; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; const r = far * (.02 + 1.9 * wake ** 2.1), m = q.createRadialGradient(fx, fy, 0, fx, fy, r); m.addColorStop(0, `rgba(0,0,0,${S(wake, 0, .3)})`); m.addColorStop(.35, `rgba(0,0,0,${lerp(.75 * S(wake, 0, .5), 1, S(wake, .5, 1))})`); m.addColorStop(1, `rgba(0,0,0,${S(wake, .6, 1)})`); q.fillStyle = m; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over'; }); }
+}
+const buf = (W, H) => { if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } return BUF.getContext('2d'); };
+function scenes(g, W, H, t) {
   const cam = k => { if (k === 'C' && t < 12.3) { const b = camAt(CAM.B(PORT), t); return { x: (b.x - 536) / KR - 800, y: (b.y - 492) / KR + 60, w: b.w / KR, p: b.p }; } if (k !== 'B' || t >= 7.3) return camAt(CAM[k](PORT), t); const a = camAt(CAM.A(PORT), t); return { x: (a.x - 778) / K + 240, y: (a.y - 786) / K + 625, w: a.w / K, p: a.p }; }; // until it lands, the street rides on the island's camera
   const paint = (q, k, fn) => { q.save(); look(q, W, H, cam(k)); fn(q, t); q.restore(); };
   const shot = (k, a, fn) => { if (a >= 1) return paint(g, k, fn); if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } const q = BUF.getContext('2d'); paint(q, k, fn); fade(g, a, () => g.drawImage(BUF, 0, 0)); };
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
   const ab = S(t, 6.6, 7.2), bc = S(t, 11.9, 12.15);
   if (ab < 1) shot('A', 1, sceneA); if (ab > 0 && bc < 1) shot('B', ab, sceneB); if (bc > 0) shot('C', bc, sceneC);
   g.drawImage(VIG, 0, 0, W, H);
-  fade(g, .3 * (1 - S(t, .2, 3.2)), () => { box(g, 0, 0, W, H, grad(g, 0, H, '#3a2a5e', '#c0587e')); });
+  fade(g, .15 * (1 - S(t, .2, 3.2)), () => { box(g, 0, 0, W, H, grad(g, 0, H, '#3a2a5e', '#c0587e')); });
 }
