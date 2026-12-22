@@ -21,7 +21,7 @@ const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
 const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 // Moments that keep their own pop-up however often they come. Only Loutra adds to this list (docs/loops/ignored-warnings.md).
-const KEEP=['A dream come true','A yes'];
+const KEEP=['A dream come true','A yes','What next?'];
 const STORY=process.env.STORY!=='0';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
@@ -109,6 +109,7 @@ function familyScan(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!
   /* lives overlap by design (Loutra, 20 Dec): an earlier meeple can lend while alive in the heir's years; only after their death (anc.at, in the heir's ages) is it a slip */for(const n of new Set((m.anc||[]).filter(a=>a.name&&(a.at??0)<=m.age).map(a=>a.name))){const mm=txt.match(new RegExp(`\\b(Ask ${rx(n)}\\b[^.\\n]{0,20}for a loan|${rx(n)} lends|${rx(n)} lent)`));
     if(mm)out.push(['the dead lend money',`${m.name}, ${m.age}: "${mm[0]}" (${n} has died by this age in ${m.name}'s life)`])}
   /* v71.48 (Loutra, seed pot): a named grandchild only in the last life; earlier, the next life must stay free to choose its own children */if(m.grand&&Math.floor(S.ch/CPA)<S.gens-1&&!(S.su&&S.su.endless))out.push(['named grandchild before the last life',`${m.name}, ${m.age}: ${m.grand.name}, while act ${Math.floor(S.ch/CPA)+1} of ${S.gens}`]);
+  /* v72.23: a seed money letter only comes from a grandparent who is still alive */if(/A letter from (Mum|Dad|Grandma|Grandad)\b/.test(txt)){const g=(m.anc||[])[0];if(!g||!(g.at>m.age))out.push(['a letter from someone who has died',`${m.name}, ${m.age}: ${g?g.name+' died when they were '+g.at:'no parent in the story'}`])}
   if(/\bgrand(child|children|kids?|son|daughter)\b/i.test(dia)&&!m.grand)out.push(['diary names family that does not exist',`${m.name}, ${m.age}: grandchildren in the diary, none in the life`]);
   const fam=[...(m.kids||[]).map(k=>k.name),m.pt&&m.pt.name,...(m.pets||[]).map(p=>p.name)].filter(Boolean);
   if(m.friend&&fam.includes(m.friend)&&dia.includes(m.friend))out.push(['friend shares a name with family',`${m.name}, ${m.age}: friend ${m.friend}`]);
