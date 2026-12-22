@@ -59,3 +59,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: v71.24's "quiet" job hunt waited for the player to tick openings on the plan. Nothing else ever brought work, so 3 of 18 bot lives (v72.06 story check) were "Looking for work" from 18 to retirement, with funerals mentioning colleagues and income protection paying out on pay never earned.
 - Why: I capped the pop-ups without asking what a real person's way out of that state is; the fix only measured pop-up counts, not where lives ended up.
 - Working rule: "Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it."
+
+### 2026-12-22: a green pull request left unmerged for a day
+- What happened: PR 110 (the Earn / Spend / Invest plan screen, one of Loutra's top priorities) went green on the 21st and I never merged it. The batch 3 release note then said it had gone out, and it hadn't. By the time anyone noticed, main had moved on a long way (short start, six slices, rule book), so it had to be rebuilt on top.
+- Why: once the checks passed, I reported and stopped, and nothing reminded anyone that the PR was still open. A standing OK to merge only helps if the merge step actually happens.
+- Working rule: "Under a standing OK, merging is part of finishing: when a PR's checks pass, merge it in the same turn (or say plainly why not), and check the release note against what is actually in main."

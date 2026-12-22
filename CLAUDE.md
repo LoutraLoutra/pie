@@ -70,3 +70,4 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 6. Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first.
 7. Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd; checks only find what we already know to look for.
 8. Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it.
+9. Under a standing OK, merging is part of finishing: when a PR's checks pass, merge it in the same turn (or say why not), and check release notes against what is actually in main.
