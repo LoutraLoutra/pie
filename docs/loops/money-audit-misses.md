@@ -38,3 +38,10 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - New audit rule: `tools/rulebook-check.js`: every UK figure has a source and date, and known figures may not be typed outside the rule book. `tools/rules.js` also checks the pay that earns a qualifying year.
 - Proof: on v71.78 the checks fail (no rule book, and 6,600 of pay earned a year); on v71.79 they pass.
 - Also found: every yes-or-no check in `tools/rules.js` passed whatever the game did, because its tolerance was a flat 2. Now 0.5 for small numbers; all of them still pass.
+
+### 2026-12-22: an estate made of money that never arrived (v72.06)
+- Seen by: the story check, saver game, last heir. The bug had been in the live game since v70.77.
+- What went wrong: at every death, family money still on its way was added to the estate and taxed, although the person leaving it was still alive. An heir's children then inherited it early, taxed twice.
+- Why the audit missed it: the audit's only rule about it said no money on its way may be left over at death. Adding it to the estate satisfied that rule.
+- New audit rule: `tools/estate-guard.js`, used by audit.js, audit3.js and auditE.js: an estate equals what the meeple owned at death. `tools/inherit-check.js` tests four families against the UK rule (`RULELAW.lapse`).
+- Proof: fails on v72.06, passes on v72.08.
