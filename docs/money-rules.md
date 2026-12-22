@@ -30,6 +30,10 @@ Fill in `next` for every published change, marked `proposed` or `announced`. Sen
 5. Lives already under way keep the figures they started with. **Not built yet:** it needs last year's figures kept beside the new ones and the tax year saved with each game. Build it before the first patch.
 6. Run the money audit, then show Loutra a before-and-after table before release.
 
+## Rules without a figure
+
+`RULELAW` in `00-rulebook.js` holds rules that are words, not amounts (such as what happens when an heir dies before the giver), each with its source and check date. Read them again in the April patch.
+
 ## Not in the rule book yet
 These are still written where they are used, or have no source recorded:
 - the 35 and 10 qualifying years, the defined benefit pension rates and early-pension reductions
