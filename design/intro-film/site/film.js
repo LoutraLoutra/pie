@@ -1,14 +1,13 @@
 /* PIE intro film. draw(ctx, W, H, T) paints the whole film at second T, so any moment can be shown, scrubbed or tested.
-   It opens and closes in space (section 0). In between are four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C.
+   It opens in space (section 0). Then come four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C.
    Two clocks: T is what the viewer's watch says; t is "story time", which every scene below is written in. CLOCK pairs them,
-   so a stretch can be slowed without touching anything in it. sound.py reads the same table. */
-const CLOCK = [[13.8, -2.6], [21.7, 3.7], [31.6, 12.3], [43.6, 24.3], [50.2, 30.2], [52.2, 31.2]];
-const ENDS = { circle: { up: 54.6, rise: 55.8, sky: 58.2, dot: 66.2, len: 70 }, window: { len: 58.8 } };   // rough version: two endings to choose from
-let END = 'circle', FILM = ENDS[END].len;
-const story = T => { const K = END === 'circle' ? [...CLOCK, [ENDS.circle.up, 33.6]] : [...CLOCK, [FILM, 36]]; let i = 0; while (i < K.length - 2 && T > K[i + 1][0]) i++; const [a, b] = K[i], [c, d] = K[i + 1]; return b + (d - b) * (T - a) / (c - a); };
-const filmAt = t => { let i = 0; while (i < CLOCK.length - 2 && t > CLOCK[i + 1][1]) i++; const [a, b] = CLOCK[i], [c, d] = CLOCK[i + 1]; return a + (c - a) * (t - b) / (d - b); };
-const MOMENTS = () => [[0, 'A pale blue dot'], [3.4, 'The ringed world'], [6.8, 'Over the moon'], [10, 'Sunrise'], [13.8, 'Down through the clouds'], [filmAt(3.4), 'The town hurries, one home does not'], [filmAt(9), 'The dollhouse opens'], [filmAt(12), 'The busy kitchen'], [filmAt(18.4), 'The pie'], [filmAt(21.2), 'A hand, then Billy'], [filmAt(24.2), 'The steam becomes PIE'],
-  ...(END === 'circle' ? [[52.4, 'Up and out of the window'], [58.2, 'Back to the dot'], [66, 'The dot is a candle'] ] : [[52.4, 'We look up'], [55, 'The start screen']])];
+   so a stretch can be slowed without touching anything in it. sound.py reads the same table.
+   The way back out, from the window to the dot, is kept for the end of the game (Loutra, 22 Dec). A first try is in this file's history. */
+const CLOCK = [[23, 1], [30.8, 7.2], [36.6, 12.3], [48.6, 24.3], [55.2, 30.2], [57.2, 31.2], [63.8, 36]];
+const FILM = CLOCK[CLOCK.length - 1][0], SEAM = CLOCK[0][0];   // SEAM: inside the clouds, where space hands over to the island
+const pair = (v, a, b) => { let i = 0; while (i < CLOCK.length - 2 && v > CLOCK[i + 1][a]) i++; const p = CLOCK[i], q = CLOCK[i + 1]; return p[b] + (q[b] - p[b]) * (v - p[a]) / (q[a] - p[a]); };
+const story = T => pair(T, 0, 1), filmAt = t => pair(t, 1, 0);
+const MOMENTS = () => [[0, 'A pale blue dot'], [4, 'The ringed world'], [10.6, 'Past the moon'], [16.5, 'Sunrise'], [21.2, 'Into the clouds'], [24.2, 'Hearthmere'], [filmAt(6.6), 'Number 42'], [filmAt(9), 'The dollhouse opens'], [filmAt(12), 'The busy kitchen'], [filmAt(18.4), 'The pie'], [filmAt(21.2), 'A hand, then Billy'], [filmAt(24.2), 'The steam becomes PIE'], [filmAt(31.2), 'We look up'], [filmAt(33.4), 'The start screen']];
 
 /* ---------- small helpers ---------- */
 const lerp = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -35,7 +34,7 @@ const PR = 122, KP = PR / 290, near = (x, y) => [800 + (x - 800) * KP, 740 + (y 
 const KD = .38, dToC = (x, y) => [956 + x * KD, 245.8 + y * KD];                       // the windowsill sits inside the kitchen
 const aKey = (t, x, y, w, p) => [t, ...bToA(x, y), w * K, p], dKey = (t, x, y, w, p) => [t, ...dToC(x, y), w * KD, p], pKey = (t, x, y, w, p) => dKey(t, ...near(x, y), w * KP, p), rKey = (t, x, y, w, p) => [t, ...cToB(x, y), w * KR, p];
 const CAM = {
-  A: port => [[-2.6, 800, 150, 2300, .8], [0, 800, 450, 1600, .9], [3.7, 742, 405, 350, .6], [5, 772, 412, 330, .6], [6, 808, 610, 640, .62], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
+  A: port => [[1, 800, 120, 2400, .8], [2.7, 800, 430, 1750, .85], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
   B: port => [[7.3, port ? 590 : 780, 400, 1600, .62], [9.1, port ? 570 : 700, 400, 1480, .62], [10.9, port ? 600 : 650, 435, 1060, port ? .62 : .66], rKey(12.3, -170, 555, 1230, .56)],
   C: () => [[12.3, -170, 555, 1230, .56], [14.7, 430, 570, 1120, .56], [17.1, 1040, 550, 1100, .56], dKey(18.9, 800, 490, 1350, .56),
     pKey(21, 800, 490, 1560, .6), pKey(22.15, 780, 480, 1500, .8), dKey(23.2, 790, 478, 1240, .76), dKey(24.1, 800, 455, 1480, .62),
@@ -341,10 +340,10 @@ function logo(g, w) {
   g.save(); frame(g); pie(g, ...back(px, py), pr / KP, sq, false, true); g.restore(); g.drawImage(c, 0, 0); g.save(); frame(g); title(g, LOGO.t, 'letters'); g.restore();
 }
 function startScreen(g, t) {
-  if (t < 32.9 || LEAVING) return; const X = x => x * 4 / 3, Y = y => y * 4 / 3 - 10;
+  if (t < 32.9) return; const X = x => x * 4 / 3, Y = y => y * 4 / 3 - 10;
   [['mug0', 244, 746, 1.5], ['mug1', 298, 746, 1.5], ['mug2', 352, 746, 1.5], ['mug3', 406, 746, 1.5], ['letters', 520, 744, 1], ['candles', 1066, 742, 1.05], ['radio', 1282, 744, 1.12]].filter(([k]) => !(k[1] === 'u' && +k[3] >= OPT.mugs)).forEach(([k, x, y, z], i) => { const u = pop(ramp(t, 33.2 + i * .2, 33.65 + i * .2)) * z; if (u > 0) at(g, x, y, u, u, 0, () => { sp(g, k); if (k === 'candles') [-44, 0, 44].forEach((cx, n) => { const f = OPT.gens < 3 && n !== 1 ? 0 : S(t, 34 + n * .16, 34.2 + n * .16); if (f > 0) at(g, cx, -86, f * (1 + Math.sin(t * 13 + n * 2) * .06), f * (1 + Math.sin(t * 9 + n * 2.3) * .1), Math.sin(t * 6 + n) * .05, () => sp(g, 'flame')); }); }); });   // three candles, one for each generation
   if (PORT) { const b = S(t, 33.5, 34.6); if (b > 0) { if (b < 1) { const c = b * 2 % 1; billyLeap(g, lerp(2300, 1120, b), 1270 - Math.sin(c * Math.PI) * 120, .93, .2 - c * .4, { flip: 1, reach: Math.sin(c * Math.PI), flap: Math.cos(c * 6.28) * .25 }); } else billySit(g, 1090, 1500, 1.63, { flip: 1, wag: Math.sin(t * 14) * .18, head: -.3 + Math.sin(t * 2) * .04, breath: Math.sin(t * 5) * .006 }); } }
-  if (!OPT.labels || HUSHED) return;   // inside the game, the start screen's own names and buttons take over
+  if (!OPT.labels) return;   // inside the game, the start screen's own names and buttons take over
   if (!PORT) fade(g, S(t, 33.8, 34.4), () => WIDE_NAMES.forEach(([s, x, y]) => say(g, s, x, y, 25)));
   if (PORT) fade(g, S(t, 33.8, 34.4), () => PHONE_NAMES.forEach(([s, x, y]) => say(g, s, x, y, 46)));   // big enough to read on an upright phone
   const l = S(t, 34.4, 35), LX = PORT ? 800 : X(497), LY = PORT ? 850 : Y(480), LP = PORT ? 52 : 25; fade(g, l, () => { const k = 1 + .14 * Math.sin((t - 34.4) * 4); g.strokeStyle = '#ffd65a'; g.lineWidth = 7; g.beginPath(); g.arc(X(497), Y(392), 42 * k, 0, 7); g.stroke(); g.font = `600 ${LP}px Fredoka, sans-serif`; g.textAlign = 'center'; const s = 'Begin at the Register of Births', w = g.measureText(s).width + LP * 1.6; g.fillStyle = '#fff8ec'; g.strokeStyle = '#ffd65a'; g.lineWidth = 4; g.beginPath(); const bh = LP * 1.76; g.roundRect ? g.roundRect(LX - w / 2, LY - bh / 2, w, bh, bh * .45) : g.rect(LX - w / 2, LY - bh / 2, w, bh); g.fill(); g.stroke(); g.fillStyle = '#2a1a10'; g.fillText(s, LX, LY + LP * .36); });
@@ -358,81 +357,77 @@ function sceneC(g, t) {
 const BUF = document.createElement('canvas');
 const VIG = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 44, 64, 64, 92); r.addColorStop(0, 'rgba(58,20,8,0)'); r.addColorStop(1, 'rgba(58,20,8,.34)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
 /* ---------- 0. space: the pale blue dot, and the long fall towards it ----------
-   s = seconds into the fall. Played backwards, the same function takes us away again.
-   o.x, o.y: where the dot sits. o.home = 1: going away, the one warm light is the last thing left */
+   s = seconds into the fall. Everything we pass obeys one rule: it starts small beside our path, grows at a steady rate, and slides away from the middle
+   as fast as it grows. That is what flying past something looks like. The ringed world is long gone before the moon is more than a speck. */
 const STARS = Array.from({ length: 520 }, (_, i) => [rnd(i) * 2 - 1, rnd(i + 400) * 2 - 1, rnd(i + 800), .5 + rnd(i + 1200) ** 5 * 1.5, i % 7 === 0 ? '#ffe2b8' : i % 5 === 0 ? '#cfdcff' : '#ffffff']);
-const FALL = [[0, 2.3], [3.4, 2.5], [6.4, 4.2], [7.6, 13], [9.6, 58], [11.2, 230], [12.6, 580], [13.6, 1150], [15.4, 2700]].map(([a, b]) => [a, Math.log(b)]);
+const FALL = [[0, 2.3], [3.2, 2.5], [8.6, 4], [11, 7.5], [13.5, 21], [16, 62], [18.5, 170], [20.5, 380], [22, 720], [23.2, 1150]].map(([a, b]) => [a, Math.log(b)]);
 const DUST = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), d = g.createImageData(160, 160); for (let i = 0; i < 25600; i++) { const v = rnd(i) * 255; d.data.set([v, v, v, 255], i * 4); } g.putImageData(d, 0, 0); return c; })();
-/* the ringed world drifts in from the left, hangs above the dot, and slides away behind us: [s, x, y, size], wide screen and phone */
-const GIANT = { wide: [[2.7, -950, 60, 1.5], [4.6, 330, 235, 1.75], [5.6, 420, 215, 2], [6.8, 120, 20, 3.2], [8, -1700, -900, 7]], port: [[2.7, 130, -120, .9], [4.6, 640, 60, 1.05], [5.6, 700, 40, 1.2], [6.8, 560, -300, 2], [8, -500, -1500, 4.6]] };
-function space(g, s, live, o = {}) {
-  const R = Math.exp(along(FALL, s)[0]), cx = o.x ?? 800, cy = o.y ?? 450, far = 1 - S(s, 2.6, 5.4), warm = o.home ? 1 - S(s, 6.4, 7.8) : 0, ang = PORT ? -1.08 : -.66, ux = Math.cos(ang), uy = Math.sin(ang), deep = S(s, 2.4, 5);
+/* what we fly past: [from, size then, until, size then], and how far off our path it lies for each unit of size, on a wide screen and on a phone */
+const PASS = { ringed: { t: [3, .13, 9.8, 3.7], wide: [-490, -285], port: [-235, -500] }, moon: { t: [10.2, .03, 17.2, 3.6], wide: [400, 235], port: [215, 430] } };
+function flyBy(g, k, s) { const { t: [a, z0, b, z1], wide, port } = PASS[k], u = (s - a) / (b - a); if (u <= 0 || u >= 1) return; const z = z0 * (z1 / z0) ** u, [x, y] = PORT ? port : wide; fade(g, S(u, 0, .22) * (1 - S(u, .93, 1)), () => at(g, 800 + x * z, 450 + y * z, z, z, 0, () => sp(g, k))); }
+/* The world turns on its axis. Its flat picture is wrapped once round a ball, then each frame looks up which spot of it every point of the disc shows.
+   Two sizes, so a small world doesn't flicker. When the turn has slowed to nothing, the picture is exactly the flat one, and the sharp original takes over. */
+const BALLS = [];
+function turning(g, R, turn, px) {
+  const n = px < 90 ? 0 : 1; if (!BALLS[n]) {
+    const D = [192, 720][n], TW = [1024, 2880][n], TH = TW / 2, c = document.createElement('canvas'), f = document.createElement('canvas'); c.width = c.height = D; f.width = f.height = TH;
+    const q = f.getContext('2d', { willReadFrequently: true }); q.setTransform(TH / 1000, 0, 0, TH / 1000, TH / 2, TH / 2); sp(q, 'globe'); fade(q, .92, () => sp(q, 'weather')); const read = () => new Uint32Array(q.getImageData(0, 0, TH, TH).data.buffer), back = read(); sp(q, 'globe'); sp(q, 'home'); fade(q, .92, () => sp(q, 'weather'));
+    const src = read(), tex = new Uint32Array(TW * TH), half = TH / 2, col = new Int16Array(D * D), row = new Int16Array(D * D).fill(-1);
+    for (let y = 0; y < TH; y++) { const la = (y + .5) / TH * Math.PI - Math.PI / 2, cl = Math.cos(la) * .994, sy = Math.floor(half + Math.sin(la) * .994 * half); for (let x = 0; x < TW; x++) tex[y * TW + x] = (Math.abs(x + .5 - TH) < half ? src : back)[sy * TH + Math.floor(half + Math.sin((x + .5) / TW * 2 * Math.PI - Math.PI) * cl * half)]; }   // the far side is the near side mirrored, so there is no seam, but Hearthmere is only on this one
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { const X = (x + .5) / D * 2 - 1, Y = (y + .5) / D * 2 - 1; if (X * X + Y * Y > 1) continue; const la = Math.asin(Y); row[y * D + x] = Math.min(TH - 1, Math.floor((la / Math.PI + .5) * TH)); col[y * D + x] = Math.floor((Math.asin(clamp(X / Math.cos(la), -1, 1)) / (2 * Math.PI) + .5) * TW); }
+    const x = c.getContext('2d'), d = x.createImageData(D, D); BALLS[n] = { c, x, d, out: new Uint32Array(d.data.buffer), tex, col, row, TW };
+  }
+  const B = BALLS[n], off = Math.round(turn / (2 * Math.PI) * B.TW) + B.TW * 2; for (let i = 0; i < B.out.length; i++) if (B.row[i] >= 0) B.out[i] = B.tex[B.row[i] * B.TW + (B.col[i] + off) % B.TW]; B.x.putImageData(B.d, 0, 0); g.drawImage(B.c, -R, -R, R * 2, R * 2);
+}
+function space(g, s, W, H) {
+  const R = Math.exp(along(FALL, s)[0]), cx = 800, cy = 450, far = 1 - S(s, 2.4, 6), ang = PORT ? -1.08 : -.66, ux = Math.cos(ang), uy = Math.sin(ang), deep = S(s, 2.4, 5.6), near = 1 - S(s, 19, 21.2);
+  g.imageSmoothingQuality = 'high';   // without it the rings and the moon's edge crawl while they are small
   box(g, -1500, -1500, 4600, 3900, '#05050f'); const n = g.createRadialGradient(900, 300, 100, 900, 300, 1300); n.addColorStop(0, '#100f2c'); n.addColorStop(1, 'rgba(5,5,15,0)'); g.fillStyle = n; g.fillRect(-500, -900, 2700, 2700);
-  const near = 1 - S(s, 11.8, 13.4), k = 1 + s * .03; fade(g, .42 * near * deep, () => at(g, 800, 450, k * 1.1, k * 1.1, -.42, () => { g.translate(0, 170); sp(g, 'milky'); }));
-  STARS.forEach(([x, y, z, r, c], i) => { const q = ((z - s * .024) % 1 + 1) % 1, f = 1 / (.28 + q), X = 800 + x * 560 * f, Y = 450 + y * 560 * f; if (PORT ? Math.abs(X - 800) > 480 : Math.abs(Y - 450) > 480) return; g.globalAlpha = near * (.12 + .88 * deep) * Math.min(1, q * 8, (1 - q) * 6) * (.45 + .3 * Math.sin(live * (1 + rnd(i + 5) * 2) + i)) * (.55 + r * .4); dot(g, X, Y, r * (.85 + f * .28), c); }); g.globalAlpha = 1;
+  const k = 1.1 + s * .018; fade(g, .42 * near * deep, () => at(g, 800, 450, k, k, -.42, () => { g.translate(0, 170); sp(g, 'milky'); }));
+  STARS.forEach(([x, y, z, r, c], i) => { const q = ((z - s * .014) % 1 + 1) % 1, f = 1 / (.28 + q), X = 800 + x * 560 * f, Y = 450 + y * 560 * f; if (PORT ? Math.abs(X - 800) > 480 : Math.abs(Y - 450) > 480) return; g.globalAlpha = near * (.12 + .88 * deep) * Math.min(1, q * 8, (1 - q) * 6) * (.45 + .3 * Math.sin(s * (1 + rnd(i + 5) * 2) + i)) * (.55 + r * .4); dot(g, X, Y, r * (.85 + f * .28), c); }); g.globalAlpha = 1;
   // first, only dust and scattered sunlight, and a speck of blue adrift in one faint beam (a nod to Voyager's "Pale Blue Dot")
-  if (far > .01) fade(g, far * (o.home ? .35 : 1), () => {
+  fade(g, far, () => {
     g.fillStyle = (l => { [[0, 'rgba(14,34,44,.55)'], [.45, 'rgba(38,48,72,.62)'], [1, 'rgba(112,116,156,.66)']].forEach(([p, c]) => l.addColorStop(p, c)); return l; })(g.createLinearGradient(1000, PORT ? -450 : 0, 700, PORT ? 1350 : 900)); g.fillRect(-1500, -1500, 4600, 3900);
     at(g, cx + 5, cy, 1, 1, -1.4, () => [[0, 44, .3, '226,186,170'], [-330, 120, .1, '150,190,170'], [-640, 170, .1, '190,170,200'], [430, 210, .08, '150,170,160']].forEach(([y, h, a, c]) => { const l = g.createLinearGradient(0, y - h, 0, y + h); [[0, 0], [.3, .3], [.45, .95], [.55, .95], [.7, .3], [1, 0]].forEach(([p, v]) => l.addColorStop(p, `rgba(${c},${a * v})`)); g.fillStyle = l; g.fillRect(-1900, y - h, 3800, h * 2); }));
-    g.globalAlpha *= .075; const j = Math.floor(live * 10), dz = Math.max(1, g.canvas.width / (PORT ? 600 : 1400)); g.setTransform(dz, 0, 0, dz, -(j * 53 % 160) * dz, -(j * 97 % 160) * dz); g.fillStyle = g.createPattern(DUST, 'repeat'); g.fillRect(0, 0, 4000, 4000); });
-  const G = PORT ? GIANT.port : GIANT.wide; if (s > 2.7 && s < 8) { const [x, y, z] = along(G, s); at(g, x, y, z, z, 0, () => sp(g, 'ringed')); }
+    g.globalAlpha *= .075; const j = Math.floor(s * 10), dz = Math.max(1, W / (PORT ? 600 : 1400)); g.setTransform(dz, 0, 0, dz, -(j * 53 % 160) * dz, -(j * 97 % 160) * dz); g.fillStyle = g.createPattern(DUST, 'repeat'); g.fillRect(0, 0, 4000, 4000); });
+  flyBy(g, 'ringed', s);
   // the sun waits behind the world, then clears its edge
-  const kk = lerp(.84, 1.2, S(s, 9.8, 13.2)), sx = cx + ux * R * kk, sy = cy + uy * R * kk, out = S(kk, .93, 1.07), size = Math.min(1, R / 130);
-  if (R > 12) { glow(g, sx, sy, (190 + 330 * out) * size, `rgba(255,224,176,${.42 + .33 * out})`); dot(g, sx, sy, 30 * size, '#fffdf4'); }
-  // the world: a dot first, then a dark ball with a lit edge, then morning
-  const ball = S(R, 9, 26); fade(g, .22 + .78 * S(s, 5, 7.4) + (o.home ? .5 : 0), () => glow(g, cx, cy, Math.max(R * 1.22, 13 + R * 1.6), `rgba(${warm > .5 ? '255,205,120' : '120,190,255'},${.5 * (1 - .4 * ball)})`));
-  if (ball < 1) { const q = g.createRadialGradient(cx, cy, 0, cx, cy, R); const c = warm > .5 ? ['#fff3cf', '#ffc765'] : ['#f2faff', '#9fd2f8']; q.addColorStop(0, c[0]); q.addColorStop(1, c[1]); dot(g, cx, cy, R, q); }
+  const kk = lerp(.84, 1.2, S(s, 16, 21)), sx = cx + ux * R * kk, sy = cy + uy * R * kk, out = S(kk, .93, 1.07), size = Math.min(1, R / 130), low = S(s, 12.5, 16);
+  if (low > 0) { glow(g, sx, sy, (190 + 330 * out) * size, `rgba(255,224,176,${(.3 + .45 * out) * low})`); if (kk > .95) fade(g, near, () => dot(g, sx, sy, 30 * size, '#fffdf4')); }
+  // the world: a dot first, then a small turning ball with a lit side, then morning
+  const ball = S(R, 5, 13); fade(g, .22 + .78 * S(s, 5, 9), () => glow(g, cx, cy, Math.max(R * 1.22, 11 + R * 1.5), `rgba(120,190,255,${.5 * (1 - .4 * ball)})`));
+  if (ball < 1) { const q = g.createRadialGradient(cx, cy, 0, cx, cy, R); q.addColorStop(0, '#f2faff'); q.addColorStop(1, '#9fd2f8'); dot(g, cx, cy, R, q); }
   if (ball > 0) fade(g, ball, () => {
-    const z = R / 500, lit = S(s, 10.8, 13.4); g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.translate(cx, cy); g.rotate((s - 13.6) * .03); g.scale(z, z); sp(g, 'globe'); sp(g, 'home');
-    fade(g, .92, () => at(g, (s - 12) * 9, 0, 1, 1, (s - 12) * .02, () => fade(g, 1 - S(s, 10.6, 12.8) * .5, () => sp(g, 'weather'))));
+    const z = R / 500, lit = S(s, 16.5, 20.5), left = 1 - ramp(s, 9, 21), turn = -2.5 * left ** 1.5, calm = S(s, 20.3, 20.9), px = R * Math.hypot(g.getTransform().a, g.getTransform().b);
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.translate(cx, cy); g.rotate(-.3 * (1 - S(s, 14, 21)));
+    if (calm < 1) turning(g, R + .5, turn, px); g.scale(z, z); if (calm > 0) fade(g, calm, () => { sp(g, 'globe'); sp(g, 'home'); fade(g, .92, () => sp(g, 'weather')); });
     g.restore(); g.save(); g.beginPath(); g.arc(cx, cy, R + 1, 0, 7); g.clip();
-    const gx = cx + ux * R * lerp(1.12, .55, lit), gy = cy + uy * R * lerp(1.12, .55, lit), q = g.createRadialGradient(gx, gy, R * lerp(.42, .75, lit), gx, gy, R * lerp(1.2, 2.1, lit)); q.addColorStop(0, 'rgba(6,6,24,0)'); q.addColorStop(.55, 'rgba(6,6,24,.74)'); q.addColorStop(1, 'rgba(6,6,24,.96)'); g.fillStyle = q; g.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
+    const gx = cx + ux * R * lerp(.85, .4, lit), gy = cy + uy * R * lerp(.85, .4, lit), q = g.createRadialGradient(gx, gy, R * lerp(.35, .9, lit), gx, gy, R * lerp(1.45, 2.3, lit)); q.addColorStop(0, 'rgba(6,6,24,0)'); q.addColorStop(.55, 'rgba(6,6,24,.7)'); q.addColorStop(1, 'rgba(6,6,24,.94)'); g.fillStyle = q; g.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
     const w = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.1); w.addColorStop(0, `rgba(255,214,170,${.42 * out})`); w.addColorStop(1, 'rgba(255,190,140,0)'); g.fillStyle = w; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore();
     // the air: one thin blue line round the ball, brightest where the sun is
-    const e2 = Math.max(4, R * .045), a = g.createRadialGradient(cx, cy, R - e2 * .6, cx, cy, R + e2); [[0, 0], [.34, .5], [.42, .85], [1, 0]].forEach(([p, v]) => a.addColorStop(p, `rgba(120,190,255,${v})`)); g.save(); g.globalAlpha *= .6; dot(g, cx, cy, R + e2, a); g.restore();
-    const e = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.3); e.addColorStop(0, 'rgba(255,250,235,1)'); e.addColorStop(.4, 'rgba(170,220,255,.75)'); e.addColorStop(1, 'rgba(110,180,255,0)'); g.strokeStyle = e; g.lineWidth = Math.max(1.2, Math.min(5, R * .013)); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+    const e2 = Math.max(1.5, R * .045), a = g.createRadialGradient(cx, cy, R - e2 * .6, cx, cy, R + e2); [[0, 0], [.34, .5], [.42, .85], [1, 0]].forEach(([p, v]) => a.addColorStop(p, `rgba(120,190,255,${v})`)); g.save(); g.globalAlpha *= .6; dot(g, cx, cy, R + e2, a); g.restore();
+    const e = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.3); e.addColorStop(0, 'rgba(255,250,235,1)'); e.addColorStop(.4, 'rgba(170,220,255,.75)'); e.addColorStop(1, 'rgba(110,180,255,0)'); g.strokeStyle = e; g.lineWidth = Math.max(.8, Math.min(5, R * .013)); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
   });
-  // somebody is up already: one warm light on the dark side
-  const lamp = S(s, 7.6, 8.6) * (1 - S(s, 11.2, 12.4)); if (lamp > 0 || warm > 0) fade(g, Math.max(lamp, warm), () => { const q = (o.home ? 1.25 : 1) * (1 + .08 * Math.sin(live * 7) + .05 * Math.sin(live * 11.3)); glow(g, cx, cy, (14 + Math.min(12, R * .1)) * q, 'rgba(255,190,90,.85)'); dot(g, cx, cy, 2.4 + Math.min(2, R * .02), '#fff2cc'); });
   if (out > 0 && near > 0) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, sx, sy, 560 * size, `rgba(255,222,176,${.24 * out * near})`); glow(g, sx, sy, 110 * size, `rgba(255,250,236,${.8 * out * near})`); at(g, sx, sy, 1, .02, 0, () => glow(g, 0, 0, 480 * size, `rgba(236,240,255,${.5 * out * near})`)); g.restore(); }
-  // we come in low over the moon's shoulder, with the small world rising beyond it
-  if (s > 6.4 && s < 11.6) { const [y, z] = along([[6.4, 1060, .8], [7.8, 640, .86], [9, 655, 1], [10.2, 900, 1.35], [11.6, 1900, 2.2]], s), py = PORT ? 1.3 : 1; at(g, 780 - (s - 8.4) * 60, 450 + (y - 450) * py + (PORT ? 60 : 0), z * (PORT ? 1.4 : 1), z * (PORT ? 1.4 : 1), .035, () => sp(g, 'moonland')); }
+  flyBy(g, 'moon', s);
 }
-/* clouds rush past the camera. u runs 0 to 1 through the bank; the middle is all white, and that is where one scene becomes the next */
-function clouds(g, u) {
-  if (u <= 0 || u >= 1) return; for (let i = 0; i < 7; i++) { const v = (u - i * .09) / .46; if (v <= 0 || v >= 1) continue; const z = .75 * Math.exp(v * 1.9), a = Math.sin(Math.PI * v) ** .8; fade(g, a * .95, () => at(g, 800 + (rnd(i + 70) - .5) * 700 * z, 450 + (rnd(i + 90) - .5) * 380 * z, z * (i % 2 ? -1 : 1), z * (PORT ? 1.7 : 1), (rnd(i) - .5) * .5, () => sp(g, 'bank' + i % 2))); }
-  fade(g, pulse(u, .2, .46, .54, .82) * .96, () => box(g, -2000, -2000, 6000, 5000, grad(g, 0, 900, '#fbe3cf', '#fff3e2')));
+/* We drop into the clouds, see nothing but cloud, and break out underneath. u runs 0 to 1. The deck comes up solid from the middle, and tears open in several places at once */
+function clouds(g, W, H, u) {
+  if (u <= 0 || u >= 1) return; const q = buf(W, H), far = Math.hypot(W, H) / 2, tear = ramp(u, .58, .96);
+  const plain = op => { q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = op; }, hole = (x, y, r, k) => { const m = q.createRadialGradient(x, y, r * k, x, y, r); m.addColorStop(0, '#000'); m.addColorStop(.5, 'rgba(0,0,0,.6)'); m.addColorStop(1, 'rgba(0,0,0,0)'); return m; };
+  const billow = (i, v, out = 0) => { if (v <= 0 || v >= 1) return; const z = .7 * Math.exp(v * 1.7); fade(q, Math.sin(Math.PI * v) ** .7, () => at(q, 800 + ((rnd(i + 70) - .5) * 620 + Math.cos(i * 1.7) * out) * z, 450 + ((rnd(i + 90) - .5) * 420 + Math.sin(i * 1.7) * out) * z, z * (i % 2 ? -1 : 1), z * (PORT ? 1.9 : 1.1), (rnd(i) - .5) * .5, () => sp(q, 'bank' + i % 2))); };
+  q.save(); plain('source-over'); q.clearRect(0, 0, W, H); q.save(); look(q, W, H, HOLD); box(q, -2000, -2000, 6000, 5000, grad(q, -300, 1200, '#e9c9bd', '#f3dccb', '#dcc9cf')); for (let i = 0; i < 15; i++) billow(i, (u + .16 - i * .062) / .3); q.restore();
+  if (u < .2) { plain('destination-in'); q.fillStyle = hole(W / 2, H / 2, far * 2.6 * ramp(u, 0, .2) ** 1.4 + 1, .3); q.fillRect(0, 0, W, H); }
+  if (tear > 0) { plain('destination-out'); q.save(); look(q, W, H, HOLD); for (let i = 0; i < 9; i++) { const a = ramp(tear, i * .045, .75 + i * .02), d = i ? 120 + rnd(i + 20) * 420 : 0, z = .25 + 1.9 * a ** 1.2; fade(q, S(a, 0, .3), () => at(q, 800 + Math.cos(i * 2.4) * d, 450 + Math.sin(i * 2.4) * d * (PORT ? 1.5 : .6), z * (i % 2 ? -1 : 1), z * (PORT ? 1.7 : 1), rnd(i) * 3, () => sp(q, 'bank' + i % 2))); } q.restore(); plain('destination-out'); fade(q, S(tear, .5, 1), () => box(q, 0, 0, W, H, '#000')); }
+  plain('source-over'); look(q, W, H, HOLD); if (u < .26) for (let i = 0; i < 4; i++) billow(i + 30, (u + .02 - i * .03) / .22); if (tear > 0) for (let i = 0; i < 4; i++) billow(i + 40, (u - .54 - i * .05) / .24, 620);   // the last rags fly past
+  q.restore(); g.drawImage(BUF, 0, 0);
 }
 const HOLD = { x: 800, y: 450, w: 1600, p: .55 };   // the camera in space stands still; the world comes to it
-const FLAME = [1066, 742 - 98 * 1.05];              // the middle candle's flame, on the windowsill
-let LEAVING = false, HUSHED = false;   // HUSHED: no names on the island until the room is lit
 function draw(g, W, H, T) {
-  PORT = W / H < 1; LEAVING = false; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
-  const E = ENDS[END], held = (c, fn) => { g.save(); look(g, W, H, c); fn(); g.restore(); };
-  if (E.up && T > E.up) return leave(g, W, H, T, E, held);
-  if (T > 14.4) { LEAVING = END === 'circle'; scenes(g, W, H, story(T)); }
-  else held(HOLD, () => space(g, T, T)); 
-  if (T < 16.2) held(HOLD, () => clouds(g, ramp(T, 12.6, 16.2)));
+  PORT = W / H < 1; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
+  if (T > SEAM) scenes(g, W, H, story(T)); else { g.save(); look(g, W, H, HOLD); space(g, T, W, H); g.restore(); }
+  clouds(g, W, H, ramp(T, 21.2, 25.6));
   fade(g, 1 - S(T, 0, 1.6), () => box(g, 0, 0, W, H, '#000'));
-}
-/* the way back: through the window, up over the island, out to the dot, and the dot is a candle flame at home */
-function leave(g, W, H, T, E, held) {
-  const t = 33.6 + T - E.up, over = buf(W, H); LEAVING = true;
-  const paint = (q, c, fn) => { q.save(); look(q, W, H, c); fn(q); q.restore(); }, mix2 = (a, fn) => { if (a >= 1) return fn(g); const q = over; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, H); fn(q); fade(g, a, () => g.drawImage(BUF, 0, 0)); };
-  const u = smooth(ramp(T, E.up, E.rise + .7)) * .5, w = 1600 * (PORT ? .26 : .5) ** (u * 2), y = lerp(450, 378, S(u, 0, .4)), p = lerp(.9, .6, S(u, 0, .4));
-  if (T < E.rise + .7) paint(g, { x: dToC(800, y)[0], y: dToC(800, y)[1], w: w * KD, p }, q => sceneC(q, t));
-  // the island through the glass and the island itself line up, so one can melt into the other
-  const A = { x: (800 - 107) / 1.3327 + 280, y: (y - 54) / 1.3333 + 38, w: w / 1.333, p }, up = S(T, E.rise + .5, E.sky + .6), cam = { x: lerp(A.x, 800, up), y: lerp(A.y, 60, up), w: A.w * (2300 / A.w) ** up, p: lerp(p, .8, up) };
-  if (T > E.rise && T < E.sky + .3) mix2(S(T, E.rise, E.rise + .7), q => paint(q, cam, z => sceneA(z, t)));
-  fade(g, 1 - S(T, E.up, E.rise), () => g.drawImage(VIG, 0, 0, W, H));
-  const back = lerp(14.6, 4.9, ramp(T, E.sky, E.dot) ** .9), home = S(T, E.dot - 2.6, E.dot - .1);
-  if (T >= E.sky + .3) held(HOLD, () => { const port = clamp((1.5 - W / H) / .9), vis = 1600 * lerp(1, .9, port), z = Math.max(W / vis, port ? 0 : H / (vis * 9 / 16)), v2 = 1600 * lerp(1, .55, port), z2 = Math.max(W / v2, port ? 0 : H / (v2 * 9 / 16)); space(g, back, T, { home: 1, x: lerp(800, 800 + (FLAME[0] - 800) * z / z2, home), y: lerp(450, 450 + (FLAME[1] - 450) * z / z2, home) }); });
-  held(HOLD, () => clouds(g, 1 - ramp(T, E.sky - 1.6, E.sky + 1.9)));
-  const wake = ramp(T, E.dot, E.dot + 3); LEAVING = false; if (wake >= 1) return scenes(g, W, H, 35 + ramp(T, E.dot + 3, FILM));
-  // candlelight fills the room, from the flame outwards
-  if (wake > 0) { const port = clamp((1.5 - W / H) / .9), vis = 1600 * lerp(1, .9, port), z = Math.max(W / vis, port ? 0 : H / (vis * 9 / 16)), fx = W / 2 + (FLAME[0] - 800) * z, fy = H / 2 + (FLAME[1] - 450) * z, far = Math.hypot(W, H);
-    fade(g, S(wake, .05, .75) * .9, () => box(g, 0, 0, W, H, '#150a08'));
-    mix2(.9999, q => { HUSHED = true; scenes(q, W, H, 35); HUSHED = false; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; const r = far * (.02 + 1.9 * wake ** 2.1), m = q.createRadialGradient(fx, fy, 0, fx, fy, r); m.addColorStop(0, `rgba(0,0,0,${S(wake, 0, .3)})`); m.addColorStop(.35, `rgba(0,0,0,${lerp(.75 * S(wake, 0, .5), 1, S(wake, .5, 1))})`); m.addColorStop(1, `rgba(0,0,0,${S(wake, .6, 1)})`); q.fillStyle = m; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over'; }); }
 }
 const buf = (W, H) => { if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } return BUF.getContext('2d'); };
 function scenes(g, W, H, t) {
@@ -442,5 +437,4 @@ function scenes(g, W, H, t) {
   const ab = S(t, 6.6, 7.2), bc = S(t, 11.9, 12.15);
   if (ab < 1) shot('A', 1, sceneA); if (ab > 0 && bc < 1) shot('B', ab, sceneB); if (bc > 0) shot('C', bc, sceneC);
   g.drawImage(VIG, 0, 0, W, H);
-  fade(g, .15 * (1 - S(t, .2, 3.2)), () => { box(g, 0, 0, W, H, grad(g, 0, H, '#3a2a5e', '#c0587e')); });
 }

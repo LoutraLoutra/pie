@@ -21,24 +21,14 @@ def play(parts,length,room=.95,level=.95):
     x=subprocess.run(['ffmpeg','-v','error','-i',d+'/a.wav','-f','f32le','-ac','2','-ar',str(R),'-'],capture_output=True).stdout
     x=np.frombuffer(x,np.float32).reshape(-1,2).copy();n=int(length*R);return np.pad(x,((0,max(0,n-len(x))),(0,0)))[:n]
 def opening():
-    """0 to 17 s. Dust and near silence; four slow notes of the family tune as the ringed world passes; the moon; then the sun. It thins out as the clouds close"""
-    chords=[(3.4,4,[38,50,57]),(7.2,4.1,[35,47,54,62]),(11.1,2.2,[43,55,59,62,67]),(13.1,3.4,[38,50,57,62,66,69])]
-    pad=[(t,d+.5,m,70) for t,d,c in chords for m in c]
-    swell=[(0,0),(3.4,6),(5.6,40),(7.4,46),(9.8,62),(11.4,118),(13,112),(14.4,58),(16,14),(17,0)]
-    tune=[(4.6,2.2,78,64),(6.0,1.6,81,60),(6.8,1.8,83,60),(7.7,3,81,58)]
-    return play([(STRINGS,100,56,pad,swell),(CHOIR,88,72,[(t,d,m+12 if m<55 else m,64) for t,d,m,_ in pad if t>7],swell),(CELESTA,104,70,tune,None),(HARP,100,44,[(t,3,m-12,58) for t,_,m,_ in tune]+[(9.2,3,66,46),(9.9,3,69,48),(10.5,2,74,52)]+[(11.15+i*.075,3,m,60+i*3) for i,m in enumerate([43,50,55,59,62,67,71,74,79])],None),
-      (HORN,84,50,[(11.2,1,62,86),(12.2,.95,67,92),(13.1,2.4,69,84)],[(0,90),(13.1,100),(14.3,60),(15.8,0)]),(BASS,96,64,[(7.2,3.9,35,58),(11.1,2.1,31,84),(13.1,2.6,38,70)],swell),(TIMP,92,64,[(10.25+i*.07,.12,43,22+i*6) for i in range(12)]+[(11.12,2,43,96)],None)],17)
-def closing(L,end):
-    """L seconds, from the window to the candle; end = when the candle is lit. The tune opens out over the island, then loses its players one by one until one is left"""
-    # last four bars of the theme, slow: G over the island, then home to D at the candle
-    ch=[(0,2.3,[38,50,57,62,66]),(2.3,2.3,[35,47,54,59,62,66]),(4.6,2.4,[43,55,59,62,67]),(7,3.6,[45,57,61,64])]
-    pad=[(t,d+.4,m,72) for t,d,c in ch for m in c];sw=[(0,30),(1.5,95),(3.2,118),(4.8,96),(7,52),(9,20),(10.6,0)]
-    top=[(.0,.6,66),(.58,.6,69),(1.15,.6,74),(1.72,.6,76),(2.3,1.2,78),(3.45,.6,76),(4.02,.6,74)];thin=[(4.6,.9,83,56),(5.4,.9,81,52),(6.2,.9,79,48),(7.1,2.6,76,44)]
-    home=[(end,2.6,74,64)];roll=[(end+i*.09,2.8,m,50) for i,m in enumerate([38,50,57,62,66,69])]
-    return play([(STRINGS,100,52,pad+[(t,d+.1,m+12,80) for t,d,m in top],sw),(CHOIR,84,76,[(t,d,m+12 if m<52 else m,60) for t,d,m,_ in pad],sw),(HORN,80,46,[(t,d+.1,m,84) for t,d,m in top],sw),(CELESTA,104,70,thin+home,None),(HARP,98,44,[(t+i*.3,2,m,56) for t,d,c in ch[:3] for i,m in enumerate(c)]+roll,None),(TIMP,80,64,[(.05,1.5,38,80)],None),(STRINGS,70,60,[(end,2.8,m,48) for m in(50,57,62)],[(0,0),(end-.2,0),(end+1,70),(L,40)])],L)
+    """0 to 25 s. Dust and near silence; the family tune, very slow, as the ringed world passes; two notes left hanging in the empty dark; the tune again, answered, past the moon; then the sun. It thins out as the clouds close"""
+    chords=[(3.6,5.2,[38,50,57]),(8.8,4.2,[35,47,54,62]),(13,4.6,[45,52,57,61]),(17.8,2.8,[43,55,59,62,67]),(20.4,3.6,[38,50,57,62,66,69])]
+    pad=[(t,d+.6,m,70) for t,d,c in chords for m in c]
+    swell=[(0,0),(3.6,6),(6.4,44),(8.8,36),(10.6,30),(13,52),(16,66),(18.3,118),(20.2,112),(22,62),(23.6,16),(25,0)]
+    tune=[(5.0,2.4,78,64),(6.7,1.8,81,60),(7.7,2,83,60),(8.8,3.4,81,58),(12.6,1.6,78,52),(13.7,1.6,81,54),(14.7,1.6,86,58),(15.7,2.6,85,56)]
+    return play([(STRINGS,100,56,pad,swell),(CHOIR,88,72,[(t,d,m+12 if m<55 else m,64) for t,d,m,_ in pad if t>8],swell),(CELESTA,104,70,tune,None),(HARP,100,44,[(t,3,m-12,58) for t,_,m,_ in tune]+[(16.5,2,69,48),(17.1,2,74,54)]+[(17.9+i*.08,3,m,60+i*3) for i,m in enumerate([43,50,55,59,62,67,71,74,79])],None),
+      (HORN,84,50,[(18,1.2,62,86),(19.2,1.15,67,92),(20.4,2.8,69,84)],[(0,90),(20.4,100),(21.9,60),(23.4,0)]),(BASS,96,64,[(8.8,4,35,50),(13,4.5,33,60),(17.8,2.6,31,84),(20.4,2.8,38,70)],swell),(TIMP,92,64,[(16.8+i*.08,.12,43,20+i*5) for i in range(13)]+[(17.9,2,43,96)],None)],25)
 def gather(L,hand):
     """under the rising steam: the chord before home, held softly, a harp climbing through it. hand = when the tune takes over"""
     up=[45,52,57,61,64,69,73,76];k=hand/len(up)
     return play([(STRINGS,92,56,[(0,hand+.2,m,60) for m in(45,57,61,64)],[(0,0),(hand*.75,88),(hand,60),(L,0)]),(HARP,92,72,[(i*k,2.5,m,40+i*3) for i,m in enumerate(up)],None),(CHOIR,60,64,[(hand*.3,hand*.7+.2,m,50) for m in(64,69)],[(0,0),(hand*.8,80),(L,0)])],L)
-def cadence(L=4):
-    return play([(CELESTA,104,70,[(0,2.6,74,64)],None),(HARP,98,44,[(i*.09,2.8,m,52) for i,m in enumerate([38,50,57,62,66,69])],None)],L)
