@@ -26,6 +26,8 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   if(first.lit)fail(name+' new player: a lit house with no saved game');
   // the logo is really there, and it is the only thing said beside the buttons
   const top=await p.evaluate(()=>{const i=document.querySelector('.top .logo');return{ok:!!i&&i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().height>=90&&i.alt==='PIE',p:document.querySelectorAll('.top p').length}});if(!top.ok)fail(name+' the PIE logo is missing, too small or did not load');if(top.p)fail(name+' the banner has a paragraph again');
+  // Billy is the real drawing, whole, inside the scene, and on a wide screen his button covers him
+  const bil=await p.evaluate(()=>{const g=document.querySelector('.hwbil svg'),s=document.querySelector('.hwsvg').getBoundingClientRect();if(!g)return null;const r=g.getBoundingClientRect(),b=document.querySelector('#hwbilly').getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;return{whole:r.left>=s.left&&r.right<=s.right&&r.bottom<=s.bottom+1,big:r.width/s.width>.15,ear:!!g.querySelector('.ear'),on:innerWidth<=640||b.left<=cx&&b.right>=cx&&b.top<=cy&&b.bottom>=cy&&b.width>=r.width*.8}});if(!bil||!bil.whole||!bil.big||!bil.ear||!bil.on)fail(name+' Billy is not whole, not his real drawing, or his button is not on him',JSON.stringify(bil));
   // 2. every action reachable, labelled, big enough, on screen
   const B=await boxes(p),vw=opts.viewport?opts.viewport.width:390;
   for(const id of MUST){const e=await p.$('#'+id);if(!e){fail(name+' missing spot '+id);continue}const v=await e.isVisible();if(!v)fail(name+' spot not visible: '+id)}
