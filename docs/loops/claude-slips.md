@@ -65,3 +65,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - Why: a reserved version number looked like a shipped feature, and no release step compared what a report names with the merged pull requests. The release lead also never listed open pull requests that were meant for the batch.
 - Working rule: "A release report names only what a merged PR shipped: check each feature against the merged PRs, and list every open PR that was meant for the batch as not in it."
 
+
+### 2026-12-22: a pull request whose checks never ran
+- What happened: PR 106 (seed pot) sat open from 21 Dec, and last night's release notes listed it as live although it never merged. Main moved between my last merge and opening the PR, so GitHub found a conflict and ran no checks at all. I ended my turn waiting for check results that were never going to come.
+- Why: I took "no news" as "still running" and never looked for a started check run.
+- Working rule: "After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main."
