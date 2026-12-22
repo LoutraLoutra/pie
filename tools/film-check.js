@@ -4,7 +4,8 @@
 //  3. Skip works, the pie on the sill plays it again, and reloading the page doesn't.
 //  4. With motion switched off it shows still pictures instead. If its files can't load, the game still opens.
 //  5. A returning player sees it for their next three games (FRESH in js/27-first-steps.js), and it never comes before a saved game twice.
-//  6. Nobody in the crowd appears twice in one picture, nobody is a head without a body, and every start screen picture loads.
+//  6. The ringed world and the moon are never in the picture together, and the clouds are solid until we break through (Loutra, 22 Dec).
+//  7. Nobody in the crowd appears twice in one picture, nobody is a head without a body, and every start screen picture loads.
 // Usage: node tools/film-check.js   (HTML=/path/to/index.html to check another build, SHOTS=dir to keep pictures)
 const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs'),http=require('http');
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SHOTS=process.env.SHOTS;
@@ -24,11 +25,14 @@ async function whole(b,name,opts){const p=await open(b,opts);
   await shot(p,name+'-1-tap');await p.click('.filmgo');await p.waitForTimeout(500);if(await p.isVisible('.filmgo'))fail(name+': the play button stays over the film');
   // every picture, a few times a second: no twins and no floating heads
   const r=await p.evaluate(()=>{const F=window.PIEFILM,c=document.createElement('canvas'),g=c.getContext('2d'),twins=[],heads=[],tall=innerHeight>innerWidth;c.width=tall?60:160;c.height=tall?127:90;let most=0;
-    for(let t=0;t<12.2;t+=.2){F.depth.cast=[];F.depth.log=[];F.draw(g,c.width,c.height,t);const n={},melt=t>6.5&&t<7.3||t>11.8;F.depth.cast.forEach(k=>n[k]=(n[k]||0)+1);most=Math.max(most,Object.keys(n).length);for(const k in n)if(n[k]>(melt?2:1))twins.push(t.toFixed(1)+' s, passer-by '+k);
+    for(let t=1;t<12.2;t+=.2){F.depth.cast=[];F.depth.log=[];F.draw(g,c.width,c.height,F.filmAt(t));const n={},melt=t>6.5&&t<7.3||t>11.8;F.depth.cast.forEach(k=>n[k]=(n[k]||0)+1);most=Math.max(most,Object.keys(n).length);for(const k in n)if(n[k]>(melt?2:1))twins.push(t.toFixed(1)+' s, passer-by '+k);
       const L=F.depth.log;L.forEach((o,i)=>{if(o.k!=='person')return;const near=L.slice(i+1).filter(q=>q.list===o.list&&(q.k==='house'||q.k==='car')&&Math.abs(q.x-o.x)<(q.w+o.w)/2),see=u=>!near.some(q=>Math.abs(o.x-q.x)<q.w*.4&&o.y-u*o.h>q.y-q.h*(q.k==='car'?.6:.8)&&o.y-u*o.h<q.y);if(see(.78)&&[.1,.25,.4].every(u=>!see(u)))heads.push(t.toFixed(1)+' s at '+Math.round(o.x)+','+Math.round(o.y))})}
-    F.depth.cast=F.depth.log=null;return{twins,heads,most}});
+    F.depth.cast=F.depth.log=null;
+    // the ringed world is out of the picture before the moon comes in, and inside the clouds there is nothing but cloud
+    const apart=F.PASS.moon.t[0]-F.PASS.ringed.t[1],holes=[];for(let t=F.SEAM-.6;t<=F.SEAM+.7;t+=.1){F.draw(g,c.width,c.height,t);const d=g.getImageData(0,0,c.width,c.height).data;let low=255;for(let i=0;i<d.length;i+=4)low=Math.min(low,d[i],d[i+1],d[i+2]);if(low<150)holes.push(t.toFixed(1)+' s ('+low+')')}return{twins,heads,most,apart,holes}});
+  if(!(r.apart>0))fail(`${name}: the moon and the ringed world share the sky`);if(r.holes.length)fail(`${name}: the clouds let the picture through (${r.holes.slice(0,3).join('; ')})`);
   if(r.twins.length)fail(`${name}: the same passer-by twice in one picture (${r.twins.slice(0,3).join('; ')})`);if(r.heads.length)fail(`${name}: a head with its body hidden (${r.heads.slice(0,3).join('; ')})`);if(r.most<60)fail(`${name}: the crowd is only ${r.most} strong`);
-  await p.evaluate(()=>document.querySelector('.filmo').seek(35.2));await p.waitForTimeout(500);await shot(p,name+'-2-last');
+  await p.evaluate(()=>document.querySelector('.filmo').seek(window.PIEFILM.LEN-.8));await p.waitForTimeout(500);await shot(p,name+'-2-last');
   await p.waitForSelector('.filmo.settle',{timeout:6000}).catch(()=>fail(name+': the film does not settle into the start screen'));
   // where the last picture is heading, against the window it should cover
   const d=await p.evaluate(()=>{const c=document.querySelector('.filmo.settle canvas');if(!c)return null;const s=document.querySelector('.hwscene').getBoundingClientRect(),q=window.PIEFILM.fit(innerWidth,innerHeight),m=new DOMMatrix(c.style.transform);return[m.e+m.a*(innerWidth/2-800*q.z)-s.left,m.f+m.a*(innerHeight/2-460*q.z)-s.top,1600*q.z*m.a-s.width].map(Math.round)});
@@ -41,7 +45,7 @@ async function whole(b,name,opts){const p=await open(b,opts);
   await p.click('#hwpie');if(!await p.waitForSelector('.filmo.ready',{timeout:20000}).catch(()=>0))fail(name+': the pie does not play the film');if(await p.isVisible('.filmgo'))fail(name+': asks for a second tap after the pie');
   await p.click('.introskip');if(!await gone(p,1500))fail(name+': Skip does not end the film');if(!await p.isVisible('.hw'))fail(name+': no start screen after Skip');done++;await p.context().close()}
 async function calm(b){const p=await open(b,{viewport:{width:1280,height:720},reducedMotion:'reduce'});await p.click('.filmgo',{timeout:20000}).catch(()=>fail('calm: no button'));await p.waitForTimeout(900);await shot(p,'calm-1');
-  const a=await p.evaluate(()=>document.querySelector('.filmo canvas').toDataURL().length);await p.waitForTimeout(500);const c=await p.evaluate(()=>document.querySelector('.filmo canvas').toDataURL().length);if(a!==c)fail('calm: the picture moves');if(!await gone(p,20000))fail('calm: it never ends');done++}
+  const a=await p.evaluate(()=>document.querySelector('.filmo canvas').toDataURL().length);await p.waitForTimeout(500);const c=await p.evaluate(()=>document.querySelector('.filmo canvas').toDataURL().length);if(a!==c)fail('calm: the picture moves');if(!await gone(p,30000))fail('calm: it never ends');done++}
 async function broken(b){const p=await open(b,{viewport:{width:1280,height:720}},{block:1});if(!await gone(p,4000))fail('missing files: the film blocks the game');if(!await p.isVisible('#newfam'))fail('missing files: no start screen');done++}
 async function early(b){const p=await open(b,{viewport:{width:1280,height:720}});await p.click('.introskip',{timeout:4000}).catch(()=>fail('early: no Skip'));if(!await gone(p,1500))fail('early: Skip does not work before the film has loaded');done++}
 
@@ -52,6 +56,6 @@ async function who(b,name,has,want){const p=await open(b,{viewport:{width:900,he
 
 (async()=>{await new Promise(k=>srv.listen(0,'127.0.0.1',k));URL0=`http://127.0.0.1:${srv.address().port}/`;const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});
   await Promise.all([whole(b,...SIZES[0]),whole(b,...SIZES[1]),calm(b),broken(b),early(b)]);const old={'pie-intro':1,'pie-plays':9};
-  await Promise.all([who(b,'a returning player',old,true),who(b,'a returning player on their third game',{...old,'pie-show':{id:'film',n:2}},true),who(b,'a returning player after three games',{...old,'pie-show':{id:'film',n:3},due:false},false),
-    who(b,'a player with a saved game, first time',{...old,'pie-save':SAVE},true),who(b,'a player with a saved game who has seen it',{...old,'pie-save':SAVE,'pie-show':{id:'film',n:1},'pie-film':'film:0',due:true},false)]);srv.close();await b.close();
+  await Promise.all([who(b,'a returning player',old,true),who(b,'a returning player on their third game',{...old,'pie-show':{id:'film2',n:2}},true),who(b,'a returning player after three games',{...old,'pie-show':{id:'film2',n:3},due:false},false),
+    who(b,'a player with a saved game, first time',{...old,'pie-save':SAVE},true),who(b,'a player with a saved game who has seen it',{...old,'pie-save':SAVE,'pie-show':{id:'film2',n:1},'pie-film':'film2:0',due:true},false)]);srv.close();await b.close();
   console.log(`games ${done} / 10 errors ${errs}`);bad.forEach(m=>console.log('1 x '+m));process.exit(bad.length||errs||done<10?1:0)})();

@@ -19,13 +19,14 @@ function landmark(k) { const [x, y] = LMARK[k]; return g(`translate(${x} ${y})`,
   church: () => el(0, 1, 16, 3, '#3a4a20', 'opacity=".3"') + r(-4, -12, 18, 13, '#efe6d4', 1) + p('M-5 -11L5 -19L16 -11Z', '#7d8a94') + r(-11, -22, 9, 23, '#f6eddb', 1) + p('M-13 -21L-6.500 -36L0 -21Z', '#5f7480') + c(-6.5, -17, 1.8, '#ffe28a') + r(3, -8, 3, 5, '#ffe28a', 1),
   mill: () => el(0, 1, 11, 2.6, '#3a4a20', 'opacity=".3"') + p('M-7 1L-4.500 -20H4.500L7 1Z', lin([[0, '#fff6e2'], [1, '#d9c49a']], 0, 0, 1, 0)) + p('M-6 -19Q0 -29 6 -19Z', '#b0553c') + [20, 110, 200, 290].map(a => g(`translate(0 -20) rotate(${a})`, r(-1, 0, 2, 16, '#8a5a3a') + r(0, 3, 5, 12, '#fffdf4', .5, 'opacity=".9"'))).join('') + c(0, -20, 1.8, '#8a5a3a'),
   mill2: () => el(0, 1, 20, 3, '#3a4a20', 'opacity=".3"') + r(-16, -13, 26, 14, '#c0674a', 1) + p('M-18 -12L-3 -22L12 -12Z', '#8d4230') + r(-9, -7, 8, 8, '#5f2c20', 1) + p('M10 1V-20Q15 -26 20 -20V1Z', '#d6dde0') }[k]()); }
+// 'still' leaves out what the film moves by itself: the clouds and the boats
 // the island out of the window: same shapes as the game's start screen, in its own 1040 x 486 measure
 function view(part) {
   let s = r(80, 48, 1040, 486, lin([[0, '#f9d6a0'], [.45, '#fbe6c4'], [1, '#cfe8f3']])) + c(980, 120, 120, rad([[0, '#fff3bd', .9], [1, '#fff3bd', 0]])) + c(980, 120, 34, rad([[0, '#fffbe0'], [1, '#fbdf86']]));
-  [[260, 120, 1], [560, 92, .8], [770, 150, .7]].forEach(([x, y, k]) => { s += g(`translate(${x} ${y}) scale(${k})`, el(0, 0, 58, 11, '#fffaf0') + el(-18, -9, 24, 13, '#fffaf0') + el(16, -13, 30, 17, '#fffaf0'), 'opacity=".75"'); });
+  if (part !== 'still') [[260, 120, 1], [560, 92, .8], [770, 150, .7]].forEach(([x, y, k]) => { s += g(`translate(${x} ${y}) scale(${k})`, el(0, 0, 58, 11, '#fffaf0') + el(-18, -9, 24, 13, '#fffaf0') + el(16, -13, 30, 17, '#fffaf0'), 'opacity=".75"'); });
   s += r(80, 240, 1040, 294, lin([[0, '#a8d5e6'], [.35, '#79b8d4'], [1, '#4c8fb8']]));
   for (let i = 0; i < 46; i++) { const y = 246 + R(i) * 280, x = 80 + R(i + 60) * 1040; s += line(`M${x} ${y}q9 -3 18 0t18 0`, '#fff', 1.2 + (y - 246) / 190, 'opacity=".4"'); }
-  if (part) s = '';
+  if (part === 'isle') s = '';
   const ISL = 'M130 470q30-150 200-200q120-40 260-30q170-10 300 40q170 60 170 190z';
   s += p('M112 476q30-160 214-212q124-42 264-32q174-10 308 42q178 62 182 202q-230 22-480 20q-260 2-488-20z', '#fff', 'opacity=".55" filter="url(#blur3)"') + p('M122 472q30-154 206-204q122-41 262-31q172-10 304 41q174 61 176 194q-220 18-474 18q-250 0-474-18z', '#ecd9a6') + p(ISL, lin([[0, '#bcdc97'], [1, '#93bf70']]));
   const cp = clip(ISL), reg = (d, k) => p(d, lin([[0, lt(k, .2)], [1, dk(k, .1)]], .2, 0, .7, 1), `stroke="${lt(k, .45)}" stroke-width="2.500" stroke-linejoin="round"`);
@@ -38,7 +39,7 @@ function view(part) {
   [[182, 446], [214, 412], [250, 384], [286, 336], [352, 318], [384, 340], [420, 292], [470, 286], [520, 274], [590, 272], [664, 268], [724, 286], [746, 268], [800, 282], [868, 318], [890, 330], [930, 372], [972, 420], [1000, 456], [740, 452], [860, 426], [344, 444], [380, 456], [898, 446], [612, 330], [500, 330], [560, 338], [740, 356]].forEach(([x, y], i) => { s += tree(x, y, .85 + R(i) * .4, ['#6fa857', '#5e9a55', '#86b45a', '#d99a45'][i % 4]); });
   s += LANES; if (part === 'isle') return s;
   s += HAMLETS.map(([x, y, q, k]) => cot(x, y, q * .9, ROOF[k])).join('') + ROWS.map(h => cot(h.x, h.y, h.s * .9, ROOF[h.k])).join('') + landmark('red') + landmark('bank') + landmark('hall') + landmark('church') + landmark('mill') + landmark('mill2');
-  [[972, 500, 1.1], [1022, 514, .95], [1060, 496, .85]].forEach(([x, y, k]) => { s += g(`translate(${x} ${y}) scale(${k})`, el(0, 11, 20, 3, '#fff', 'opacity=".5"') + p('M-15 0H15L10 9H-10Z', '#8a4f2e') + p('M1 -2V-28L15 -4Z', '#fffdf4') + p('M-1 -3V-22L-11 -4Z', '#f3d7b0')); });
+  if (part !== 'still') [[972, 500, 1.1], [1022, 514, .95], [1060, 496, .85]].forEach(([x, y, k]) => { s += g(`translate(${x} ${y}) scale(${k})`, el(0, 11, 20, 3, '#fff', 'opacity=".5"') + p('M-15 0H15L10 9H-10Z', '#8a4f2e') + p('M1 -2V-28L15 -4Z', '#fffdf4') + p('M-1 -3V-22L-11 -4Z', '#f3d7b0')); });
   return s;
 }
 const WIN = '#8a5433';

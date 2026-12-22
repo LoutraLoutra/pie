@@ -1,10 +1,13 @@
-/* PIE intro film. draw(ctx, W, H, t) paints the whole film at second t, so any moment can be shown,
-   scrubbed or tested. Four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C. */
-const FILM = 36;
-const MOMENTS = [
-  [0, 'Dawn over the island'], [3.4, 'The town hurries, one home does not'], [9, 'The dollhouse opens'],
-  [12, 'The busy kitchen'], [18.4, 'The pie'], [21.2, 'A hand, then Billy'], [24.2, 'Six slices and a gap'],
-  [31, 'We look up'], [33.6, 'The start screen']];
+/* PIE intro film. draw(ctx, W, H, T) paints the whole film at second T, so any moment can be shown, scrubbed or tested.
+   It opens in space (section 0). Then come four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C.
+   Two clocks: T is what the viewer's watch says; t is "story time", which every scene below is written in. CLOCK pairs them,
+   so a stretch can be slowed without touching anything in it. sound.py reads the same table.
+   The way back out, from the window to the dot, is kept for the end of the game (Loutra, 22 Dec). A first try is in this file's history. */
+const CLOCK = [[29.8, 1], [37.6, 7.2], [43.4, 12.3], [55.4, 24.3], [62, 30.2], [64, 31.2], [70.6, 36]];
+const FILM = CLOCK[CLOCK.length - 1][0], SEAM = CLOCK[0][0];   // SEAM: inside the clouds, where space hands over to the island
+const pair = (v, a, b) => { let i = 0; while (i < CLOCK.length - 2 && v > CLOCK[i + 1][a]) i++; const p = CLOCK[i], q = CLOCK[i + 1]; return p[b] + (q[b] - p[b]) * (v - p[a]) / (q[a] - p[a]); };
+const story = T => pair(T, 0, 1), filmAt = t => pair(t, 1, 0);
+const MOMENTS = () => [[0, 'A pale blue dot'], [4, 'The ringed world'], [13, 'Past the moon'], [20.4, 'Sunrise'], [28, 'Into the clouds'], [31, 'Hearthmere'], [filmAt(6.6), 'Number 42'], [filmAt(9), 'The dollhouse opens'], [filmAt(12), 'The busy kitchen'], [filmAt(18.4), 'The pie'], [filmAt(21.2), 'A hand, then Billy'], [filmAt(24.2), 'The steam becomes PIE'], [filmAt(31.2), 'We look up'], [filmAt(33.4), 'The start screen']];
 
 /* ---------- small helpers ---------- */
 const lerp = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -18,6 +21,7 @@ async function loadArt() {
     im.onerror = () => done(console.error('missing picture', k)); im.src = src; });
   await Promise.all([...Object.keys(LAYERS).map(k => get(k, 'data:image/webp;base64,' + ART[k]))]);
   try { await Promise.all([document.fonts.load('700 100px Fredoka', 'PIE'), document.fonts.load('600 40px Fredoka', 'Begin')]); } catch (e) { /* the fallback font will do */ }
+  makeBall(0); makeBall(1);   // before the film starts, so it doesn't pause on the first turn
 }
 /* paint one layer in its own place. With a joint (px, py) it can turn, stretch or shift about that point */
 const sp = (g, k) => { const im = IMG[k], b = LAYERS[k]; if (im) g.drawImage(im, b[0], b[1], b[2], b[3]); };
@@ -31,12 +35,12 @@ const PR = 122, KP = PR / 290, near = (x, y) => [800 + (x - 800) * KP, 740 + (y 
 const KD = .38, dToC = (x, y) => [956 + x * KD, 245.8 + y * KD];                       // the windowsill sits inside the kitchen
 const aKey = (t, x, y, w, p) => [t, ...bToA(x, y), w * K, p], dKey = (t, x, y, w, p) => [t, ...dToC(x, y), w * KD, p], pKey = (t, x, y, w, p) => dKey(t, ...near(x, y), w * KP, p), rKey = (t, x, y, w, p) => [t, ...cToB(x, y), w * KR, p];
 const CAM = {
-  A: port => [[0, 800, 450, 1600, .9], [3.7, 742, 405, 350, .6], [5, 772, 412, 330, .6], [6, 808, 610, 640, .62], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
+  A: port => [[1, 800, 120, 2400, .8], [2.7, 800, 430, 1750, .85], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
   B: port => [[7.3, port ? 590 : 780, 400, 1600, .62], [9.1, port ? 570 : 700, 400, 1480, .62], [10.9, port ? 600 : 650, 435, 1060, port ? .62 : .66], rKey(12.3, -170, 555, 1230, .56)],
   C: () => [[12.3, -170, 555, 1230, .56], [14.7, 430, 570, 1120, .56], [17.1, 1040, 550, 1100, .56], dKey(18.9, 800, 490, 1350, .56),
     pKey(21, 800, 490, 1560, .6), pKey(22.15, 780, 480, 1500, .8), dKey(23.2, 790, 478, 1240, .76), dKey(24.1, 800, 455, 1480, .62),
     pKey(25.9, 800, 480, 1700, .5), pKey(28, 800, 425, 1800, .47),
-    pKey(31, 800, 420, 1740, .48), dKey(33.6, 800, 450, 1600, .9), dKey(FILM, 800, 450, 1600, .9)]
+    pKey(31, 800, 420, 1740, .48), dKey(33.6, 800, 450, 1600, .9), dKey(36, 800, 450, 1600, .9)]
 };
 function camAt(keys, t) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
@@ -84,8 +88,8 @@ function billyLeap(g, x, y, s, rot, o = {}) {
 /* steam as one soft haze: x,y = middle of where it leaves, w wide, h tall */
 const MIST = document.createElement('canvas'); MIST.width = MIST.height = 220;
 function haze(g, x, y, w, h, t, a, n = 56) {
-  if (a <= .004) return; const m = MIST.getContext('2d'), W = w * 1.8, T = h + w * .8, kx = 220 / W, ky = 220 / T; m.clearRect(0, 0, 220, 220);   // mixed small, then stretched: it is soft anyway, and phones draw it faster
-  for (let i = 0; i < n; i++) { const u = (t * .13 + i * .754878) % 1, r = w * (.24 + .12 * u), px = W / 2 + ((i * .56984 + .1) % 1 - .5) * w * lerp(.78, .95, u) + Math.sin(t * .7 + i * 1.9) * w * .025; m.globalAlpha = Math.min(1, a * .115 * Math.sin(Math.PI * u) ** .7); m.drawImage(PUFF, (px - r) * kx, (T - w * .4 - u * h - r) * ky, r * 2 * kx, r * 2 * ky); }
+  if (a <= .004) return; const m = MIST.getContext('2d'), W = w * 2.2, T = h + w * .8, kx = 220 / W, ky = 220 / T; m.clearRect(0, 0, 220, 220);   // mixed small, then stretched: it is soft anyway, and phones draw it faster
+  for (let i = 0; i < n; i++) { const u = (t * .13 + i * .754878) % 1, r = w * (.24 + .12 * u), px = W / 2 + ((i * .56984 + .1) % 1 - .5) * w * lerp(.6, 1.12, u) + Math.sin(t * .7 + i * 1.9 + u * 4) * w * lerp(.02, .08, u); m.globalAlpha = Math.min(1, a * .115 * Math.sin(Math.PI * u) ** .7); m.drawImage(PUFF, (px - r) * kx, (T - w * .4 - u * h - r) * ky, r * 2 * kx, r * 2 * ky); }
   g.drawImage(MIST, x - W / 2, y - T + w * .4, W, T);
 }
 const GAP = -Math.PI * .75, ST = Math.PI * 2 / 7;     // seven slices; the gap points upper left
@@ -248,22 +252,35 @@ function kitchen(g, t) {
   const off = ramp(t, 17.35, 18.6); if (off <= 0) { const w = t > 15.6 ? 1 : .4; billySit(g, 1204, 884, .62, { wag: Math.sin(t * 15) * .16 * w, head: -.3 + Math.sin(t * 1.9) * .04 + pulse(t, 16.2, 16.35, 16.6, 16.8) * .1, sq: S(t, 17.1, 17.35) * .1, breath: Math.sin(t * 5) * .006 }); }
   else if (off < 1) { const c = off * 2.4 % 1; billyLeap(g, 1230 + off ** 1.2 * 1000, 790 - Math.sin(c * Math.PI) * 74, .353, -.22 + c * .44, { reach: Math.sin(c * Math.PI), wag: Math.sin(t * 16) * .15, flap: Math.cos(c * 6.28) * .25 }); }
 }
-function sillState(t) {   // looking along the sill, then straight down, then halfway so the steam can rise, then up and out. The pie keeps its size.
-  const up = S(t, 31.2, 33.6), mid = S(t, 26.6, 28.3), tilt = S(t, 24.3, 26) * lerp(1, .45, mid) * (1 - up), l = tilt * KP;
+function sillState(t) {   // looking along the sill, then a little from above, so the gap shows and the steam can rise, then up and out. The pie keeps its size.
+  const up = S(t, 31.2, 33.6), mid = S(t, 26.6, 28.3), tilt = S(t, 24.3, 26.4) * lerp(.6, .45, mid) * (1 - up), l = tilt * KP;
   return { tilt, f: up, win: [107, 54 - 1500 * l, 1386, 648], sill: [27 - 2600 * l, 710 - 1500 * l, 1546 + 5200 * l, 763 + 1500 * l, 779 + 1700 * l],
     pie: [800, 740 + (-155 * tilt + 118 * mid * (1 - up)) * KP, PR, lerp(.27, 1, tilt)] };
 }
+/* A window, not a poster: clouds drift, water glints, boats bob and now and then a bird goes by. The clouds arrive at their start screen places
+   as the film ends, and no bird is out then, because the last picture is also the start screen's */
+const BIRDS = [[13.2, 6.4, 60, 205, 1160, 118, 1, 2], [19.2, 3.6, 1130, 150, 60, 96, .9, 1], [24.6, 2.4, 60, 170, 1160, 90, 1, 2], [31.7, 3.1, 70, 190, 1150, 100, 1.1, 3]];   // from, for how long, start, finish, size, how many
+function windowLife(g, t, soft, wx, ww, wh) {
+  g.save(); g.beginPath(); g.rect(wx, 54, ww, wh); g.clip(); g.translate(wx - 80 * ww / 1040, 54 - 48 * wh / 486); g.scale(ww / 1040, wh / 486);
+  const both = (k, x, y, s, rot = 0) => at(g, x, y, s, s, rot, () => { if (soft < 1) sp(g, k); if (soft > 0) fade(g, soft, () => sp(g, k + 'S')); });
+  [[260, 120, 1, 9], [560, 92, .8, 6.5], [770, 150, .7, 11]].forEach(([x, y, s, v]) => both('wcloud', x + (t - 36) * v, y, s));
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; for (let i = 0; i < 34; i++) { const y = i < 12 ? 246 + rnd(i) * 60 : 486 + rnd(i) * 44, x = i < 12 ? (i % 2 ? 90 + rnd(i + 60) * 130 : 980 + rnd(i + 60) * 130) : 90 + rnd(i + 60) * 1000; g.lineWidth = 1.5 + (y - 246) / 170 + soft; wave(g, x + Math.sin(t * .9 + i) * 7, y, .55 + (y - 246) / 480, (.12 + .5 * Math.max(0, Math.sin(t * 1.5 + i * 2.1))) * (1 - .4 * soft)); }
+  [[972, 500, 1.1], [1022, 514, .95], [1060, 496, .85]].forEach(([x, y, s], i) => both('wboat', x + Math.sin(t * .5 + i * 2) * 5, y + Math.sin(t * 1.5 + i * 1.7) * 1.8, s, Math.sin(t * 1.2 + i * 2.3) * .06));
+  for (const [t0, d, x0, y0, x1, y1, s, n] of BIRDS) { const u = (t - t0) / d; if (u <= 0 || u >= 1) continue; for (let i = 0; i < n; i++) { const dir = Math.sign(x1 - x0), x = lerp(x0, x1, u) - dir * i * 30, y = lerp(y0, y1, u) + Math.sin(u * 7 + i) * 9 + (i % 2 ? 16 : i * 5), glide = Math.sin(t * 1.3 + i) > .55, f = glide ? 3 : 5 + Math.sin(t * 13 + i * 1.8) * 6; at(g, x, y, s, s, dir * -.12, () => { g.strokeStyle = `rgba(74,62,72,${.85 - .3 * soft})`; g.lineWidth = 2.6 + soft; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-13, -f); g.quadraticCurveTo(-6, -f * .9 - 3, 0, 0); g.quadraticCurveTo(6, -f * .9 - 3, 13, -f); g.stroke(); }); } }
+  g.restore();
+}
 function sill(g, t) {
   const s = sillState(t), [wx, wy, ww, wh] = s.win, [sx, sy, sw, sf, sb] = s.sill, soft = S(t, 18.6, 20.6) * (1 - S(t, 31.4, 33.4));
-  if (s.tilt < .97) { g.save(); g.translate(0, wy - 54); if (soft < 1) g.drawImage(IMG.view, wx, 54, ww, wh); if (soft > 0) fade(g, soft, () => g.drawImage(IMG.viewSoft, wx, 54, ww, wh)); if (soft < 1) fade(g, 1 - soft, () => at(g, wx - 80 * ww / 1040, 54 - 48 * wh / 486, ww / 1040, wh / 486, 0, () => { const l = []; townLife(g, t, l, false); standing(l, g); }));  sp(g, 'frame'); g.restore(); }
+  if (s.tilt < .97) { g.save(); g.translate(0, wy - 54); if (soft < 1) g.drawImage(IMG.view, wx, 54, ww, wh); if (soft > 0) fade(g, soft, () => g.drawImage(IMG.viewSoft, wx, 54, ww, wh)); windowLife(g, t, soft, wx, ww, wh); if (soft < 1) fade(g, 1 - soft, () => at(g, wx - 80 * ww / 1040, 54 - 48 * wh / 486, ww / 1040, wh / 486, 0, () => { const l = []; townLife(g, t, l, false); standing(l, g); }));  sp(g, 'frame'); g.restore(); }
   const k = 25 * (1 - s.tilt), f0 = sf - 1; g.save(); g.beginPath(); g.moveTo(sx + k, sy - 4); g.lineTo(sx + sw - k, sy - 4); g.lineTo(sx + sw, sf); g.lineTo(sx, sf); g.clip(); g.drawImage(IMG.wood, sx, sy - 4, sw, sf - sy + 5); g.restore();
   g.save(); g.translate(0, f0 - 762); if (s.tilt < .3) sp(g, 'edge'); g.restore();
   const taken = t > 22.2, [px, py, pr, sq] = s.pie; g.save(); g.globalAlpha = 1 - s.tilt; g.drawImage(SHADE, px - pr * 1.25, py - pr * .16, pr * 2.6, pr * .62); g.restore();
-  if (t < 21.2 || t > 24.6 || t > 22.2) haze0(g, t, s); const crown = pie(g, px, py, pr, sq, !taken);
-  haze(g, px, crown + pr * .35, pr * 1.5, pr * 1.35, t, .95 * (1 - s.tilt) * (1 - .7 * pulse(t, 22.7, 22.9, 23.6, 24.2)) * (1 - pulse(t, 26, 26.4, 31.4, 33)));
+  const crown = pie(g, px, py, pr, sq, !taken);
+  // one steam from start to end: it thickens the moment the slice is lifted, never stops, and slowly spreads until the letters can gather in it
+  const open = S(t, 22.2, 22.9) * (1 - S(t, 31.2, 33)), wide = S(t, 23.4, 27.6) * (1 - S(t, 31, 33));
+  haze(g, px, lerp(crown + pr * .35, 700, wide), lerp(pr * 1.5, 294, wide), lerp(pr * 1.35, 235, wide), t, lerp(.9, 1.15, open), 80);
   g.save(); g.translate(800, 740); g.scale(KP, KP); g.translate(-800, -655); title(g, t); g.restore(); snatch(g, t); startScreen(g, t);
 }
-const haze0 = () => {};
 const SHADE = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.scale(1, .25); const r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, 'rgba(50,22,10,.45)'); r.addColorStop(1, 'rgba(50,22,10,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return c; })();
 /* a smooth path through timed points: [time, x, y, ...] */
 function along(keys, t) { if (t <= keys[0][0]) return keys[0].slice(1); let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const p = j => keys[clamp(j, 0, keys.length - 1)], a = p(i), b = p(i + 1), h = b[0] - a[0], u = clamp((t - a[0]) / h), u2 = u * u, u3 = u2 * u;
@@ -282,7 +299,7 @@ function snatch(g, t) {
   if (t > 22.45 && t < 24) { const [x, y] = along(HOP, t), u = ramp(t, 22.45, 23.95), rot = lerp(.34, -.26, smooth(u)); billyLeap(g, x, y, .74, rot, { flip: 1, had, reach: 1 - S(t, 23.3, 23.8) * .55 - (1 - S(t, 22.45, 22.75)) * .4, wag: Math.sin(t * 13) * .14, flap: lerp(.16, -.14, S(t, 22.6, 23.5)) + Math.sin(t * 19) * .05, head: had ? .05 * Math.exp(-(t - TOOK) * 5) : -.05 }); }
   for (let i = 0; i < 6; i++) { const d = t - TOOK - .02 - rnd(i) * .08; if (d > 0 && d < .9) dot(g, 474 + rnd(i + 3) * 80 + d * 260 * (rnd(i + 8) - .6), 380 - 190 * d + 760 * d * d, 3.5 + rnd(i) * 3, i % 3 ? '#e2a85a' : '#a83c28'); }
 }
-/* The title. Three ribbons of steam leave the pie and each writes one letter: P, I, E. It is only ever steam. */
+/* The title. The steam over the pie slowly condenses into P, I, E. It is only ever steam. */
 let PORT = false;
 const LETTERS = (() => {
   const L = (...p) => p, seg = {
@@ -291,14 +308,13 @@ const LETTERS = (() => {
     E: [[1062, 372], ['C', 1010, 366, 960, 370, 916, 366], ['L', 914, 242], ['L', 1034, 238], ['L', 914, 240], ['L', 914, 114], ['C', 960, 106, 1010, 112, 1062, 108]] };
   return Object.entries(seg).map(([k, s], n) => { // walk each stroke in even 6-unit steps
     const raw = [s[0]]; s.slice(1).forEach(q => { const [x0, y0] = raw.at(-1); for (let j = 1; j <= 60; j++) { const u = j / 60, v = 1 - u; raw.push(q[0] === 'L' ? [lerp(x0, q[1], u), lerp(y0, q[2], u)] : [v ** 3 * x0 + 3 * v * v * u * q[1] + 3 * v * u * u * q[3] + u ** 3 * q[5], v ** 3 * y0 + 3 * v * v * u * q[2] + 3 * v * u * u * q[4] + u ** 3 * q[6]]); } });
-    const pts = []; let acc = 0; raw.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]); if (!i || acc >= 6) { pts.push([805 + (p[0] - 805) * .86, 92 + (p[1] - 108) * .86]); acc = 0; } }); return { pts, t0: 27 + n * .3, d: 2.3 };
+    const pts = []; let acc = 0; raw.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]); if (!i || acc >= 6) { pts.push([805 + (p[0] - 805) * .86, 92 + (p[1] - 108) * .86]); acc = 0; } }); return { pts, t0: 25.5 + n * .4, d: 3.9 };
   });
 })();
 const PUFF = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [.35, .72], [.7, .2], [1, 0]].forEach(([s, a]) => r.addColorStop(s, `rgba(255,250,240,${a})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
 function title(g, t, part) {
-  if (t < 26 || t > 33.2) return;
-  if (part !== 'letters') haze(g, 800, 560, 700, 560, t, 1.15 * S(t, 26.1, 28) * (1 - S(t, 31.2, 33)), 80);
-  if (part === 'haze') return;
+  if (t < 25.4 || t > 33.2) return;
+  if (part === 'haze') return haze(g, 800, 560, 700, 560, t, 1.15, 80);   // the logo's own copy
   const puff = (x, y, r, a) => { if (a > .004) { g.globalAlpha = a; g.drawImage(PUFF, x - r, y - r, r * 2, r * 2); } }; g.save(); const base = g.globalAlpha;
   LETTERS.forEach(({ pts, t0, d }, n) => {
     const out = S(t, 30.9 + n * .1, 32.5 + n * .1);
@@ -341,14 +357,86 @@ function sceneC(g, t) {
 /* ---------- the film ---------- */
 const BUF = document.createElement('canvas');
 const VIG = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 44, 64, 64, 92); r.addColorStop(0, 'rgba(58,20,8,0)'); r.addColorStop(1, 'rgba(58,20,8,.34)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
-function draw(g, W, H, t) {
-  PORT = W / H < 1;
+/* ---------- 0. space: the pale blue dot, and the long fall towards it ----------
+   s = seconds into the fall. Everything we pass obeys one rule: it starts small beside our path, grows at a steady rate, and slides away from the middle
+   as fast as it grows. That is what flying past something looks like. The ringed world is long gone before the moon is more than a speck. */
+const STARS = Array.from({ length: 520 }, (_, i) => [rnd(i) * 2 - 1, rnd(i + 400) * 2 - 1, rnd(i + 800), .5 + rnd(i + 1200) ** 5 * 1.5, i % 7 === 0 ? '#ffe2b8' : i % 5 === 0 ? '#cfdcff' : '#ffffff']);
+/* how big the world looks. It lingers: once it is a world and not a dot, we take a long time to arrive */
+const FALL = [[0, 2.3], [3.2, 2.5], [9.5, 4], [13, 7.5], [16, 20], [19, 54], [22, 120], [25, 235], [27.2, 420], [28.8, 720], [30, 1150]].map(([a, b]) => [a, Math.log(b)]);
+const DUST = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), d = g.createImageData(160, 160); for (let i = 0; i < 25600; i++) { const v = rnd(i) * 255; d.data.set([v, v, v, 255], i * 4); } g.putImageData(d, 0, 0); return c; })();
+/* what we fly past: [from, size then, until, size then], and how far off our path it lies for each unit of size, on a wide screen and on a phone */
+const PASS = { ringed: { t: [3, .13, 11, 3.7], wide: [-490, -285], port: [-235, -500] }, moon: { t: [12.4, .03, 20.8, 3.6], wide: [400, 235], port: [215, 430] } };
+function flyBy(g, k, s) { const { t: [a, z0, b, z1], wide, port } = PASS[k], u = (s - a) / (b - a); if (u <= 0 || u >= 1) return; const z = z0 * (z1 / z0) ** u, [x, y] = PORT ? port : wide; fade(g, S(u, 0, .22) * (1 - S(u, .93, 1)), () => at(g, 800 + x * z, 450 + y * z, z, z, 0, () => sp(g, k))); }
+/* The world turns on its axis. Its flat picture is wrapped once round a ball, then each frame looks up which spot of it every point of the disc shows.
+   Two sizes, so a small world doesn't flicker. When the turn has slowed to nothing, the picture is exactly the flat one, and the sharp original takes over. */
+const BALLS = [];
+function makeBall(n) {
+    const D = [192, 720][n], TW = [1024, 2880][n], TH = TW / 2, c = document.createElement('canvas'), f = document.createElement('canvas'); c.width = c.height = D; f.width = f.height = TH;
+    const q = f.getContext('2d', { willReadFrequently: true }); q.setTransform(TH / 1000, 0, 0, TH / 1000, TH / 2, TH / 2); sp(q, 'globe'); fade(q, .92, () => sp(q, 'weather')); const read = () => new Uint32Array(q.getImageData(0, 0, TH, TH).data.buffer), back = read(); sp(q, 'globe'); sp(q, 'home'); fade(q, .92, () => sp(q, 'weather'));
+    const src = read(), tex = new Uint32Array(TW * TH), half = TH / 2, col = new Int16Array(D * D), row = new Int16Array(D * D).fill(-1);
+    for (let y = 0; y < TH; y++) { const la = (y + .5) / TH * Math.PI - Math.PI / 2, cl = Math.cos(la) * .994, sy = Math.floor(half + Math.sin(la) * .994 * half); for (let x = 0; x < TW; x++) tex[y * TW + x] = (Math.abs(x + .5 - TH) < half ? src : back)[sy * TH + Math.floor(half + Math.sin((x + .5) / TW * 2 * Math.PI - Math.PI) * cl * half)]; }   // the far side is the near side mirrored, so there is no seam, but Hearthmere is only on this one
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { const X = (x + .5) / D * 2 - 1, Y = (y + .5) / D * 2 - 1; if (X * X + Y * Y > 1) continue; const la = Math.asin(Y); row[y * D + x] = Math.min(TH - 1, Math.floor((la / Math.PI + .5) * TH)); col[y * D + x] = Math.floor((Math.asin(clamp(X / Math.cos(la), -1, 1)) / (2 * Math.PI) + .5) * TW); }
+    const x = c.getContext('2d'), d = x.createImageData(D, D); BALLS[n] = { c, x, d, out: new Uint32Array(d.data.buffer), tex, col, row, TW };
+}
+function turning(g, R, turn, px) {
+  const B = BALLS[px < 90 ? 0 : 1], off = Math.round(turn / (2 * Math.PI) * B.TW) + B.TW * 2; for (let i = 0; i < B.out.length; i++) if (B.row[i] >= 0) B.out[i] = B.tex[B.row[i] * B.TW + (B.col[i] + off) % B.TW]; B.x.putImageData(B.d, 0, 0); g.drawImage(B.c, -R, -R, R * 2, R * 2);
+}
+function space(g, s, W, H) {
+  const R = Math.exp(along(FALL, s)[0]), cx = 800, cy = 450, far = 1 - S(s, 2.4, 6), ang = PORT ? -1.08 : -.66, ux = Math.cos(ang), uy = Math.sin(ang), deep = S(s, 2.4, 5.6), near = 1 - S(s, 25.5, 28);
+  g.imageSmoothingQuality = 'high';   // without it the rings and the moon's edge crawl while they are small
+  box(g, -1500, -1500, 4600, 3900, '#05050f'); const n = g.createRadialGradient(900, 300, 100, 900, 300, 1300); n.addColorStop(0, '#100f2c'); n.addColorStop(1, 'rgba(5,5,15,0)'); g.fillStyle = n; g.fillRect(-500, -900, 2700, 2700);
+  const k = 1.1 + s * .018; fade(g, .42 * near * deep, () => at(g, 800, 450, k, k, -.42, () => { g.translate(0, 170); sp(g, 'milky'); }));
+  STARS.forEach(([x, y, z, r, c], i) => { const q = ((z - s * .014) % 1 + 1) % 1, f = 1 / (.28 + q), X = 800 + x * 560 * f, Y = 450 + y * 560 * f; if (PORT ? Math.abs(X - 800) > 480 : Math.abs(Y - 450) > 480) return; g.globalAlpha = near * (.12 + .88 * deep) * Math.min(1, q * 8, (1 - q) * 6) * (.45 + .3 * Math.sin(s * (1 + rnd(i + 5) * 2) + i)) * (.55 + r * .4); dot(g, X, Y, r * (.85 + f * .28), c); }); g.globalAlpha = 1;
+  // first, only dust and scattered sunlight, and a speck of blue adrift in one faint beam (a nod to Voyager's "Pale Blue Dot")
+  fade(g, far, () => {
+    g.fillStyle = (l => { [[0, 'rgba(14,34,44,.55)'], [.45, 'rgba(38,48,72,.62)'], [1, 'rgba(112,116,156,.66)']].forEach(([p, c]) => l.addColorStop(p, c)); return l; })(g.createLinearGradient(1000, PORT ? -450 : 0, 700, PORT ? 1350 : 900)); g.fillRect(-1500, -1500, 4600, 3900);
+    at(g, cx + 5, cy, 1, 1, -1.4, () => [[0, 44, .3, '226,186,170'], [-330, 120, .1, '150,190,170'], [-640, 170, .1, '190,170,200'], [430, 210, .08, '150,170,160']].forEach(([y, h, a, c]) => { const l = g.createLinearGradient(0, y - h, 0, y + h); [[0, 0], [.3, .3], [.45, .95], [.55, .95], [.7, .3], [1, 0]].forEach(([p, v]) => l.addColorStop(p, `rgba(${c},${a * v})`)); g.fillStyle = l; g.fillRect(-1900, y - h, 3800, h * 2); }));
+    g.globalAlpha *= .075; const j = Math.floor(s * 10), dz = Math.max(1, W / (PORT ? 600 : 1400)); g.setTransform(dz, 0, 0, dz, -(j * 53 % 160) * dz, -(j * 97 % 160) * dz); g.fillStyle = g.createPattern(DUST, 'repeat'); g.fillRect(0, 0, 4000, 4000); });
+  flyBy(g, 'ringed', s);
+  // the sun waits behind the world, then clears its edge
+  const kk = lerp(.84, 1.2, S(s, 19.5, 25.5)), sx = cx + ux * R * kk, sy = cy + uy * R * kk, out = S(kk, .93, 1.07), size = Math.min(1, R / 130), low = S(s, 15, 19);
+  if (low > 0) { glow(g, sx, sy, (190 + 330 * out) * size, `rgba(255,224,176,${(.3 + .45 * out) * low})`); fade(g, near, () => dot(g, sx, sy, 30 * size * S(kk, .84, 1.02), '#fffdf4')); }
+  // the world: a dot first, then a small turning ball with a lit side, then morning
+  const ball = S(R, 5, 13); fade(g, .22 + .78 * S(s, 5, 9), () => glow(g, cx, cy, Math.max(R * 1.22, 11 + R * 1.5), `rgba(120,190,255,${.5 * (1 - .4 * ball)})`));
+  if (ball < 1) { const q = g.createRadialGradient(cx, cy, 0, cx, cy, R); q.addColorStop(0, '#f2faff'); q.addColorStop(1, '#9fd2f8'); dot(g, cx, cy, R, q); }
+  if (ball > 0) fade(g, ball, () => {
+    const z = R / 500, lit = S(s, 19.5, 25), left = 1 - ramp(s, 11, 27.6), turn = -3 * left ** 1.4, calm = S(s, 26.9, 27.5), px = R * Math.hypot(g.getTransform().a, g.getTransform().b);
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.translate(cx, cy); g.rotate(-.3 * (1 - S(s, 18, 27.5)));
+    if (calm < 1) turning(g, R + .5, turn, px); g.scale(z, z); if (calm > 0) fade(g, calm, () => { sp(g, 'globe'); sp(g, 'home'); fade(g, .92, () => sp(g, 'weather')); });
+    g.restore(); g.save(); g.beginPath(); g.arc(cx, cy, R + 1, 0, 7); g.clip();
+    const gx = cx + ux * R * lerp(.85, .4, lit), gy = cy + uy * R * lerp(.85, .4, lit), q = g.createRadialGradient(gx, gy, R * lerp(.35, .9, lit), gx, gy, R * lerp(1.45, 2.3, lit)); q.addColorStop(0, 'rgba(6,6,24,0)'); q.addColorStop(.55, 'rgba(6,6,24,.7)'); q.addColorStop(1, 'rgba(6,6,24,.94)'); g.fillStyle = q; g.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
+    const w = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.1); w.addColorStop(0, `rgba(255,214,170,${.42 * out})`); w.addColorStop(1, 'rgba(255,190,140,0)'); g.fillStyle = w; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore();
+    // the air: one thin blue line round the ball, brightest where the sun is
+    const e2 = Math.max(1.5, R * .045), a = g.createRadialGradient(cx, cy, R - e2 * .6, cx, cy, R + e2); [[0, 0], [.34, .5], [.42, .85], [1, 0]].forEach(([p, v]) => a.addColorStop(p, `rgba(120,190,255,${v})`)); g.save(); g.globalAlpha *= .6; dot(g, cx, cy, R + e2, a); g.restore();
+    const e = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.3); e.addColorStop(0, 'rgba(255,250,235,1)'); e.addColorStop(.4, 'rgba(170,220,255,.75)'); e.addColorStop(1, 'rgba(110,180,255,0)'); g.strokeStyle = e; g.lineWidth = Math.max(.8, Math.min(5, R * .013)); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  });
+  if (out > 0 && near > 0) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, sx, sy, 560 * size, `rgba(255,222,176,${.24 * out * near})`); glow(g, sx, sy, 110 * size, `rgba(255,250,236,${.8 * out * near})`); at(g, sx, sy, 1, .02, 0, () => glow(g, 0, 0, 480 * size, `rgba(236,240,255,${.5 * out * near})`)); g.restore(); }
+  flyBy(g, 'moon', s);
+}
+/* We drop into the clouds, see nothing but cloud, and break out underneath. u runs 0 to 1. The deck comes up solid from the middle, and tears open in several places at once */
+function clouds(g, W, H, u) {
+  if (u <= 0 || u >= 1) return; const q = buf(W, H), far = Math.hypot(W, H) / 2, tear = ramp(u, .58, .96);
+  const plain = op => { q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = op; }, hole = (x, y, r, k) => { const m = q.createRadialGradient(x, y, r * k, x, y, r); m.addColorStop(0, '#000'); m.addColorStop(.5, 'rgba(0,0,0,.6)'); m.addColorStop(1, 'rgba(0,0,0,0)'); return m; };
+  const billow = (i, v, out = 0) => { if (v <= 0 || v >= 1) return; const z = .7 * Math.exp(v * 1.7); fade(q, Math.sin(Math.PI * v) ** .7, () => at(q, 800 + ((rnd(i + 70) - .5) * 620 + Math.cos(i * 1.7) * out) * z, 450 + ((rnd(i + 90) - .5) * 420 + Math.sin(i * 1.7) * out) * z, z * (i % 2 ? -1 : 1), z * (PORT ? 1.9 : 1.1), (rnd(i) - .5) * .5, () => sp(q, 'bank' + i % 2))); };
+  q.save(); plain('source-over'); q.clearRect(0, 0, W, H); q.save(); look(q, W, H, HOLD); box(q, -2000, -2000, 6000, 5000, grad(q, -300, 1200, '#e9c9bd', '#f3dccb', '#dcc9cf')); for (let i = 0; i < 15; i++) billow(i, (u + .16 - i * .062) / .3); q.restore();
+  if (u < .2) { plain('destination-in'); q.fillStyle = hole(W / 2, H / 2, far * 2.6 * ramp(u, 0, .2) ** 1.4 + 1, .3); q.fillRect(0, 0, W, H); }
+  if (tear > 0) { plain('destination-out'); q.save(); look(q, W, H, HOLD); for (let i = 0; i < 9; i++) { const a = ramp(tear, i * .045, .75 + i * .02), d = i ? 120 + rnd(i + 20) * 420 : 0, z = .25 + 1.9 * a ** 1.2; fade(q, S(a, 0, .3), () => at(q, 800 + Math.cos(i * 2.4) * d, 450 + Math.sin(i * 2.4) * d * (PORT ? 1.5 : .6), z * (i % 2 ? -1 : 1), z * (PORT ? 1.7 : 1), rnd(i) * 3, () => sp(q, 'bank' + i % 2))); } q.restore(); plain('destination-out'); fade(q, S(tear, .5, 1), () => box(q, 0, 0, W, H, '#000')); }
+  plain('source-over'); look(q, W, H, HOLD); if (u < .26) for (let i = 0; i < 4; i++) billow(i + 30, (u + .02 - i * .03) / .22); if (tear > 0) for (let i = 0; i < 4; i++) billow(i + 40, (u - .54 - i * .05) / .24, 620);   // the last rags fly past
+  q.restore(); g.drawImage(BUF, 0, 0);
+}
+const HOLD = { x: 800, y: 450, w: 1600, p: .55 };   // the camera in space stands still; the world comes to it
+function draw(g, W, H, T) {
+  PORT = W / H < 1; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
+  if (T > SEAM) scenes(g, W, H, story(T)); else { g.save(); look(g, W, H, HOLD); space(g, T, W, H); g.restore(); }
+  clouds(g, W, H, ramp(T, 28, 32.4));
+  fade(g, 1 - S(T, 0, 1.6), () => box(g, 0, 0, W, H, '#000'));
+}
+const buf = (W, H) => { if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } return BUF.getContext('2d'); };
+function scenes(g, W, H, t) {
   const cam = k => { if (k === 'C' && t < 12.3) { const b = camAt(CAM.B(PORT), t); return { x: (b.x - 536) / KR - 800, y: (b.y - 492) / KR + 60, w: b.w / KR, p: b.p }; } if (k !== 'B' || t >= 7.3) return camAt(CAM[k](PORT), t); const a = camAt(CAM.A(PORT), t); return { x: (a.x - 778) / K + 240, y: (a.y - 786) / K + 625, w: a.w / K, p: a.p }; }; // until it lands, the street rides on the island's camera
   const paint = (q, k, fn) => { q.save(); look(q, W, H, cam(k)); fn(q, t); q.restore(); };
   const shot = (k, a, fn) => { if (a >= 1) return paint(g, k, fn); if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } const q = BUF.getContext('2d'); paint(q, k, fn); fade(g, a, () => g.drawImage(BUF, 0, 0)); };
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
   const ab = S(t, 6.6, 7.2), bc = S(t, 11.9, 12.15);
   if (ab < 1) shot('A', 1, sceneA); if (ab > 0 && bc < 1) shot('B', ab, sceneB); if (bc > 0) shot('C', bc, sceneC);
   g.drawImage(VIG, 0, 0, W, H);
-  fade(g, .3 * (1 - S(t, .2, 3.2)), () => { box(g, 0, 0, W, H, grad(g, 0, H, '#3a2a5e', '#c0587e')); });
 }

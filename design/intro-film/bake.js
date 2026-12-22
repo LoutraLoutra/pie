@@ -2,6 +2,9 @@
 const { chromium } = require('playwright'), fs = require('fs');
 const L = require('./lib.js'), B = require('./billy.js'), KIT = require('./kitchen.js'), W = require('./world.js'), H = require('./house.js'), S = require('./scenes.js'), { r, g, c, el, p, line, lin, rad, block, shade, lt, dk, grain } = L, { M, X } = S;
 const OUT = process.argv[2], T = [], add = (k, x, y, w, h, z, fn, q = .86) => T.push({ k, b: [x, y, w, h], z, fn, q });
+/* 0. the sky and the small blue world */
+const SP = require('./space.js'); add('globe', -500, -500, 1000, 1000, 1.5, SP.globe, .84); add('home', -120, -112, 240, 224, 3.6, SP.home, .84); add('weather', -700, -560, 1400, 1120, .9, SP.weather, .7);
+add('bank0', -800, -450, 1600, 900, .6, SP.bank(3), .7); add('bank1', -800, -450, 1600, 900, .6, SP.bank(29), .7); add('milky', -1200, -260, 2400, 520, .5, SP.milky, .7); add('ringed', -430, -190, 860, 380, 2.4, SP.ringed, .84); add('moon', -101, -101, 202, 202, 5, SP.moon, .84);
 /* A. island */
 add('isle', 100, 224, 1020, 280, 2.5, () => W.view('isle')); 
 ['#c0533a', '#8a6aa0', '#c9853a', '#3f6fb0', '#5b8a4a', '#3f8a8c'].forEach((k, i) => add('hut' + i, -15, -26, 30, 30, 6, () => el(1, 0, 13, 2.4, '#3a4a20', 'opacity=".3"') + W.cot(0, -.5, 1, k, ['#f6e6c8', '#f3dcb4', '#fbf0dc'][i % 3])));
@@ -41,7 +44,10 @@ add('bl_earFar', 80, -390, 170, 170, 2, () => lp('earFar')); add('bl_earNear', -
 add('bl_openR', -90, -260, 420, 400, 1, () => lp('head', { mouth: 'open', look: [6, 2] }));
 add('b_tag', -28, -10, 56, 64, 2.2, () => `<text/>`);
 /* D. windowsill */
-add('view', 80, 48, 1040, 486, 2, () => W.view(), .84); add('viewSoft', 80, 48, 1040, 486, 1.4, () => `<g filter="url(#dof)">${W.view()}</g>`, .8);
+add('view', 80, 48, 1040, 486, 2, () => W.view('still'), .84); add('viewSoft', 80, 48, 1040, 486, 1.4, () => `<g filter="url(#dof)">${W.view('still')}</g>`, .8);
+// what moves in the window, sharp and out of focus
+{ const cl = () => g('', el(0, 0, 58, 11, '#fffaf0') + el(-18, -9, 24, 13, '#fffaf0') + el(16, -13, 30, 17, '#fffaf0'), 'opacity=".78"'), bo = () => el(0, 11, 20, 3, '#ffffff', 'opacity=".5"') + p('M-15 0H15L10 9H-10Z', '#8a4f2e') + p('M1 -2V-28L15 -4Z', '#fffdf4') + p('M-1 -3V-22L-11 -4Z', '#f3d7b0'), soft = f => () => `<g filter="url(#blur1)">${f()}</g>`;
+  add('wcloud', -66, -38, 132, 56, 2.6, cl); add('wcloudS', -66, -38, 132, 56, 1.6, soft(cl)); add('wboat', -26, -34, 52, 54, 3, bo); add('wboatS', -26, -34, 52, 54, 1.8, soft(bo)); }
 add('frame', 60, 14, 1480, 740, 1.5, () => { const [x, y, w, h] = [107, 54, 1386, 648], D = `M${x - 34} ${y - 34}h${w + 68}v${h + 50}h${-(w + 68)}zM${x} ${y}v${h}h${w}v${-h}z`; const k = L.clip(D).slice(5, -1); L.defs(`<clipPath id="${k}e"><path clip-rule="evenodd" d="${D}"/></clipPath>`); return `<g clip-path="url(#${k}e)">` + block(x - 34, y - 34, w + 68, h + 50, W.WIN, 8) + r(x - 9, y - 9, w + 18, h + 18, dk(W.WIN, .4), 3) + grain(x - 30, y - 32, w + 60, 22, 2, dk(W.WIN, .3), 3, .5) + '</g>' + p(`M${x} ${y}H${x + 420}L${x + 140} ${y + h}H${x}Z`, '#ffffff', 'opacity=".09"') + p(`M${x + 520} ${y}H${x + 600}L${x + 320} ${y + h}H${x + 240}Z`, '#ffffff', 'opacity=".09"'); });
 add('wood', 0, 0, 1600, 1000, 1.2, () => r(0, 0, 1600, 1000, lin([[0, '#b0743f'], [1, '#c98d52']])) + Array.from({ length: 8 }, (_, i) => r(0, i * 125, 1600, 125, i % 2 ? '#c08248' : '#b87a42', 0, 'opacity=".5"') + grain(10, i * 125 + 8, 1580, 110, 6, '#8d562d', i + 3, .32) + line(`M0 ${i * 125}H1600`, '#7d4a26', 5, 'opacity=".7"') + line(`M0 ${i * 125 + 5}H1600`, '#dba56c', 2.5, 'opacity=".6"')).join(''), .82);
 add('edge', 27, 758, 1546, 60, 1.3, () => r(27, 772, 1546, 26, '#3a1a08', 6, 'opacity=".35" filter="url(#soft)"') + block(27, 762, 1546, 20, '#a86d3c', 5));
