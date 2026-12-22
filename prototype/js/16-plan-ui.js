@@ -187,7 +187,7 @@ el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{F.work=b.dataset.w;tri
 el.querySelectorAll('[data-sel]').forEach(x=>x.onchange=()=>{F.dec[x.dataset.sel]=x.value;renderPlan()});
 el.querySelectorAll('[data-pfd]').forEach(x=>{x.oninput=()=>{const v=+x.value/100;$('#pfv').textContent=Math.round(v*100)+'%';$('#pfo').innerHTML=pfTxt(+x.dataset.p,+x.dataset.g,v)};x.onchange=()=>{F.dec.sell_pf=+x.value/100;renderPlan()}}); el.querySelectorAll('[data-fsp]').forEach(x=>{x.oninput=()=>{const v=+x.value;$('#fso').textContent=C(v);$('#fsy').textContent=v?C(v/YPC)+' a year':'nothing extra'};x.onchange=()=>{const v=+x.value;F.dec.spsrc='auto';F.dec.spend=v>0?Math.round(v/YPC/100)*100:0;renderPlan()}});
 el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,dd=+b.dataset.d,v=(F.pips[k]||0)+dd;if(v<0||(dd>0&&used>=avail))return;F.pips[k]=v;renderPlan()});
-{/* v72.12 pay flow, "Free at", folds, Mira's ladder question, drag to reorder */const fk=m.age+'|'+S.ch+'|'+S.cur,fa=F._flowA!==fk;F._flowA=fk;flowDraw(F,fa);const fg=$('#flowgo');if(fg)fg.onclick=()=>flowDraw(F,true);
+{/* v72.13 pay flow, "Free at", folds, Mira's ladder question, drag to reorder */const fk=m.age+'|'+S.ch+'|'+S.cur,fa=F._flowA!==fk;F._flowA=fk;flowDraw(F,fa);const fg=$('#flowgo');if(fg)fg.onclick=()=>flowDraw(F,true);
 el.querySelectorAll('details[data-fold]').forEach(d=>d.ontoggle=()=>{if(!F._fo||F._fo.a!==m.age)F._fo={a:m.age};F._fo[d.dataset.fold]=d.open});
 el.querySelectorAll('[data-ladset]').forEach(b=>b.onclick=()=>{const o=LADASK[+b.dataset.ladset][1];F.lad=[...o,...(F.lad||[]).filter(x=>!o.includes(x))];F.ladSet=1;renderPlan()});
 el.querySelectorAll('[data-grip]').forEach(g=>g.onpointerdown=e=>{const li=g.closest('.rung'),ol=li&&li.parentElement;if(!ol)return;e.preventDefault();const y0=e.clientY,k=g.dataset.grip;li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}
@@ -195,7 +195,7 @@ el.querySelectorAll('[data-grip]').forEach(g=>g.onpointerdown=e=>{const li=g.clo
  g.onpointermove=mv;g.onpointerup=up;g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;li.classList.remove('drag');li.style.transform=''}})}
 $('#live').onclick=liveGuard}
 let freeT=0;function freeSoon(F){clearTimeout(freeT);freeT=setTimeout(()=>{const b=document.getElementById('freeb');if(b&&S.phase==='plan'&&ME()===F)b.innerHTML=freeHTML(F)},350)}
-/* v72.12 (Loutra 21 Dec): the plan screen in three sections, Earn, Spend, Invest (plus Time), under the pay flow.
+/* v72.13 (Loutra 21 Dec): the plan screen in three sections, Earn, Spend, Invest (plus Time), under the pay flow.
    Rows that only matter now and then fold shut unless something is due this turn; the player's own open/shut choice sticks for the turn. */
 function secH(id,t,h){return h.replace(/\s/g,'')?`<section class="esi esi-${id}"><h2 class="esih">${t}</h2>${h}</section>`:''}
 function foldH(F,id,t,due,h){if(!h||!String(h).replace(/\s/g,''))return'';const fo=F._fo&&F._fo.a===F.m.age?F._fo:null,o=fo&&id in fo?fo[id]:due;let sum=t;h=String(h).replace(/<h3([^>]*)>([\s\S]*?)<\/h3>/,(x,a,inn)=>{sum=`<span class="fh"${a}>${inn}</span>`;return''});return`<details class="fold" data-fold="${id}"${o?' open':''}><summary>${sum}</summary>${h}</details>`}
