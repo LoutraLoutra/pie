@@ -69,3 +69,9 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Now: the opening only zooms in, and settles into the start screen. The way out, roughly the same film backwards, is saved for the end of the game (v72.17).
 - Why: Loutra: the zooming out "should be saved for the ending of the game". Claude read "its reverse at the end" as the end of the film.
 - INTENT.md: no new principle.
+
+### 2026-12-22: losing a job always asks "What next?"
+- Before: after the same answer three times running, the game reused it and said so in the recap (v71.93, 21 Dec, part of "fix both" for repeated pop-ups).
+- Now: every job loss asks (v72.24).
+- Why: Loutra picked "Always show it" on a card whose stated reason was that each job loss is a real choice with different figures. No other reason given.
+- INTENT.md: no new line needed; "never make a run-defining choice for the player" already covers it.

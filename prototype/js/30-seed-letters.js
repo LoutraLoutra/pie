@@ -57,7 +57,7 @@ function seedSay(F,l){const m=F.m,G=gpOf(m),K=seedKids(m),a=seedAmt(l),g=K.lengt
   o:[...K.map(k=>[String(k.fs),`Into ${esc(k.name)}'s Walled Garden`,k.wg>1?`${C(k.wg)} so far.`:'Empty so far.']),['keep','Keep it as my own','It joins your index fund.'],['no','No, thank you',`${esc(G.name)} keeps it. What is left one day comes in the will, after any Table Tithe.`]]}}
 /* with Mira off, the letter still comes, on a plain card */
 async function seedCard(F){for(const l of seedOpen(F.m)){const x=seedSay(F,l),G=gpOf(F.m),v=await choiceMo({art:moFace(G.fs,G.age),title:x.t,line:x.q,cur:x.o[0][0],opts:x.o.map(([k,l,s])=>({k,l,s}))});seedAns(F,l,v)}render()}
-/* saves from before v72.24. A life in progress: work out each gift's share of the pot from the markets it has lived through. Gifts still on their way to the next life are put back to the amount given,
+/* saves from before v72.25. A life in progress: work out each gift's share of the pot from the markets it has lived through. Gifts still on their way to the next life are put back to the amount given,
    and the monthly jar, which could go missing, is added if its year hasn't come. Money that has already arrived stays */
 function giftSave(st){if(st.gv)return st;st.gv=1;
  const fit=(m,gi,end)=>{const G=gifts1(m),k=m.kids[0]||m.mentee;if(!G.length||!k)return;G.forEach(g=>{if(g.v!=null)return;const a0=Math.round(g.ka+k.born);g.v=g.a;for(let a=Math.max(18,a0);a<end;a++){const w=st.W[gi*CPA+Math.floor((a-18)/YPC)],y=w&&w.yrs[(a-18)%YPC];giftGrow({gl:[g],kids:[k]},a,1+(y?(y.idx-.0045)*(y.idx>0?.93:1):0))}});

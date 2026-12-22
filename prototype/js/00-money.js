@@ -43,7 +43,7 @@ function gift7(m,a){if(a>1)(m.g7??=[]).push({a,age:m.age})}
 /* v72.19: one sum for every gift made in the last seven years, oldest first. The tax-free amount each year (UK.gx) is counted over the turn a gift was made in; seed money (sd) goes in one year, so it can use that year's and the unused one before, no more. t = the Tithe on ordinary gifts, ts = on seed money */
 function gift7Calc(L,d,band){let b=band,t=0,ts=0,n=0;const ex={};for(const g of L.slice().sort((x,y)=>x.age-y.age)){const y=d-g.age;if(y>=7)continue;const tk=Math.floor((g.age-18)/YPC),e=Math.min(g.a,Math.max(0,UK.gx*YPC-(ex[tk]||0)),g.sd?2*UK.gx:Infinity);ex[tk]=(ex[tk]||0)+e;const v=Math.max(0,g.a-e),use=Math.min(b,v);b-=use;const over=v-use;if(over>0){const x=over*UK.ihR*(y<3?1:y<4?.8:y<5?.6:y<6?.4:.2);if(g.sd)ts+=x;else t+=x;n++}}return{band:b,t,ts,n}}
 function gift7Tax(m,band,sd){const r=gift7Calc([...(m.g7||[]),...(sd||[])],DA(m),band),t=r.t;if(t>1)m.g7Tax=t;return{band:r.band,tax:t,n:r.n}}
-/* Gifts to the next generation (v72.24). The "Gifts for heirs" pot shows what one-off gifts have become in the children's hands, plus the monthly jar, which the giver keeps invested until death.
+/* Gifts to the next generation (v72.25). The "Gifts for heirs" pot shows what one-off gifts have become in the children's hands, plus the monthly jar, which the giver keeps invested until death.
    The next life plays those same years, so a gift must arrive at the amount given, in the year it was given, and grow there: passing on the grown pot counted the years twice.
    Each gift in m.gl keeps v = its share of the pot now, and w = what a child under 18 will have at 18. f = how the pot grew this year */
 const gifts1=m=>(m.gl||[]).filter(g=>g.k==='gift');

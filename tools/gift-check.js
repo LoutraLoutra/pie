@@ -1,7 +1,7 @@
 // Gifts to an heir check (00-money.js, 10-turns.js). A gift given in life arrives in the next life at the amount given, in the year it was given, and grows there once.
-// Fails when: a gift arrives already grown (the bug before v72.24: 100,000 given 20 years before a death arrived as about 240,000 and then grew through the same 20 years again);
+// Fails when: a gift arrives already grown (the bug before v72.25: 100,000 given 20 years before a death arrived as about 240,000 and then grew through the same 20 years again);
 // the monthly "Gifts for my heirs" jar never reaches the heir, or arrives before the death; a promise kept to a child goes missing; the Table Tithe on late gifts is lost or taken twice;
-// a grandchild's Walled Garden grows twice through the same years; or a saved game from before v72.24 keeps the old figures for money still on its way.
+// a grandchild's Walled Garden grows twice through the same years; or a saved game from before v72.25 keeps the old figures for money still on its way.
 // Every sum is worked out here a second time, with a steady 5% market. Usage (repo root): node tools/gift-check.js   (HTML= for another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')(),guard=require('./estate-guard.js');
 const dom=new JSDOM(html,{url:'https://pie.test/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true,addEventListener(){}});w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{finished:Promise.resolve(),cancel(){},set onfinish(f){}}};w.HTMLCanvasElement.prototype.getContext=()=>null}});
@@ -35,7 +35,7 @@ T('Table Tithe on a late gift is paid once, by the heir',no=>{const g=giver(78);
 T('with nothing else left, the Tithe comes off the gift',no=>{const g=giver(78,{cash:5e5+1});give(g,5e5);g.m.cash=0;const x=(g.m.age=80,die(g)),t=.4*(5e5-15000-325000);if(!near(gifts(x)+inh(x),5e5-t))no(`the heir gets ${R(gifts(x)+inh(x))}, should be ${R(5e5-t)}`)});
 T("a grandchild's Walled Garden grows once",no=>{const g=giver(75);Object.assign(g.m,{gk:4e4,grand:{name:'Bee',fs:11}});g.m.basis.gk=4e4;live(g,80);const v=g.m.gk,x=die(g),h=x.h;h.kids=[{name:'Bee',fs:11,born:40}];h.cash=3e6;h.pend=[];const at={};for(let a=18;a<60;a++){h.age=a;x.S.ch=CPA+Math.floor((a-18)/5);if((a-18)%5===0)x.F.cs=E('newCS')(h);w.year(x.F,wy,null);at[a+1]=h.gk}
   if(!near(at[50],v,.001))no(`${R(v)} at the grandparent's death (heir 50) is ${R(at[50])} when the heir gets there`);const y=v*Math.pow(1.05,8);if(!near(at[58],y)||!near(at[60],y))no(`${R(at[58])} when the grandchild is 18, should be ${R(y)}`)});
-/* old saves: the state as a build before v72.24 left it */
+/* old saves: the state as a build before v72.25 left it */
 /* old saves don't say how the pot splits, so this one is an estimate, within 15% */
 T('an old save, giver still alive',no=>{const g=giver(60);give(g,1e5);E('addA')(g.m,'heir',5e4);live(g,75);g.S.ch=Math.floor((75-18)/5);g.m.gl.forEach(x=>{delete x.v;delete x.w});delete g.S.gv;E('seedSave')(g.S);live(g,80);const x=die(g),L=x.h.pend.filter(p=>p.k==='gift'),b=L.find(p=>p.age===50);if(!near(L[0].a,1e5)||!b||!near(b.a,(drag(5e4,20)[0]+drag(5e4,20)[1])/2,.15))no(JSON.stringify(L.map(p=>[p.age,R(p.a)])))});
 T('an old save with a gift and no jar finds no jar',no=>{const g=giver(60);give(g,1e5);live(g,75);g.S.ch=Math.floor((75-18)/5);g.m.gl.forEach(x=>{delete x.v;delete x.w});delete g.S.gv;E('seedSave')(g.S);live(g,80);const x=die(g),L=x.h.pend.filter(p=>p.k==='gift');if(L.length!==1||!near(L[0].a,1e5))no(JSON.stringify(L.map(p=>[p.age,R(p.a)])))});

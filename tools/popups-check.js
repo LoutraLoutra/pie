@@ -4,7 +4,7 @@
 //  - repeated news (safety net, rent letter, red envelope, the Crier) gets 2 or 3 full cards a game, then a recap line that says what happened;
 //  - help claimed twice is claimed as before, with a recap line; help turned down waits on the plan with a button that works;
 //  - a hunt that goes on keeps applying the same way, and says so on the recap; the plan can still change it;
-//  - losing work: the same answer three times running becomes the habit, a changed answer keeps the question;
+//  - losing work asks every time, whatever was answered before (Loutra, 22 Dec);
 //  - every Mira chat, claim card and hunt card stays within 120 words, in words a player can see.
 // Prints "N x bad pop-up: ..." for each failure, so tools/ci-check.sh fails on it.
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -28,8 +28,7 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
   const claim=async(k,pick)=>{w.__cards=[];w.__pick=()=>pick;E(`{const F=ME(),m=F.m;S.ch++;m.hunt=null;m.owedY={${k}:3000};m.claim={};F.cs.foldL=[]}`);await E('claimAsk(ME())');w.__pick=null;return w.__cards.length};
   await check('help claimed twice is then claimed as before',async()=>{const a=[await claim('esa','yes'),await claim('esa','yes'),await claim('esa','yes')];const on=E('ME().m.claim.esa'),l=text(E('foldHTML(ME())'));return a.join()==='1,1,0'&&on===1&&/claimed Sickness pay/.test(l)||`cards ${a}, claimed ${on}, recap "${l}"`});
   await check('help turned down waits on the plan, one tap to claim',async()=>{const a=[await claim('ca','no'),await claim('ca','no')],l=text(E('foldHTML(ME())'));E('render()');const b=w.document.querySelector('[data-clmp]');if(!b)return`cards ${a}, no button on the plan`;b.click();return a.join()==='1,0'&&/unclaimed/.test(l)&&E('ME().m.claim.ca')===1&&!w.document.querySelector('[data-clmp]')||`cards ${a}, recap "${l}", claimed ${E('ME().m.claim.ca')}`});
-  await check('losing work: the same answer three times becomes the habit',async()=>{let c=[];for(const v of['hold','hold','hold','hold']){w.__cards=[];w.__pick=()=>v;E(`ME().m.track='retail';ME().m.lvl=1;ME().m._jl={wx:1,nj:0,np:0}`);await E("runAsk(ME(),{id:'job'})");c.push(w.__cards.length)}w.__pick=null;const l=text(E('foldHTML(ME())'));return c.join()==='1,1,1,0'&&/held out/.test(l)||`cards ${c}, recap "${l}"`});
-  await check('losing work: a changed answer keeps the question',async()=>{E('ME().jlH={v:"quick",n:1,t:5}');w.__cards=[];E(`ME().m._jl={wx:1,nj:0,np:0}`);await E("runAsk(ME(),{id:'job'})");return w.__cards.length===1||'not asked'});
+  await check('losing work asks every time, even after the same answer five times',async()=>{let c=[];for(let i=0;i<6;i++){w.__cards=[];w.__pick=()=>'hold';E(`ME().m.track='retail';ME().m.lvl=1;ME().m._jl={wx:1,nj:0,np:0}`);await E("runAsk(ME(),{id:'job'})");c.push(w.__cards.length)}w.__pick=null;const l=text(E('foldHTML(ME())'));return c.join()==='1,1,1,1,1,1'&&!/held out/.test(l)||`cards ${c}, recap "${l}"`});
 
   await check('a long hunt asks twice, then keeps on and says so',async()=>{setup(18);E(`{const F=ME(),m=F.m;m.hunt=null;m.job=null;hInit(F);F.boards=0;hP=()=>-1;window.hBoardMo0=hBoardMo;hBoardMo=F=>{F.boards++;return Promise.resolve([0,1])};hPurpose=function*(){};hSignOn=function*(){}}`);
     for(let y=0;y<4;y++){E(`S.y=${y}`);await E(`hStop(ME(),${y===0})`)}

@@ -102,4 +102,4 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 ## Gifts to an heir check
 
-`node tools/gift-check.js` (a few seconds) gives money to an heir at different ages in a steady 5% market, lives the giver's years and then the heir's, and works out what should be there. It fails when a gift arrives already grown (before v72.24 the same years counted twice), when the monthly "Gifts for my heirs" jar or a promise to a child never arrives, when tax on late gifts is lost, when a grandchild's Walled Garden grows twice, or when an old save keeps the wrong figures.
+`node tools/gift-check.js` (a few seconds) gives money to an heir at different ages in a steady 5% market, lives the giver's years and then the heir's, and works out what should be there. It fails when a gift arrives already grown (before v72.25 the same years counted twice), when the monthly "Gifts for my heirs" jar or a promise to a child never arrives, when tax on late gifts is lost, when a grandchild's Walled Garden grows twice, or when an old save keeps the wrong figures.
