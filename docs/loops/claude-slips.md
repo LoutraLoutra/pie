@@ -75,3 +75,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: PR 110 (the Earn / Spend / Invest plan screen, one of Loutra's top priorities) went green on the 21st and I never merged it. The batch 3 release note then said it had gone out, and it hadn't. By the time anyone noticed, main had moved on a long way (short start, six slices, rule book), so it had to be rebuilt on top.
 - Why: once the checks passed, I reported and stopped, and nothing reminded anyone that the PR was still open. A standing OK to merge only helps if the merge step actually happens.
 - Working rule: rules 9 and 10 (from the entries below) cover the release note and stalled checks. What I add to my own practice: under a standing OK, merging is part of finishing, so when a PR's checks pass I merge it in the same turn or say why not.
+
+### 2026-12-22: bankruptcies counted from the wrong lives
+- What happened: I told Loutra that single lives went bankrupt in 11 of 60 and partnered lives in 2 of 60. The right counts from the same games are 17 and 5. The figure also went into PR 159 and the test notes.
+- Why: the bot record numbers lives from 0 and gives the last screens of life 3 the number 3. My script read 1 to 3, so it skipped the first life and counted the third twice. Nothing compared the number of lives counted per game with the number played.
+- What I add to my own practice: when counting lives from bot records, print how many lives each number covers and check one game by hand before quoting the total.
