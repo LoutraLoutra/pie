@@ -43,6 +43,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 - Check the published sha256s (`list_files`) match `sha256sum prototype/index.html prototype/js/*.js`.
 - Before publishing, run the journey bots on main and then `node tools/warnings.js --release vNN.NN <OUT>/report.json`. If it finds an ignored warning, settle it first (`docs/loops/ignored-warnings.md`), and commit the updated `tools/warnings.json`.
 - Never publish from a branch that has not been merged, so the live game and the default branch stay the same.
+- Before the release report: list the PRs merged since the last release (`gh api "repos/LoutraLoutra/pie/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100"`, keep those with `merged_at` after the last release) and the open PRs (`state=open`). Every feature named in the "what changed" notes or the report must match a merged PR; every open PR that was meant for the batch is listed in the report as "not in this release". A reserved version number is not a shipped feature.
 
 ## Rules that matter most
 - Money logic must add up year by year and stay grounded in current UK rules (fiction on screen, real figures under the hood). Never tune balance by bending money mechanics.
@@ -70,4 +71,5 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 6. Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first.
 7. Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd; checks only find what we already know to look for.
 8. Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it.
-9. After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main.
+9. A release report names only what a merged PR shipped: check each feature against the merged PRs, and list every open PR that was meant for the batch as not in it.
+10. After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main.
