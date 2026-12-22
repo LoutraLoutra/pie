@@ -36,6 +36,6 @@ T('one-off gifts',`F.fnd=null;const K=Object.keys(CAUSES);for(const d of K)for(c
  if(!b)no('no gift button to check',g);else if(!b.textContent.includes(CAUSES[(typeof giftK==='function'?giftK:causeOf)(m)].n))no('the gift button names another cause',b.textContent);
  if((typeof giftK==='function'?giftK:causeOf)(m)!==d)no('a one-off gift skips the dream',d+' vs '+g)}`);
 T('Mira names the dream',`m.dr=[{id:'g_care',at:null,gone:0}];F.fnd=null;advChat(F,'give');const L=[...document.querySelectorAll('.mo.adv [data-i]')].filter(b=>/'s dream/.test(b.textContent));if(L.length!==1||!/nobody dies alone/i.test(L[0].textContent))no('Mira does not say which cause is the dream',L.length)`);
-T('last words',`const s=Object.values(window).concat([typeof funeral==='function'?funeral:0]).filter(f=>typeof f==='function').map(String).find(s=>/last words, to you/.test(s));if(!s)no('no last words found','');else if(!/last words, to you, who played this life/.test(s))no('last words do not say who they are for','')`);
+T('last words',`m.bkAge=23;m.dAge=78;const s=txt('<p class="'+(funeralHTML({m,F,N:1,h:null},F).split("lastw")[1]||"").slice(0,300));if(!s)no('no last words found','');else if(!/last words, to you, who played this life/.test(s))no('last words do not say who they are for',s)`);
 for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);
 console.log('games',done,'/',N,'errors',errs);process.exitCode=done===N&&!errs&&!bad.size?0:1;
