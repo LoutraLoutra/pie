@@ -5,6 +5,7 @@
 //     card debt still brakes it, and the plan screen's preview is what the money engine then does.
 //  4. (v72.24) A partner's lift follows the bond: more bond never gives less, it levels off at bond 85, a bond below 40 costs Health and leaves the
 //     meeple worse off than being single, and people rally round once a turn at most (a partner only from bond 65). Job-loss help is money and stays.
+//  5. (v72.25) How far a second pay lifts Health, Relationships, Purpose and Fun depends on the bond; it never changes the money or Security.
 //  3. The free-time point children take gives at least as much Purpose as the same point spent learning, in every turn that takes it.
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const bad=[];let errs=0;const no=(t,x)=>bad.push(t+' | '+x),near=(a,b,t)=>Math.abs(a-b)<=t;
@@ -40,6 +41,13 @@ w.eval(`window.__pt=b=>__on({costs:40000,m:{cash:20000,pt:b==null?null:{name:'As
 window.__rally=(bond,ids,age=40)=>__on({costs:40000,m:{age,cash:50000,home:200000,track:'office',noPay:0,network:0,pt:bond==null?null:{name:'Ash',on:true,off:0,met:20,fs:1,bond,lvl:0,w:25000,dr:['study','study']},hist:{h:[70],r:[80,80],p:[70],f:[70]}}},(F,m)=>{const out=ids.map(id=>{const n=F.cs.ev.length;bump(F,false,false,BUMPS.find(b=>b&&b.id===id),true);return F.cs.ev.slice(n).join(' ')});return{n:F.cs.cfx.filter(x=>x[1]==='People rallied round'&&x[0]==='r').length,out,noJob:m.noJob,noPay:m.noPay}});`);
 {const solo=w.__pt(null);let p=null;for(let b=10;b<=98;b+=4){const r=w.__pt(b);if(p&&r.lift<p.lift-.001)no('a closer bond gave less',`${p.b} to ${r.b}`);if(r.b>=86&&p&&p.b>=86&&!near(r.lift,p.lift,.001))no('the partner lift never levels off',r.b);if((r.b<40)!==(r.strain<0))no('strain at home should show only below bond 40',JSON.stringify(r));if(r.b<30&&!(r.tot<solo.tot))no('a poor bond should be worse than being single',JSON.stringify([r,solo]));p=r}
  if(!(p.tot>solo.tot))no('a strong bond should be better than being single',JSON.stringify([p,solo]))}
+/* 5: the bond decides how far shared money cheers */
+w.eval(`window.__joy=(b,shr=.5)=>__on({costs:40000,m:{cash:20000,idx:20000,pt:b==null?null:{name:'Ash',on:true,off:0,met:20,fs:1,bond:b,shr,track:Object.keys(TRACKS)[0],lvl:0,w:25000,pen:0,dr:['study','study'],sp:Object.keys(PSP)[0],fav:'h',lv:{h:60,p:50,f:50}}}},(F,m)=>{F.cs.fun=15000;const nw0=nw(m),sec=secOfL(m).v,x=joyX(m);const d=slices(F),v=(k,l)=>d.fx[k].filter(x=>x[1].startsWith(l)).reduce((a,x)=>a+x[2],0);return{x,sec,moved:nw(m)-nw0,fun:v('f','Fun money')+v('f','Spending more')+v('f','Distant at home'),line:v('f','Distant at home')}})`);
+{const solo=w.__joy(null),cold=w.__joy(20),mid=w.__joy(55),warm=w.__joy(90),alone=w.__joy(20,0);
+ if(solo.x!==1||warm.x!==1||alone.x!==1)no('a single, a close couple and one with no second pay should get the full lift',JSON.stringify([solo.x,warm.x,alone.x]));
+ if(!(cold.x<mid.x&&mid.x<warm.x))no('a closer bond should get more from shared money',JSON.stringify([cold.x,mid.x,warm.x]));if(!near(cold.x,.5,.001))no('a cold bond should lose only the second pay\'s share of the lift',cold.x);
+ if(!(cold.fun<mid.fun&&mid.fun<warm.fun))no('fun from money should follow the bond',JSON.stringify([cold.fun,mid.fun,warm.fun]));if(warm.line||solo.line||!cold.line)no('the distant-at-home line should show only when the couple is distant',JSON.stringify([warm.line,solo.line,cold.line]));
+ if(!near(cold.sec,warm.sec,.001)||cold.moved||warm.moved)no('the bond changed the money or Security',JSON.stringify([cold,warm]))}
 {const two=w.__rally(80,['fridge','boiler']),weak=w.__rally(50,['fridge']),jl=w.__rally(80,['fridge','jobloss'],57);
  if(two.n!==1)no('people should rally round once a turn',two.n);if(!/Ash rallied/.test(two.out[0])||/rallied/.test(two.out[1]))no('the story and the score disagree about who rallied',JSON.stringify(two.out));
  if(/Ash rallied/.test(weak.out[0]))no('a partner with a weak bond rallied round',weak.out[0]);if(!/half pay/.test(jl.out[1]))no('the job-loss help (money) went missing',JSON.stringify(jl))}
