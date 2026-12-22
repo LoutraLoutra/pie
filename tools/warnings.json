@@ -5,8 +5,8 @@
       "v71.77"
     ],
     "verdict": "fix",
-    "by": "v71.85",
-    "why": "Hard to read, above all on a phone in daylight. Greens, reds, mood labels and missed dreams were darkened; greyed-out buttons no longer count, because they are meant to look off."
+    "by": "v72.19",
+    "why": "Hard to read, above all on a phone in daylight. Greens, reds, mood labels and missed dreams were darkened; greyed-out buttons no longer count, because they are meant to look off. One figure inside a blue-grey pay bar was still 4.46:1 in v72.18; fixed in v72.19 (tools/window-check.js checks every bar colour)."
   },
   "text overlaps": {
     "seen": [
@@ -42,7 +42,7 @@
       "v72.07"
     ],
     "verdict": "fix",
-    "by": "v72.10",
-    "why": "In every journey of v71.77 and v72.06 (up to 19 a game): after tapping a life choice (Adopt Billy, Have two) or a chip (Index fund, a house), the plan moves 190-380px. The plan keeps its place by the tapped control's attributes (99-boot.js pointerdown, rpA), and these controls still lose it. Sent to the coordinator to own a fix; it blocks the first release from v72.10 on if still there. Fixed in v72.11: folded groups were redrawn after the plan restored its place, controls with no key were never found again, and the bots' own tap markers spoiled the key. 0 jumps in 8 journeys (4 laptop, 4 iPhone)."
+    "by": "v72.19",
+    "why": "In every journey of v71.77 and v72.06 (up to 19 a game): after tapping a life choice (Adopt Billy, Have two) or a chip (Index fund, a house), the plan moves 190-380px. The plan keeps its place by the tapped control's attributes (99-boot.js pointerdown, rpA), and these controls still lose it. Sent to the coordinator to own a fix; it blocks the first release from v72.10 on if still there. Fixed in v72.11: folded groups were redrawn after the plan restored its place, controls with no key were never found again, and the bots' own tap markers spoiled the key. 0 jumps in 8 journeys (4 laptop, 4 iPhone). Back once in v72.18, on the first tap after reopening a saved game; fixed in v72.19 (tools/window-check.js checks it)."
   }
 }

@@ -54,3 +54,9 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 ### Round 5, 2026-12-22 (v72.15)
 - Same pop-up again and again: **kept**, by Loutra's choice. A story game showed "A yes" (a job offer at the end of a hunt) 5 times: three for one meeple between 19 and 21 (an internship, then two more hunts), then one in each heir's life. Every yes is a different job and a real choice to take it, so folding it would hide a decision. Loutra (22 Dec): "Yes, always show it". It joins "A dream come true" on the bots' `KEEP` list.
   - The guard: if players say the yeses come too often, look at why one meeple hunts three times in three years; don't fold the card.
+
+### Round 6, 2026-12-22 (v72.19)
+- Screen jumped after a tap on the plan: back once in six journeys of v72.18 (▲ on the ladder, 409px), and **fixed** in v72.19. Reopening a saved game draws the plan from inside another draw, and the outer one then noted "start screen" as the last screen shown. So the first tap after reopening a game was treated as a change of screen, and the plan didn't keep its place. Every saved game had it, at any age, on v72.15 too.
+- Faint text: **fixed** in v72.19. A figure inside a pay bar (blue-grey, 4.46:1) fell just short of 4.5:1. The dark ink is darker now.
+- Why they had been let through: the v72.11 fix was tested by tapping a plan that had been played into, never one just reopened, and the bots only hit it when their first tap after a reload happened to move something. The bar colours were checked by whichever bars a bot saw.
+- Changed: `tools/window-check.js` now reopens a saved game and checks the plan knows it is on screen, and measures the figure on every bar colour. Both fail on v72.15.
