@@ -398,6 +398,25 @@ details.rlines{margin:10px 0}details.rlines>summary{cursor:pointer;font:600 16px
 body.tk-on{padding-bottom:34px}body.tk-on .livebar,body.tk-on .pwalk,body.tk-on .notesp{bottom:calc(48px + env(safe-area-inset-bottom))}body.tk-on .pcross{bottom:40px}body.tk-on #sndcap{bottom:50px}
 @media(min-width:901px){body.tk-on .board,body.tk-on .plan{max-height:calc(100vh - 54px)}}
 .fsx,.fs-deal .crier,.fs-deal .board,.fs-deal .low,.fs-deal #plan>.note,.fs-deal .recipe,.fs-first #tbl,.fs-first .low,.fs-first #tkbar,.fs-first #meeple .io,.fs-first #meeple .cmp{display:none!important}.fs-deal .game .wrap{display:block}.fs-deal #plan{max-width:680px;margin:0 auto;max-height:none}.fsall summary h3{display:inline}
+/* v71.61 Earn / Spend / Invest plan screen with the pay flow */
+.flowg .flowh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.flowg .free{text-align:right;max-width:30ch}.flowg .free b{display:block;font:600 30px/1.05 Fredoka,sans-serif;color:light-dark(#2f7a12,#8fdc6a)}.flowg .free.no b{color:var(--mut);font-size:22px}.flowg .free small{color:var(--mut);font-size:12.5px;line-height:1.3}
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(54px,1fr);gap:5px;height:230px;margin:12px 0 0;overflow-x:auto;padding-top:16px}
+.fcol{display:flex;flex-direction:column;min-width:0}.fpl{flex:1;position:relative}
+.fslab{position:absolute;left:0;right:0;border-radius:6px;transition:bottom .5s ease,opacity .35s}
+.fv{position:absolute;left:0;right:0;text-align:center;font:600 12px Fredoka,sans-serif;white-space:nowrap}.fv.in{color:#fff}
+.fl{height:40px;padding-top:4px;font-size:11.5px;line-height:1.15;text-align:center;color:var(--mut);overflow:hidden}
+.flowf{display:flex;justify-content:flex-end;margin:2px 0 4px}.flowf .alt{min-height:40px}
+.esi{margin:14px 0 0;padding-top:4px}.esih{font:600 24px Fredoka,sans-serif;margin:6px 0 6px;padding-bottom:4px;border-bottom:3px solid var(--line)}
+details.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--panel)}
+details.fold>summary{cursor:pointer;padding:10px 14px;min-height:44px;font-weight:700;list-style-position:inside}
+details.fold>summary .fh{font-weight:700}details.fold[open]>summary{border-bottom:1px solid var(--line)}
+details.fold>.grp,details.fold>.money,details.fold>div{margin:8px 10px 10px}
+.ladask{border:2px dashed var(--berry);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--panel)}.ladask p{margin:0 0 6px}
+.ladg .rung .grip{border:0;background:none;color:var(--mut);font-size:20px;cursor:grab;touch-action:none;padding:0 4px;min-height:36px;align-self:center}
+.ladg .rung{grid-template-columns:26px 1fr auto auto auto}.ladg .rung.drag{box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:3;border-color:var(--berry)}
+@media(prefers-reduced-motion:reduce){.fslab{transition:none}}
+@media(max-width:600px){.flowg .free{text-align:left}.flow{height:190px}}
 </style>
 </head>
 <body>
