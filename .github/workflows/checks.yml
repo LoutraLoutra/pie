@@ -32,6 +32,8 @@ jobs:
       # One game per process: a three-generation game peaks near 1.7 GB, and three in one process ran close to the 5 GB heap limit.
       - name: Three generations (3 x 1 game)
         run: for i in 1 2 3; do G=3 tools/ci-check.sh "Money audit, three generations, game $i" node tools/audit3.js 1 || exit 1; done
+      - name: Endless prices (no redrawn past, no runaway, the letter and the engine agree)
+        run: tools/ci-check.sh "Endless prices" node tools/endless-check.js
       - name: Endless (1 game)
         run: tools/ci-check.sh "Money audit, endless" node tools/auditE.js 1
       - name: Job hunt and safety nets (4 scenarios x 2)
@@ -97,11 +99,31 @@ jobs:
       - name: Honest pull (open questions, celebrations, contradictions; 2 games)
         run: for i in 0 1; do SEED=$i tools/ci-check.sh "Honest pull, game $i" node tools/pull-check.js 1 || exit 1; done
       # Setting off: the recipe card round-trips, the same card gives the same life, chosen loves and dreads come back.
-      # The six slices (v71.95): worked examples, screen = score, old saves load.
+      # The six slices (v72.03): worked examples, screen = score, old saves load.
       - name: Good life (Security, Freedom and the average)
         run: tools/ci-check.sh "Good life" node tools/good-life-check.js
+      # A farewell letter names unreached dreams; the heir may take one on after the death, and saying no costs nothing.
+      - name: Handed-down dreams (every dream that can be handed on)
+        run: tools/ci-check.sh "Handed-down dreams" node tools/handdown-check.js
       - name: Setting off and recipe cards (2 cards x 2 runs)
         run: tools/ci-check.sh "Setting off" node tools/setoff-check.js 2
+
+  decline:
+    name: Endless decline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      # Loutra, 22 Dec: under unchanged rules the pie must shrink for everyone, poorest first, until society breaks. The table goes in the build report.
+      - name: The pie shrinks under unchanged rules (Real-world, 6 whole games)
+        run: tools/ci-check.sh "Endless decline" node tools/decline-check.js 6
 
   journey:
     name: Journey bots
@@ -123,6 +145,8 @@ jobs:
       # Layout findings are warnings; errors, stuck screens, broken text, money and handover checks fail.
       # The start screen is a window on Hearthmere: every start and settings action must stay reachable in 2 taps or fewer.
       - name: Start window (every spot works, desktop and iPhone)
+        # Takes about 30 seconds; it hung for over 10 minutes on 21 Dec, so a hang now fails fast instead of blocking the merge.
+        timeout-minutes: 4
         run: tools/ci-check.sh "Start window" node tools/window-check.js
       - name: Two journeys (new adult on desktop, 10-year-old on iPhone)
         run: PERSONA=newbie,kid OUT=journeys node tools/journey.js 2

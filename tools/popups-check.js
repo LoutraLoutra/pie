@@ -11,7 +11,7 @@ const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const dom=new JSDOM(html,{url:'https://pie.test/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.matchMedia=()=>({matches:true,addEventListener(){}});w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{finished:Promise.resolve(),cancel(){},onfinish:null}};w.HTMLCanvasElement.prototype.getContext=()=>null}});
 const w=dom.window,P=w.__pie,E=s=>w.eval(s),MAX=120;let n=0;const bad=[];
 async function check(name,fn){try{const r=await fn();if(r===true)console.log('ok',name);else bad.push(`bad pop-up: ${name}: ${r}`)}catch(e){bad.push(`bad pop-up: ${name}: ${e.message}`)}n++}
-const text=h=>{const d=w.document.createElement('div');d.innerHTML=String(h).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<(br|\/p|\/button|\/b|\/small|\/h2)[^>]*>/g,' $&');return d.textContent.replace(/\s+/g,' ').trim()};
+const text=h=>{const d=w.document.createElement('div');d.innerHTML=String(h).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<(br|small|\/p|\/button|\/b|\/small|\/h2)[^>]*>/g,' $&');return d.textContent.replace(/\s+/g,' ').trim()};
 const words=h=>text(h).split(' ').filter(Boolean).length;
 w.localStorage.setItem('pie-tut','1');
 const setup=age=>{P.S=P.newGame(P.S.su);E(`{const F=ME(),m=F.m;m.age=${age};startChapter();S.phase='plan';F.moq=[];F.foldN={};window.__cards=[];choiceMo=o=>{window.__cards.push(o);return Promise.resolve(window.__pick?window.__pick(o):o.cur)}}`)};
@@ -30,10 +30,21 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
   await check('losing work: the same answer three times becomes the habit',async()=>{let c=[];for(const v of['hold','hold','hold','hold']){w.__cards=[];w.__pick=()=>v;E(`ME().m.track='retail';ME().m.lvl=1;ME().m._jl={wx:1,nj:0,np:0}`);await E("runAsk(ME(),{id:'job'})");c.push(w.__cards.length)}w.__pick=null;const l=text(E('foldHTML(ME())'));return c.join()==='1,1,1,0'&&/held out/.test(l)||`cards ${c}, recap "${l}"`});
   await check('losing work: a changed answer keeps the question',async()=>{E('ME().jlH={v:"quick",n:1,t:5}');w.__cards=[];E(`ME().m._jl={wx:1,nj:0,np:0}`);await E("runAsk(ME(),{id:'job'})");return w.__cards.length===1||'not asked'});
 
-  await check('a long hunt asks twice, then keeps on and says so',async()=>{setup(18);E(`{const F=ME(),m=F.m;m.hunt=null;m.job=null;hInit(F);F.boards=0;hP=()=>-1;hBoardMo=F=>{F.boards++;return Promise.resolve([0,1])};hPurpose=function*(){};hSignOn=function*(){}}`);
+  await check('a long hunt asks twice, then keeps on and says so',async()=>{setup(18);E(`{const F=ME(),m=F.m;m.hunt=null;m.job=null;hInit(F);F.boards=0;hP=()=>-1;window.hBoardMo0=hBoardMo;hBoardMo=F=>{F.boards++;return Promise.resolve([0,1])};hPurpose=function*(){};hSignOn=function*(){}}`);
     for(let y=0;y<4;y++){E(`S.y=${y}`);await E(`hStop(ME(),${y===0})`)}
     const t=w.__cards.filter(o=>/Not this time/.test(o.title)).length,b=E('ME().boards'),r=E('ME().m.hunt.r'),l=text(E('foldHTML(ME())'));return b<=2&&t<=3&&r>=7&&/kept applying/.test(l)||`${b} boards, ${t} "not this time" cards, ${r} rounds, recap "${l}"`});
   await check('hunt cards within 120 words',()=>{const x=w.__cards.map(o=>[o.title,cardWords(o)]).filter(x=>x[1]>MAX);return!x.length||x.map(x=>x.join(': ')).join('; ')});
+
+  // the worst case, not a lucky draw (v72.02: one CI run drew long job titles and reached 132 words): every job carries the
+  // longest title in the game, four answers came back, and every option that can be open is open
+  const worst=(pre,run)=>async()=>{const out=[];for(const jg of[0,1])for(const rel of[0,1])for(const rich of[0,1])for(const later of[0,1]){setup(18);
+    E(`{const F=ME(),m=F.m;window.__T0??=Object.fromEntries(Object.keys(TRACKS).map(k=>[k,TRACKS[k].t.slice()]));const L=Object.values(window.__T0).flat().sort((a,b)=>b.split(/\\s+/).length-a.split(/\\s+/).length||b.length-a.length)[0];for(const k in TRACKS)TRACKS[k].t=TRACKS[k].t.map(()=>L);m.name='Maximiliana';m.hunt=null;m.job=null;F.huntN=${later};hInit(F);const H=m.hunt;H.r=${later};H.mo=${jg?18:6};hRelief=()=>${!!rel};m.cash=${rich?1e6:0};m.idx=m.bond=0;${pre}}`);
+    await E(run);out.push(...w.__cards.map(o=>[cardWords(o),o]));for(const d of w.document.querySelectorAll('.mo.choose .mocard'))out.push([words(d.innerHTML),{title:d.querySelector('h2').textContent,html:d.innerHTML}]);w.document.querySelectorAll('.mo').forEach(d=>d.remove())}
+    E('for(const k in __T0)TRACKS[k].t=__T0[k].slice()');out.sort((a,b)=>b[0]-a[0]);const[k,o]=out[0]||[0];if(process.env.SHOW)console.log('longest',k,text(o.html||`${o.title} ${o.line} ${o.opts.map(x=>x.l+' '+x.s).join(' ')}`));return k>0&&k<=MAX||`"${(o||{}).title}" ${k} words`};
+  const letters="hDrive((function*(){const F=ME(),r=yield* hLetters(F,[0,1,2,3],0);if(r&&r.none&&!r.down)yield* hNext(F,r.lines)})())";
+  await check('a round of noes within 120 words at its longest',worst('hRoll=()=>false',letters));
+  await check('four yeses within 120 words at their longest',worst('hRoll=()=>true;window.__pick=()=>"down"',letters));w.__pick=null;
+  await check('the openings board within 120 words at its longest',worst('hBoardMo=hBoardMo0','void hBoardMo(ME())'));
 
   // every Mira chat: open it, answer each question, measure each card as it shows
   for(const[kind,age]of[['acct',22],['job',24],['inv',25],['give',30],['give',45],['inh',30],['lisa',60],['step',40],['home',33],['refix',38],['sl',26],['stop',62],['retire',58],['sp',68],['will',45]])await check(`Mira chat "${kind}" at ${age} within 120 words`,async()=>{setup(age);

@@ -28,10 +28,11 @@ Six scored slices: Security, Health, Relationships, Purpose, Freedom and Fun. Th
 - **Health**: body and mind together. A change says which one it came from.
 - **Relationships**: people and pets the meeple knows.
 - **Purpose**: the meaning the meeple feels.
-- **Freedom**, the doors open to you: could they choose a different life? A home nobody can make them leave, money to spare after the basics, time, work they would choose and could leave, and an open future. Debt and other traps only take away. It should be hard to earn.
+- **Freedom**, the doors open to you: could they choose a different life? A home nobody can make them leave, money to spare after the basics, time, work they would choose and could leave, and an open future. Debt and other traps only take away. It should be hard to earn. The children's prospects can add to it; having children never takes from it directly.
 - **Fun**: enjoying the days.
 
 Money is a means, not an end. Wealth and the passive income engine are never scored; the engine stays on screen as a gauge because it feeds Security and Freedom.
+Each slice has one picture of home, used in its tooltips: Security the floor, Health the walls, Relationships the table, Purpose the light in the window, Freedom the doors, Fun the music in the kitchen.
 A hidden seventh slice counts what was given to strangers. It is never scored, labelled or explained on screen.
 Every slice compounds and passes on to the next generation. Fixed 30 and 60 lines on each slice are a memorable yardstick.
 

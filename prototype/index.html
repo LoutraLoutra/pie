@@ -167,7 +167,8 @@ body.atwin .game .wrap{display:block}body.atwin .board,body.atwin .low{display:n
 .hw{max-width:min(1240px,max(560px,calc((100vh - 120px)*1.74)));margin:0 auto 18px}.hwscene{position:relative}.hwsvg{display:block;width:100%;height:auto;border-radius:14px}
 .hwmap,.hwsill{position:absolute;left:0;top:0;width:100%;aspect-ratio:1200/690;pointer-events:none}
 .hws{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
-.hws .lab{display:none}.hws:focus-visible{outline:3px solid #ffd65a;outline-offset:2px}
+.hws .lab{display:none}
+@media (min-width:641px){#hwbilly{width:19%;height:17%;border-radius:20px}}.hws:focus-visible{outline:3px solid #ffd65a;outline-offset:2px}
 .hwl{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;cursor:pointer;font:600 clamp(11px,1.15vw,15px) Fredoka,Nunito,sans-serif;color:#2a1a10;background:#fff8ec;border-radius:12px;padding:3px 10px;box-shadow:0 1px 3px #0003}
 .hwregs{position:absolute;left:0;top:0;width:100%;aspect-ratio:1200/690;pointer-events:none}.hwr{position:absolute;transform:translateY(-50%);white-space:nowrap;font:600 clamp(11px,1.2vw,15px) Fredoka,Nunito,sans-serif;color:#26330f;text-shadow:0 0 3px #f4f8e8,0 0 3px #f4f8e8,0 0 2px #f4f8e8}
 .hwl.pri{border:2px solid #ffd65a}.hwl:hover,.hws:hover+.hwl,.hws:focus-visible+.hwl{background:#ffe9a8}

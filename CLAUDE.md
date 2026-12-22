@@ -15,7 +15,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - `23-window.js`: the start screen, a window from the kitchen onto the island (saved games as lit houses, settings as places and things on the sill). `isleSVG()` draws the seven regions for other scenes.
   - `24-ticker.js`: the Crier news ticker along the bottom (whole-nation news only, never about the player's meeple, no money advice; settings in localStorage `pie-tk`).
   - `25-trail.js`: the last dozen screens of the game in progress, saved once a turn as `runs/stop-<id>`, so we can see where people stop (read with `tools/stops.js`).
-  - `26-good-life.js`: the two slices worked out from the meeple's life, Security and Freedom, whether a Health change is body or mind, and loading saves from before v71.95. It only reads money, never changes it.
+  - `26-good-life.js`: the two slices worked out from the meeple's life, Security and Freedom, whether a Health change is body or mind, and loading saves from before v72.03. It only reads money, never changes it.
   - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
   - `tips.js`: tooltips, after the game.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
@@ -63,3 +63,5 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 2. Reserve a version number up front when another thread is building.
 3. A status shown on screen and the money engine must read the same flag; add a check that fails when they disagree.
 4. Before calling code dead or broken, read the whole statement around it, not a cut-off search line.
+5. A check on a limit (words, size, money) must build the worst case, not measure a random draw.
+6. Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first.

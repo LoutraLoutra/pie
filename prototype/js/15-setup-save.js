@@ -19,7 +19,9 @@ const unpack=out=>{const objs=out.map(e=>e.a?[]:{}),dec=v=>{if(v&&typeof v==='ob
 let saveK=null,saveOK=false;
 /* v71.87 (Loutra, honest pull): the recap says it is saved, and only once it really is */
 const saveKey=()=>{const H=S.fam.find(f=>f.human)||S.fam[0];return S.ch+':'+S.cur+':'+S.rs+':'+H.m.age+(S.phase==='recap'?':r':'')};
-function saveSay(){const e=document.getElementById('svd');if(e&&saveOK&&S.phase==='recap'){e.hidden=false}}
+/* v71.96 (Loutra): said on a player's first two recaps only. After that it would be noise that breaks the spell */
+function saveTell(){if(!saveOK||saveK!==saveKey())return false;const L=store.get('pie-svn',[]);if(L.includes(saveK))return true;if(L.length>1)return false;L.push(saveK);store.set('pie-svn',L);return true}
+function saveSay(){const e=document.getElementById('svd');if(e&&S.phase==='recap'&&saveTell())e.hidden=false}
 function autoSave(){if(window.__audit||!S.fam)return;if(S.phase==='end'){if(saveK!=='end'){saveK='end';try{localStorage.removeItem('pie-save')}catch(e){}cloudPut({none:1})}return}/* v70.72 (Loutra): also save the moment a human meeple dies (the recap of that turn), so a crash or reload can't bring them back. v71.87: every recap is saved, so stopping there never loses the five years just lived */if(S.phase!=='plan'&&S.phase!=='recap')return;/* v70.89: the age is part of the key, so turns played past the last scheduled one (same chapter) are saved too; before, a reload went back to turn 14 */const H=S.fam.find(f=>f.human)||S.fam[0];const k=saveKey();if(k===saveK){saveSay();return}saveK=k;saveOK=false;const sv={v:PIEV,t:Date.now(),rs:S.rs,name:H.m.name,reg:H.m.reg,age:H.m.age,act:Math.floor(S.ch/CPA)+1,gens:S.su.gens,d:pack(S)};try{const pv=localStorage.getItem('pie-save'),po=pv&&JSON.parse(pv);if(po&&po.d&&po.rs!==S.rs)localStorage.setItem('pie-save-old',pv);localStorage.setItem('pie-save',JSON.stringify(sv));saveOK=true}catch(e){}saveSay();cloudPut(sv)}
 
 /* v64 cloud save (Loutra lost a game on the iOS app): the autosave is also kept in the player's own private db space, so it survives a new device, the app, or browser storage being cleared */

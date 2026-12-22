@@ -41,4 +41,9 @@ These are still written where they are used, or have no source recorded:
 - child maintenance percentages
 - wages, rents, living costs and house prices (evidence documents hold their sources)
 
+## Housing law to watch
+The Home door in Freedom (`js/26-good-life.js`) follows housing law, though no money figure depends on it:
+- Renters' Rights Act: no evictions without a reason in England from 1 May 2026; a landlord who sells must give notice. In the game.
+- Commonhold and Leasehold Reform Bill (introduced 19 November 2026): would cap ground rents and end forfeiture. Not law yet, so not in the game. Check again each April.
+
 `RULEGAPS` in the rule book lists where the game knowingly differs from the UK.

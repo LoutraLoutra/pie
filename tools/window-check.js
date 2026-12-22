@@ -26,6 +26,8 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   if(first.lit)fail(name+' new player: a lit house with no saved game');
   // the logo is really there, and it is the only thing said beside the buttons
   const top=await p.evaluate(()=>{const i=document.querySelector('.top .logo');return{ok:!!i&&i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().height>=90&&i.alt==='PIE',p:document.querySelectorAll('.top p').length}});if(!top.ok)fail(name+' the PIE logo is missing, too small or did not load');if(top.p)fail(name+' the banner has a paragraph again');
+  // Billy is the real drawing, whole, inside the scene, and on a wide screen his button covers him
+  const bil=await p.evaluate(()=>{const g=document.querySelector('.hwbil svg'),s=document.querySelector('.hwsvg').getBoundingClientRect();if(!g)return null;const r=g.getBoundingClientRect(),b=document.querySelector('#hwbilly').getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;return{whole:r.left>=s.left&&r.right<=s.right&&r.bottom<=s.bottom+1,big:r.width/s.width>.15,ear:!!g.querySelector('.ear'),on:innerWidth<=640||b.left<=cx&&b.right>=cx&&b.top<=cy&&b.bottom>=cy&&b.width>=r.width*.8}});if(!bil||!bil.whole||!bil.big||!bil.ear||!bil.on)fail(name+' Billy is not whole, not his real drawing, or his button is not on him',JSON.stringify(bil));
   // 2. every action reachable, labelled, big enough, on screen
   const B=await boxes(p),vw=opts.viewport?opts.viewport.width:390;
   for(const id of MUST){const e=await p.$('#'+id);if(!e){fail(name+' missing spot '+id);continue}const v=await e.isVisible();if(!v)fail(name+' spot not visible: '+id)}
@@ -48,7 +50,7 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('pie-lastsu')||'{}');l.humans=[''];l.billy=0;localStorage.setItem('pie-lastsu',JSON.stringify(l));localStorage.setItem('pie-intro','1')});
   await p.click('#newfam');let name0=null;
   for(let i=0;i<80;i++){const ph=await p.evaluate(()=>__pie.S.phase);if(ph==='plan'){name0=await p.evaluate(()=>__pie.S.fam.find(f=>f.human).m.name);break}
-    /* setting-off moments (v71.68): tap the case's go button, else a thing in the picture */const c=(await p.$('.mo.somo .go'))||(await p.$('.mo.somo [data-so]:not([data-so="more"]):not([data-so="all"])'))||await p.$('.mo [data-ck]:not([disabled]), .mo .go, .mo button:not(.alt), #go, #nx, #ok, #begin, #live, .plan .go');if(c){await c.click().catch(()=>{})}await p.waitForTimeout(250)}
+    /* setting-off moments (v71.68): tap the case's go button, else a thing in the picture */const c=(await p.$('.mo.somo .go'))||(await p.$('.mo.somo [data-so]:not([data-so="more"]):not([data-so="all"])'))||await p.$('.mo [data-ck]:not([disabled]), .mo .go, .mo button:not(.alt)')||await p.$('#go, #nx, #ok, #begin, #live, .plan .go');/* a pop-up's own button first: a life event over the page left the bot waiting 30 s a try on the button behind it, for 20 minutes (22 Dec) */if(c){await c.click({timeout:2000}).catch(()=>{})}await p.waitForTimeout(250)}
   if(!name0){fail(name+' could not reach the first plan turn to make a save');await b.close();return}
   await p.evaluate(()=>localStorage.setItem('pie-live','0'));await p.goto('file://'+HTML);await toWindow(p);
   const lit=await p.evaluate(()=>{const c=document.querySelector('#cont'),l=document.querySelector('label[for=cont]');return c&&{lab:l&&l.textContent,glow:!!document.querySelector('.hwglow')}});

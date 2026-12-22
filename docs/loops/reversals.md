@@ -30,7 +30,7 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 
 ### 2026-12-21: six new slices
 - Before: Wealth, Passive income engine, Health, People, Purpose, Freedom and fun.
-- Now: Security, Health, Relationships, Purpose, Freedom and Fun, averaged (v71.95). Wealth and the engine are not scored; the engine is a gauge.
+- Now: Security, Health, Relationships, Purpose, Freedom and Fun, averaged (v72.03). Wealth and the engine are not scored; the engine is a gauge.
 - Why: the good-life research showed money was a third of the score and counted twice. Loutra: the engine "is a means rather than an end, and we do not want to double-count wealth".
 - INTENT.md: "The pie" rewritten in the same PR for Loutra to approve.
 
@@ -39,3 +39,9 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Now: the pie's steam rises as one soft haze, P, I and E form inside it and stay steam. That exact picture, stacked with a clear gap, is the logo at the top left of the game (v71.92). The paragraph beside it is gone.
 - Why: Loutra: "the steam should not turn into pastry and a pie - that does not make sense", the logo should feel as if it "were taken as is" from the film, and "less is more".
 - INTENT.md: no lasting principle.
+
+### 2026-12-21: the recap stops saying it is a place to stop
+- Before: every recap said "Saved. A good place to stop." (idea 1 of the honest-engagement research, v71.87, the same evening).
+- Now: "A good place to stop" is gone, and "Saved." shows on a player's first two recaps only. The game still saves on every one (v71.96).
+- Why: Loutra: it is "implied by the fact that we tell the player that progress has been saved", and repeated it "risks becoming an annoyance that needlessly breaks kayfabe".
+- INTENT.md: no new principle; it follows show, don't tell. Lesson: a message about the game itself, not the life, is said once or twice, then dropped.

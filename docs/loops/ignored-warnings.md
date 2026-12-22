@@ -26,5 +26,6 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
   - A claim card for one kind of help now names it in the title, because each kind is a different lesson.
   - Every Mira chat, claim card and hunt card fits in 120 words. `tools/popups-check.js` checks both in CI; most of its rules fail on v71.88.
   - The guard: a card must not be renamed just to dodge the count. If "And as before" lines grow past a couple of sentences, or players say a choice was made for them, bring it back here.
+  - "A dream come true" never counts as a repeat (Loutra, 22 Dec): each is a different dream, and dreams are moments. It is the only card on the bots' `KEEP` list in `tools/journey.js`, and only Loutra adds to that list.
 - Why they had been let through: the report listed warnings afresh every time, so nobody could see that one was old. The false alarms made the real ones easy to skip.
 - Changed: warnings have a memory, and an old one stops a release.
