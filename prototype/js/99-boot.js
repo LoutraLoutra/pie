@@ -391,7 +391,7 @@ bad:{t:'A longer look ahead',line:`Mira looks up at the rain on the window.<br>"
 job:{t:'Your first proper pay',line:`${'Mira'} has your first payslips spread out on the desk.<br>"Now that the pay is coming in, a few things to decide."`},
 home:{t:'Keys, and a talk with Mira',line:`"Congratulations on the new home!"<br>${'Mira'} turns the form round.`},
 inh:{t:'An inheritance',line:''},
-give:{t:'Something to care about',line:`Mira puts the forms aside.`},sl:{t:'Your Kilnbury Plan',line:`Mira hands you a statement.`},
+seedl:{t:'A letter',line:`Mira hands you an envelope.`},give:{t:'Something to care about',line:`Mira puts the forms aside.`},sl:{t:'Your Kilnbury Plan',line:`Mira hands you a statement.`},
 refix:{t:'Your fixed rate ends',line:`${'Mira'} slides a letter across the desk.<br>"Your fix ends this year."`},
 inv:{t:'Your first investments',line:`${'Mira'} draws a little pie chart on the back of an envelope.<br>"Your money is in the markets now."`},
 step:{t:'The hidden cost of stepping back',line:`${'Mira'} turns a payslip over.<br>"Cutting back is often the right thing. Here is the whole price, though."`},

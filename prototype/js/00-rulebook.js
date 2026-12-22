@@ -86,6 +86,7 @@ const ukn=(k,to=1)=>(Math.round(UK[k]/to)*to).toLocaleString('en-GB'),ukw=k=>UKP
 
 /* rules with no figure in them: n = the rule in words, s = source above, c = date checked. England and Wales */
 const RULELAW={
+ pet:{n:'A gift to a person is free of Inheritance Tax if the giver lives seven more years. If not, it uses the tax-free band first; above it the tax is 40%, tapering from three years (32%, 24%, 16%, 8%), and whoever got the gift pays. 3,000 a year is free at once, and one unused year can be carried forward',s:'gift',c:'2026-12-22'},
  lapse:{n:'An heir who dies before the person leaving the money gets nothing, so it is not in the heir\'s estate. If the heir was that person\'s child (or grandchild) and leaves children, they take the share in equal parts (Wills Act 1837, section 33)',s:'lapse',c:'2026-12-22'},
  lapseN:{n:'With no will the same holds: the children of a child who died first share that child\'s part equally',s:'intest',c:'2026-12-22'}};
 
