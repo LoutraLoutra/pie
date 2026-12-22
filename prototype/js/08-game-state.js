@@ -8,7 +8,7 @@ const fam=[...su.humans.map((n,i)=>family('h'+i,o,true,n||('Player '+(i+1)),HUMC
 /* v71.56 setting off: the player's choices (the recipe card) make the meeple */if(su.so)fam.forEach(f=>{if(f.human)applySO(f.m,su.so)});if(su.same&&fam.length>1){const base=fam[0].m;fam.slice(1).forEach(f=>{f.m=JSON.parse(JSON.stringify(base))})}if(su.solo)fam.forEach(f=>{if(f.human)f.m.solo=su.solo==='on'});
 su.diff=su.diff||(su.hard?'hard':'normal');su.hard=su.diff==='hard';fam.forEach(f=>{const m=f.m;dropGrandDr(m,grandAt(0,su.gens,su.endless));if(su.diff==='easy'){addA(m,'cash',8000);m.d.card=0;m.d.student=0;m.lv.h=Math.min(90,m.lv.h+8);m.lv.r=Math.min(90,m.lv.r+8);m.start='A comfortable start: ◕8,000 of family savings'}else if(su.diff==='hard'){/* v71.59 family backing ladder (Loutra): no card debt; nothing saved, money sent home */take1(m,'cash',m.cash);m.cost+=1500;m.lv.r=Math.max(15,m.lv.r-10);m.lv.h=Math.max(15,m.lv.h-6);m.scar=6;m.start='A hard start: grew up poor, nothing saved, and sends money home'}});
 const W0=genWorld(seed^0x5f3759);{const so={rs:seed^0x2a2a2a},P=DRIFT[su.pull||'real'].sh;W0.forEach((w,c)=>{const a=Math.min(2,Math.floor(c/CPA));w.sh=[];for(const k of['climate','unrest','wait','reform'])if(rn(so)<P[k][a])w.sh.push(k);w.shn=Math.floor(rn(so)*3)})}
-return{v:3,gl:1,seed,rs:o.rs,W:W0,ch:0,y:0,su,gens:su.gens,phase:'setup',mode:su.mode,secret:su.secret,depth:su.depth,fam,cur:0,q:[],log:[],seen:{},hand:null,fast:false,skip:false}}
+return{v:3,gl:1,gv:1,seed,rs:o.rs,W:W0,ch:0,y:0,su,gens:su.gens,phase:'setup',mode:su.mode,secret:su.secret,depth:su.depth,fam,cur:0,q:[],log:[],seen:{},hand:null,fast:false,skip:false}}
 const ME=()=>S.fam[S.cur];
 const humans=()=>S.fam.filter(f=>f.human);
 const many=()=>humans().length>1;

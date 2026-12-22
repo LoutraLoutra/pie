@@ -17,14 +17,14 @@ function seedFold(L){const o=[];L.filter(l=>l.a>=1).sort((x,y)=>x.ga-y.ga).forEa
 /* called at the handover, before the estate is worked out. est0 = everything else Gran owned */
 function seedHand(m,est0,gi,life){const kid=m.kids[0],P=m.seed||0,S0=seedFold(m.seedL||[]);if(!kid||!(P>=1)||!S0.length)return null;
  const dA=DA(m),b=kid.born,inhAge=Math.max(18,dA-b),g0=18,gr=[1];for(let a=18;a<dA;a++){const w=S.W[gi*CPA+Math.floor((a-18)/YPC)],y=w&&w.yrs[(a-18)%YPC];gr.push(gr[gr.length-1]*(1+(y?y.idx-.0045:0)))}
- const two=m.pt&&m.pt.mar&&(m.pt.on||m.pt.end==='death')?2:1,E={est0,own:nw(m),U:UK.nrb*two*BND(),R:m.home>0?UK.rnrb*two*BND():0,T:UK.rnrT*BND(),g7:(m.g7||[]).map(g=>({a:g.a,age:g.age})),dA,leg:m.legacy&&m.will?1:0,will:m.will?1:0,life,N:m.kids.length,hf:m.heir||0,b,inhAge,g0,gr:gr.map(x=>Math.round(x*1e6)/1e6),from:m.name};
+ const two=m.pt&&m.pt.mar&&(m.pt.on||m.pt.end==='death')?2:1,E={est0,own:nw(m),U:UK.nrb*two*BND(),R:m.home>0?UK.rnrb*two*BND():0,T:UK.rnrT*BND(),g7:(m.g7||[]).map(g=>({a:g.a,age:g.age})),dA,leg:m.legacy&&m.will?1:0,will:m.will?1:0,life,N:m.kids.length,b,inhAge,g0,gr:gr.map(x=>Math.round(x*1e6)/1e6),from:m.name};
  const wt=S0.map(l=>l.a*gr[dA-18]/(gr[Math.min(dA,l.ga)-18]||1)),W=wt.reduce((a,x)=>a+x,0),L=S0.map((l,i)=>{const ka=Math.max(18,l.ga-b);return{a:l.a,ga:l.ga,ka,oa:18+YPC*Math.ceil((ka-18)/YPC),v:P*wt[i]/W}});
  /* if markets fell before the letter could come, Gran makes the promise good from her other money; with none, she offers what is there */
  L.forEach(l=>{if(!seedGiven(E,l))return;const c=seedCost(E,l),r=l.v+Math.max(0,E.own)/L.length;if(c>r)l.s=Math.floor(l.a*r/c/100)*100/l.a});return{E,L}}
 /* Gran's estate with these letters: the same sums the handover uses. wl = seed money still left in the will, ts = the Tithe on seed gifts (paid by whoever got them), to = on her other gifts */
 function seedEst(E,L){let est=E.own,wl=0;const G=E.g7.slice();L.forEach(l=>{est+=l.v;if(seedGiven(E,l)){est-=seedCost(E,l);G.push({a:l.a*(l.s??1),age:seedAt(E,l),sd:1})}else if(l.st!=='no')wl+=l.v});est=Math.max(0,est);
  const band=E.U+Math.max(0,E.R-Math.max(0,est-E.T)/2),g=gift7Calc(G,E.dA,band),X=legCalc(E.leg,est,g.band),net=est-X.leg-X.tax-(E.will?0:.02*Math.max(0,est-X.leg-X.tax))+E.life;wl=Math.min(wl,Math.max(0,net));
- const to=Math.min(E.hf,g.t);return{est,band,tax:X.tax,leg:X.leg,net,wl,share:Math.max(0,net-wl)/E.N,ts:g.ts,to,ref:-to/E.N}}
+ const to=g.t;return{est,band,tax:X.tax,leg:X.leg,net,wl,share:Math.max(0,net-wl)/E.N,ts:g.ts,to,ref:-to/E.N}}
 /* the heir starts with the assumed answers; later answers move the inheritance by the difference */
 function seedStart(h,row){if(!row.slet)return;h.slet=JSON.parse(JSON.stringify(row.slet));const n=seedEst(h.slet.E,h.slet.L);h.slet.now={sh:n.share+n.ref,wl:n.wl,leg:n.leg}}
 function seedFix(F,m){const q=m.slet,n=seedEst(q.E,q.L),d=n.share+n.ref-q.now.sh,w=n.wl-q.now.wl,g=n.leg-q.now.leg,P=(m.pend??=[]),A=(m.anc||[])[0],put=(k,x)=>{if(Math.abs(x)<.005)return;let p=P.find(p=>p.k===k&&!p.up&&p.from===q.E.from);if(!p&&x>=1)P.push(p={a:0,age:q.E.inhAge,k,from:q.E.from,dA:q.E.dA});if(p)p.a=Math.max(0,p.a+x);if(p&&k==='seed'&&p.a<1)P.splice(P.indexOf(p),1)};
@@ -57,6 +57,16 @@ function seedSay(F,l){const m=F.m,G=gpOf(m),K=seedKids(m),a=seedAmt(l),g=K.lengt
   o:[...K.map(k=>[String(k.fs),`Into ${esc(k.name)}'s Walled Garden`,k.wg>1?`${C(k.wg)} so far.`:'Empty so far.']),['keep','Keep it as my own','It joins your index fund.'],['no','No, thank you',`${esc(G.name)} keeps it. What is left one day comes in the will, after any Table Tithe.`]]}}
 /* with Mira off, the letter still comes, on a plain card */
 async function seedCard(F){for(const l of seedOpen(F.m)){const x=seedSay(F,l),G=gpOf(F.m),v=await choiceMo({art:moFace(G.fs,G.age),title:x.t,line:x.q,cur:x.o[0][0],opts:x.o.map(([k,l,s])=>({k,l,s}))});seedAns(F,l,v)}render()}
+/* saves from before v72.25. A life in progress: work out each gift's share of the pot from the markets it has lived through. Gifts still on their way to the next life are put back to the amount given,
+   and the monthly jar, which could go missing, is added if its year hasn't come. Money that has already arrived stays */
+function giftSave(st){if(st.gv)return st;st.gv=1;
+ const fit=(m,gi,end)=>{const G=gifts1(m),k=m.kids[0]||m.mentee;if(!G.length||!k)return;G.forEach(g=>{if(g.v!=null)return;const a0=Math.round(g.ka+k.born);g.v=g.a;for(let a=Math.max(18,a0);a<end;a++){const w=st.W[gi*CPA+Math.floor((a-18)/YPC)],y=w&&w.yrs[(a-18)%YPC];giftGrow({gl:[g],kids:[k]},a,1+(y?(y.idx-.0045)*(y.idx>0?.93:1):0))}});
+  /* .93 = about what tax on the growth leaves; a small gap either way is that, not the jar */const V=G.reduce((a,g)=>a+g.v,0),f=(m.heir||0)/V;if(f<1.05)G.forEach(g=>{g.v*=f})};
+ (st.fam||[]).forEach(F=>{const m=F.m;if(m&&m.kids)fit(m,Math.floor(st.ch/CPA),m.age)});
+ ((st.hand||{}).rows||[]).forEach(r=>{const m=r.m,F=r.F,h=F&&F.m;if(!m||!m.kids||h===m)return;fit(m,st.hand.gi,DA(m));if(!h||h!==r.h)return;const N=r.N||1,G=(m.gl||[]).map(g=>({...g,a:giftAt(g)/N,age:Math.max(18,Math.round(g.ka))})).filter(g=>g.a>=1),P=h.pend||[],R=h.recv;
+  P.filter(p=>p.k==='gift'&&!p.jar&&p.from===m.name).forEach(p=>{const i=G.findIndex(g=>g.k==='gift'&&g.age===p.age);if(i<0)return;const a=G.splice(i,1)[0].a;if(R)R.gifts=Math.max(0,(R.gifts||0)-p.a+a);p.a=a});
+  const j=heirJar(m)/N,at=r.inhAge;if(j>=1&&at>h.age){P.push({a:j,age:at,k:'gift',jar:1,from:m.name,dA:DA(m)});h.pend=P;if(R){R.gifts=(R.gifts||0)+j;(R.giftAges??=[]).push(at)}}});
+ return st}
 /* saves from v72.15 to v72.21 kept both kinds of seed money in one jar, inside the estate: split them, and give the money set aside a letter */
-function seedSave(st){(st.fam||[]).forEach(F=>{const m=F.m;if(!m)return;m.basis??={};const old=m.seedW==null&&m.seed>0;POTS.forEach(([k])=>{if(m[k]==null)m[k]=0;if(m.basis[k]==null)m.basis[k]=0});if(F.plan&&F.plan.seed==null)F.plan.seed=0;
+function seedSave(st){giftSave(st);(st.fam||[]).forEach(F=>{const m=F.m;if(!m)return;m.basis??={};const old=m.seedW==null&&m.seed>0;POTS.forEach(([k])=>{if(m[k]==null)m[k]=0;if(m.basis[k]==null)m.basis[k]=0});if(F.plan&&F.plan.seed==null)F.plan.seed=0;
  if(F.cs&&F.cs.j0&&F.cs.j0.seedW==null)F.cs.j0.seedW=0;if(!old)return;const w=m.famTalk?Math.min(m.seed,m.seedRx||0):m.seed;if(w>0){take1(m,'seed',w);addA(m,m.seedRx>0?'seedW':'idx',w)}if(m.seed>=1)m.seedL=[{a:m.seed,ga:m.age}];else m.seed=0});return st}
