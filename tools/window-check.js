@@ -57,9 +57,9 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   const lit=await p.evaluate(()=>{const c=document.querySelector('#cont'),l=document.querySelector('label[for=cont]');return c&&{lab:l&&l.textContent,glow:!!document.querySelector('.hwglow')}});
   if(!lit)fail(name+' no lit house for the saved game');else{if(!lit.lab.includes(name0))fail(name+' lit house label lacks the meeple\'s name',lit.lab);
     await p.click('#cont');await p.waitForTimeout(600);const ph=await p.evaluate(()=>[__pie.S.phase,__pie.S.fam.find(f=>f.human).m.name]);if(ph[0]!=='plan'||ph[1]!==name0)fail(name+' continue did not reopen the saved game',ph.join(' '));
-    /* 5. (v72.19) the first tap after reopening a game leaves the plan where it was: "Move up" on the ladder threw it by up to 400 px */
+    /* 5. (v72.20) the first tap after reopening a game leaves the plan where it was: "Move up" on the ladder threw it by up to 400 px */
     await p.goto('file://'+HTML);await p.waitForFunction(()=>__pie.S.phase==='plan',null,{timeout:4000}).catch(()=>{});const now=await p.evaluate(()=>[rpK,S.phase+'|'+S.cur]);if(now[0]!==now[1])fail(name+' the first tap after reopening a game would throw the plan',now.join(' vs '))}
-  /* 6. (v72.19) the figure inside a bar is readable on every colour a bar can have (WCAG AA 4.5:1) */
+  /* 6. (v72.20) the figure inside a bar is readable on every colour a bar can have (WCAG AA 4.5:1) */
   const faint=await p.evaluate(()=>{const L=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]+.05};return[...new Set([...Object.values(FLOWC),...JARS.map(j=>j.c)])].map(c=>{const i=inkOn(c),a=L(c),b=L(i==='#fff'?'#ffffff':i);return[c,Math.max(a,b)/Math.min(a,b)]}).filter(x=>!(x[1]>=4.5)).map(x=>x[0]+' '+x[1].toFixed(2))});if(faint.length)fail(name+' a figure inside a bar is faint',faint.join(', '))
   done++;await b.close()}
 
