@@ -60,6 +60,8 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 ## Honest pull check
 
+`node tools/handdown-check.js` (seconds) checks handed-down dreams: the farewell letter names the dreams a meeple never reached, the heir is offered them once and only after the death, saying no or not getting there costs nothing, and a dream that comes true says whose it was first. `journey.js` reports each letter under "Honest pull".
+
 `node tools/pull-check.js 2` plays bot games and reads every recap. It fails when a recap has no open question while a turn is still to come, when the next recap doesn't answer it (or the answer disagrees with the game), when the ✦ card celebrates something that wasn't decided in an earlier turn, and on the story contradictions listed at the top of the file. `V=1` prints every question, answer and celebration, `SEED=` picks the games. `journey.js` checks the same in a real browser, and closes and reopens the game on a recap; its `report.md` lists them under "Honest pull".
 
 ## University money check
