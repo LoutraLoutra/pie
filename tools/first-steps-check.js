@@ -5,6 +5,8 @@
 //  - the opening is not clearly shorter (over 65% of the words), or anything on the plan is still hidden at 28;
 //  - "Show me everything" leaves something hidden, or turning Mira off leaves investing switched off;
 //  - Mira stops the player to ask about looking back on an earlier choice (Loutra had it removed, 22 Dec);
+//  - a returning player does not get the new start, film and childhood in the next FRESH.n games (Loutra, 22 Dec: "the next
+//    3 human playthroughs see all the new features"), gets it for longer, or loses a turn to a game given up before 28;
 //  - over all the games together, the new player ends up more than 8% poorer than the returning one.
 // Usage (repo root): node tools/first-steps-check.js [games, up to 4]
 const {chromium}=require('playwright'),path=require('path');
@@ -15,7 +17,8 @@ let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x}`)};
 async function open(b,plays){const c=await b.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'}),p=await c.newPage();
   p.on('pageerror',e=>bad('page error',e.message));
   await p.addInitScript(n=>{localStorage.setItem('pie-plays',n);localStorage.setItem('pie-intro','1')},String(plays));
-  await p.goto(HTML);await p.waitForTimeout(400);return p}
+  await p.goto(HTML);await p.waitForTimeout(400);
+  if(plays)await p.evaluate(()=>store.set('pie-show',{id:FRESH.id,n:FRESH.n}));/* a returning player whose showings are used up */return p}
 
 // one tap, the way a sensible newcomer would: tick openings, take the job, say yes, else the highlighted button
 function tap(){const mo=[...document.querySelectorAll('.mo:not(.out)')].pop();if(document.querySelector('.mo.out'))return;const r=mo||document.querySelector('#plan');if(!r)return;
@@ -48,6 +51,20 @@ async function corners(b){const p=await open(b,0);await p.evaluate(s=>{startFrom
   if(r.mid!==0||r.i1!==r.i0)bad('Mira off leaves investing switched off',JSON.stringify(r));
   await p.context().close()}
 
+// the next FRESH.n games on a device show a returning player everything; a game counts once, at 28
+async function showings(b){const p=await open(b,3),r=await p.evaluate(async s=>{store.set('pie-show',{});store.set('pie-billy10',10);const o=[];
+    const start=async()=>{const x={film:filmDue(),childhood:!soRepeat()};await startFromSeed(s);x.first=S.first;x.billy=!!S.billyAll;o.push(x)},reach=c=>{S.phase='plan';S.ch=c;firstDress();const keep=S.show;return keep};
+    FRESH.film=1;await start();reach(1);const early=showSeen().n;
+    for(let i=0;i<FRESH.n;i++){await start();const tag=S.show;reach(2);S.show=tag;reach(2)}
+    await start();const after=o.pop();FRESH.id+='-next';await start();const again=o.pop();FRESH.film=0;const nofilm=filmDue();return{o,early,after,again,nofilm,n:FRESH.n}},SEEDS[0]);
+  const all=x=>x.film&&x.childhood&&x.first&&x.billy,none=x=>!x.film&&!x.childhood&&!x.first&&!x.billy;
+  if(r.o.length!==r.n+1||!r.o.every(all))bad('a returning player is not shown everything new',JSON.stringify(r.o));
+  if(r.early)bad('a game given up before 28 used a showing',r.early);
+  if(!none(r.after))bad('the showing goes on too long',JSON.stringify(r.after));
+  if(!all(r.again))bad('something new does not start the count again',JSON.stringify(r.again));
+  if(r.nofilm)bad('the old opening replays before the new film is in','');
+  await p.context().close()}
+
 (async()=>{const b=await chromium.launch();let a=0,z=0,n=0;const one=async s=>{const[N,R]=await Promise.all([play(b,s,0),play(b,s,3)]),t=s.split(' · ')[0];
     if(!N.done||!R.done){bad('game did not reach 33',t);return}n++;if(N.pt===R.pt){a+=N.nw;z+=R.nw}/* meeting a partner in only one of the two is luck, not the questions */
     if(!N.first||R.first)bad('wrong player is guided',`${t}: new ${N.first}, returning ${R.first}`);
@@ -58,6 +75,6 @@ async function corners(b){const p=await open(b,0);await p.evaluate(s=>{startFrom
     if(N.lb||R.lb)bad('Mira offers to look back on an old choice (Loutra, 22 Dec: it breaks the flow)',t);
     if(N.w>R.w*.65)bad('the opening is not shorter',`${t}: ${N.w} words against ${R.w}`);
     console.log(`${t}: words to 23 new ${N.w}, returning ${R.w}; worth at 33 new ${N.nw}, returning ${R.nw}; asked ${N.q.join(' ')}`)};
-  await corners(b);for(let i=0;i<SEEDS.length;i+=2)await Promise.all(SEEDS.slice(i,i+2).map(one));
+  await corners(b);await showings(b);for(let i=0;i<SEEDS.length;i+=2)await Promise.all(SEEDS.slice(i,i+2).map(one));
   if(n&&a<z-Math.max(2000,Math.abs(z)*.08))bad('new players end up poorer',`${a} against ${z} in all`);
   await b.close();console.log('games',n,'/',SEEDS.length,'errors',errs);process.exitCode=errs||n<SEEDS.length?1:0})();
