@@ -285,7 +285,7 @@ async function playGame(g,browser){
     if(!st.dlg)stat.lastT='';
     if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
       /* a Mira chat asks several questions under one title: count it once per chat (title + turn) */const chatK=/\badv\b/.test(st.dlg)?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK);if(chatK)stat.chats.add(chatK);
-      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
+      /* the ticker's settings sheet (tkset) is opened by the player's own tap, not pushed by the game, so it is no repeat */if(k!=='tutcard'&&k!=='intro'&&k!=='tkset'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.

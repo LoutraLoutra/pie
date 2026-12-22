@@ -33,5 +33,13 @@
     "verdict": "fix",
     "by": "v71.93",
     "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap."
+  },
+  "screen jumped": {
+    "seen": [
+      "v71.77"
+    ],
+    "verdict": "fix",
+    "by": "v72.10",
+    "why": "In every journey of v71.77 and v72.06 (up to 19 a game): after tapping a life choice (Adopt Billy, Have two) or a chip (Index fund, a house), the plan moves 190-380px. The plan keeps its place by the tapped control's attributes (99-boot.js pointerdown, rpA), and these controls still lose it. Sent to the coordinator to own a fix; it blocks the first release from v72.10 on if still there."
   }
 }
