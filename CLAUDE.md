@@ -62,3 +62,4 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 2. Reserve a version number up front when another thread is building.
 3. A status shown on screen and the money engine must read the same flag; add a check that fails when they disagree.
 4. Before calling code dead or broken, read the whole statement around it, not a cut-off search line.
+5. A check on a limit (words, size, money) must build the worst case, not measure a random draw.

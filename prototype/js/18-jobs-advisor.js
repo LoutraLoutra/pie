@@ -261,7 +261,7 @@ function hPlan(F,D){const m=F.m,H=m.hunt;if(!hOn(m))return;H.ap=(D.hb||[]).slice
 function* hLetters(F,apps,half){const m=F.m,H=m.hunt,O=hBoard(m),A=apps.map(i=>O[i]).filter(Boolean);if(!A.length)return null;
  const R=A.map((o,i)=>({o,yes:hRoll(m,i,o)}));H.r++;H.b=null;H.sent=(H.sent||0)+A.length*6;const Y=R.filter(x=>x.yes),N=R.filter(x=>!x.yes);
  const lines=R.map(x=>`${x.yes?'✓':'✗'} ${esc(hTitle(x.o))}: ${x.yes?'yes':'no'}`).join('<br>');
- if(!Y.length){F.cs.ev.push(`${m.name} sent off about ${A.length*6} applications. ${pick(m,['A few interviews. Every letter said no.','Mostly silence, then polite noes.','One interview went well, they said. Then: no.'])}`);return{none:1,lines}}
+ if(!Y.length){F.cs.ev.push(`${m.name} sent off about ${A.length*6} applications. ${pick(m,['A few interviews. Every letter said no.','Mostly silence, then polite noes.','One interview went well, they said. Then: no.'])}`);return{none:1,lines:R.map(x=>'✗ '+esc(hTitle(x.o))).join('<br>')}}
  const onR=hRelief(m)&&!m.hunt.rich;
  const opts=Y.map((x,i)=>({k:String(i),l:x.o.k==='int'?`Take the internship: ${esc(hTitle(x.o))}`:`Take it: ${esc(hTitle(x.o))}`,s:`${esc(m.name)} ${JLW(jlOf(m,x.o.tr))}. ${x.o.k==='int'?`Six months at about ${C(hPay6(m,37.5))}, then better odds in this line of work.`:hPayS(m,x.o.tr,x.o.l)+'.'}`}));
  opts.push({k:'down',l:Y.length>1?'Turn them all down and keep looking':'Turn it down and keep looking',s:onR?'A sanction: about three months of Relief stopped.':'No Relief to lose. Savings pay the bills meanwhile.'});
@@ -281,17 +281,17 @@ function* hNext(F,lines,auto){const m=F.m,H=m.hunt,rel=hRelief(m),O=hBoard(m),fe
  const sw=H.sw||HST.filter(k=>TRACKS[k]&&k!=='gig'&&k!=='land').map(k=>[hH(m,k.charCodeAt(0)+H.r),k]).sort((a,b)=>a[0]-b[0])[0][1],swT=TRACKS[sw].t[0].toLowerCase();
  const far=O.filter(o=>o.k!=='fam').sort((a,b)=>(jlOf(m,b.tr)-jlOf(m,a.tr))||(hP(m,a)-hP(m,b)))[0]||O[0],farT=TRACKS[far.tr].t[0].toLowerCase(),jg=rel&&H.mo>=18&&!H.jg&&!H.jgNo;
  const opts=[];
- if(jg)opts.push({k:'jg',l:'The Jobs Guarantee: six months of paid work',s:`For 18 months on Relief: 25 hours a week at the minimum wage, about ${C(hPay6(m,25))}. A real reference.`});
- opts.push({k:'swap',l:`Six-week placement: ${swT}`,s:`Free training and a guaranteed interview. Relief keeps paying.`,hide:!rel});
- opts.push({k:'wx',l:`Work experience: ${farT}`,s:`Unpaid. Better odds there next time.`});
- opts.push({k:'temp',l:'Temp shifts',s:`About ${C(hPay6(m,16))} over six months${rel?', Relief shrinks':''}. Slightly better odds.`});
- opts.push({k:'unpaid',l:`Unpaid work: ${farT}`,s:`Savings cover about ${C(costs(m)/2)} of costs. Much better odds there.`,hide:liquid(m)<costs(m)/2});
- if(!H.push)opts.push({k:'push',l:'Throw everything at it',s:`An extra round now, for about ${C(300)}. Fun and People dip.`});
+ if(jg)opts.push({k:'jg',l:'The Jobs Guarantee: six months of paid work',s:`25 hours a week at the minimum wage: about ${C(hPay6(m,25))}.`});
+ opts.push({k:'swap',l:`Six-week placement: ${swT}`,s:`Free training, a guaranteed interview, and Relief carries on.`,hide:!rel});
+ opts.push({k:'wx',l:`Work experience: ${farT}`,s:`Unpaid. Better odds there.`});
+ opts.push({k:'temp',l:'Temp shifts',s:`About ${C(hPay6(m,16))}${rel?', less Relief':''}. Slightly better odds.`});
+ opts.push({k:'unpaid',l:`Unpaid work: ${farT}`,s:`About ${C(costs(m)/2)} from savings. Much better odds.`,hide:liquid(m)<costs(m)/2});
+ if(!H.push)opts.push({k:'push',l:'Throw everything at it',s:`An extra round for about ${C(300)}. Fun and People dip.`});
  opts.push({k:'vol',l:'Volunteer',s:'People and Purpose up. Better odds.'});
  opts.push({k:'course',l:`Course: ${farT} (${C(fee)})`,s:`Higher first pay, better odds there.`,hide:liquid(m)<fee});
- opts.push({k:'off',l:'Take a break',s:`Fun and Health up. A gap on the CV counts against you${rel?'; no Relief this year':''}.`});
+ opts.push({k:'off',l:'Take a break',s:`Fun and Health up. A gap on the CV${rel?', and no Relief this year':''}.`});
  const cur=jg?'jg':rel?'swap':'wx';
- const hold=H.r>1||F.huntN>1,open=k=>opts.some(o=>o.k===k&&!o.hide),v=window.__audit?cur:auto&&!jg?(HREP[H.keep.v]&&open(H.keep.v)?H.keep.v:open(cur)?cur:'temp'):yield choiceMo({art:moFace(m.fs,m.age),title:H.r>1?'Not this time, again':'Not this time',line:`${lines||''}${lines?'<br>':''}${hold?'Meanwhile? This carries on until a yes, or the next plan.':'Meanwhile?'}`,cur,opts:hTrim(opts)});if(jg&&auto&&v!=='jg')H.jgNo=1;if(hold&&!window.__audit&&v!=='push')(H.keep??={k:[],n:3}).v=v;if(auto&&F.cs.hk)F.cs.hk.w=HREP[v]||F.cs.hk.w;
+ const hold=H.r>1||F.huntN>1,open=k=>opts.some(o=>o.k===k&&!o.hide),v=window.__audit?cur:auto&&!jg?(HREP[H.keep.v]&&open(H.keep.v)?H.keep.v:open(cur)?cur:'temp'):yield choiceMo({art:moFace(m.fs,m.age),title:H.r>1?'Not this time, again':'Not this time',line:`${lines||''}${lines?'<br>':''}${hold?'Meanwhile, until a yes or the next plan?':'Meanwhile?'}`,cur,opts:hTrim(opts)});if(jg&&auto&&v!=='jg')H.jgNo=1;if(hold&&!window.__audit&&v!=='push')(H.keep??={k:[],n:3}).v=v;if(auto&&F.cs.hk)F.cs.hk.w=HREP[v]||F.cs.hk.w;
  const ev=F.cs.ev,add=(k,v)=>H.rec[k]=Math.min(.4,(H.rec[k]||0)+v);H.mo+=6;
  if(v==='jg'){H.jg=1;m.hPay=(m.hPay||0)+hPay6(m,25);add('all',.15);H.cv.push('six months of paid work');fx(F,'A proper job, for now',{p:3,r:1});ev.push(`Through the Jobs Guarantee, ${m.name} worked 25 hours a week for six months. A reference at last.`)}
  else if(v==='swap'&&rel){H.sw=sw;H.cv.push(`a placement in ${swT} work`);fx(F,'A placement',{p:2});ev.push(`The Relief office found ${m.name} a six-week course and placement in ${swT} work, with a guaranteed interview at the end.`)}
@@ -306,7 +306,7 @@ function* hNext(F,lines,auto){const m=F.m,H=m.hunt,rel=hRelief(m),O=hBoard(m),fe
 /* the board as a letter, for later rounds: tick openings, then send */
 function hBoardMo(F){const m=F.m,O=hBoard(m);if(window.__audit)return O.map((o,i)=>i).sort((a,b)=>hP(m,O[b])-hP(m,O[a])).slice(0,3);
  return new Promise(res=>{const ov=document.createElement('div');ov.className='mo choose';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');const A=new Set();
-  const draw=()=>{ov.innerHTML=`<div class="mocard"><div class="mofaces">${moFace(m.fs,m.age)}</div><h2>New openings</h2>${hNews(m)}<p class="moline">Tick up to four.</p><div class="chopts">${O.map((o,i)=>`<button class="${A.has(i)?'go':'alt'}" data-hbo="${i}" data-tip="${esc(jobInfo(m,o.tr,o.l))}" aria-pressed="${A.has(i)}">${A.has(i)?'✓ ':''}${esc(hTitle(o))} · ${hWord(hP(m,o))}<small>${o.n?esc(o.n):HKW[o.k]}${m.hunt.sw===o.tr?', guaranteed interview':''}. ${hPayS(m,o.tr,o.l)}. ${esc(m.name)} ${JLW(jlOf(m,o.tr))}.</small></button>`).join('')}<button class="go" data-ck="send" ${A.size?'':'disabled'}>Send the applications<small>${A.size?`About ${A.size*6} applications.`:'Tick at least one.'}</small></button></div></div>`;
+  const draw=()=>{ov.innerHTML=`<div class="mocard"><div class="mofaces">${moFace(m.fs,m.age)}</div><h2>New openings</h2>${hNews(m)}<p class="moline">Tick up to four.</p><div class="chopts">${O.map((o,i)=>`<button class="${A.has(i)?'go':'alt'}" data-hbo="${i}" data-tip="${esc(jobInfo(m,o.tr,o.l))}" aria-pressed="${A.has(i)}">${A.has(i)?'✓ ':''}${esc(hTitle(o))} · ${hWord(hP(m,o))}<small>${[o.n?esc(o.n):o.k==='job'?'':HKW[o.k],m.hunt.sw===o.tr?'Guaranteed interview':''].filter(Boolean).map(x=>x+'. ').join('')}${hPayS(m,o.tr,o.l)}. ${JLW(jlOf(m,o.tr)).replace(/^./,c=>c.toUpperCase())}.</small></button>`).join('')}<button class="go" data-ck="send" ${A.size?'':'disabled'}>Send the applications${A.size?`<small>About ${A.size*6} applications.</small>`:''}</button></div></div>`;
    ov.querySelectorAll('[data-hbo]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hbo;if(A.has(i))A.delete(i);else if(A.size<4)A.add(i);draw()});
    const s=ov.querySelector('[data-ck=send]');if(s)s.onclick=()=>{if(!A.size)return;ov.classList.add('out');setTimeout(()=>{ov.remove();res([...A])},RM?0:300)}};
   draw();document.body.appendChild(ov)})}
@@ -421,4 +421,4 @@ function hNewsHTML(i){const[h,l,src]=HNEWS[i];return`<p class="hnews" data-tip="
 function hQQ(m){if(m.hunt.qq)return;m.hunt.qq=1;addMo(m,{k:'policy',fk:'crier',fmax:3,fold:'The Crier reported: one worker in ten feels fired up by the job.',pics:[],title:'In the Crier',line:crierMini('Quiet quitting: one worker in ten feels fired up','Most do what is asked and not a minute more. Bosses blame the workers; workers blame the work.',''),sub:'<p class="mut"><small>Real figure: about 1 UK worker in 10 says they are engaged at work (Gallup, State of the Global Workplace). Liking the work you do matters as much as getting the job.</small></p>'})}
 
 function hPayS(m,tr,l){const T=TRACKS[tr],rp=REG[regFor(m,tr)].p,p=T.p.map(x=>x*rp),mid=p[Math.min(p.length-1,Math.floor(p.length/2))];return`Starts ${C(p[l])}, typical ${C(mid)}`}
-function hTrim(o){o=o.filter(x=>!x.hide);if(o.length>6)o=o.filter(x=>x.k!=='vol');if(o.length>6)o=o.filter(x=>x.k!=='course');return o}
+function hTrim(o){o=o.filter(x=>!x.hide);if(o.length>6)o=o.filter(x=>x.k!=='vol');if(o.length>6)o=o.filter(x=>x.k!=='course');if(o.length>6)o=o.filter(x=>x.k!=='wx');return o}
