@@ -20,7 +20,7 @@ def add(x,t,g=1,pan=0): put(x,at(t),g,pan)   # t in story time
 def band(n,lo,hi):
     f=np.fft.rfft(rng.standard_normal(n));q=np.fft.rfftfreq(n,1/R);f*=np.exp(-((np.log(np.maximum(q,1))-np.log((lo*hi)**.5))/np.log(hi/lo)*2)**2);x=np.fft.irfft(f,n);return x/np.abs(x).max()
 # ---- the homely tune: first heard faintly through the clouds, at home in the kitchen, cut dead by Billy
-IN=23.4;CUT=at(23.06);m=load(0,CUT-IN+.1);n=len(m);k=lambda t:at(t)-IN;m*=env(n,[(0,0),(1.2,.12),(3.5,.5),(k(7),.7),(k(11.6),.75),(k(12.6),1.15),(k(17.5),1.1),(k(19),.6),(k(22.98),.6),(k(23.08),0)])[:,None];put(m,IN)
+IN=30.2;CUT=at(23.06);m=load(0,CUT-IN+.1);n=len(m);k=lambda t:at(t)-IN;m*=env(n,[(0,0),(1.2,.12),(3.5,.5),(k(7),.7),(k(11.6),.75),(k(12.6),1.15),(k(17.5),1.1),(k(19),.6),(k(22.98),.6),(k(23.08),0)])[:,None];put(m,IN)
 # the closing bars, while the steam becomes PIE
 B=LEN-9.3;m=load(33.91,14);n=len(m);m*=env(n,[(0,0),(.05,1.2),(7,1.15),(11,.8)])[:,None];put(m,B)
 g0=at(23.75);put(SP.gather(B-g0+1.2,B-g0),g0,.9)   # a soft held chord grows with the steam and hands over to the tune
@@ -34,12 +34,12 @@ def crackle(t0,t1,loud,seed):   # old radio, dust and distance: sparse pops over
 def whistler(d,f0,f1): n=int(R*d);u=np.arange(n)/n;return np.sin(2*np.pi*np.cumsum(f1*(f0/f1)**((1-u)**2))/R)*np.sin(np.pi*u)**2
 def hum(d): n=int(R*d);t=np.arange(n)/R;return (np.sin(2*np.pi*36.7*t)+.6*np.sin(2*np.pi*55*t+np.sin(t*.7))+.25*np.sin(2*np.pi*73.4*t))*(.8+.2*np.sin(t*.9))
 CR={'hush':0,'crackle':1,'swell':.42}[WIDE]
-x=hum(24);put(x*env(len(x),[(0,0),(2,.5),(15,1),(21,.7),(23.6,0)]),0,.05 if WIDE!='hush' else .035)
+x=hum(31);put(x*env(len(x),[(0,0),(2,.5),(20,1),(28,.7),(30.6,0)]),0,.05 if WIDE!='hush' else .035)
 if CR:
-    x=crackle(0,22.5,.34*CR,5);put(x*env(len(x),[(0,.0),(1,1),(4,1),(9,.75),(17,.5),(22.4,0)])[:,None],0)
-    for t,d,a,b,p in((1.9,1.4,2600,500,-.5),(6.4,1.7,1900,320,.6),(11.2,1.2,3000,700,-.2)): put(whistler(d,a,b),t,.022*CR,p)
+    x=crackle(0,29.3,.34*CR,5);put(x*env(len(x),[(0,.0),(1,1),(4,1),(11,.75),(22,.5),(29.2,0)])[:,None],0)
+    for t,d,a,b,p in((1.9,1.4,2600,500,-.5),(7.4,1.7,1900,320,.6),(13.4,1.2,3000,700,-.2)): put(whistler(d,a,b),t,.022*CR,p)
 if WIDE=='swell': put(SP.opening(),0,1.0)
-w=int(R*4.4);put(band(w,160,1100)*env(w,[(0,0),(1.5,.8),(2.1,1),(3,.5),(4.4,0)]),21.1,.24)   # wind, as the clouds rush by
+w=int(R*4.4);put(band(w,160,1100)*env(w,[(0,0),(1.5,.8),(2.1,1),(3,.5),(4.4,0)]),27.9,.24)   # wind, as the clouds rush by
 # ---- the street, the kitchen and the pie
 # dawn wind, town hum, room tone
 

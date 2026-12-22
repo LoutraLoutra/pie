@@ -63,3 +63,9 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Now: a 36-second film without words until the pie's steam writes PIE, which then settles into the start screen (v72.06). The steam stays steam; an earlier plan had the letters set into pastry.
 - Why: Loutra: "less is more".
 - INTENT.md: no new principle; it follows show, don't tell. The four cards' words are kept on one page, behind How to play on the start screen.
+
+### 2026-12-22: the way back out to the dot waits for the end of the game
+- Before: the longer opening film flew in from a pale blue dot and back out again ("its reverse at the end"), with two endings to choose from.
+- Now: the opening only zooms in, and settles into the start screen. The way out, roughly the same film backwards, is saved for the end of the game (v72.17).
+- Why: Loutra: the zooming out "should be saved for the ending of the game". Claude read "its reverse at the end" as the end of the film.
+- INTENT.md: no new principle.
