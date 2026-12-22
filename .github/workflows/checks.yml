@@ -110,6 +110,9 @@ jobs:
       # The six slices (v72.03): worked examples, screen = score, old saves load.
       - name: Good life (Security, Freedom and the average)
         run: tools/ci-check.sh "Good life" node tools/good-life-check.js
+      # Calm from savings levels off, lifestyle can grow with wealth, raising children counts for Purpose (Loutra, 22 Dec).
+      - name: Evidence (calm levels off, lifestyle and wealth, children and Purpose)
+        run: tools/ci-check.sh "Evidence" node tools/evidence-check.js
       # A farewell letter names unreached dreams; the heir may take one on after the death, and saying no costs nothing.
       - name: Handed-down dreams (every dream that can be handed on)
         run: tools/ci-check.sh "Handed-down dreams" node tools/handdown-check.js

@@ -65,7 +65,7 @@ c_kids:d=>d>0?(m.kids.length>cs.kids0?'a new child joined the family':'school fe
 c_care:d=>d>0?'care for a parent':'care costs ended',
 c_rent:d=>d<0?(m.home>0&&!cs.home0?'bought a home: no more rent (mortgage payments instead)':m.reg!==cs.reg0?'moved somewhere cheaper':'cheaper rent'):(cs.home0&&!(m.home>0)?'the home was sold, so renting again':(prev.c_rent||0)<1?`${m.name} moved out and started paying rent`:m.reg!==cs.reg0?'moved somewhere pricier':'rent went up'),
 c_pt:d=>d>0?'two people living together cost more than one (less than two homes)':'a smaller household',
-c_style:d=>d>0?((m.life||0)>(cs.life0||0)+300?'everyday spending crept up as pay rose':'you chose a pricier lifestyle'):'simpler living',
+c_style:d=>d>0?((m.life||0)>(cs.life0||0)+300?'everyday spending crept up as money grew':'you chose a pricier lifestyle'):'simpler living',
 c_home:d=>d>0?'upkeep on the home':'less home upkeep',c_acts:d=>d>0?'what you chose to do with your time':'cheaper ways to spend your time',c_give:d=>d>0?'more giving':'less giving',c_ins:d=>d>0?'insurance premiums':'fewer insurance premiums',
 c_cut:d=>d<0?'money ran out, so the household went without':A.c_cut<-1?'less going without than before':'no more going without',c_other:d=>d>0?'everyday costs rose: prices, pets, age or health':'everyday costs fell',
 debt:d=>d>0?(m.d.mort>1&&(cs.mort0||0)<1?'mortgage payments began':m.d.card>1?'card debt payments and interest':'debt payments rose'):'a debt was paid off or shrank',

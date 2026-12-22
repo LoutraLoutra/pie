@@ -30,6 +30,9 @@ function secOfL(m){const e=essY(m),u=idleY(m),r=reachM(m),gross=r+m.d.card,y=gro
 /* does the money last a lifetime (to 95), or most of the way */
 const lastsM=(s,m)=>s.cov>=.9||s.mo>=12*Math.max(5,95-m.age),longM=s=>s.cov>=.6||s.mo>=120;
 const sNow=m=>secOfL(m).v;
+/* v72.19 (Loutra, evidence: calibration reports 2 and 3): the calm that savings bring levels off. It grows until six months of household costs are put by, then stops: more money still counts in Security, but adds nothing to Health, Fun or Freedom's "put by" points. Cash counts in full, investments half, card debt against it. Pensions and rent already coming in cover their share of the costs first. A partner's pay is left out: it can stop too. From 0 (none) to 1 (full) */
+const CALMMO=6;
+function calmOf(m){const gap=costs(m)-idleY(m);if(gap<=0)return 1;return clamp((m.cash+.5*Math.max(0,reachM(m)+m.d.card-m.cash)-m.d.card)/(gap*CALMMO/12),0,1)}
 const moW=x=>x===Infinity||x>=600?'for good':x>=24?'for about '+Math.round(x/12)+' years':x<1?'for less than a month':'for about '+Math.round(x)+' month'+(Math.round(x)===1?'':'s');
 
 /* the same "what if" in words */
@@ -59,8 +62,8 @@ function freeParts(F){const m=F.m,P=m.pt&&m.pt.on?m.pt:null,s=secOfL(m),ret=m.ag
  {let v=0,t=[];const c=m.d.card;if(c>costs(m)*.25){v-=15;t.push('card debt keeps growing')}else if(c>500){v-=7;t.push('some card debt')}if(m.bkAge&&m.age-m.bkAge<6||m.miss&&m.age-m.miss<6){v-=6;t.push('lenders say no')}
   if(P&&(P.bond??60)<40){const mine=(m.age<68?(ret||out?0:wage(m)):spA(m)+dbNow(m))*.75,th=ptShare(m,m.age);if((mine+th)/1.5>1&&mine/((mine+th)/1.5)<.6){v-=10;t.push(`staying with ${P.name} because leaving costs too much`)}}
   tr=['Traps',v,t.length?t.join(', ').replace(/^./,x=>x.toUpperCase()):'Nothing holding them back']}
- {let v,t;if(ret||m.forced){v=lastsM(s,m)?20:longM(s)?14:8;t=lastsM(s,m)?'The years ahead are paid for':longM(s)?'Most of the years ahead are paid for':'Not sure how the years ahead will be paid for'}
-  else{const T=TRACKS[m.track]||{},ai=T.ai||0;const sk=7*(1-Math.exp(-m.xp/60000))+(m.grad||m.uni||m.lvl>=2?5:0)-4*ai;v=sk+(s.mo>=60?8:s.mo>=12?4:0);t=(ai&&!stud?'Thinking machines are learning this trade':sk>=6?'Skills that people want':'Skills still growing')+(s.mo>=60?', and years of essentials put by':s.mo>=12?', and a year or more of essentials put by':', but little put by for the years ahead')}if(gigW){v-=GIGT;t+='; the work could dry up'}const kf=kidFut(m);if(kf){v=Math.max(0,v)+kf.v;if(kf.t)t+=`; ${kf.t}`}o.push(['Future',clamp(v,0,20),t])}
+ {let v,t;const cm=calmOf(m);if(ret||m.forced){v=lastsM(s,m)?20:longM(s)?14:8;t=lastsM(s,m)?'The years ahead are paid for':longM(s)?'Most of the years ahead are paid for':'Not sure how the years ahead will be paid for'}
+  else{const T=TRACKS[m.track]||{},ai=T.ai||0;const sk=7*(1-Math.exp(-m.xp/60000))+(m.grad||m.uni||m.lvl>=2?5:0)-4*ai;v=sk+4*cm;t=(ai&&!stud?'Thinking machines are learning this trade':sk>=6?'Skills that people want':'Skills still growing')+(cm>=1?', and at least six months of costs covered':cm>=.5?', and a few months of costs covered':', but little put by for the years ahead')}if(gigW){v-=GIGT;t+='; the work could dry up'}const kf=kidFut(m);if(kf){v=Math.max(0,v)+kf.v;if(kf.t)t+=`; ${kf.t}`}o.push(['Future',clamp(v,0,20),t])}
  o.unshift(...freeHome(F,s,ret));o.push(tr);return o}
 /* poor health closes doors: the pull from Health, the one slice that acts on Freedom directly */
 const FRPULL=10;
