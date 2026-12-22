@@ -67,7 +67,7 @@ function heirScan(hv){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m,out=[];i
   return out}
 // Runs in the page, on a recap: whether it is saved and says so, the open question, the answer to the last one, and the ✦ card.
 function pullFacts(){const S=__pie.S,F=S.fam[S.cur],m=F.m,t=s=>{const e=document.querySelector(s);return e&&(!e.checkVisibility||e.checkVisibility())?e.textContent.replace(/\s+/g,' ').trim():''},e=document.querySelector('.payo');
-  return{alive:m.alive,more:m.alive&&/Next five years|Next player/.test(t('#nx')),saved:!!(saveOK&&saveK===saveKey()),says:t('#svd'),q:t('.oqn'),was:t('.oqa small'),a:t('.oqa b'),pay:t('.payo p'),from:e?+e.dataset.from:null,age0:F.recap.age0}}
+  return{alive:m.alive,more:m.alive&&/Next five years|Next player/.test(t('#nx')),saved:!!(saveOK&&saveK===saveKey()),says:t('#svd'),q:t('.oqn'),was:t('.oqa small'),a:t('.oqa b'),pay:t('.payo p'),from:e?+e.dataset.from:null,age0:F.recap.age0,hand:m.hdD?{n:m.hdD.n,at:m.hdD.at,asked:!!m.hdD.asked,v:m.hdD.v||'',L:m.hdD.L.map(x=>x.id)}:null,age:m.age}}
 // Runs in the page: babies born to the human meeple, and whether a partner was ever there.
 function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;return{name:m.name,age:m.age,ch:S.ch,kids:(m.kids||[]).filter(k=>!k.adopt&&!k.step).length,names:(m.kids||[]).map(k=>k.name),pt:!!(m.pt&&(m.pt.on||m.pt.met!=null)),ptOn:!!(m.pt&&m.pt.on)}}
 
@@ -204,7 +204,7 @@ async function playGame(g,browser){
   await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
-  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],pull:{recaps:0,saved:0,said:0,asked:0,answered:0,pays:0,q:null,list:[]},will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
+  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],pull:{hand:{},recaps:0,saved:0,said:0,asked:0,answered:0,pays:0,q:null,list:[]},will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
   let shots=0;const log=SCAN.make();
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
@@ -249,6 +249,8 @@ async function playGame(g,browser){
     /* v71.87 (Loutra, honest pull): every recap is saved, asks one open question while a turn is still to come, and answers the last one; and closing the game on a recap brings that same recap back */
     if(st.phase==='recap'&&!st.dlg&&st.human){const id=[st.ch,st.age,st.name,st.cur].join('|');if(id!==stat.recapId){stat.recapId=id;await p.waitForTimeout(100);const H=stat.pull;H.recaps++;
       const x=await p.evaluate(pullFacts);if(H.name!==st.name){H.q=null;H.name=st.name}
+      /* v71.98 (Loutra): a relative's farewell letter named dreams they never reached; once they have died, the offer must have come */
+      if(x.hand){H.hand[st.name]=`${x.hand.n}'s letter (${x.hand.L.join(', ')}): ${x.hand.v?(x.hand.v==='no'?'declined':'took on '+x.hand.v):x.hand.asked?'nothing left to offer':'not read yet'}`;if(x.age>x.hand.at&&!x.hand.asked)await issue('the farewell letter never reached the heir',`${st.name}, ${st.age}`,st)}
       if(x.saved)H.saved++;else await issue('recap is not saved',`${st.name}, ${st.age}`,st);
       /* v71.96 (Loutra): the player is told on the first two recaps, then never again */
       if(x.says)H.said++;if(H.recaps===1&&x.says!=='Saved.')await issue('first recap does not say it is saved',x.says||'nothing',st);if(x.says&&H.said>2)await issue('recap keeps saying it is saved',`${st.name}, ${st.age}: ${x.says}`,st);
@@ -363,7 +365,7 @@ async function playGame(g,browser){
   md+=`\n## Warnings, and how long they have been let through\n\n`+WARN.table(WARN.judge(WARN.tally([res]),WARN.ledger()));
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
   md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
-  md+=`\n## Honest pull (Loutra, 21 Dec: a real stopping point, one open question, celebrations earned by a decision)\n\n`+res.map(r=>{const H=r.stat.pull;return`- ${r.tag}: ${H.recaps} recaps, ${H.saved} saved (${H.said} say so), ${H.asked} open questions, ${H.answered} answered, ${H.pays} celebrations\n${H.list.map(l=>'  - '+l).join('\n')}`}).join('\n')+'\n';
+  md+=`\n## Honest pull (Loutra, 21 Dec: a real stopping point, one open question, celebrations earned by a decision)\n\n`+res.map(r=>{const H=r.stat.pull;return`- ${r.tag}: ${H.recaps} recaps, ${H.saved} saved (${H.said} say so), ${H.asked} open questions, ${H.answered} answered, ${H.pays} celebrations${Object.entries(H.hand).map(([n,t])=>`\n  - Handed down to ${n}: ${t}`).join('')}\n${H.list.map(l=>'  - '+l).join('\n')}`}).join('\n')+'\n';
   md+=`\n## Claiming help (taps per claim, Loutra 20 Dec: support without the chore)\n\n`+res.map(r=>`- ${r.tag}: ${r.stat.claim.cards} claim cards, ${r.stat.claim.taps} taps${r.stat.claim.cards?` (${(r.stat.claim.taps/r.stat.claim.cards).toFixed(1)} per card)`:''}`).join('\n')+'\n';
   md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
   fs.writeFileSync(path.join(OUT,'show-not-tell.md'),SCAN.tellMd(res));fs.writeFileSync(path.join(OUT,'peaks.md'),SCAN.peakMd(res));
