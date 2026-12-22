@@ -1,19 +1,22 @@
-/* PIE's opening film (36 seconds), drawn live. Built by design/intro-film (see its README), so change it there.
+/* PIE's opening film (about a minute), drawn live. Built by design/intro-film (see its README), so change it there.
    Loaded only when the film is about to play, by js/28-film.js. Everything lives inside this one function: nothing leaks into the game. */
 window.PIEFILM = (() => {
 /* where each painted layer sits: x, y, width, height */
-const LAYERS={"isle":[100,224,1020,280],"hut0":[-15,-26,30,30],"hut1":[-15,-26,30,30],"hut2":[-15,-26,30,30],"hut3":[-15,-26,30,30],"hut4":[-15,-26,30,30],"hut5":[-15,-26,30,30],"lm_red":[446,290,116,136],"lm_bank":[616,300,116,136],"lm_hall":[746,270,116,136],"lm_church":[406,264,116,136],"lm_mill":[848,220,116,136],"lm_mill2":[264,312,116,136],"shop0":[-20,-34,40,38],"shop1":[-20,-34,40,38],"shop2":[-20,-34,40,38],"jetty":[-6,-8,60,24],"boat":[-22,-34,44,50],"tree":[-12,-26,24,30],"tree2":[-12,-26,24,30],"head":[440,660,760,330],"st_spring":[-720,-200,3060,1200],"st_summer":[-720,-200,3060,1200],"st_autumn":[-720,-200,3060,1200],"set":[-720,280,3080,350],"roof":[184,40,732,194],"inside":[234,220,644,412],"side":[858,224,18,404],"front":[240,226,620,420],"back":[240,226,620,420],"hinges":[226,246,48,336],"latch":[824,420,52,30],"post":[908,594,46,76],"lamp":[248,418,40,254],"car0":[-106,-100,212,120],"car1":[-106,-100,212,120],"car2":[-106,-100,212,120],"crowdA":[0,0,528,350],"crowdB":[0,0,1056,840],"aunt_b":[-21,-38,42,43],"aunt_h":[-15,-59,30,29],"aunt_x":[-15,-59,30,29],"aunt_o":[-15,-59,30,29],"aunt_l":[-15,-59,30,29],"uncle_b":[-21,-38,42,43],"uncle_h":[-15,-59,30,29],"uncle_x":[-15,-59,30,29],"uncle_o":[-15,-59,30,29],"gran_b":[-21,-38,42,43],"gran_h":[-15,-59,30,29],"gran_x":[-15,-59,30,29],"gran_l1":[-15,-59,30,29],"gran_t1":[-15,-59,30,29],"gran_o1":[-15,-59,30,29],"gran_x1":[-15,-59,30,29],"gran_s1":[-15,-59,30,29],"dad_b":[-21,-38,42,43],"dad_h":[-15,-59,30,29],"dad_x":[-15,-59,30,29],"dad_l1":[-15,-59,30,29],"dad_t1":[-15,-59,30,29],"dad_o1":[-15,-59,30,29],"dad_x1":[-15,-59,30,29],"dad_s1":[-15,-59,30,29],"tot_b":[-21,-38,42,43],"tot_h":[-15,-59,30,29],"tot_x":[-15,-59,30,29],"tot_o":[-15,-59,30,29],"child_b":[-21,-38,42,43],"child_h":[-15,-59,30,29],"child_x":[-15,-59,30,29],"child_w":[-15,-59,30,29],"child_z":[-15,-59,30,29],"teen_b":[-21,-38,42,43],"teen_h":[-15,-59,30,29],"teen_x":[-15,-59,30,29],"kit":[-900,-260,2700,1400],"f0":[-36,470,236,162],"f1":[-36,470,236,162],"f2":[-36,470,236,162],"f3":[-36,470,236,162],"f4":[-36,470,236,162],"f5":[-36,470,236,162],"grate":[-46,480,242,166],"jar":[276,604,112,208],"table":[440,640,580,226],"stuff":[630,610,310,62],"knit":[516,612,110,54],"needle":[-8,-8,110,16],"coin":[-13,-13,26,26],"note":[-8,-54,52,66],"bs_shadow":[-160,-20,300,44],"bs_tail":[-225,-106,145,110],"bs_body":[-130,-262,220,270],"bs_head":[-110,-390,270,200],"bl_tail":[-690,-240,240,330],"bl_hindFar":[-720,70,320,220],"bl_foreFar":[-150,130,330,110],"bl_body":[-530,-100,530,336],"bl_hindNear":[-780,-30,400,280],"bl_foreNear":[-200,20,420,290],"bl_neck":[-210,-180,290,360],"bl_earFar":[80,-390,170,170],"bl_earNear":[-210,-350,270,210],"bl_open":[-90,-260,420,400],"bl_hold":[-90,-260,470,400],"bl_openR":[-90,-260,420,400],"view":[80,48,1040,486],"viewSoft":[80,48,1040,486],"frame":[60,14,1480,740],"wood":[0,0,1600,1000],"edge":[27,758,1546,60],"hold":[-1490,-290,1600,370],"empty":[-1490,-290,1600,380],"slice":[-92.5,-60,150,140],"mug0":[-24,-56,54,64],"mug1":[-24,-56,54,64],"mug2":[-24,-56,54,64],"mug3":[-24,-56,54,64],"radio":[-66,-84,132,92],"letters":[-92,-58,190,74],"candles":[-78,-128,156,144],"flame":[-26,-44,52,52]};
+const LAYERS={"globe":[-500,-500,1000,1000],"home":[-120,-112,240,224],"weather":[-700,-560,1400,1120],"bank0":[-800,-450,1600,900],"bank1":[-800,-450,1600,900],"milky":[-1200,-260,2400,520],"ringed":[-430,-190,860,380],"moon":[-101,-101,202,202],"isle":[100,224,1020,280],"hut0":[-15,-26,30,30],"hut1":[-15,-26,30,30],"hut2":[-15,-26,30,30],"hut3":[-15,-26,30,30],"hut4":[-15,-26,30,30],"hut5":[-15,-26,30,30],"lm_red":[446,290,116,136],"lm_bank":[616,300,116,136],"lm_hall":[746,270,116,136],"lm_church":[406,264,116,136],"lm_mill":[848,220,116,136],"lm_mill2":[264,312,116,136],"shop0":[-20,-34,40,38],"shop1":[-20,-34,40,38],"shop2":[-20,-34,40,38],"jetty":[-6,-8,60,24],"boat":[-22,-34,44,50],"tree":[-12,-26,24,30],"tree2":[-12,-26,24,30],"head":[440,660,760,330],"st_spring":[-720,-200,3060,1200],"st_summer":[-720,-200,3060,1200],"st_autumn":[-720,-200,3060,1200],"set":[-720,280,3080,350],"roof":[184,40,732,194],"inside":[234,220,644,412],"side":[858,224,18,404],"front":[240,226,620,420],"back":[240,226,620,420],"hinges":[226,246,48,336],"latch":[824,420,52,30],"post":[908,594,46,76],"lamp":[248,418,40,254],"car0":[-106,-100,212,120],"car1":[-106,-100,212,120],"car2":[-106,-100,212,120],"crowdA":[0,0,528,350],"crowdB":[0,0,1056,840],"aunt_b":[-21,-38,42,43],"aunt_h":[-15,-59,30,29],"aunt_x":[-15,-59,30,29],"aunt_o":[-15,-59,30,29],"aunt_l":[-15,-59,30,29],"uncle_b":[-21,-38,42,43],"uncle_h":[-15,-59,30,29],"uncle_x":[-15,-59,30,29],"uncle_o":[-15,-59,30,29],"gran_b":[-21,-38,42,43],"gran_h":[-15,-59,30,29],"gran_x":[-15,-59,30,29],"gran_l1":[-15,-59,30,29],"gran_t1":[-15,-59,30,29],"gran_o1":[-15,-59,30,29],"gran_x1":[-15,-59,30,29],"gran_s1":[-15,-59,30,29],"dad_b":[-21,-38,42,43],"dad_h":[-15,-59,30,29],"dad_x":[-15,-59,30,29],"dad_l1":[-15,-59,30,29],"dad_t1":[-15,-59,30,29],"dad_o1":[-15,-59,30,29],"dad_x1":[-15,-59,30,29],"dad_s1":[-15,-59,30,29],"tot_b":[-21,-38,42,43],"tot_h":[-15,-59,30,29],"tot_x":[-15,-59,30,29],"tot_o":[-15,-59,30,29],"child_b":[-21,-38,42,43],"child_h":[-15,-59,30,29],"child_x":[-15,-59,30,29],"child_w":[-15,-59,30,29],"child_z":[-15,-59,30,29],"teen_b":[-21,-38,42,43],"teen_h":[-15,-59,30,29],"teen_x":[-15,-59,30,29],"kit":[-900,-260,2700,1400],"f0":[-36,470,236,162],"f1":[-36,470,236,162],"f2":[-36,470,236,162],"f3":[-36,470,236,162],"f4":[-36,470,236,162],"f5":[-36,470,236,162],"grate":[-46,480,242,166],"jar":[276,604,112,208],"table":[440,640,580,226],"stuff":[630,610,310,62],"knit":[516,612,110,54],"needle":[-8,-8,110,16],"coin":[-13,-13,26,26],"note":[-8,-54,52,66],"bs_shadow":[-160,-20,300,44],"bs_tail":[-225,-106,145,110],"bs_body":[-130,-262,220,270],"bs_head":[-110,-390,270,200],"bl_tail":[-690,-240,240,330],"bl_hindFar":[-720,70,320,220],"bl_foreFar":[-150,130,330,110],"bl_body":[-530,-100,530,336],"bl_hindNear":[-780,-30,400,280],"bl_foreNear":[-200,20,420,290],"bl_neck":[-210,-180,290,360],"bl_earFar":[80,-390,170,170],"bl_earNear":[-210,-350,270,210],"bl_open":[-90,-260,420,400],"bl_hold":[-90,-260,470,400],"bl_openR":[-90,-260,420,400],"view":[80,48,1040,486],"viewSoft":[80,48,1040,486],"wcloud":[-66,-38,132,56],"wcloudS":[-66,-38,132,56],"wboat":[-26,-34,52,54],"wboatS":[-26,-34,52,54],"frame":[60,14,1480,740],"wood":[0,0,1600,1000],"edge":[27,758,1546,60],"hold":[-1490,-290,1600,370],"empty":[-1490,-290,1600,380],"slice":[-92.5,-60,150,140],"mug0":[-24,-56,54,64],"mug1":[-24,-56,54,64],"mug2":[-24,-56,54,64],"mug3":[-24,-56,54,64],"radio":[-66,-84,132,92],"letters":[-92,-58,190,74],"candles":[-78,-128,156,144],"flame":[-26,-44,52,52]};
 /* where every house in Hearthmere stands, shared by the opening and the kitchen window */
 const TOWN={"rows":[[424.4,362,0.8,4],[450.1,362,0.79,3],[546.3,362,0.71,1],[572.7,362,0.74,2],[600.8,362,0.82,5],[647.6,362,0.73,1],[672.8,362,0.82,5],[445.2,393,0.82,5],[546.9,393,0.84,3],[571.2,393,0.79,2],[599,393,0.73,0],[423.1,424,0.78,4],[447,424,0.74,1],[572.3,424,0.83,3],[600.1,424,0.7,3],[621.7,424,0.81,4],[420.6,455,0.72,2],[471.8,455,0.84,2],[500.5,455,0.7,2],[548.2,455,0.76,2],[570.3,455,0.78,0],[597.6,455,0.81,1],[649.4,455,0.72,5],[671.7,455,0.74,5]],"hamlets":[[206,440,0.95,0],[232,424,0.85,2],[272,420,0.9,1],[250,456,0.85,3],[312,408,0.8,0],[246,372,0.85,1],[276,366,0.8,5],[320,344,0.9,3],[346,338,0.85,1],[382,316,0.85,0],[402,330,0.8,4],[452,306,0.9,3],[478,304,0.8,2],[520,298,0.85,0],[556,290,0.85,5],[600,290,0.9,2],[628,282,0.8,1],[660,300,0.85,3],[690,284,0.85,0],[686,316,0.8,4],[726,312,0.85,1],[760,290,0.85,2],[784,312,0.9,5],[856,344,0.85,0],[880,354,0.8,3],[908,366,0.85,1],[864,384,0.85,2],[892,394,0.8,5],[924,398,0.85,0],[780,398,0.8,3],[738,416,0.85,0],[772,424,0.85,4],[806,446,0.85,1],[836,454,0.8,2],[856,446,0.85,3],[930,446,0.9,0],[956,454,0.85,3],[914,460,0.8,5],[336,462,0.85,2],[364,446,0.8,5],[300,458,0.8,0]],"marks":{"red":[470,370],"bank":[640,380],"hall":[770,350],"church":[430,344],"mill":[872,300],"mill2":[288,392]}};
 /* the crowd: height and width of each passer-by */
 const CAST=[[0.95,1.017],[0.946,1.073],[1.055,0.962],[0.924,1.103],[1.076,0.959],[1.095,1.078],[1.056,0.984],[1.001,1.065],[0.996,1.117],[1.043,0.957],[1.012,0.986],[0.961,1.023],[1.023,1.048],[0.764,1.08],[0.959,0.964],[1.088,0.985],[0.979,1.003],[1.068,1.028],[0.945,0.988],[1.059,0.974],[1.098,1.011],[0.939,1.011],[0.999,0.959],[0.928,0.997],[1.046,0.929],[0.699,0.965],[0.983,0.954],[0.998,1.103],[1.012,1.114],[1.031,1.052],[0.698,1.089],[0.933,1.006],[1.018,1.043],[1.018,0.934],[0.979,1.029],[1.007,0.959],[0.957,1.117],[0.721,0.976],[0.976,1.07],[1.087,0.993],[1.095,0.943],[0.938,1.03],[1.077,1.008],[1.014,0.944],[0.935,0.957],[0.961,1.067],[1.032,1.118],[0.697,0.928],[1.098,1.018],[0.992,1.012],[1.063,1.007],[1.004,1.001],[0.967,0.977],[1.032,1.049],[1.016,0.972],[0.734,1.013],[0.978,1.087],[1.06,0.98],[1.099,1.104],[0.95,1.006],[0.716,0.929],[0.925,0.968],[1.015,1.091],[0.938,1.036],[0.993,1.049],[0.927,1.015],[0.989,1.033],[1.02,1.07],[0.922,1.071],[0.995,1.042],[1.088,1.073],[1.014,1.087],[0.957,1.05],[0.986,1.073],[0.946,0.921],[1.037,0.998],[1.047,1.032],[1.022,0.949],[1.035,0.961],[1.062,0.956],[1.063,1.011],[1.042,1.032],[1.065,1.095],[1.076,1.109],[0.738,1.013],[1.065,1.119],[0.951,1.016],[1.009,0.988],[0.95,1.108],[0.972,0.962],[0.981,1.015],[0.977,1.117],[1.018,0.99],[0.946,1.107],[1.081,0.92],[1.092,0.954],[0.719,1.108],[1.1,1.054],[0.926,1.079],[1.001,1.051],[0.927,0.969],[0.981,1.062],[0.736,0.924],[0.955,1.014],[1.003,0.976],[0.939,0.96],[0.95,0.984],[0.976,0.986],[1.091,1.112],[0.774,0.945],[0.701,1.042],[0.939,0.989],[0.959,1.09],[1.056,0.969],[0.953,0.953],[1.02,1.018],[0.992,0.965],[0.958,0.951],[0.998,0.951],[0.999,0.966],[1.094,0.92],[0.969,1.05],[1.042,1.061],[1.002,0.966],[1.077,0.942],[0.987,1.016],[0.975,1.102],[1.024,0.989],[0.713,1.006],[0.973,1.07],[0.973,1.04],[0.985,0.974],[0.95,0.989],[1.048,1.043],[1.056,1.058],[0.985,0.95],[0.967,1.092],[1.022,1.005],[0.926,0.962],[1.002,1.032],[1.014,1.021],[1.063,1.006],[1.04,0.981],[0.99,0.989],[1.002,1.065],[1.042,1.075],[1.053,1.1],[0.771,1.029],[1.079,0.969],[1.014,0.949],[0.981,1.086],[1.034,1.114],[0.707,1.097],[1.014,0.946],[0.996,1.071],[1.002,1.009],[1.059,1.103],[0.954,0.999],[1.085,1.022],[1.032,1.112],[0.736,1.016],[0.972,1.044],[1.075,0.978],[1.096,0.999],[0.934,1.057],[0.97,0.987],[1.063,0.966],[0.956,1.097],[1.087,0.926],[1.009,1.071],[0.926,0.959],[1.094,0.925],[1.022,1.111],[1.043,1.115],[0.994,1.009],[1.009,1.056],[1.053,0.952],[0.771,1.035],[0.936,1.103],[0.94,1.083],[0.958,1.096],[0.939,0.964],[0.742,0.968],[0.954,0.961],[1.093,0.945],[1.096,1.015],[0.933,1.082],[1.052,0.933],[0.974,1.095],[1.037,0.926],[1.087,0.985],[0.928,0.975],[1.082,1],[0.958,1.077],[0.986,1.071],[0.725,1.015],[0.968,0.943],[0.926,0.956],[0.943,1.086],[0.96,1.079],[1.081,0.996],[0.954,1.087],[0.929,0.976],[0.93,0.927],[1.01,1.09],[1.068,0.999],[1.063,0.959],[1.021,1.042],[0.968,1.072],[0.977,1.11],[1.074,1.066],[0.933,1.022],[1.007,0.948],[1.075,1.056],[0.992,0.999],[0.755,1.104],[1.078,0.981],[0.925,1.106],[0.979,0.948],[0.953,0.939],[0.759,1.003],[1.092,1.066],[1.06,1.061],[1.026,0.997],[0.971,0.93],[0.765,1.046],[1.009,1.066],[1.088,1.067],[0.996,0.929],[1.09,1.017],[0.971,1.012],[0.964,1.001],[0.731,0.925],[1.059,1.065],[1.056,0.935],[1.008,1.069],[0.957,0.936],[0.711,1.027],[1.059,1.046],[1.06,1.116],[0.957,1.069],[1.023,0.996],[1.019,0.996],[0.948,1.034],[0.954,0.934],[1.059,1.051],[0.961,1.014],[1.062,1.119],[0.962,1.047],[0.685,1.014],[1.044,1.101],[0.938,0.949],[1.061,1.043],[1.007,0.929],[1.007,0.932],[1.036,1.05],[0.961,1.066],[1.048,1.081],[1.021,1.054],[1.099,1.085],[1.045,0.994],[0.95,0.977],[1.086,1],[0.718,0.98],[1.043,0.95],[0.957,1.008],[0.946,1.018],[0.939,1.084],[1.06,0.936],[1.071,1.026],[0.939,1.005],[0.77,1.114],[1.005,1.05],[0.993,1.081],[1.01,0.948],[0.995,0.97],[0.973,1.034],[1.016,0.973],[1.023,1.001],[0.747,1.084],[0.962,1.012],[1.029,0.93],[1.014,0.947],[1.096,1.078],[0.71,0.928],[1.071,1.085],[0.971,1.068],[0.94,0.98],[1.035,1.106],[0.99,0.925],[1.01,0.955],[1.073,1.083],[1.019,0.994],[0.957,1.067],[0.952,0.988],[1.069,1.026],[0.956,1.109],[0.943,1],[1.061,1.028],[0.995,1.069],[0.953,1.002],[0.954,0.994],[0.976,1.034],[1.072,1.099],[1.005,0.95],[1.06,1.005],[1.001,1.022],[1.029,1.042],[1.092,1.032],[1.01,0.987],[0.921,1.104],[1.062,1.073],[1.012,0.972],[1.006,0.971],[1.035,0.959],[1.084,0.948],[0.972,0.966],[0.958,1.032],[1.027,0.949],[0.942,0.943],[1.034,1.055],[1.001,0.936],[1.088,1.117],[1.065,1.08],[0.956,1.118],[0.926,1.116],[0.979,1.115],[0.971,1],[0.985,1.035],[1.034,1.038],[0.972,0.942],[0.967,1.061],[1.052,1.069],[0.962,1.073],[1.097,0.973],[1.07,0.995],[1.098,0.932],[1.097,0.974],[1.096,0.951],[1.01,1.107],[0.925,1.071],[1.039,1.061],[0.688,1.005],[1.056,1.098],[1.062,1.034],[0.96,1.071],[0.778,1.115],[0.777,0.991]];
-/* PIE intro film. draw(ctx, W, H, t) paints the whole film at second t, so any moment can be shown,
-   scrubbed or tested. Four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C. */
-const FILM = 36;
-const MOMENTS = [
-  [0, 'Dawn over the island'], [3.4, 'The town hurries, one home does not'], [9, 'The dollhouse opens'],
-  [12, 'The busy kitchen'], [18.4, 'The pie'], [21.2, 'A hand, then Billy'], [24.2, 'Six slices and a gap'],
-  [31, 'We look up'], [33.6, 'The start screen']];
+/* PIE intro film. draw(ctx, W, H, T) paints the whole film at second T, so any moment can be shown, scrubbed or tested.
+   It opens in space (section 0). Then come four scenes: A island, B street, C kitchen, and D the windowsill, which sits inside C.
+   Two clocks: T is what the viewer's watch says; t is "story time", which every scene below is written in. CLOCK pairs them,
+   so a stretch can be slowed without touching anything in it. sound.py reads the same table.
+   The way back out, from the window to the dot, is kept for the end of the game (Loutra, 22 Dec). A first try is in this file's history. */
+const CLOCK = [[29.8, 1], [37.6, 7.2], [43.4, 12.3], [55.4, 24.3], [62, 30.2], [64, 31.2], [70.6, 36]];
+const FILM = CLOCK[CLOCK.length - 1][0], SEAM = CLOCK[0][0];   // SEAM: inside the clouds, where space hands over to the island
+const pair = (v, a, b) => { let i = 0; while (i < CLOCK.length - 2 && v > CLOCK[i + 1][a]) i++; const p = CLOCK[i], q = CLOCK[i + 1]; return p[b] + (q[b] - p[b]) * (v - p[a]) / (q[a] - p[a]); };
+const story = T => pair(T, 0, 1), filmAt = t => pair(t, 1, 0);
+const MOMENTS = () => [[0, 'A pale blue dot'], [4, 'The ringed world'], [13, 'Past the moon'], [20.4, 'Sunrise'], [28, 'Into the clouds'], [31, 'Hearthmere'], [filmAt(6.6), 'Number 42'], [filmAt(9), 'The dollhouse opens'], [filmAt(12), 'The busy kitchen'], [filmAt(18.4), 'The pie'], [filmAt(21.2), 'A hand, then Billy'], [filmAt(24.2), 'The steam becomes PIE'], [filmAt(31.2), 'We look up'], [filmAt(33.4), 'The start screen']];
 
 /* ---------- small helpers ---------- */
 const lerp = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -27,6 +30,7 @@ async function loadArt() {
     im.onerror = () => done(console.error('missing picture', k)); im.src = src; });
   await Promise.all([...Object.keys(LAYERS).map(k => get(k, 'data:image/webp;base64,' + window.PIEFILMART[k]))]);
   try { await Promise.all([document.fonts.load('700 100px Fredoka', 'PIE'), document.fonts.load('600 40px Fredoka', 'Begin')]); } catch (e) { /* the fallback font will do */ }
+  makeBall(0); makeBall(1);   // before the film starts, so it doesn't pause on the first turn
 }
 /* paint one layer in its own place. With a joint (px, py) it can turn, stretch or shift about that point */
 const sp = (g, k) => { const im = IMG[k], b = LAYERS[k]; if (im) g.drawImage(im, b[0], b[1], b[2], b[3]); };
@@ -40,12 +44,12 @@ const PR = 122, KP = PR / 290, near = (x, y) => [800 + (x - 800) * KP, 740 + (y 
 const KD = .38, dToC = (x, y) => [956 + x * KD, 245.8 + y * KD];                       // the windowsill sits inside the kitchen
 const aKey = (t, x, y, w, p) => [t, ...bToA(x, y), w * K, p], dKey = (t, x, y, w, p) => [t, ...dToC(x, y), w * KD, p], pKey = (t, x, y, w, p) => dKey(t, ...near(x, y), w * KP, p), rKey = (t, x, y, w, p) => [t, ...cToB(x, y), w * KR, p];
 const CAM = {
-  A: port => [[0, 800, 450, 1600, .9], [3.7, 742, 405, 350, .6], [5, 772, 412, 330, .6], [6, 808, 610, 640, .62], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
+  A: port => [[1, 800, 120, 2400, .8], [2.7, 800, 430, 1750, .85], aKey(7.3, port ? 590 : 780, 400, 1600, .62)],
   B: port => [[7.3, port ? 590 : 780, 400, 1600, .62], [9.1, port ? 570 : 700, 400, 1480, .62], [10.9, port ? 600 : 650, 435, 1060, port ? .62 : .66], rKey(12.3, -170, 555, 1230, .56)],
   C: () => [[12.3, -170, 555, 1230, .56], [14.7, 430, 570, 1120, .56], [17.1, 1040, 550, 1100, .56], dKey(18.9, 800, 490, 1350, .56),
     pKey(21, 800, 490, 1560, .6), pKey(22.15, 780, 480, 1500, .8), dKey(23.2, 790, 478, 1240, .76), dKey(24.1, 800, 455, 1480, .62),
     pKey(25.9, 800, 480, 1700, .5), pKey(28, 800, 425, 1800, .47),
-    pKey(31, 800, 420, 1740, .48), dKey(33.6, 800, 450, 1600, .9), dKey(FILM, 800, 450, 1600, .9)]
+    pKey(31, 800, 420, 1740, .48), dKey(33.6, 800, 450, 1600, .9), dKey(36, 800, 450, 1600, .9)]
 };
 function camAt(keys, t) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
@@ -93,8 +97,8 @@ function billyLeap(g, x, y, s, rot, o = {}) {
 /* steam as one soft haze: x,y = middle of where it leaves, w wide, h tall */
 const MIST = document.createElement('canvas'); MIST.width = MIST.height = 220;
 function haze(g, x, y, w, h, t, a, n = 56) {
-  if (a <= .004) return; const m = MIST.getContext('2d'), W = w * 1.8, T = h + w * .8, kx = 220 / W, ky = 220 / T; m.clearRect(0, 0, 220, 220);   // mixed small, then stretched: it is soft anyway, and phones draw it faster
-  for (let i = 0; i < n; i++) { const u = (t * .13 + i * .754878) % 1, r = w * (.24 + .12 * u), px = W / 2 + ((i * .56984 + .1) % 1 - .5) * w * lerp(.78, .95, u) + Math.sin(t * .7 + i * 1.9) * w * .025; m.globalAlpha = Math.min(1, a * .115 * Math.sin(Math.PI * u) ** .7); m.drawImage(PUFF, (px - r) * kx, (T - w * .4 - u * h - r) * ky, r * 2 * kx, r * 2 * ky); }
+  if (a <= .004) return; const m = MIST.getContext('2d'), W = w * 2.2, T = h + w * .8, kx = 220 / W, ky = 220 / T; m.clearRect(0, 0, 220, 220);   // mixed small, then stretched: it is soft anyway, and phones draw it faster
+  for (let i = 0; i < n; i++) { const u = (t * .13 + i * .754878) % 1, r = w * (.24 + .12 * u), px = W / 2 + ((i * .56984 + .1) % 1 - .5) * w * lerp(.6, 1.12, u) + Math.sin(t * .7 + i * 1.9 + u * 4) * w * lerp(.02, .08, u); m.globalAlpha = Math.min(1, a * .115 * Math.sin(Math.PI * u) ** .7); m.drawImage(PUFF, (px - r) * kx, (T - w * .4 - u * h - r) * ky, r * 2 * kx, r * 2 * ky); }
   g.drawImage(MIST, x - W / 2, y - T + w * .4, W, T);
 }
 const GAP = -Math.PI * .75, ST = Math.PI * 2 / 7;     // seven slices; the gap points upper left
@@ -257,22 +261,35 @@ function kitchen(g, t) {
   const off = ramp(t, 17.35, 18.6); if (off <= 0) { const w = t > 15.6 ? 1 : .4; billySit(g, 1204, 884, .62, { wag: Math.sin(t * 15) * .16 * w, head: -.3 + Math.sin(t * 1.9) * .04 + pulse(t, 16.2, 16.35, 16.6, 16.8) * .1, sq: S(t, 17.1, 17.35) * .1, breath: Math.sin(t * 5) * .006 }); }
   else if (off < 1) { const c = off * 2.4 % 1; billyLeap(g, 1230 + off ** 1.2 * 1000, 790 - Math.sin(c * Math.PI) * 74, .353, -.22 + c * .44, { reach: Math.sin(c * Math.PI), wag: Math.sin(t * 16) * .15, flap: Math.cos(c * 6.28) * .25 }); }
 }
-function sillState(t) {   // looking along the sill, then straight down, then halfway so the steam can rise, then up and out. The pie keeps its size.
-  const up = S(t, 31.2, 33.6), mid = S(t, 26.6, 28.3), tilt = S(t, 24.3, 26) * lerp(1, .45, mid) * (1 - up), l = tilt * KP;
+function sillState(t) {   // looking along the sill, then a little from above, so the gap shows and the steam can rise, then up and out. The pie keeps its size.
+  const up = S(t, 31.2, 33.6), mid = S(t, 26.6, 28.3), tilt = S(t, 24.3, 26.4) * lerp(.6, .45, mid) * (1 - up), l = tilt * KP;
   return { tilt, f: up, win: [107, 54 - 1500 * l, 1386, 648], sill: [27 - 2600 * l, 710 - 1500 * l, 1546 + 5200 * l, 763 + 1500 * l, 779 + 1700 * l],
     pie: [800, 740 + (-155 * tilt + 118 * mid * (1 - up)) * KP, PR, lerp(.27, 1, tilt)] };
 }
+/* A window, not a poster: clouds drift, water glints, boats bob and now and then a bird goes by. The clouds arrive at their start screen places
+   as the film ends, and no bird is out then, because the last picture is also the start screen's */
+const BIRDS = [[13.2, 6.4, 60, 205, 1160, 118, 1, 2], [19.2, 3.6, 1130, 150, 60, 96, .9, 1], [24.6, 2.4, 60, 170, 1160, 90, 1, 2], [31.7, 3.1, 70, 190, 1150, 100, 1.1, 3]];   // from, for how long, start, finish, size, how many
+function windowLife(g, t, soft, wx, ww, wh) {
+  g.save(); g.beginPath(); g.rect(wx, 54, ww, wh); g.clip(); g.translate(wx - 80 * ww / 1040, 54 - 48 * wh / 486); g.scale(ww / 1040, wh / 486);
+  const both = (k, x, y, s, rot = 0) => at(g, x, y, s, s, rot, () => { if (soft < 1) sp(g, k); if (soft > 0) fade(g, soft, () => sp(g, k + 'S')); });
+  [[260, 120, 1, 9], [560, 92, .8, 6.5], [770, 150, .7, 11]].forEach(([x, y, s, v]) => both('wcloud', x + (t - 36) * v, y, s));
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; for (let i = 0; i < 34; i++) { const y = i < 12 ? 246 + rnd(i) * 60 : 486 + rnd(i) * 44, x = i < 12 ? (i % 2 ? 90 + rnd(i + 60) * 130 : 980 + rnd(i + 60) * 130) : 90 + rnd(i + 60) * 1000; g.lineWidth = 1.5 + (y - 246) / 170 + soft; wave(g, x + Math.sin(t * .9 + i) * 7, y, .55 + (y - 246) / 480, (.12 + .5 * Math.max(0, Math.sin(t * 1.5 + i * 2.1))) * (1 - .4 * soft)); }
+  [[972, 500, 1.1], [1022, 514, .95], [1060, 496, .85]].forEach(([x, y, s], i) => both('wboat', x + Math.sin(t * .5 + i * 2) * 5, y + Math.sin(t * 1.5 + i * 1.7) * 1.8, s, Math.sin(t * 1.2 + i * 2.3) * .06));
+  for (const [t0, d, x0, y0, x1, y1, s, n] of BIRDS) { const u = (t - t0) / d; if (u <= 0 || u >= 1) continue; for (let i = 0; i < n; i++) { const dir = Math.sign(x1 - x0), x = lerp(x0, x1, u) - dir * i * 30, y = lerp(y0, y1, u) + Math.sin(u * 7 + i) * 9 + (i % 2 ? 16 : i * 5), glide = Math.sin(t * 1.3 + i) > .55, f = glide ? 3 : 5 + Math.sin(t * 13 + i * 1.8) * 6; at(g, x, y, s, s, dir * -.12, () => { g.strokeStyle = `rgba(74,62,72,${.85 - .3 * soft})`; g.lineWidth = 2.6 + soft; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-13, -f); g.quadraticCurveTo(-6, -f * .9 - 3, 0, 0); g.quadraticCurveTo(6, -f * .9 - 3, 13, -f); g.stroke(); }); } }
+  g.restore();
+}
 function sill(g, t) {
   const s = sillState(t), [wx, wy, ww, wh] = s.win, [sx, sy, sw, sf, sb] = s.sill, soft = S(t, 18.6, 20.6) * (1 - S(t, 31.4, 33.4));
-  if (s.tilt < .97) { g.save(); g.translate(0, wy - 54); if (soft < 1) g.drawImage(IMG.view, wx, 54, ww, wh); if (soft > 0) fade(g, soft, () => g.drawImage(IMG.viewSoft, wx, 54, ww, wh)); if (soft < 1) fade(g, 1 - soft, () => at(g, wx - 80 * ww / 1040, 54 - 48 * wh / 486, ww / 1040, wh / 486, 0, () => { const l = []; townLife(g, t, l, false); standing(l, g); }));  sp(g, 'frame'); g.restore(); }
+  if (s.tilt < .97) { g.save(); g.translate(0, wy - 54); if (soft < 1) g.drawImage(IMG.view, wx, 54, ww, wh); if (soft > 0) fade(g, soft, () => g.drawImage(IMG.viewSoft, wx, 54, ww, wh)); windowLife(g, t, soft, wx, ww, wh); if (soft < 1) fade(g, 1 - soft, () => at(g, wx - 80 * ww / 1040, 54 - 48 * wh / 486, ww / 1040, wh / 486, 0, () => { const l = []; townLife(g, t, l, false); standing(l, g); }));  sp(g, 'frame'); g.restore(); }
   const k = 25 * (1 - s.tilt), f0 = sf - 1; g.save(); g.beginPath(); g.moveTo(sx + k, sy - 4); g.lineTo(sx + sw - k, sy - 4); g.lineTo(sx + sw, sf); g.lineTo(sx, sf); g.clip(); g.drawImage(IMG.wood, sx, sy - 4, sw, sf - sy + 5); g.restore();
   g.save(); g.translate(0, f0 - 762); if (s.tilt < .3) sp(g, 'edge'); g.restore();
   const taken = t > 22.2, [px, py, pr, sq] = s.pie; g.save(); g.globalAlpha = 1 - s.tilt; g.drawImage(SHADE, px - pr * 1.25, py - pr * .16, pr * 2.6, pr * .62); g.restore();
-  if (t < 21.2 || t > 24.6 || t > 22.2) haze0(g, t, s); const crown = pie(g, px, py, pr, sq, !taken);
-  haze(g, px, crown + pr * .35, pr * 1.5, pr * 1.35, t, .95 * (1 - s.tilt) * (1 - .7 * pulse(t, 22.7, 22.9, 23.6, 24.2)) * (1 - pulse(t, 26, 26.4, 31.4, 33)));
+  const crown = pie(g, px, py, pr, sq, !taken);
+  // one steam from start to end: it thickens the moment the slice is lifted, never stops, and slowly spreads until the letters can gather in it
+  const open = S(t, 22.2, 22.9) * (1 - S(t, 31.2, 33)), wide = S(t, 23.4, 27.6) * (1 - S(t, 31, 33));
+  haze(g, px, lerp(crown + pr * .35, 700, wide), lerp(pr * 1.5, 294, wide), lerp(pr * 1.35, 235, wide), t, lerp(.9, 1.15, open), 80);
   g.save(); g.translate(800, 740); g.scale(KP, KP); g.translate(-800, -655); title(g, t); g.restore(); snatch(g, t); startScreen(g, t);
 }
-const haze0 = () => {};
 const SHADE = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.scale(1, .25); const r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, 'rgba(50,22,10,.45)'); r.addColorStop(1, 'rgba(50,22,10,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return c; })();
 /* a smooth path through timed points: [time, x, y, ...] */
 function along(keys, t) { if (t <= keys[0][0]) return keys[0].slice(1); let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const p = j => keys[clamp(j, 0, keys.length - 1)], a = p(i), b = p(i + 1), h = b[0] - a[0], u = clamp((t - a[0]) / h), u2 = u * u, u3 = u2 * u;
@@ -291,7 +308,7 @@ function snatch(g, t) {
   if (t > 22.45 && t < 24) { const [x, y] = along(HOP, t), u = ramp(t, 22.45, 23.95), rot = lerp(.34, -.26, smooth(u)); billyLeap(g, x, y, .74, rot, { flip: 1, had, reach: 1 - S(t, 23.3, 23.8) * .55 - (1 - S(t, 22.45, 22.75)) * .4, wag: Math.sin(t * 13) * .14, flap: lerp(.16, -.14, S(t, 22.6, 23.5)) + Math.sin(t * 19) * .05, head: had ? .05 * Math.exp(-(t - TOOK) * 5) : -.05 }); }
   for (let i = 0; i < 6; i++) { const d = t - TOOK - .02 - rnd(i) * .08; if (d > 0 && d < .9) dot(g, 474 + rnd(i + 3) * 80 + d * 260 * (rnd(i + 8) - .6), 380 - 190 * d + 760 * d * d, 3.5 + rnd(i) * 3, i % 3 ? '#e2a85a' : '#a83c28'); }
 }
-/* The title. Three ribbons of steam leave the pie and each writes one letter: P, I, E. It is only ever steam. */
+/* The title. The steam over the pie slowly condenses into P, I, E. It is only ever steam. */
 let PORT = false;
 const LETTERS = (() => {
   const L = (...p) => p, seg = {
@@ -300,14 +317,13 @@ const LETTERS = (() => {
     E: [[1062, 372], ['C', 1010, 366, 960, 370, 916, 366], ['L', 914, 242], ['L', 1034, 238], ['L', 914, 240], ['L', 914, 114], ['C', 960, 106, 1010, 112, 1062, 108]] };
   return Object.entries(seg).map(([k, s], n) => { // walk each stroke in even 6-unit steps
     const raw = [s[0]]; s.slice(1).forEach(q => { const [x0, y0] = raw.at(-1); for (let j = 1; j <= 60; j++) { const u = j / 60, v = 1 - u; raw.push(q[0] === 'L' ? [lerp(x0, q[1], u), lerp(y0, q[2], u)] : [v ** 3 * x0 + 3 * v * v * u * q[1] + 3 * v * u * u * q[3] + u ** 3 * q[5], v ** 3 * y0 + 3 * v * v * u * q[2] + 3 * v * u * u * q[4] + u ** 3 * q[6]]); } });
-    const pts = []; let acc = 0; raw.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]); if (!i || acc >= 6) { pts.push([805 + (p[0] - 805) * .86, 92 + (p[1] - 108) * .86]); acc = 0; } }); return { pts, t0: 27 + n * .3, d: 2.3 };
+    const pts = []; let acc = 0; raw.forEach((p, i) => { if (i) acc += Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]); if (!i || acc >= 6) { pts.push([805 + (p[0] - 805) * .86, 92 + (p[1] - 108) * .86]); acc = 0; } }); return { pts, t0: 25.5 + n * .4, d: 3.9 };
   });
 })();
 const PUFF = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [.35, .72], [.7, .2], [1, 0]].forEach(([s, a]) => r.addColorStop(s, `rgba(255,250,240,${a})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
 function title(g, t, part) {
-  if (t < 26 || t > 33.2) return;
-  if (part !== 'letters') haze(g, 800, 560, 700, 560, t, 1.15 * S(t, 26.1, 28) * (1 - S(t, 31.2, 33)), 80);
-  if (part === 'haze') return;
+  if (t < 25.4 || t > 33.2) return;
+  if (part === 'haze') return haze(g, 800, 560, 700, 560, t, 1.15, 80);   // the logo's own copy
   const puff = (x, y, r, a) => { if (a > .004) { g.globalAlpha = a; g.drawImage(PUFF, x - r, y - r, r * 2, r * 2); } }; g.save(); const base = g.globalAlpha;
   LETTERS.forEach(({ pts, t0, d }, n) => {
     const out = S(t, 30.9 + n * .1, 32.5 + n * .1);
@@ -350,21 +366,93 @@ function sceneC(g, t) {
 /* ---------- the film ---------- */
 const BUF = document.createElement('canvas');
 const VIG = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 44, 64, 64, 92); r.addColorStop(0, 'rgba(58,20,8,0)'); r.addColorStop(1, 'rgba(58,20,8,.34)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
-function draw(g, W, H, t) {
-  PORT = W / H < 1;
+/* ---------- 0. space: the pale blue dot, and the long fall towards it ----------
+   s = seconds into the fall. Everything we pass obeys one rule: it starts small beside our path, grows at a steady rate, and slides away from the middle
+   as fast as it grows. That is what flying past something looks like. The ringed world is long gone before the moon is more than a speck. */
+const STARS = Array.from({ length: 520 }, (_, i) => [rnd(i) * 2 - 1, rnd(i + 400) * 2 - 1, rnd(i + 800), .5 + rnd(i + 1200) ** 5 * 1.5, i % 7 === 0 ? '#ffe2b8' : i % 5 === 0 ? '#cfdcff' : '#ffffff']);
+/* how big the world looks. It lingers: once it is a world and not a dot, we take a long time to arrive */
+const FALL = [[0, 2.3], [3.2, 2.5], [9.5, 4], [13, 7.5], [16, 20], [19, 54], [22, 120], [25, 235], [27.2, 420], [28.8, 720], [30, 1150]].map(([a, b]) => [a, Math.log(b)]);
+const DUST = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), d = g.createImageData(160, 160); for (let i = 0; i < 25600; i++) { const v = rnd(i) * 255; d.data.set([v, v, v, 255], i * 4); } g.putImageData(d, 0, 0); return c; })();
+/* what we fly past: [from, size then, until, size then], and how far off our path it lies for each unit of size, on a wide screen and on a phone */
+const PASS = { ringed: { t: [3, .13, 11, 3.7], wide: [-490, -285], port: [-235, -500] }, moon: { t: [12.4, .03, 20.8, 3.6], wide: [400, 235], port: [215, 430] } };
+function flyBy(g, k, s) { const { t: [a, z0, b, z1], wide, port } = PASS[k], u = (s - a) / (b - a); if (u <= 0 || u >= 1) return; const z = z0 * (z1 / z0) ** u, [x, y] = PORT ? port : wide; fade(g, S(u, 0, .22) * (1 - S(u, .93, 1)), () => at(g, 800 + x * z, 450 + y * z, z, z, 0, () => sp(g, k))); }
+/* The world turns on its axis. Its flat picture is wrapped once round a ball, then each frame looks up which spot of it every point of the disc shows.
+   Two sizes, so a small world doesn't flicker. When the turn has slowed to nothing, the picture is exactly the flat one, and the sharp original takes over. */
+const BALLS = [];
+function makeBall(n) {
+    const D = [192, 720][n], TW = [1024, 2880][n], TH = TW / 2, c = document.createElement('canvas'), f = document.createElement('canvas'); c.width = c.height = D; f.width = f.height = TH;
+    const q = f.getContext('2d', { willReadFrequently: true }); q.setTransform(TH / 1000, 0, 0, TH / 1000, TH / 2, TH / 2); sp(q, 'globe'); fade(q, .92, () => sp(q, 'weather')); const read = () => new Uint32Array(q.getImageData(0, 0, TH, TH).data.buffer), back = read(); sp(q, 'globe'); sp(q, 'home'); fade(q, .92, () => sp(q, 'weather'));
+    const src = read(), tex = new Uint32Array(TW * TH), half = TH / 2, col = new Int16Array(D * D), row = new Int16Array(D * D).fill(-1);
+    for (let y = 0; y < TH; y++) { const la = (y + .5) / TH * Math.PI - Math.PI / 2, cl = Math.cos(la) * .994, sy = Math.floor(half + Math.sin(la) * .994 * half); for (let x = 0; x < TW; x++) tex[y * TW + x] = (Math.abs(x + .5 - TH) < half ? src : back)[sy * TH + Math.floor(half + Math.sin((x + .5) / TW * 2 * Math.PI - Math.PI) * cl * half)]; }   // the far side is the near side mirrored, so there is no seam, but Hearthmere is only on this one
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { const X = (x + .5) / D * 2 - 1, Y = (y + .5) / D * 2 - 1; if (X * X + Y * Y > 1) continue; const la = Math.asin(Y); row[y * D + x] = Math.min(TH - 1, Math.floor((la / Math.PI + .5) * TH)); col[y * D + x] = Math.floor((Math.asin(clamp(X / Math.cos(la), -1, 1)) / (2 * Math.PI) + .5) * TW); }
+    const x = c.getContext('2d'), d = x.createImageData(D, D); BALLS[n] = { c, x, d, out: new Uint32Array(d.data.buffer), tex, col, row, TW };
+}
+function turning(g, R, turn, px) {
+  const B = BALLS[px < 90 ? 0 : 1], off = Math.round(turn / (2 * Math.PI) * B.TW) + B.TW * 2; for (let i = 0; i < B.out.length; i++) if (B.row[i] >= 0) B.out[i] = B.tex[B.row[i] * B.TW + (B.col[i] + off) % B.TW]; B.x.putImageData(B.d, 0, 0); g.drawImage(B.c, -R, -R, R * 2, R * 2);
+}
+function space(g, s, W, H) {
+  const R = Math.exp(along(FALL, s)[0]), cx = 800, cy = 450, far = 1 - S(s, 2.4, 6), ang = PORT ? -1.08 : -.66, ux = Math.cos(ang), uy = Math.sin(ang), deep = S(s, 2.4, 5.6), near = 1 - S(s, 25.5, 28);
+  g.imageSmoothingQuality = 'high';   // without it the rings and the moon's edge crawl while they are small
+  box(g, -1500, -1500, 4600, 3900, '#05050f'); const n = g.createRadialGradient(900, 300, 100, 900, 300, 1300); n.addColorStop(0, '#100f2c'); n.addColorStop(1, 'rgba(5,5,15,0)'); g.fillStyle = n; g.fillRect(-500, -900, 2700, 2700);
+  const k = 1.1 + s * .018; fade(g, .42 * near * deep, () => at(g, 800, 450, k, k, -.42, () => { g.translate(0, 170); sp(g, 'milky'); }));
+  STARS.forEach(([x, y, z, r, c], i) => { const q = ((z - s * .014) % 1 + 1) % 1, f = 1 / (.28 + q), X = 800 + x * 560 * f, Y = 450 + y * 560 * f; if (PORT ? Math.abs(X - 800) > 480 : Math.abs(Y - 450) > 480) return; g.globalAlpha = near * (.12 + .88 * deep) * Math.min(1, q * 8, (1 - q) * 6) * (.45 + .3 * Math.sin(s * (1 + rnd(i + 5) * 2) + i)) * (.55 + r * .4); dot(g, X, Y, r * (.85 + f * .28), c); }); g.globalAlpha = 1;
+  // first, only dust and scattered sunlight, and a speck of blue adrift in one faint beam (a nod to Voyager's "Pale Blue Dot")
+  fade(g, far, () => {
+    g.fillStyle = (l => { [[0, 'rgba(14,34,44,.55)'], [.45, 'rgba(38,48,72,.62)'], [1, 'rgba(112,116,156,.66)']].forEach(([p, c]) => l.addColorStop(p, c)); return l; })(g.createLinearGradient(1000, PORT ? -450 : 0, 700, PORT ? 1350 : 900)); g.fillRect(-1500, -1500, 4600, 3900);
+    at(g, cx + 5, cy, 1, 1, -1.4, () => [[0, 44, .3, '226,186,170'], [-330, 120, .1, '150,190,170'], [-640, 170, .1, '190,170,200'], [430, 210, .08, '150,170,160']].forEach(([y, h, a, c]) => { const l = g.createLinearGradient(0, y - h, 0, y + h); [[0, 0], [.3, .3], [.45, .95], [.55, .95], [.7, .3], [1, 0]].forEach(([p, v]) => l.addColorStop(p, `rgba(${c},${a * v})`)); g.fillStyle = l; g.fillRect(-1900, y - h, 3800, h * 2); }));
+    g.globalAlpha *= .075; const j = Math.floor(s * 10), dz = Math.max(1, W / (PORT ? 600 : 1400)); g.setTransform(dz, 0, 0, dz, -(j * 53 % 160) * dz, -(j * 97 % 160) * dz); g.fillStyle = g.createPattern(DUST, 'repeat'); g.fillRect(0, 0, 4000, 4000); });
+  flyBy(g, 'ringed', s);
+  // the sun waits behind the world, then clears its edge
+  const kk = lerp(.84, 1.2, S(s, 19.5, 25.5)), sx = cx + ux * R * kk, sy = cy + uy * R * kk, out = S(kk, .93, 1.07), size = Math.min(1, R / 130), low = S(s, 15, 19);
+  if (low > 0) { glow(g, sx, sy, (190 + 330 * out) * size, `rgba(255,224,176,${(.3 + .45 * out) * low})`); fade(g, near, () => dot(g, sx, sy, 30 * size * S(kk, .84, 1.02), '#fffdf4')); }
+  // the world: a dot first, then a small turning ball with a lit side, then morning
+  const ball = S(R, 5, 13); fade(g, .22 + .78 * S(s, 5, 9), () => glow(g, cx, cy, Math.max(R * 1.22, 11 + R * 1.5), `rgba(120,190,255,${.5 * (1 - .4 * ball)})`));
+  if (ball < 1) { const q = g.createRadialGradient(cx, cy, 0, cx, cy, R); q.addColorStop(0, '#f2faff'); q.addColorStop(1, '#9fd2f8'); dot(g, cx, cy, R, q); }
+  if (ball > 0) fade(g, ball, () => {
+    const z = R / 500, lit = S(s, 19.5, 25), left = 1 - ramp(s, 11, 27.6), turn = -3 * left ** 1.4, calm = S(s, 26.9, 27.5), px = R * Math.hypot(g.getTransform().a, g.getTransform().b);
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.translate(cx, cy); g.rotate(-.3 * (1 - S(s, 18, 27.5)));
+    if (calm < 1) turning(g, R + .5, turn, px); g.scale(z, z); if (calm > 0) fade(g, calm, () => { sp(g, 'globe'); sp(g, 'home'); fade(g, .92, () => sp(g, 'weather')); });
+    g.restore(); g.save(); g.beginPath(); g.arc(cx, cy, R + 1, 0, 7); g.clip();
+    const gx = cx + ux * R * lerp(.85, .4, lit), gy = cy + uy * R * lerp(.85, .4, lit), q = g.createRadialGradient(gx, gy, R * lerp(.35, .9, lit), gx, gy, R * lerp(1.45, 2.3, lit)); q.addColorStop(0, 'rgba(6,6,24,0)'); q.addColorStop(.55, 'rgba(6,6,24,.7)'); q.addColorStop(1, 'rgba(6,6,24,.94)'); g.fillStyle = q; g.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
+    const w = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.1); w.addColorStop(0, `rgba(255,214,170,${.42 * out})`); w.addColorStop(1, 'rgba(255,190,140,0)'); g.fillStyle = w; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore();
+    // the air: one thin blue line round the ball, brightest where the sun is
+    const e2 = Math.max(1.5, R * .045), a = g.createRadialGradient(cx, cy, R - e2 * .6, cx, cy, R + e2); [[0, 0], [.34, .5], [.42, .85], [1, 0]].forEach(([p, v]) => a.addColorStop(p, `rgba(120,190,255,${v})`)); g.save(); g.globalAlpha *= .6; dot(g, cx, cy, R + e2, a); g.restore();
+    const e = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.3); e.addColorStop(0, 'rgba(255,250,235,1)'); e.addColorStop(.4, 'rgba(170,220,255,.75)'); e.addColorStop(1, 'rgba(110,180,255,0)'); g.strokeStyle = e; g.lineWidth = Math.max(.8, Math.min(5, R * .013)); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  });
+  if (out > 0 && near > 0) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, sx, sy, 560 * size, `rgba(255,222,176,${.24 * out * near})`); glow(g, sx, sy, 110 * size, `rgba(255,250,236,${.8 * out * near})`); at(g, sx, sy, 1, .02, 0, () => glow(g, 0, 0, 480 * size, `rgba(236,240,255,${.5 * out * near})`)); g.restore(); }
+  flyBy(g, 'moon', s);
+}
+/* We drop into the clouds, see nothing but cloud, and break out underneath. u runs 0 to 1. The deck comes up solid from the middle, and tears open in several places at once */
+function clouds(g, W, H, u) {
+  if (u <= 0 || u >= 1) return; const q = buf(W, H), far = Math.hypot(W, H) / 2, tear = ramp(u, .58, .96);
+  const plain = op => { q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = op; }, hole = (x, y, r, k) => { const m = q.createRadialGradient(x, y, r * k, x, y, r); m.addColorStop(0, '#000'); m.addColorStop(.5, 'rgba(0,0,0,.6)'); m.addColorStop(1, 'rgba(0,0,0,0)'); return m; };
+  const billow = (i, v, out = 0) => { if (v <= 0 || v >= 1) return; const z = .7 * Math.exp(v * 1.7); fade(q, Math.sin(Math.PI * v) ** .7, () => at(q, 800 + ((rnd(i + 70) - .5) * 620 + Math.cos(i * 1.7) * out) * z, 450 + ((rnd(i + 90) - .5) * 420 + Math.sin(i * 1.7) * out) * z, z * (i % 2 ? -1 : 1), z * (PORT ? 1.9 : 1.1), (rnd(i) - .5) * .5, () => sp(q, 'bank' + i % 2))); };
+  q.save(); plain('source-over'); q.clearRect(0, 0, W, H); q.save(); look(q, W, H, HOLD); box(q, -2000, -2000, 6000, 5000, grad(q, -300, 1200, '#e9c9bd', '#f3dccb', '#dcc9cf')); for (let i = 0; i < 15; i++) billow(i, (u + .16 - i * .062) / .3); q.restore();
+  if (u < .2) { plain('destination-in'); q.fillStyle = hole(W / 2, H / 2, far * 2.6 * ramp(u, 0, .2) ** 1.4 + 1, .3); q.fillRect(0, 0, W, H); }
+  if (tear > 0) { plain('destination-out'); q.save(); look(q, W, H, HOLD); for (let i = 0; i < 9; i++) { const a = ramp(tear, i * .045, .75 + i * .02), d = i ? 120 + rnd(i + 20) * 420 : 0, z = .25 + 1.9 * a ** 1.2; fade(q, S(a, 0, .3), () => at(q, 800 + Math.cos(i * 2.4) * d, 450 + Math.sin(i * 2.4) * d * (PORT ? 1.5 : .6), z * (i % 2 ? -1 : 1), z * (PORT ? 1.7 : 1), rnd(i) * 3, () => sp(q, 'bank' + i % 2))); } q.restore(); plain('destination-out'); fade(q, S(tear, .5, 1), () => box(q, 0, 0, W, H, '#000')); }
+  plain('source-over'); look(q, W, H, HOLD); if (u < .26) for (let i = 0; i < 4; i++) billow(i + 30, (u + .02 - i * .03) / .22); if (tear > 0) for (let i = 0; i < 4; i++) billow(i + 40, (u - .54 - i * .05) / .24, 620);   // the last rags fly past
+  q.restore(); g.drawImage(BUF, 0, 0);
+}
+const HOLD = { x: 800, y: 450, w: 1600, p: .55 };   // the camera in space stands still; the world comes to it
+function draw(g, W, H, T) {
+  PORT = W / H < 1; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
+  if (T > SEAM) scenes(g, W, H, story(T)); else { g.save(); look(g, W, H, HOLD); space(g, T, W, H); g.restore(); }
+  clouds(g, W, H, ramp(T, 28, 32.4));
+  fade(g, 1 - S(T, 0, 1.6), () => box(g, 0, 0, W, H, '#000'));
+}
+const buf = (W, H) => { if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } return BUF.getContext('2d'); };
+function scenes(g, W, H, t) {
   const cam = k => { if (k === 'C' && t < 12.3) { const b = camAt(CAM.B(PORT), t); return { x: (b.x - 536) / KR - 800, y: (b.y - 492) / KR + 60, w: b.w / KR, p: b.p }; } if (k !== 'B' || t >= 7.3) return camAt(CAM[k](PORT), t); const a = camAt(CAM.A(PORT), t); return { x: (a.x - 778) / K + 240, y: (a.y - 786) / K + 625, w: a.w / K, p: a.p }; }; // until it lands, the street rides on the island's camera
   const paint = (q, k, fn) => { q.save(); look(q, W, H, cam(k)); fn(q, t); q.restore(); };
   const shot = (k, a, fn) => { if (a >= 1) return paint(g, k, fn); if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } const q = BUF.getContext('2d'); paint(q, k, fn); fade(g, a, () => g.drawImage(BUF, 0, 0)); };
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
   const ab = S(t, 6.6, 7.2), bc = S(t, 11.9, 12.15);
   if (ab < 1) shot('A', 1, sceneA); if (ab > 0 && bc < 1) shot('B', ab, sceneB); if (bc > 0) shot('C', bc, sceneC);
   g.drawImage(VIG, 0, 0, W, H);
-  fade(g, .3 * (1 - S(t, .2, 3.2)), () => { box(g, 0, 0, W, H, grad(g, 0, H, '#3a2a5e', '#c0587e')); });
 }
 
 /* the pictures are large once unpacked, so hand the memory back when the film is over */
-const unload = () => { for (const k in IMG) { IMG[k].close?.(); delete IMG[k]; } window.PIEFILMART = null; BUF.width = BUF.height = 1; };
+const unload = () => { for (const k in IMG) { IMG[k].close?.(); delete IMG[k]; } window.PIEFILMART = null; BALLS.length = 0; BUF.width = BUF.height = 1; };
 /* where the last picture sits on a W by H screen: pixels per unit, and the point in the middle. The start screen is 1600 units wide */
 const fit = (W, H) => { const p = clamp((1.5 - W / H) / .9), vis = 1600 * lerp(1, .9, p); return { z: Math.max(W / vis, p ? 0 : H / (vis * 9 / 16)), x: 800, y: 450 }; };
-return { fit, LEN: FILM, load: loadArt, unload, draw, OPT, depth: DEPTH, cast: CAST, passer };
+return { fit, LEN: FILM, SEAM, PASS, filmAt, load: loadArt, unload, draw, OPT, depth: DEPTH, cast: CAST, passer };
 })();

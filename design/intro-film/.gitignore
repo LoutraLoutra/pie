@@ -5,3 +5,5 @@ site/soundtrack.js
 st.wav
 *.svg
 *.jpg
+site/sound/
+__pycache__/
