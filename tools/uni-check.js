@@ -13,17 +13,19 @@
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SEED=+(process.env.SEED||1),N=+process.argv[2]||2;
-let games=0,total=0,errs=0,went=0;const stat={cls:[0,0,0,0],yes:0,plc:0,int:0};const agg={};const bad=(k,ex)=>{agg[k]=agg[k]||{n:0,ex};agg[k].n++};
+let games=0,total=0,errs=0,went=0;const stat={cls:[0,0,0,0],yes:0,plc:0,int:0,spiral:0};const agg={};const bad=(k,ex)=>{agg[k]=agg[k]||{n:0,ex};agg[k].n++};
 for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.Math.random=mb(SEED*1000+total);w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}};w.onerror=e=>{errs++;console.log('ERR',e)}}});
  const w=dom.window,P=w.__pie;
- try{let S=P.S;S.su.gens=1;S.su.depth='full';S.su.diff=diff;P.S=P.newGame(S.su);P.S.phase='deal';P.render();w.document.querySelector('#go').click();
+ try{let S=P.S;S.su.gens=1;S.su.depth='full';S.su.diff=diff;P.S=P.newGame(S.su);
+  // v71.59 family backing ladder: no 18-year-old starts life with card debt, in any start (Loutra: under-18s can't have a credit card)
+  for(const G of P.S.fam)if((G.m.d.card||0)>0)bad(`${diff}: a meeple starts life with card debt`,`${G.m.name} ${Math.round(G.m.d.card)}`);P.S.phase='deal';P.render();w.document.querySelector('#go').click();
   S=P.S;const F=S.fam.find(f=>f.human),m=F.m;
   // No shocks: the check is about how study is paid for, not about bad luck
   w.eval('for(const k in BYR)BYR[k]=()=>0');
   const card0=m.d.card||0,yrs=[];let cardEnd=null,slEnd=null,cost=null,asked=0;
   let slTot=0;const oy=w.year;w.year=function(F2){const st=m.study>0,c0=m.d.card||0,s0=m.d.student||0,plc=st&&w.eval('uniPlc')(m),sl0=F.cs.slIn||0;const r=oy.apply(this,arguments);
-   if(F2===F&&st){const sIn=(F.cs.slIn||0)-sl0;slTot+=Math.max(0,sIn);yrs.push({age:m.age,card:m.d.card||0,c0,s0,s1:m.d.student||0,sIn,plc,ci:(m.yI&&m.yI.card)||0});if(!(m.study>0)){cardEnd=m.d.card||0;slEnd=m.d.student||0}}return r};
+   if(F2===F&&st){const sIn=(F.cs.slIn||0)-sl0;slTot+=Math.max(0,sIn);yrs.push({age:m.age,card:m.d.card||0,c0,s0,s1:m.d.student||0,sIn,plc,ci:(m.yI&&m.yI.card)||0,fh:((F.cs.rows||[]).at(-1)||{src:{}}).src.fh||0});if(!(m.study>0)){cardEnd=m.d.card||0;slEnd=m.d.student||0}}return r};
   for(let i=0;i<400&&m.age<25&&P.S.phase!=='end';i++){const ph=P.S.phase,q=s=>w.document.querySelector(s);
    if(ph==='card'){const b=q('[data-c]');b&&b.click()}
    else if(ph==='plan'){if(!asked&&!m.grad){asked=1;F.dec=F.dec||{};F.dec.study='mid';cost=w.eval('h_uniCost')(m)}const lv=q('#live');lv&&lv.click()}
@@ -35,7 +37,7 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   const U=m.uni||{},fees=w.eval('uniFee')(m)+(yrs.length-(U.plcY!=null?1:0)>3?w.eval('UNI_FEE'):0)+(U.plcY!=null?w.eval('UNI_PLCF'):0),exp=fees+slTot;
   for(const y of yrs){
    /* new borrowing on the card, beyond the interest on what a hard start already owed */if(y.card>y.c0+y.ci+1)bad(`${diff}: card debt grew while studying`,`age ${y.age} card ${Math.round(y.c0)} -> ${Math.round(y.card)} (hours ${U.hrs}, home ${U.home})`);
-   if(!y.plc&&y.sIn<1)bad(`${diff}: a study year paid no living-costs loan`,`age ${y.age}`);
+   if(!y.plc&&!(y.fh>0))bad(`${diff}: a study year had no family help`,`age ${y.age}`);if(!y.plc&&y.sIn<1)bad(`${diff}: a study year paid no living-costs loan`,`age ${y.age}`);
    if(!y.plc&&y.s1<y.s0+1)bad(`${diff}: the living-costs loan was not added to the student loan`,`age ${y.age} ${Math.round(y.s0)} -> ${Math.round(y.s1)}`);}
   if(slEnd!=null&&Math.abs(slEnd-exp)>exp*.08)bad(`${diff}: student loan at graduation far from fees plus living costs`,`${Math.round(slEnd)} vs ${Math.round(exp)}`);
   // the season itself: a beat in each year, a degree class, then a job, offers to choose from, or the job hunt
@@ -43,11 +45,14 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   if(U.cls==null)bad(`${diff}: graduated with no degree class`,m.name);else(stat.cls[U.cls]++);
   if(m.jobTBC&&!(m.hunt&&m.hunt.on&&!m.hunt.got)&&!m.gradOff)bad(`${diff}: graduated with no job, no offers and no job hunt`,JSON.stringify(m.hunt||{}).slice(0,150));
   stat.yes+=(U.yes||[]).length?1:0;stat.plc+=U.plcY!=null?1:0;stat.int+=U.ret?1:0;
+  /* v71.58: a start already owing over ◕8,000 on a card (the 30% band) spirals with or without university: that is the starting-debt
+     question Loutra is deciding (family support instead of card debt), so it is counted here, not failed */
+  if(m.bkAge&&m.bkAge<25&&(yrs[0]?.c0||0)>8000){stat.spiral++}else
   if(m.bkAge&&m.bkAge<25)bad(`${diff}: bankrupt before 25 after university`,`at ${m.bkAge}, card ${Math.round(cardEnd||0)}`);
   games++;
  }catch(e){errs++;console.log('EXC',diff,e.stack.split('\n').slice(0,3).join(' | '))}
  w.close()}
-console.log('studied:',went,'| degree classes (first, 2:1, 2:2, third):',stat.cls.join(', '),'| with a graduate yes:',stat.yes,'| internship or placement employer:',stat.int,'| placement year:',stat.plc);
+console.log('studied:',went,'| degree classes (first, 2:1, 2:2, third):',stat.cls.join(', '),'| with a graduate yes:',stat.yes,'| internship or placement employer:',stat.int,'| placement year:',stat.plc,'| bankrupt from a starting card debt over ◕8,000 (not failed):',stat.spiral);
 console.log('games',games,'/',total,'errors',errs);
 if(!went){console.log('1 x no meeple studied (check is not testing anything)');process.exitCode=1}
 for(const k in agg)console.log(agg[k].n,'x',k,'| e.g.',agg[k].ex);

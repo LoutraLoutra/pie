@@ -28,3 +28,38 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Why: Loutra, after the Gabe gen-2 run, answering "Should a meeple's name match how their face looks?": "yes". Gabe and Hugo had women's faces, because only ~90 men's names were tagged and every other name was drawn as a woman.
 - INTENT.md: proposed line under the meeple rule: "A meeple's name and face agree (a man's name, a man's face); names that fit anyone keep the face they were dealt." Added in the same PR for Loutra to approve.
 
+### 2026-12-21: six new slices
+- Before: Wealth, Passive income engine, Health, People, Purpose, Freedom and fun.
+- Now: Security, Health, Relationships, Purpose, Freedom and Fun, averaged (v72.03). Wealth and the engine are not scored; the engine is a gauge.
+- Why: the good-life research showed money was a third of the score and counted twice. Loutra: the engine "is a means rather than an end, and we do not want to double-count wealth".
+- INTENT.md: "The pie" rewritten in the same PR for Loutra to approve.
+
+### 2026-12-21: the PIE title stays steam, and becomes the logo
+- Before: the letters rose from the pie's steam and set like golden pastry, and the header used that gold wordmark beside a flat pie (17 Dec).
+- Now: the pie's steam rises as one soft haze, P, I and E form inside it and stay steam. That exact picture, stacked with a clear gap, is the logo at the top left of the game (v71.92). The paragraph beside it is gone.
+- Why: Loutra: "the steam should not turn into pastry and a pie - that does not make sense", the logo should feel as if it "were taken as is" from the film, and "less is more".
+- INTENT.md: no lasting principle.
+
+### 2026-12-21: the recap stops saying it is a place to stop
+- Before: every recap said "Saved. A good place to stop." (idea 1 of the honest-engagement research, v71.87, the same evening).
+- Now: "A good place to stop" is gone, and "Saved." shows on a player's first two recaps only. The game still saves on every one (v71.96).
+- Why: Loutra: it is "implied by the fact that we tell the player that progress has been saved", and repeated it "risks becoming an annoyance that needlessly breaks kayfabe".
+- INTENT.md: no new principle; it follows show, don't tell. Lesson: a message about the game itself, not the life, is said once or twice, then dropped.
+
+### 2026-12-22: Mira stops asking about past choices
+- Before: some of Mira's talks opened with "is there one earlier choice you'd like to look back on?", then showed what it had cost or earned.
+- Now: she goes straight to what needs deciding now (v72.05). Results of earlier choices still show where they happen, in the recap.
+- Why: Loutra: "It feels grating when you're playing, and breaks the flow."
+- INTENT.md: no new principle. Lesson: show a result when it happens; don't stop the player to ask whether they want to see it.
+
+### 2026-12-22: a first life opens step by step
+- Before: a new player met the Crier's figures, the money table, the whole plan and up to eight of Mira's questions at 18.
+- Now: a few screens and one question at 18; pension, investing and insuring pay at the first payslip; the rest of the plan at 23 and 28, or at once with "Show me everything" (v72.05).
+- Why: Loutra chose "A, softened" after a demo, worried that the first version "might create more problems than it solves". It did: with questions spread over ten years, two of three test meeples were 22,000 to 31,000 coins poorer at 33.
+- INTENT.md: no new principle; it follows "features grow from simple skills to mastery". Guard: `tools/first-steps-check.js`.
+
+### 2026-12-22: the opening tells itself without words
+- Before: a new game opened with captioned cards about Hearthmere.
+- Now: a 36-second film without words until the pie's steam writes PIE, which then settles into the start screen (v72.06). The steam stays steam; an earlier plan had the letters set into pastry.
+- Why: Loutra: "less is more".
+- INTENT.md: no new principle; it follows show, don't tell. The four cards' words are kept on one page, behind How to play on the start screen.

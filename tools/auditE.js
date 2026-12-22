@@ -2,7 +2,7 @@ const {JSDOM}=require('jsdom');const fs=require('fs');const html=require('./page
 const N=+process.argv[2]||4,G=+(process.env.G||3);const agg={};let errs=0,games=0;const add=(k,ex)=>{agg[k]=agg[k]||{n:0,ex};agg[k].n++};
 for(let g=0;g<N;g++){
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}};w.onerror=e=>{errs++;console.log('ERR',e)}}});
-const w=dom.window,P=w.__pie;let S=P.S;S.su.gens=3;S.su.endless=true;S.su.depth='full';S.su.hard=Math.random()<.3;P.S=P.newGame(S.su);P.S.phase='deal';P.render();w.document.querySelector('#go').click();const R=Math.random;
+const w=dom.window,P=w.__pie;require('./estate-guard.js')(w,add);let S=P.S;S.su.gens=3;S.su.endless=true;S.su.depth='full';S.su.hard=Math.random()<.3;P.S=P.newGame(S.su);P.S.phase='deal';P.render();w.document.querySelector('#go').click();const R=Math.random;
 try{for(let i=0;i<6000;i++){S=P.S;const ph=S.phase,F=S.fam[S.cur],q=s=>w.document.querySelector(s),qa=s=>[...w.document.querySelectorAll(s)];if(ph==='end'){games++;break}
  if(ph==='card'){const b=qa('[data-c]');b[Math.floor(R()*b.length)].click()}
  else if(ph==='plan'){const m=F.m;for(const k in F.plan)F.plan[k]=Math.floor(R()*5)*10;const opts=qa('[data-dk]');for(let j=0;j<3&&opts.length;j++){const b=opts[Math.floor(R()*opts.length)];if(b.isConnected)b.click()}

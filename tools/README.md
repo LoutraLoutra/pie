@@ -9,7 +9,15 @@ G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | 
 ```
 
 - `tools/rules.js` checks the safety nets against the rules they mirror: test households (single renter, parent, carer, someone too ill to work, someone just under and at pension age) and the amounts GOV.UK's 2026/27 rates say they should get. Update its expected figures when the rates are uprated each April.
+- `tools/rulebook-check.js` checks the rule book (`prototype/js/00-rulebook.js`): every UK figure has an official source, a tax year and a check date, and the best-known figures are not typed anywhere else. It warns, without failing, once a new tax year has started and the book has not been refreshed.
+- `tools/inherit-check.js` checks an heir who dies before the person leaving them money: it stays out of the heir's estate and pays no tax there, goes to the heir's own children if the heir was the giver's child, and lapses otherwise. `tools/estate-guard.js` watches every handover in the three audits for the same thing. Added in v72.08.
 - `tools/playtest-tools.js` checks the tools a human tester relies on: "Export this run" exports the game in progress (from the game or the title screen) and falls back to the last finished game only when there is none; Mira's "I'll manage on my own" lasts one game, and while she is off a header button says so and brings her back. Added in v71.35 after both slipped through to Loutra.
+- `tools/ai-check.js` checks what happens when thinking machines take a job: the player gets a choice, each answer pays what its text says, redundancy pay lands, no job is lost twice in a turn, and the ticker's warning shows on every setting. Added in v71.80, when the event turned out to skip the choice and the redundancy pay.
+- `tools/endless-check.js` checks endless mode's house prices: a new generation never rewrites the prices already lived through, prices stay under a ceiling, the family letter quotes the engine's own price, and the Crier names the right generation. It also checks that food only starts rising after generation 3, never falls back or passes its ceiling, and that the food line on screen is what the meeple is charged. Added after bots found homes at 90 years' pay by generation 8.
+- `tools/decline-check.js` plays whole endless games and checks that, under unchanged rules, the pie shrinks for everyone: poorest first, richest last, until society breaks. It prints a table by generation; put it in every build report, and read it whenever a mechanic changes. If it fails, tune `COM` in `09-partners-world.js`, never a money rule. `PULL=gentle G=18` and `PULL=harsh` check the other settings (by hand, before a milestone). Asked for by Loutra on 22 Dec 2026; the reasoning is in `docs/endless-commons.md`.
+- `tools/warnings.js` remembers the bots' warnings from release to release (`tools/warnings.json`) and stops a release when an old one has no decision. Added in v71.85; see `docs/loops/ignored-warnings.md`.
+- `tools/popups-check.js` checks that repeated news folds into one recap line, that later claims and long job hunts follow the player's earlier answer, and that every Mira chat, claim card and hunt card fits in 120 words (`SHOW=1` prints the ones that don't). The hunt cards are tested at their longest: every job title is the longest in the game and every option is open. Added in v71.93.
+- `tools/bk-check.js` checks bankruptcy: the moment comes before the recap and holds no slice numbers, only what was in the home is carried out, the home stays bare until the going-without years end, and later bankruptcies are told differently. Added in v71.82.
 - `tools/scene-check.js` checks the small moving scenes (walk in the park, pony ride, a dog running across): no bare portrait, every face drawn on a body, and the dog's lead joining the meeple's hand to the collar. Added in v71.44 after the walk showed a floating head.
 - `tools/name-face.js` checks that a meeple's name matches their face: every given name is tagged a man's, a woman's or one that fits anyone (`FEMN`/`NEUT` in 02-rules.js, `MALE` is the rest), dealt meeples, partners, children and grandchildren get a face of the same sex, and hair follows the face's sex. Added in v71.38 after Gabe and Hugo were drawn with women's faces.
 
@@ -27,6 +35,14 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 `G=3 node tools/same-play.js 2` plays bot games with a fixed seed and prints a fingerprint of the whole game state per game. Run it on the old and the new build (`HTML=/path/to/old/index.html`): identical lines mean the change did not alter play.
 
+`node tools/first-steps-check.js 3` plays the same meeple, luck and answers as a new player and as a returning one, up to 33, in a real browser: every question put off at 18 must still be asked, once, nothing may stay hidden at 28, the opening must stay clearly shorter, and the new player must not end up poorer. It also fails if Mira offers to look back on an old choice.
+
+`node tools/setoff-check.js 2` checks the setting-off phase: it walks the five moments by tapping (at most 9 taps and 45 words a moment on a first game, 2 taps for a repeat player), sets off an heir, checks the three curated letters are valid cards, and every recipe card reads back to the same choices, the same card plays the same life whatever the browser's own dice do, the meeple's love and dread show when you meet them and the love comes back in play, and it prints scores by love and region (a quick sample, not a balance verdict).
+
+## Good life check
+
+`node tools/good-life-check.js` checks the six slices: worked examples of Security (3 months of essentials gives 30, a year 60, five years 90) and Freedom, that the bars on screen match the score, that Balanced is a plain average, that working the slices out never changes the meeple, and that a save from before v72.03 loads. It runs on every pull request. Added in v72.03 with the new slices (working rule 3).
+
 ## Journey bots (a player's whole game, in a real browser)
 
 `node tools/journey.js 6` plays six three-generation games from the title screen to the end, in Chromium, tapping only what is on screen, alternating desktop and iPhone 13. Unlike the audits it runs without `__audit`, so it walks everything a playtester sees: the intro, Mira, moments, asks, the funeral, the heir meeting, autosave and reload. About a minute per game.
@@ -34,6 +50,8 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 It checks for: script errors, stuck screens, buttons covered or off screen, broken text (NaN, undefined), text drawn on top of other text, the per-year money audit on the human's own path (`window.__chk`), a reload that loses the game, and the handover (funeral heading, heir's age and job, no baby from nowhere, first-turn order).
 
 Players (`PERSONA=`, comma-separated; default all six in turn): `newbie` (new adult, follows suggestions), `kid` (a 10-year-old: quick taps, fun first), `saver` (money-savvy, plays for the score), `story` (people and moments over money), `spender` (impulsive), `explorer` (presses anything). Other settings: `TRAIL=1` (print every screen and dialog in order), `DEVICE=desktop|iphone`, `GENS=1|3`, `SEED=`, `RELOAD=0` (or turn numbers), `OUT=` (default `/tmp/journeys`: `report.md` plus a screenshot per issue).
+
+Each run also writes two lists beside `report.md` (from `tools/screen-scan.js`): `show-not-tell.md`, the lines where the game explains, repeats, names a feeling or puts numbers on a big moment (read it with `tools/SHOW-NOT-TELL.md`); and `peaks.md`, every big emotional moment with its lead-up, what crowds it and whether it is called back later (read it with `tools/STORY-CHECK.md`). It warns about words with no tooltip (the glossary plus `tools/tip-words.json`) and fails on a tooltip that opens empty, broken or off the screen.
 
 Setup: `cd tools && npm install && npx playwright install chromium`.
 
@@ -49,6 +67,12 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `G=3 node tools/diary-check.js 2` plays bot games and reads every recap diary beside the screen. It fails when the diary's "covers about N%" differs from the Passive income engine panel, when a retired meeple writes about work, when one sentence turns up in more than 4 diaries of a game (`MAXREP=`), when the ghost meeple states its sum at the graveside, when a retired meeple's thought bubble talks about work or paydays, or when the farewell letter writes to a pet that has died or talks about what's left in a way the estate doesn't back up. It runs on every pull request. On v71.14 it found 72 problems in 2 games.
 
+## Honest pull check
+
+`node tools/handdown-check.js` (seconds) checks handed-down dreams: the farewell letter names the dreams a meeple never reached, the heir is offered them once and only after the death, saying no or not getting there costs nothing, and a dream that comes true says whose it was first. `journey.js` reports each letter under "Honest pull".
+
+`node tools/pull-check.js 2` plays bot games and reads every recap. It fails when a recap has no open question while a turn is still to come, when the next recap doesn't answer it (or the answer disagrees with the game), when the ✦ card celebrates something that wasn't decided in an earlier turn, and on the story contradictions listed at the top of the file. `V=1` prints every question, answer and celebration, `SEED=` picks the games. `journey.js` checks the same in a real browser, and closes and reopens the game on a recap; its `report.md` lists them under "Honest pull".
+
 ## University money check
 
 `node tools/uni-check.js 2` plays a gen-1 meeple's university years (with the v71.47 uni season's choices made at random) from each family start (easy, normal, hard), with shocks off, and fails if card debt grows while studying, a study year pays no living-costs loan, the student loan at graduation is far from the fees plus three years of living costs, or the meeple goes bankrupt before 25. Since v71.47 it also fails when a season beat is skipped, a graduate has no degree class, or a graduate has no job, no offers and no job hunt, and it prints the spread of degree classes and offers. It runs on every pull request. Added in v71.43 after Loutra's student went bankrupt on a credit card.
@@ -57,6 +81,14 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `node tools/sl-check.js 2` sends a gen-1 meeple to university, then repays the Kilnbury Plan (Plan 5) four ways from graduation to 45: just the 9%, ◕3,000 extra a year, half of each pay rise, and every spare coin, with shocks off. It fails on any money-audit line for the player's meeple, an extra repayment nobody chose, more extra than chosen, no extra ever paid, a loan still there at 40 after "every spare coin", or a student loan that comes out of the estate at death (Plan 5 is cancelled on death). It runs on every pull request. Added in v71.46 with the repayment rung and Mira's student loan chat.
 
+`node tools/fnd-check.js 2` checks giving and foundations. Worked examples first: Giver's Lift (Gift Aid) relief of a fifth of the grossed-up gift only on income above ◕50,270 (a quarter above ◕125,140), the share of pay chosen, and a will gift of a tenth that cuts the Table Tithe on the rest to 36% (◕1m estate, ◕325,000 band: ◕100,000 to the cause, ◕207,000 Tithe). Then a gen-1 meeple, shocks off, answers Mira's giving chat (feed hungry children, a tenth of pay) and plays to 70. It fails if the chat never comes or doesn't set the cause, share and Giver's Lift; the plan has no giving slider; giving over the working years is far from a tenth of pay; the cause gets less than 125% of it; nobody the giving helped ever writes or comes back; the money audit reports the player's meeple; or the will gift at death isn't a tenth, isn't taxed at 36% or doesn't add up. It runs on every pull request. Added in v71.51.
+
+## Dream prices check
+
+`node tools/dream-costs.js` gives a meeple a partner with each "make room" dream (by the sea, study, café, band, the big job, fostering) and applies each answer. It fails when the icons on an answer (⏳ time, 💼 career, 📍 place, 🪙 coins) don't match what the game actually took, when "Not now" takes a price, when making room doesn't meet the dream or earn a favour, or when the taking-turns favour doesn't halve the next own-dream price. It runs on every pull request. Added in v71.52 with dreams that cost more than money (working rule 3: screen and engine read the same thing).
+
 ## Job hunt and safety nets check
 
 `node tools/hunt-check.js 2` plays a gen-1 meeple's first five years four ways (little saved, ◕40k saved, chose not to sign on, a yes in the first round) with the letters forced, and checks the safety nets against UK rules: no new-style Jobseeker's without a work record, Hearth Relief (Universal Credit) while looking with little saved, none over the capital limit or when not claimed, and every "Relief stops" story line follows a start. It runs on every pull request.
+
+`node tools/film-check.js` watches the opening film in a real browser (`SHOTS=dir` keeps pictures): it must play after one tap, skip at any moment, settle exactly onto the start screen, show nobody twice or without a body, use still pictures when motion is off, and never block the game.

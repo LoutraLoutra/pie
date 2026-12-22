@@ -1,0 +1,4 @@
+// node r.js scene.js out.jpg W H  : the scene exports () => svg string
+const { chromium } = require('playwright'), fs = require('fs');
+(async () => { const b = await chromium.launch(), [, , ...jobs] = process.argv; const all = require('./scenes.js'); const q = +(process.env.Q || 1);
+  for (const n of jobs) { const { s, W, H } = await all[n](b); const pg = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: q }); fs.writeFileSync(`${n}.svg`, s); await pg.setContent(`<style>@font-face{font-family:Fredoka;font-weight:700;src:url(data:font/woff2;base64,${fs.readFileSync(__dirname + '/f.woff2').toString('base64')})}body{margin:0}svg{display:block}</style>${s}`); await pg.evaluate(() => document.fonts.ready); await pg.screenshot({ path: `${n}.jpg`, type: 'jpeg', quality: 92 }); await pg.close(); } await b.close(); })().catch(e => { console.log(e); process.exit(1); });

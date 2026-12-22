@@ -25,6 +25,27 @@ For each flag give: the transcript heading, a short quote, what's wrong, why a p
 
 Don't flag balance or money maths: the money audit covers those. Don't suggest fixes beyond one line each: Loutra chooses.
 
+## Peaks and callbacks (a required section of every build report)
+
+Loutra (21 Dec 2026) wants to know whether the strong moments really hit home, and whether the game calls back to what the player lived through. A build report isn't finished without this section. Start from `OUT/peaks.md`, which lists every birth, death, parting, dream, illness, bankruptcy and lost home, with how often the person was on screen before and after, and what crowds the moment. Then read those moments in the transcript and report:
+
+1. **The three that landed best,** each with a quote, and why (a lead-up, a detail only this life has, a pause after it).
+2. **The three that fell flat,** each with a quote and the cause: no lead-up, numbers in the moment, the same words as last time, straight into another pop-up, never mentioned again.
+3. **Callbacks:** the best one, and the biggest missed chance (something the player chose, named or lost that the game never brings up again).
+4. **Repeats:** any big moment seen more than twice in one life. A peak that keeps coming back stops being one.
+5. **Against last time:** which of the last report's flat moments are better, the same or worse.
+
+`peaks.md` only counts; it can't tell whether a moment moves anyone. Never report its numbers as proof of feeling. The real test is Loutra and Max: compare this section with their next notes, and if they felt something the reader missed (or the other way round), change this brief.
+
+## Honest pull (a required section of every build report)
+
+Loutra (21 Dec 2026) wants the "one more turn" pull to come from the story, never from tricks. The scripts check that it is there (`report.md`, "Honest pull"); the reader judges whether it is any good. Report:
+
+1. **Stopping:** does the recap feel like a real place to stop? Quote anything that hurries the player on.
+2. **The open questions:** the best one and the weakest, with quotes. Would a player still be glad of it if we told them how it works? Any that repeats too often, or whose answer feels like a form?
+3. **Celebrations:** does each ✦ line name something this player really chose? Quote any that would ring false. Did a big result of a player's choice go by without one?
+4. **Contradictions:** every place where two screens disagree about the same life. Each new kind becomes a check in `tools/pull-check.js`.
+
 ## The double loop
 
 When the same kind of flag turns up in two rounds, turn it into a scripted check in `journey.js` (as `CARD_RULES` did for cards that don't fit the meeple's life) and log it in `ESCAPES.md`. Scripted checks are free and repeatable; the reader then spends its attention on new kinds of problem.

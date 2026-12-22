@@ -1,0 +1,1 @@
+const fs=require('fs'),A={};for(const f of fs.readdirSync('site/art'))A[f.replace('.webp','')]=fs.readFileSync('site/art/'+f,'base64');fs.writeFileSync('site/art.js','/* every painted layer of the film, as WebP pictures */\nconst ART='+JSON.stringify(A)+';\n');

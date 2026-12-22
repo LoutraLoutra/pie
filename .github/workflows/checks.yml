@@ -29,14 +29,21 @@ jobs:
         working-directory: tools
       - name: One life (3 games)
         run: G=1 tools/ci-check.sh "Money audit, one life" node tools/audit.js 3
-      - name: Three generations (3 games)
-        run: G=3 tools/ci-check.sh "Money audit, three generations" node tools/audit3.js 3
+      # One game per process: a three-generation game peaks near 1.7 GB, and three in one process ran close to the 5 GB heap limit.
+      - name: Three generations (3 x 1 game)
+        run: for i in 1 2 3; do G=3 tools/ci-check.sh "Money audit, three generations, game $i" node tools/audit3.js 1 || exit 1; done
+      - name: Endless prices (no redrawn past, no runaway, the letter and the engine agree)
+        run: tools/ci-check.sh "Endless prices" node tools/endless-check.js
       - name: Endless (1 game)
         run: tools/ci-check.sh "Money audit, endless" node tools/auditE.js 1
       - name: Job hunt and safety nets (4 scenarios x 2)
         run: tools/ci-check.sh "Job hunt and safety nets" node tools/hunt-check.js 2
       - name: Benefit rules (test households vs GOV.UK)
         run: tools/ci-check.sh "Benefit rules" node tools/rules.js
+      - name: Inheritance (an heir who dies before the giver)
+        run: tools/ci-check.sh "Inheritance" node tools/inherit-check.js
+      - name: Rule book (every UK figure has a source; none typed elsewhere)
+        run: tools/ci-check.sh "Rule book" node tools/rulebook-check.js
       - name: Playtest tools (export, Mira switch)
         run: tools/ci-check.sh "Playtest tools" node tools/playtest-tools.js
       - name: Names match faces
@@ -45,8 +52,20 @@ jobs:
         run: tools/ci-check.sh "University money" node tools/uni-check.js 2
       - name: Student loan repayment check
         run: tools/ci-check.sh "Student loan repayment" node tools/sl-check.js 2
+      - name: Giving and foundations check (Gift Aid, will gift at 36%, Mira's giving chat)
+        run: tools/ci-check.sh "Giving and foundations" node tools/fnd-check.js 2
       - name: Scenes show whole meeples (no floating heads)
         run: tools/ci-check.sh "Scenes show whole meeples" node tools/scene-check.js
+      - name: Bankruptcy is seen before it is counted
+        run: tools/ci-check.sh "Bankruptcy is seen before it is counted" node tools/bk-check.js
+      - name: Pop-ups fold when they repeat, and fit in 120 words
+        run: tools/ci-check.sh "Pop-ups" node tools/popups-check.js
+      - name: Where players stop
+        run: tools/ci-check.sh "Where players stop" node tools/stops-check.js
+      - name: Thinking machines (choice, redundancy pay, ticker warning)
+        run: tools/ci-check.sh "Thinking machines" node tools/ai-check.js
+      - name: Dream prices on screen match the game
+        run: tools/ci-check.sh "Dream prices" node tools/dream-costs.js
 
   bot-smoke:
     name: Bot smoke test
@@ -70,12 +89,43 @@ jobs:
         run: node tools/first-year.js
       - name: One life (4 x 3 games)
         run: for i in 1 2 3 4; do G=1 tools/ci-check.sh "Bot smoke, one life, batch $i" node tools/audit.js 3 || exit 1; done
-      - name: Three generations (2 x 2 games)
-        run: for i in 1 2; do G=3 tools/ci-check.sh "Bot smoke, three generations, batch $i" node tools/audit3.js 2 || exit 1; done
+      - name: Three generations (4 games, one per process)
+        run: for i in 1 2 3 4; do G=3 tools/ci-check.sh "Bot smoke, three generations, game $i" node tools/audit3.js 1 || exit 1; done
       # The meeple's diary must agree with the screen (screen rule 2 in docs/loops/screen-patterns.md):
       # the same engine %, no work lines after retiring, no line in more than 4 diaries of one game.
       - name: Diary matches the screen (2 games)
         run: G=3 node tools/diary-check.js 2
+      # Honest pull (Loutra, 21 Dec): every recap asks one open question and the next one answers it; the ✦ card only
+      # celebrates a decision from an earlier turn; known story contradictions stay fixed. One game per process.
+      # The save at the recap is checked in a real browser by the journey bots below.
+      - name: Honest pull (open questions, celebrations, contradictions; 2 games)
+        run: for i in 0 1; do SEED=$i tools/ci-check.sh "Honest pull, game $i" node tools/pull-check.js 1 || exit 1; done
+      # Setting off: the recipe card round-trips, the same card gives the same life, chosen loves and dreads come back.
+      # The six slices (v72.03): worked examples, screen = score, old saves load.
+      - name: Good life (Security, Freedom and the average)
+        run: tools/ci-check.sh "Good life" node tools/good-life-check.js
+      # A farewell letter names unreached dreams; the heir may take one on after the death, and saying no costs nothing.
+      - name: Handed-down dreams (every dream that can be handed on)
+        run: tools/ci-check.sh "Handed-down dreams" node tools/handdown-check.js
+      - name: Setting off and recipe cards (2 cards x 2 runs)
+        run: tools/ci-check.sh "Setting off" node tools/setoff-check.js 2
+
+  decline:
+    name: Endless decline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      # Loutra, 22 Dec: under unchanged rules the pie must shrink for everyone, poorest first, until society breaks. The table goes in the build report.
+      - name: The pie shrinks under unchanged rules (Real-world, 6 whole games)
+        run: tools/ci-check.sh "Endless decline" node tools/decline-check.js 6
 
   journey:
     name: Journey bots
@@ -95,6 +145,19 @@ jobs:
       # Whole three-generation games played like a person, in a real browser:
       # a new adult on a computer and a 10-year-old on an iPhone.
       # Layout findings are warnings; errors, stuck screens, broken text, money and handover checks fail.
+      # The start screen is a window on Hearthmere: every start and settings action must stay reachable in 2 taps or fewer.
+      - name: Start window (every spot works, desktop and iPhone)
+        # Takes about 30 seconds; it hung for over 10 minutes on 21 Dec, so a hang now fails fast instead of blocking the merge.
+        timeout-minutes: 4
+        run: tools/ci-check.sh "Start window" node tools/window-check.js
+      # The opening film: plays, skips, settles into the start screen, shows a crowd with no twins, and never blocks the game.
+      - name: Opening film (laptop, iPhone, calm version, missing files)
+        timeout-minutes: 4
+        run: tools/ci-check.sh "Opening film" node tools/film-check.js
+      # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
+      - name: First steps (same life as a new and a returning player, 3 games each)
+        timeout-minutes: 5
+        run: tools/ci-check.sh "First steps" node tools/first-steps-check.js 3
       - name: Two journeys (new adult on desktop, 10-year-old on iPhone)
         run: PERSONA=newbie,kid OUT=journeys node tools/journey.js 2
       - uses: actions/upload-artifact@v4

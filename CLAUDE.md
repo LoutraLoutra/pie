@@ -8,9 +8,16 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 
 ## Where the game code lives
 - `prototype/index.html` holds the page, styles and markup. The game script is in `prototype/js/`, loaded in order by `<script src>` tags at the end of index.html:
+  - `00-rulebook.js`: every UK money figure the game mirrors, with source, tax year and date checked. Loads first. Never type a UK rule figure anywhere else: use `UK.x` in sums, `ukn('x')` in words. Updating it: `docs/money-rules.md`.
   - `00-money.js`: the money engine (tax, pay, costs, pensions, ISAs, benefits, debts, the yearly `year()` loop, moving money, selling up).
   - `01-…` to `19-…`: the rest by topic (core helpers, rules, cards, dreams, plan, events, turns, recap, panels, scenes, save, plan UI, extras, jobs and Mira, start).
   - `20-notes.js`: the playtest notebook (📝 Notes / N key; notes in localStorage until "Send all" writes `runs/notes-<id>`).
+  - `23-window.js`: the start screen, a window from the kitchen onto the island (saved games as lit houses, settings as places and things on the sill). `isleSVG()` draws the seven regions for other scenes.
+  - `24-ticker.js`: the Crier news ticker along the bottom (whole-nation news only, never about the player's meeple, no money advice; settings in localStorage `pie-tk`).
+  - `25-trail.js`: the last dozen screens of the game in progress, saved once a turn as `runs/stop-<id>`, so we can see where people stop (read with `tools/stops.js`).
+  - `26-good-life.js`: the two slices worked out from the meeple's life, Security and Freedom, whether a Health change is body or mind, and loading saves from before v72.03. It only reads money, never changes it.
+  - `27-first-steps.js`: a new player's first life opens step by step (`S.first`): which parts of the plan wait, and when Mira asks what. A new plan section is hidden from new players until 28 unless its heading is added to `FIRSTP`. It also holds `FRESH`: for the next 3 games on each device a returning player gets everything a new player gets. Change `FRESH.id` when something big and new should be shown to everyone again.
+  - `28-film.js`: plays the opening film (`film/film.js`, `film/art.js`, `sounds/intro-film.mp3`, fetched only when it plays; built in `design/intro-film`). Who sees it: `filmDue()` in `27-first-steps.js`. The start screen's pictures in `film/start/` are the film's last frame, so change them together.
   - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
   - `tips.js`: tooltips, after the game.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
@@ -30,9 +37,11 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 - Call `get_artifact` for the live `version`, then `publish_files` with that slug and `base_version`, mode patch, files:
   - `index.html` from `<repo>/prototype/index.html`
   - `home-scene.js` from `<repo>/prototype/home-scene.js`
+  - every changed file in `prototype/film/` (served as `film/...`)
   - every changed file in `prototype/js/`, served as `js/<name>.js`
   - only add the `sounds/` files if they changed.
 - Check the published sha256s (`list_files`) match `sha256sum prototype/index.html prototype/js/*.js`.
+- Before publishing, run the journey bots on main and then `node tools/warnings.js --release vNN.NN <OUT>/report.json`. If it finds an ignored warning, settle it first (`docs/loops/ignored-warnings.md`), and commit the updated `tools/warnings.json`.
 - Never publish from a branch that has not been merged, so the live game and the default branch stay the same.
 
 ## Rules that matter most
@@ -45,6 +54,9 @@ When something slips through, fix it and also fix the process that let it throug
 - a complaint that comes back from playtest notes: `screen-patterns.md`, plus a screen rule;
 - a money lesson a player missed: `missed-lessons.md`, plus a bot check of what is on screen;
 - Loutra reversing a call: `reversals.md`, and propose the `INTENT.md` change;
+- a bot warning seen in a second release: `ignored-warnings.md` (fix, accept with Loutra's yes, or drop the check);
+- before a person plays a build: `bot-predictions.md` (brief in `tools/PREDICT.md`);
+- two games stopping in the same place: `where-players-stop.md`;
 - your own mistake: `claude-slips.md`, and a working rule below.
 Each log has a guard against gaming its own score. Success means humans stop meeting the problem, not a shorter log.
 If a loop starts causing more problems than it solves (busywork, rules that block good changes, noisy checks, gamed numbers), tell Loutra straight away so it can be reviewed, and say which loop and why.
@@ -53,3 +65,8 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 1. Check the code before proposing a change (grep for the feature first).
 2. Reserve a version number up front when another thread is building.
 3. A status shown on screen and the money engine must read the same flag; add a check that fails when they disagree.
+4. Before calling code dead or broken, read the whole statement around it, not a cut-off search line.
+5. A check on a limit (words, size, money) must build the worst case, not measure a random draw.
+6. Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first.
+7. Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd; checks only find what we already know to look for.
+8. After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main.

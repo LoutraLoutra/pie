@@ -13,13 +13,15 @@
 // It prints one summary line per game and "journeys N / N finished, issues K".
 // Every issue gets a screenshot in OUT, and OUT/report.md lists them all.
 const {chromium,devices}=require('playwright');
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js'),WARN=require('./warnings.js');
 
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
 const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
 const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
+// Moments that keep their own pop-up however often they come. Only Loutra adds to this list (docs/loops/ignored-warnings.md).
+const KEEP=['A dream come true'];
 const STORY=process.env.STORY!=='0';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
@@ -29,7 +31,7 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 
 // Buttons around the game (sound, notes, album...) that a player mostly leaves alone.
 // "New game" and "restart this life" would throw the run away, so the bot never presses them.
-const CHROME=['blurbx','snd','notesb','devb','album','thm','howto','recx','recexp','fbo','newg','openreg','rsg','nbtn','notesfab'];
+const CHROME=['snd','notesb','devb','album','thm','howto','recx','recexp','fbo','newg','openreg','rsg','nbtn','notesfab'];
 const FORWARD=['newfam','begin','go','nx','ok','live','hgo'];
 
 // Personas: who is playing. They follow PIE's audiences (Loutra, 20 Dec): new or experienced,
@@ -65,6 +67,9 @@ function heirScan(hv){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m,out=[];i
     if(/Retired/.test(mj))out.push(['heir shown as retired',`${m.name}, ${m.age}`]);
     if(S.phase==='plan'&&m.job&&!m.jobTBC&&!(m.noJob>0)&&m.fjNo==null&&!m.fjDone&&!m.uni&&!(m.study>0))out.push(['heir has a job without applying',`${m.name}, ${m.age}: ${m.job}`])}
   return out}
+// Runs in the page, on a recap: whether it is saved and says so, the open question, the answer to the last one, and the ✦ card.
+function pullFacts(){const S=__pie.S,F=S.fam[S.cur],m=F.m,t=s=>{const e=document.querySelector(s);return e&&(!e.checkVisibility||e.checkVisibility())?e.textContent.replace(/\s+/g,' ').trim():''},e=document.querySelector('.payo');
+  return{alive:m.alive,more:m.alive&&/Next five years|Next player/.test(t('#nx')),saved:!!(saveOK&&saveK===saveKey()),says:t('#svd'),q:t('.oqn'),was:t('.oqa small'),a:t('.oqa b'),pay:t('.payo p'),from:e?+e.dataset.from:null,age0:F.recap.age0,hand:m.hdD?{n:m.hdD.n,at:m.hdD.at,asked:!!m.hdD.asked,v:m.hdD.v||'',L:m.hdD.L.map(x=>x.id)}:null,age:m.age}}
 // Runs in the page: babies born to the human meeple, and whether a partner was ever there.
 function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;return{name:m.name,age:m.age,ch:S.ch,kids:(m.kids||[]).filter(k=>!k.adopt&&!k.step).length,names:(m.kids||[]).map(k=>k.name),pt:!!(m.pt&&(m.pt.on||m.pt.met!=null)),ptOn:!!(m.pt&&m.pt.on)}}
 
@@ -162,20 +167,20 @@ function look({chrome,overlap}){
     const bgOf=e=>{let col=[255,255,255];const stack=[];for(let q=e;q;q=q.parentElement){const c=getComputedStyle(q);if(c.backgroundImage&&c.backgroundImage!=='none')return null;const b=rgb(c.backgroundColor);if((b[3]??1)>0){stack.push(b);if((b[3]??1)>=1)break}}
       for(let i=stack.length-1;i>=0;i--){const b=stack[i],a=b[3]??1;col=col.map((v,j)=>Math.round(b[j]*a+v*(1-a)))}return col};
     const small=new Set(),faint=new Set();const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n,seen=0;
-    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#notesp,#notesfab,[hidden],script,style'))continue;
+    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#notesp,#notesfab,#tipbox,[hidden],script,style'))continue;
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
-      const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width<2)continue;seen++;
+      const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width<2)continue;seen++;const off=el.closest('button:disabled');// meant to look off, so its faintness is not a finding
       const c=getComputedStyle(el),fs=parseFloat(c.fontSize),bold=+c.fontWeight>=700;if(fs<11)small.add(`${Math.round(fs*10)/10}px "${t.slice(0,40)}"`);
       const bg=bgOf(el);if(!bg)continue;const fg=rgb(c.color),a=(fg[3]??1)*(+c.opacity||1),fgm=fg.slice(0,3).map((v,j)=>v*a+bg[j]*(1-a));
       const L1=lum(fgm),L2=lum(bg),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),large=fs>=24||(bold&&fs>=18.66);
-      if(ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}"`)}
+      if(!off&&ratio<(large?3:4.5))faint.add(`${ratio.toFixed(1)}:1 "${t.slice(0,40)}" in ${(el.parentElement.className||el.parentElement.tagName)+">"+(el.className||el.tagName)}`.slice(0,110))}
     return{small:[...small].slice(0,8),faint:[...faint].slice(0,8)}}
   // Two pieces of text drawn on top of each other (in the open dialog, or on the page when none is open).
   function textOverlap(root){
     // A full-screen scene (the life reel) floats over the page: nothing underneath is readable, so don't judge it.
     if(!root&&[...document.querySelectorAll('body *')].some(e=>{const c=getComputedStyle(e);if(c.position!=='fixed'||c.visibility==='hidden'||+c.opacity<.2)return false;const r=e.getBoundingClientRect();return r.width*r.height>.4*innerWidth*innerHeight}))return null;
     const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),L=[];let n,k=0;
-    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip,.notestoast'))continue;
+    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip,#tipbox,.notestoast,#tkbar'))continue;
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
       const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight)L.push({r,k,t,el})
       k++}
@@ -202,8 +207,8 @@ async function playGame(g,browser){
   await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
-  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
-  let shots=0;
+  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],pull:{hand:{},recaps:0,saved:0,said:0,asked:0,answered:0,pays:0,q:null,list:[]},will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
+  let shots=0;const log=SCAN.make();
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
     issues[k].n++};
@@ -212,7 +217,7 @@ async function playGame(g,browser){
   p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
-  const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0;
+  const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(process.env.RELOAD==='0'?[]:[1,8]);
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
     try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
@@ -244,6 +249,20 @@ async function playGame(g,browser){
       // Save and reload, the way a phone drops a tab: the game should come back to the same turn.
       if(reloadAt.has(stat.turns)){reloadAt.delete(stat.turns);const before={ch:st.ch,age:st.age,name:st.name};await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(800);stat.reloads++;
         const a=await p.evaluate(look,{chrome:CHROME,overlap:false});if(a.ch!==before.ch||a.age!==before.age||a.name!==before.name)await issue('reload lost the game',`before ${JSON.stringify(before)} after ${JSON.stringify({phase:a.phase,ch:a.ch,age:a.age,name:a.name})}`,a);continue}}
+    /* v71.87 (Loutra, honest pull): every recap is saved, asks one open question while a turn is still to come, and answers the last one; and closing the game on a recap brings that same recap back */
+    if(st.phase==='recap'&&!st.dlg&&st.human){const id=[st.ch,st.age,st.name,st.cur].join('|');if(id!==stat.recapId){stat.recapId=id;await p.waitForTimeout(100);const H=stat.pull;H.recaps++;
+      const x=await p.evaluate(pullFacts);if(H.name!==st.name){H.q=null;H.name=st.name}
+      /* v71.98 (Loutra): a relative's farewell letter named dreams they never reached; once they have died, the offer must have come */
+      if(x.hand){H.hand[st.name]=`${x.hand.n}'s letter (${x.hand.L.join(', ')}): ${x.hand.v?(x.hand.v==='no'?'declined':'took on '+x.hand.v):x.hand.asked?'nothing left to offer':'not read yet'}`;if(x.age>x.hand.at&&!x.hand.asked)await issue('the farewell letter never reached the heir',`${st.name}, ${st.age}`,st)}
+      if(x.saved)H.saved++;else await issue('recap is not saved',`${st.name}, ${st.age}`,st);
+      /* v71.96 (Loutra): the player is told on the first two recaps, then never again */
+      if(x.says)H.said++;if(H.recaps===1&&x.says!=='Saved.')await issue('first recap does not say it is saved',x.says||'nothing',st);if(x.says&&H.said>2)await issue('recap keeps saying it is saved',`${st.name}, ${st.age}: ${x.says}`,st);
+      if(x.more){if(x.q)H.asked++;else await issue('recap has no open question',`${st.name}, ${st.age}`,st)}else if(x.q)await issue('question left open at the end of a life',`${st.name}, ${st.age}: ${x.q}`,st);
+      if(H.q&&x.alive){if(x.a&&x.was.includes(H.q))H.answered++;else await issue('open question never answered',`${st.name}, ${st.age}: "${H.q}"`,st)}
+      H.q=x.q||null;H.list.push(`${st.name}, ${st.age}: ${x.a?`“${x.was.replace(/^Five years ago: /,'').replace(/[“”]/g,'')}” ${x.a} | `:''}${x.q?`asks “${x.q}”`:'(last recap)'}${x.pay?` | ✦ ${x.pay}`:''}`);
+      if(x.pay){H.pays++;if(!(x.from<x.age0))await issue('celebrates something the player did not decide earlier',`${st.name}, ${st.age}: ${x.pay}`,st)}
+      if(recapReload.has(H.recaps)){recapReload.delete(H.recaps);await p.reload();await p.waitForTimeout(800);stat.reloads++;const a=await p.evaluate(look,{chrome:CHROME,overlap:false}),y=await p.evaluate(pullFacts).catch(()=>({}));
+        if(a.phase!=='recap'||a.ch!==st.ch||a.age!==st.age||a.name!==st.name||y.q!==x.q)await issue('closing on a recap lost the turn',`before ${JSON.stringify({age:st.age,name:st.name,q:x.q})} after ${JSON.stringify({phase:a.phase,age:a.age,name:a.name,q:y.q})}`,a);continue}}}
     if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
     // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
@@ -254,6 +273,8 @@ async function playGame(g,browser){
           if(st.phase==='plan'){const x=await p.evaluate(lifeState).catch(()=>null);if(x){const sl=`[state] ${x.job}, ${x.owns?'owns a home':'rents'}, ◕${x.liquid} to hand${x.partnerEver?', has had a partner':''}`;if(sl!==storyState){story.push(sl);storyState=sl}}}}
         for(const l of L){if(storySeen.has(l))continue;storySeen.add(l);story.push(l)}}}
     if(process.env.TRAIL&&fp!==last)console.log('TRAIL',st.phase,'gen',Math.floor((st.ch||0)/14)+1,'age',st.age,st.name,st.dlg?'['+st.dlg.replace(/\b(mo|out)\b/g,'').trim()+'] '+st.dtitle:'', '| btns:',st.btns.slice(0,5).map(b=>b.lab).join(' ; ').slice(0,200));
+    // Tooltips, telling and emotional peaks: read each new screen once (screen-scan.js).
+    if(fp!==last&&st.phase!=='setup'&&(st.phase!=='living'||st.dlg)){const x=await p.evaluate(SCAN.page,SCAN.WORDS).catch(e=>{if(process.env.DEBUG)console.log('SCAN',e.message);return null});if(x)SCAN.add(log,x)}
     if(fp===last)same++;else{same=0;last=fp;checkNext=true}
     if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
     if(!st.btns.length){empty++;if(empty>60){await issue('stuck: nothing to click',`${st.phase} ${st.dlg} "${st.dtitle}"`,st);break}await p.waitForTimeout(250);continue}
@@ -265,7 +286,7 @@ async function playGame(g,browser){
     if(!st.dlg)stat.lastT='';
     if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
       /* a Mira chat asks several questions under one title: count it once per chat (title + turn) */const chatK=/\badv\b/.test(st.dlg)?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK);if(chatK)stat.chats.add(chatK);
-      if(k!=='tutcard'&&k!=='intro'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
+      /* the ticker's settings sheet (tkset) is opened by the player's own tap, not pushed by the game, so it is no repeat */if(k!=='tutcard'&&k!=='intro'&&k!=='tkset'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
@@ -279,7 +300,7 @@ async function playGame(g,browser){
     // A pick-several pop-up (job openings) can keep a bot ticking and unticking for ever; a person would press send. After 12 presses in one pop-up, press its send or go button.
     if(st.dlg&&st.dtitle===stat.runT)stat.run++;else{stat.runT=st.dtitle;stat.run=0}
     if(!pick&&st.dlg&&stat.run>12)pick=B.find(b=>/send|continue|done|go on|^\S*\s*"(ok|next)/i.test(b.lab))||B.find(b=>/(^|\s)go(\s|$)/.test(b.cls));
-    if(pick){}else if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;
+    if(pick){}else if(st.phase==='setup'&&st.dlg.includes('choose')){setupPicks++;/* setting off (v71.6x): the packed case lets you tap any item to change it, or live the childhood again. A person closes the case after a look or two; a bot that likes 'friends' would loop for ever. Second time on a screen, take its main button. */if(same===0){(stat.setT??={})[st.dtitle]=(stat.setT[st.dtitle]||0)+1}if((stat.setT[st.dtitle]||0)>=2){const g=B.find(b=>/(^|\s)go(\s|$)/.test(b.cls));if(g)pick=g}
       // The second setup card is the number of lives; force the GENS setting.
       const txt=B.map(b=>b.lab).join(' ');if(/candle/i.test(txt))pick=B.find(b=>GENS===1?/One candle/.test(b.lab):/Three candles/.test(b.lab));
       if(!pick)pick=choose(B)}
@@ -310,20 +331,23 @@ async function playGame(g,browser){
     await p.waitForTimeout(st.phase==='living'?150:60);
   }
   // Design warnings: too much text, the same pop-up again and again, small text, faint text.
-  const rep=Object.entries(stat.titles).filter(([,v])=>v>=REPEAT).sort((a,b)=>b[1]-a[1]);
+  const rep=Object.entries(stat.titles).filter(([k,v])=>v>=REPEAT&&!KEEP.includes(k)).sort((a,b)=>b[1]-a[1]);
   const D={wordy:[...stat.wordy].map(([t,n])=>`${t} (${n} words)`),repeats:rep.map(([t,n])=>`${t} x${n}`),small:[...stat.small.values()],faint:[...stat.faint.values()]};
   stat.design={wordy:D.wordy.length,repeats:D.repeats.length,small:D.small.length,faint:D.faint.length,ex:D};
   if(D.wordy.length)issues['too much text in pop-ups']={n:D.wordy.length,ex:D.wordy.slice(0,4).join('; '),at:''};
   if(D.repeats.length)issues['same pop-up again and again']={n:D.repeats.length,ex:D.repeats.slice(0,4).join('; '),at:''};
   if(D.small.length)issues['text too small to read']={n:D.small.length,ex:D.small.slice(0,4).join('; '),at:''};
   if(D.faint.length)issues['faint text (low contrast)']={n:D.faint.length,ex:D.faint.slice(0,4).join('; '),at:''};
+  const gaps=[...log.gaps.values()].sort((a,b)=>b.n-a.n);stat.tips=gaps;
+  if(gaps.length)issues['hard word with no tooltip']={n:gaps.length,ex:gaps.map(g=>`${g.word} (${g.why}) x${g.n}: "${g.ctx.slice(0,60)}"`).join('; '),at:gaps[0].at};
+  for(const[k,x]of log.bad)issues[k]={n:x.n,ex:x.ex.join('; '),at:''};
   delete stat.small;delete stat.faint;stat.wordy=D.wordy;
   if(!done&&!Object.keys(issues).some(k=>k.startsWith('stuck')||k.startsWith('took')))await issue('did not reach the end',`stopped at ${st&&st.phase} age ${st&&st.age}`,st);
   const end=done?await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human);return{gens:S.gens,chapters:S.ch+1,score:F?Math.round(__pie.famScore(F)):null,lives:F?F.gens.map(g=>g.age):[],gensRaw:F?F.gens.map(g=>({name:g.name,age:g.age,end:g.end,score:Math.round(g.score||0)})):[]}}):null;
   try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
   if(STORY)fs.writeFileSync(path.join(OUT,`${tag}-story.md`),`# Story transcript: ${tag}\n\nWho: ${P.who}. Each heading is a new screen; lines shown earlier are not repeated.\n`+story.join('\n')+'\n');
   await ctx.close();
-  return{tag,persona,device,done,end,secs:Math.round((Date.now()-t0)/1000),issues,stat};
+  return{tag,persona,device,done,end,log,secs:Math.round((Date.now()-t0)/1000),issues,stat};
 }
 
 (async()=>{
@@ -340,15 +364,20 @@ async function playGame(g,browser){
   let md=`# Journey bot report, ${ver}\n\n${fin} of ${res.length} games reached the end. ${K} distinct issue${K===1?'':'s'}.\n\n| Game | Who | Finished | Score | Time | Clicks | Turns | Dialogs | Longest dialog (words) | Wordy | Repeats | Small | Faint |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n`;
   res.forEach(r=>{const d=Object.values(r.stat.dialogs).reduce((a,b)=>a+b,0);md+=`| ${r.tag} | ${PERSONAS[r.persona].who} | ${r.done?'yes':'**no**'} | ${r.end?r.end.score:''} | ${r.secs}s | ${r.stat.clicks} | ${r.stat.turns} | ${d} | ${r.stat.maxWords.n} (${r.stat.maxWords.t.replace(/\|/g,'/')}) | ${r.stat.design.wordy} | ${r.stat.design.repeats} | ${r.stat.design.small} | ${r.stat.design.faint} |\n`});
   md+=`\n## Issues\n\n`+(K?Object.entries(all).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`- **${k}** (${v.n}x, ${v.games.join(', ')}) at ${v.at}. ${String(v.ex).slice(0,300)}${v.shot?` [screenshot](${v.shot})`:''}`).join('\n'):'None.')+'\n';
+  // Ignored-warnings loop: where each warning stands (tools/warnings.js; the release lead settles them before publishing).
+  md+=`\n## Warnings, and how long they have been let through\n\n`+WARN.table(WARN.judge(WARN.tally([res]),WARN.ledger()));
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
   md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
+  md+=`\n## Honest pull (Loutra, 21 Dec: a real stopping point, one open question, celebrations earned by a decision)\n\n`+res.map(r=>{const H=r.stat.pull;return`- ${r.tag}: ${H.recaps} recaps, ${H.saved} saved (${H.said} say so), ${H.asked} open questions, ${H.answered} answered, ${H.pays} celebrations${Object.entries(H.hand).map(([n,t])=>`\n  - Handed down to ${n}: ${t}`).join('')}\n${H.list.map(l=>'  - '+l).join('\n')}`}).join('\n')+'\n';
   md+=`\n## Claiming help (taps per claim, Loutra 20 Dec: support without the chore)\n\n`+res.map(r=>`- ${r.tag}: ${r.stat.claim.cards} claim cards, ${r.stat.claim.taps} taps${r.stat.claim.cards?` (${(r.stat.claim.taps/r.stat.claim.cards).toFixed(1)} per card)`:''}`).join('\n')+'\n';
   md+=`\n## Dialogs shown (all games)\n\n`+Object.entries(dk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(', ')+'\n';
-  fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,null,1));
+  fs.writeFileSync(path.join(OUT,'show-not-tell.md'),SCAN.tellMd(res));fs.writeFileSync(path.join(OUT,'peaks.md'),SCAN.peakMd(res));
+  md+=`\n## Show, not tell, and emotional peaks\n\n`+res.map(r=>{const T=SCAN.telling(r.log),P=SCAN.peaks(r.log);return`- ${r.tag}: ${T.length} telling lines (${T.reduce((a,x)=>a+x.read,0)} words read); ${P.length} peaks, ${P.filter(p=>SCAN.flags(p).length).length} to look at`}).join('\n')+'\n\nDetails: show-not-tell.md and peaks.md, beside this file.\n';
+  fs.writeFileSync(path.join(OUT,'report.md'),md);fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(res,(k,v)=>k==='log'?undefined:v,1));
   // Layout findings (overlaps, covered buttons, page too wide) are warnings: worth a look, but timing can fake them.
   // Everything else (errors, stuck, broken text, money, reload, handover) fails the run.
   // Card logic is a warning while its rules are new; make it fail once they have run clean for a while.
-  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit|pet written|the dead lend|diary names family|friend shares|child appears|screen jumped)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
+  const soft=k=>/^(text overlaps|button |page wider|too much text|same pop-up|text too small|faint text|card doesn't fit|person doesn't fit|pet written|the dead lend|diary names family|friend shares|child appears|screen jumped|hard word)/.test(k),hard=Object.keys(all).filter(k=>!soft(k));
   if(process.env.GITHUB_ACTIONS)Object.entries(all).forEach(([k,v])=>console.log(`::${soft(k)?'warning':'error'}::Journey bot: ${k} (${v.games.join(', ')}) ${String(v.ex).slice(0,150)}`));
   console.log(`journeys ${fin} / ${res.length} finished, issues ${K} (${hard.length} failing, ${K-hard.length} warnings)`);console.log(`report: ${path.join(OUT,'report.md')}`);
   process.exit(fin===res.length&&hard.length===0?0:1);

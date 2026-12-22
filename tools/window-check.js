@@ -1,0 +1,64 @@
+// Window check: the start screen is a window on Hearthmere (v71.66). In a real browser, on a desktop and an iPhone,
+// it checks that every start and settings action is still reachable from the scene, in few taps, with readable labels.
+//  1. A new player sees the window with the Register glowing; one tap on it starts the story.
+//  2. Every spot has a label and a 44 px target inside the screen; labels on the map don't overlap each other.
+//  3. Each settings spot opens its choice and comes back to the window in 2 taps, and the choice sticks.
+//  4. After a turn is saved, a lit house carries the meeple's name, and one tap on it continues that game.
+// Usage: node tools/window-check.js   (HTML=/path/to/index.html to check another build)
+const {chromium,devices}=require('playwright');
+const path=require('path');
+const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
+const bad=[];let games=0,done=0,errs=0;
+const fail=(k,m)=>{bad.push(k);console.log('  ✗ '+k+(m?': '+m:''))};
+// Today's menu actions and the spot that now holds each one.
+const MUST=['newfam','openreg','openreg2','pastesv','hwbank','hwmira','hwboats','hwmugs','hwcand','hwradio','hwbilly','hwpie'];
+const SETTINGS=[['hwbank',null],['hwmira','off'],['hwmugs','2'],['hwcand','1'],['hwradio','1'],['hwbilly','1'],['hwboats','done']];
+
+async function boxes(p){return p.evaluate(()=>[...document.querySelectorAll('.hws,.hwl,.hwr')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return{id:e.id||e.htmlFor||e.textContent,l:e.classList.contains('hwl')||e.classList.contains('hwr'),pri:e.classList.contains('pri'),x:r.x,y:r.y,w:r.width,h:r.height,fs:parseFloat(cs.fontSize),txt:(e.textContent||'').trim()}}))}
+async function toWindow(p){await p.waitForSelector('.hw',{timeout:8000})}
+
+async function run(name,opts){games++;console.log(name);const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});const p=await b.newPage(opts);
+  p.on('pageerror',e=>{errs++;console.log('  page error: '+e.message)});
+  await p.goto('file://'+HTML);await toWindow(p);
+  // 1. a new player
+  const first=await p.evaluate(()=>({first:!!document.querySelector('.hw.first'),glow:!!document.querySelector('#newfam.glow'),lit:!!document.querySelector('#cont')}));
+  if(!first.first||!first.glow)fail(name+' new player: the Register should glow and the rest stay quiet',JSON.stringify(first));
+  if(first.lit)fail(name+' new player: a lit house with no saved game');
+  // the logo is really there, and it is the only thing said beside the buttons
+  const top=await p.evaluate(()=>{const i=document.querySelector('.top .logo');return{ok:!!i&&i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().height>=90&&i.alt==='PIE',p:document.querySelectorAll('.top p').length}});if(!top.ok)fail(name+' the PIE logo is missing, too small or did not load');if(top.p)fail(name+' the banner has a paragraph again');
+  // Billy is the real drawing, whole, inside the scene, and on a wide screen his button covers him
+  const bil=await p.evaluate(()=>{const g=document.querySelector('.hwbil svg'),s=document.querySelector('.hwsvg').getBoundingClientRect();if(!g)return null;const r=g.getBoundingClientRect(),b=document.querySelector('#hwbilly').getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;return{whole:r.left>=s.left&&r.right<=s.right&&r.bottom<=s.bottom+1,big:r.width/s.width>.15,ear:!!g.querySelector('.ear'),on:innerWidth<=640||b.left<=cx&&b.right>=cx&&b.top<=cy&&b.bottom>=cy&&b.width>=r.width*.8}});if(!bil||!bil.whole||!bil.big||!bil.ear||!bil.on)fail(name+' Billy is not whole, not his real drawing, or his button is not on him',JSON.stringify(bil));
+  // 2. every action reachable, labelled, big enough, on screen
+  const B=await boxes(p),vw=opts.viewport?opts.viewport.width:390;
+  for(const id of MUST){const e=await p.$('#'+id);if(!e){fail(name+' missing spot '+id);continue}const v=await e.isVisible();if(!v)fail(name+' spot not visible: '+id)}
+  for(const x of B.filter(x=>!x.l)){if(x.w<44||x.h<44)fail(name+' target under 44 px: '+x.id,`${Math.round(x.w)}x${Math.round(x.h)}`);if(x.x<0||x.x+x.w>vw+1)fail(name+' spot off screen: '+x.id)}
+  const L=B.filter(x=>x.l||(!x.l&&x.txt&&x.w>44));for(const x of L){if(x.fs<11)fail(name+' label text under 11 px: '+x.id)}
+  // v71.88 (Loutra, iPhone): region names were SVG text that shrank with the scene to about 5 px. Any text in the scene must read at 11 px or more.
+  const svgT=await p.evaluate(()=>[...document.querySelectorAll('.hw svg text')].map(t=>({t:t.textContent,h:t.getBoundingClientRect().height})).filter(x=>x.h&&x.h<11));for(const x of svgT)fail(name+' scene text under 11 px: '+x.t,Math.round(x.h)+' px');
+  const regs=B.filter(x=>x.l&&!x.pri&&/^(Saltmarsh|Hollow Downs|Sparkwright|Longfield|Kilnbury|Gildhaven|Brightwater)$/.test(x.txt));if(regs.length<7)fail(name+' region names missing on the map',regs.length+' of 7');
+  const map=B.filter(x=>x.l);for(let i=0;i<map.length;i++)for(let j=i+1;j<map.length;j++){const a=map[i],c=map[j];if(a.x<c.x+c.w-2&&c.x<a.x+a.w-2&&a.y<c.y+c.h-2&&c.y<a.y+a.h-2)fail(name+' labels overlap: '+a.id+' and '+c.id)}
+  const scroll=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(scroll>1)fail(name+' page scrolls sideways by '+scroll+' px');
+  // 3. each setting: tap the spot, tap a choice, back at the window
+  for(const [id,pick] of SETTINGS){await p.click('#'+id);const ok=await p.waitForSelector('.mo.choose',{timeout:3000}).catch(()=>null);if(!ok){fail(name+' '+id+' opens no choice');continue}
+    const sel=pick?`.mo.choose [data-ck="${pick}"]:not([disabled])`:'.mo.choose [data-ck]:not([disabled])';const btns=await p.$$(sel);if(!btns.length){fail(name+' '+id+' has no choice to tap');await p.click('.mo.choose [data-ck]:last-child');continue}
+    await btns[btns.length-1].click();await p.waitForTimeout(450);if(await p.$('.mo.choose')){fail(name+' '+id+' needs more than 2 taps')}await toWindow(p).catch(()=>fail(name+' '+id+' does not come back to the window'))}
+  const st=await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('pie-lastsu')||'{}');return{mira:__pie.S.mira||localStorage.getItem('pie-mira2'),humans:(l.humans||[]).length,billy:l.billy,snd:localStorage.getItem('pie-snd')}});
+  if(st.humans!==2)fail(name+' mugs: two players did not stick',JSON.stringify(st));if(st.billy!==1)fail(name+' Billy: "always offered" did not stick');if(!/off/.test(String(st.mira)))fail(name+' Mira: lamp out did not switch her off');if(!/1/.test(String(st.snd)))fail(name+' radio: sound setting did not stick');
+  // Commons Hall opens every rule on one page, and comes back
+  await p.click('#openreg');if(!await p.waitForSelector('#begin',{timeout:3000}).catch(()=>null))fail(name+' Commons Hall does not open all settings');else{await p.evaluate(()=>{__pie.S.reg=false;__pie.render()});await toWindow(p)}
+  // 4. play into the first plan turn (one player again), so a save exists, then reload: a lit house continues it in one tap
+  await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('pie-lastsu')||'{}');l.humans=[''];l.billy=0;localStorage.setItem('pie-lastsu',JSON.stringify(l));localStorage.setItem('pie-intro','1')});
+  await p.click('#newfam');let name0=null;
+  for(let i=0;i<80;i++){const ph=await p.evaluate(()=>__pie.S.phase);if(ph==='plan'){name0=await p.evaluate(()=>__pie.S.fam.find(f=>f.human).m.name);break}
+    /* setting-off moments (v71.68): tap the case's go button, else a thing in the picture */const c=(await p.$('.mo.somo .go'))||(await p.$('.mo.somo [data-so]:not([data-so="more"]):not([data-so="all"])'))||await p.$('.mo [data-ck]:not([disabled]), .mo .go, .mo button:not(.alt)')||await p.$('#go, #nx, #ok, #begin, #live, .plan .go');/* a pop-up's own button first: a life event over the page left the bot waiting 30 s a try on the button behind it, for 20 minutes (22 Dec) */if(c){await c.click({timeout:2000}).catch(()=>{})}await p.waitForTimeout(250)}
+  if(!name0){fail(name+' could not reach the first plan turn to make a save');await b.close();return}
+  await p.evaluate(()=>localStorage.setItem('pie-live','0'));await p.goto('file://'+HTML);await toWindow(p);
+  const lit=await p.evaluate(()=>{const c=document.querySelector('#cont'),l=document.querySelector('label[for=cont]');return c&&{lab:l&&l.textContent,glow:!!document.querySelector('.hwglow')}});
+  if(!lit)fail(name+' no lit house for the saved game');else{if(!lit.lab.includes(name0))fail(name+' lit house label lacks the meeple\'s name',lit.lab);
+    await p.click('#cont');await p.waitForTimeout(600);const ph=await p.evaluate(()=>[__pie.S.phase,__pie.S.fam.find(f=>f.human).m.name]);if(ph[0]!=='plan'||ph[1]!==name0)fail(name+' continue did not reopen the saved game',ph.join(' '))}
+  done++;await b.close()}
+
+(async()=>{await run('desktop',{viewport:{width:1280,height:900}});await run('iphone',devices['iPhone 13']);
+  console.log(`games ${done} / ${games} errors ${errs}`);
+  const c={};bad.forEach(k=>c[k]=(c[k]||0)+1);Object.entries(c).forEach(([k,n])=>console.log(`${n} x ${k}`));
+  process.exit(bad.length||errs||done<games?1:0)})();

@@ -76,6 +76,10 @@ function sceneState(m,ctx={}){
   s.grey=age>=58;s.stick=age>=78;s.sad=s.health<.3||s.partnerGone||s.bram>.6;
   s.neigh=cl(((m.shows||0)/3)*.5+s.drift*.6);
   s.bankrupt=m.bkAge!=null&&age-m.bkAge<4;
+  // v71.82 (Loutra): the home stays bare for as long as the going-without years last, not just the turn it happens.
+  // took = what the bailiffs carried out; moved = the home itself went, so there are boxes instead of pale marks.
+  s.bare=s.bankrupt||m.bkUntil>age;s.took=s.bare?m.bkTook||[]:[];s.bareLate=s.bare&&!s.bankrupt;
+  s.moved=s.bare&&m.bkH!=null&&m.bkH!==homeKey(m);
   s.dead=m.alive===false;
   s.heirlooms=ctx.heirlooms||[];s.ancestors=ctx.ancestors||0;
   s.skin=ctx.skin||'#c98e62';s.hair=ctx.hair||'#2b1d14';s.col=ctx.col||'#5b5bd6';
@@ -89,7 +93,7 @@ function sceneState(m,ctx={}){
   s.slices=ctx.slices||null;s.homeFrom=m.homeFrom||'';s.hName=m.hName||'';s.th=ctx.th||null;s.quiet=!!ctx.quiet;  s.meTip=ctx.meTip||'';s.petTip=ctx.petTip||'';
   s.ev=ctx.ev||null;s.mortFree=ctx.mortFree??null;
   // things in the house follow spending and Wealth (Loutra, 19 Dec): 0 plain .. 4 full; cutting back keeps it plain
-  {const lv={frugal:0,normal:1,comfortable:2,lavish:3}[s.life]??1;s.stuff=s.bankrupt||lv===0?0:Math.min(4,lv+(s.wealth>=.6?1:0))}
+  {const lv={frugal:0,normal:1,comfortable:2,lavish:3}[s.life]??1;if(s.bare&&s.car!=='none')s.car='bike';s.stuff=s.bare||lv===0?0:Math.min(4,lv+(s.wealth>=.6?1:0))}
   return s;
 }
 
@@ -108,7 +112,7 @@ function billySleepInner(o={}){const B='#1d1d23',E='#101014',L='#18181d',w=o.w||
 return`<ellipse cx="54" cy="45.5" rx="46" ry="3" fill="#000" opacity=".12"/><path d="M17 37Q8 39 4 45" stroke="${E}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M28 38L52 45.5M24 40L44 46.5" stroke="${L}" stroke-width="5.4" stroke-linecap="round"/><ellipse cx="53" cy="45.6" rx="3.6" ry="1.7" fill="${L}"/><ellipse cx="45" cy="46.6" rx="3.6" ry="1.7" fill="${L}"/><path d="M15 33Q12 18 31 16.5L60 17Q71 18 73.5 25L75 35Q61 41.5 31 40.5Q15 40 15 33Z" fill="${B}"/><path d="M28 19q16-3.4 32-.6" stroke="#6f7686" stroke-width="1.5" fill="none" opacity=".4" stroke-linecap="round"/><path d="M20 30q2-9 13-11" stroke="#2a2a32" stroke-width="1.2" fill="none" opacity=".8"/><path d="M64 34L96 41M61 37L92 44.5" stroke="${L}" stroke-width="5.4" stroke-linecap="round"/><ellipse cx="97.5" cy="41.6" rx="3.4" ry="1.9" fill="${L}"/><ellipse cx="93.6" cy="45.2" rx="3.4" ry="1.9" fill="${L}"/><path d="M66.5 38.2q1.4 .9 2.8 0" stroke="#e9e6e0" stroke-width="1" fill="none" stroke-linecap="round" opacity=".85"/><circle cx="80" cy="27.5" r="9.2" fill="${B}"/><path d="M78 24Q91.5 23 97.5 28.4Q99.6 32.6 95.5 34.6Q86 36.6 77.5 34.4Z" fill="${B}"/><ellipse cx="89" cy="31.6" rx="6" ry="3" fill="#25252c"/><ellipse cx="88" cy="34.9" rx="5" ry="1" fill="#8d8d93" opacity=".45"/><ellipse cx="98" cy="29.6" rx="2.5" ry="2.1" fill="#050507"/><circle cx="97.4" cy="28.9" r=".6" fill="#fff" opacity=".45"/><path d="M83.4 25.4q2.2 1.6 4.4 0" stroke="#050507" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M73.5 19.5Q74 28 73.8 34.8" stroke="#5a3f2c" stroke-width="3.6" fill="none"/><path d="M73.5 19.5Q74 28 73.8 34.8" stroke="#d8c6a6" stroke-width=".35" stroke-dasharray=".9 .9" fill="none"/><rect x="72" y="28" width="3.6" height="4.6" rx="1" fill="#111"/><circle cx="73.8" cy="30.3" r=".85" fill="#d6463a"/><circle cx="74.2" cy="37.2" r="2.4" fill="#e8b33a" stroke="#9c6f16" stroke-width="0.38"/><path d="M73.29 35.81V38.59H74.11Q74.83 38.59 74.83 37.90Q74.83 37.20 74.11 37.20H73.29M73.89 37.20Q74.49 37.20 74.49 36.50Q74.49 35.81 73.89 35.81H73.29" fill="none" stroke="#5a3d0a" stroke-width="0.48" stroke-linejoin="round"/><path d="M77.5 18.6Q70.6 18.8 71 25.6Q72.6 30.8 77 29.6Q80 24.4 79.2 19.6Z" fill="${E}"/>${o.zz===false?'':`<g class="pzz"><path d="M86 13h4l-4 5h4" stroke="#8b7fa3" stroke-width="1.10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M91.5 6.5h5.2l-5.2 6.5h5.2" stroke="#8b7fa3" stroke-width="1.43" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M97 1h6.0l-6.0 7.5h6.0" stroke="#8b7fa3" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}`}
 
 /* ---------------- 2. the art: soft toy box, light from the top left ---------------- */
-const SLC=['#f2a93b','#b8285a','#2e9e5b','#ef7d3c','#5b5bd6','#19a7c9'];
+const SLC=['#f2a93b','#2e9e5b','#ef7d3c','#5b5bd6','#b8409f','#19a7c9'];
 const W=800,H=380,GY=318;           // banner proportions; ground line
 const SEAS={spring:{g:'#8fcf6e',leaf:'#78c25a',bloom:'#f6b6c9'},summer:{g:'#79b957',leaf:'#3f9a4a',bloom:'#f2c23b'},autumn:{g:'#b8b05c',leaf:'#d98a2e',bloom:'#c0392b'},winter:{g:'#e8edf1',leaf:'#a6b0a6',bloom:'#ffffff'}};
 function skyDefs(s,id){
@@ -263,7 +267,7 @@ function tree(s,x,gy){
   const se=SEAS[s.season];
   if(s.tree<=0)return`<g><title>A pot with a seedling: nothing in shares or funds yet</title><path d="M${x-7} ${gy} l2 -10 h10 l2 10Z" fill="#b5653b"/><path d="M${x} ${gy-10} v-5" stroke="#6a8a4a" stroke-width="1.5"/></g>`;
   const g=s.tree,h=26+g*150,r=10+g*54,lf=se.leaf;
-  let o=`<g><title>The apple tree: shares and funds, ${C(s.invest)}. Fruit = what all the money earns on its own, about ${C(s.income)} a year</title>
+  let o=`<g><title>The apple tree: shares and funds, ${C(s.invest)}. ${s.income<0?'No fruit: the money is losing ground this year':`Fruit = what all the money earns on its own, about ${C(s.income)} a year`}</title>
 <path d="M${x-4-g*5} ${gy} Q ${x-2} ${gy-h*.5} ${x-3} ${gy-h*.75} L ${x+3} ${gy-h*.75} Q ${x+2} ${gy-h*.5} ${x+5+g*5} ${gy}Z" fill="#7a5233"/><path d="M${x-4-g*5} ${gy} Q ${x-2} ${gy-h*.5} ${x-3} ${gy-h*.75} L ${x} ${gy-h*.75} L ${x-1} ${gy}Z" fill="#fff" opacity=".12"/>
 <g class="ph-sway"><circle cx="${x}" cy="${gy-h*.82}" r="${r}" fill="${lf}"/><circle cx="${x-r*.5}" cy="${gy-h*.76}" r="${r*.7}" fill="${lf}"/><circle cx="${x+r*.52}" cy="${gy-h*.74}" r="${r*.66}" fill="${mix(lf,'#000000',.15)}"/><circle cx="${x-r*.28}" cy="${gy-h*.94}" r="${r*.45}" fill="#fff" opacity=".18"/>`;
   if(s.season==='spring'&&g>.15)for(let i=0;i<6;i++)o+=`<circle cx="${x+Math.cos(i*1.9)*r*.7}" cy="${gy-h*.82+Math.sin(i*1.9)*r*.6}" r="2.6" fill="${se.bloom}"/>`;
@@ -294,7 +298,7 @@ function glow(x,y,r){return`<circle class="ph-glow" cx="${x}" cy="${y}" r="${r}"
 
 /* the house: a dollhouse with its front wall lifted off */
 function dollhouse(s,id){
-  const own=s.own,cond=s.cond,bk=s.bankrupt;
+  const own=s.own,cond=s.cond,bk=s.bankrupt,has=k=>!s.bare||(s.left||[]).includes(k),mark=k=>s.bare&&!has(k)&&!s.moved&&s.took.includes(k);let marks='';
   const L={flat:{x:150,w:200,fl:1},rent:{x:150,w:220,fl:2},starter:{x:140,w:250,fl:2},family:{x:120,w:310,fl:3}}[s.home];
   const fh=s.home==='family'?70:84,hx=L.x,hw=L.w,by=GY,top=by-fh*L.fl;
   const shell=mix('#8a7058','#a9835f',cond),roof=mix('#6f6258','#b5523b',cond),paper=mix('#cbbda6','#f6e3c4',cond);
@@ -337,20 +341,27 @@ function dollhouse(s,id){
     o+=`<g><title>Coats on the hooks: ${s.coats}${s.partnerGone?'. One belongs to someone who has died':''}</title><rect x="${R.x+8}" y="${R.y+8}" width="${Math.max(44,s.coats*12+8)}" height="4" fill="#7a5233"/>${[...Array(bk?1:s.coats)].map((_,i)=>`<path d="M${R.x+14+i*12} ${R.y+12} l-5 28 h12 l-3 -28Z" fill="${[s.col,'#2e9e5b','#f2a93b','#ef7d3c','#19a7c9'][i%5]}"/>`).join('')}</g>`;
     if(s.everKids)o+=`<g><title>Height marks: children grew up here</title><rect x="${R.x+R.w-12}" y="${R.y+4}" width="5" height="${R.h-8}" fill="#a07a52"/>${[0,1,2,3,4].map(i=>`<line x1="${R.x+R.w-17}" y1="${R.y+R.h-16-i*9}" x2="${R.x+R.w-7}" y2="${R.y+R.h-16-i*9}" stroke="#333" stroke-width="1.2"/>`).join('')}</g>`;
     if(s.heirlooms.includes('clock'))o+=`<g><title>Gran’s clock, inherited</title><rect x="${R.x+R.w-36}" y="${R.y+6}" width="14" height="${R.h-14}" fill="#7a5233"/><circle cx="${R.x+R.w-29}" cy="${R.y+16}" r="5" fill="#f4ecd8"/><line x1="${R.x+R.w-29}" y1="${R.y+16}" x2="${R.x+R.w-29}" y2="${R.y+12}" stroke="#333"/></g>`;
-    if(s.stuff>=1&&!bk){const big=s.stuff>=3,tw=big?30:18,th=big?17:13,ux=R.x+R.w-(s.heirlooms.includes('clock')?74:54),uy=R.y+R.h-5;o+=`<g><title>${big?'A big flat-screen telly':'A small telly'}: ${stuffWhy(s)}</title><rect x="${ux}" y="${uy-9}" width="32" height="9" fill="#8a6a48"/><rect x="${ux+16-tw/2}" y="${uy-11-th}" width="${tw}" height="${th}" rx="1.5" fill="#2b2b33"/><rect x="${ux+17-tw/2}" y="${uy-10-th}" width="${tw-2}" height="${th-2}" fill="${s.day>.68?'#7fb3d9':'#46505e'}"/>${big?'':`<rect x="${ux+14}" y="${uy-11}" width="4" height="2" fill="#2b2b33"/>`}</g>`}
+    // the sofa, or the pale shape it left (v71.82)
+    {const sw=Math.min(38,R.w*.36),sx=R.x+3,sy=R.y+R.h-5;
+      if(s.stuff>=1&&has('sofa'))o+=`<g><title>A good sofa: ${stuffWhy(s)}</title><rect x="${sx}" y="${sy-21}" width="${sw}" height="17" rx="4" fill="#b5654a"/><rect x="${sx+4}" y="${sy-12}" width="${sw-8}" height="8" rx="2" fill="#cf8263"/><rect x="${sx-1}" y="${sy-15}" width="6" height="12" rx="3" fill="#9c5139"/><rect x="${sx+sw-5}" y="${sy-15}" width="6" height="12" rx="3" fill="#9c5139"/><path d="M${sx+4} ${sy-3} v3 M${sx+sw-4} ${sy-3} v3" stroke="#5a3a22" stroke-width="2"/></g>`;
+      else if(s.bareLate)marks+=`<g><title>A second-hand armchair: the first thing back since the bankruptcy</title><rect x="${sx+3}" y="${sy-19}" width="21" height="16" rx="4" fill="#8f9a78"/><rect x="${sx+7}" y="${sy-11}" width="13" height="7" rx="2" fill="#a9b391"/><rect x="${sx+12}" y="${sy-18}" width="7" height="6" fill="#d9b25a"/><path d="M${sx+6} ${sy-3} v3 M${sx+21} ${sy-3} v3" stroke="#5a3a22" stroke-width="2"/></g>`;
+      else if(mark('sofa'))marks+=gone(`<rect x="${sx}" y="${sy-21}" width="${sw}" height="21" rx="4"`,'Where the good sofa stood, until the bailiffs carried it out');
+      if(s.bare&&s.moved)marks+=`<g><title>Everything that was left fitted in a few boxes</title><rect x="${R.x+R.w-52}" y="${sy-16}" width="20" height="16" fill="#c9a26b" stroke="#8a6a3a"/><path d="M${R.x+R.w-42} ${sy-16} v16" stroke="#e6d3a8" stroke-width="3"/><rect x="${R.x+R.w-30}" y="${sy-12}" width="16" height="12" fill="#b98d55" stroke="#8a6a3a"/><rect x="${R.x+R.w-48}" y="${sy-27}" width="15" height="11" fill="#d3ae78" stroke="#8a6a3a"/></g>`}
+    if(mark('telly')){const ux=R.x+R.w-(s.heirlooms.includes('clock')?74:54),uy=R.y+R.h-5;marks+=gone(`<rect x="${ux+1}" y="${uy-28}" width="30" height="17" rx="1.5"`,'Where the telly was, until the bailiffs carried it out')}
+    if(s.stuff>=1&&has('telly')){const big=s.stuff>=3,tw=big?30:18,th=big?17:13,ux=R.x+R.w-(s.heirlooms.includes('clock')?74:54),uy=R.y+R.h-5;o+=`<g><title>${big?'A big flat-screen telly':'A small telly'}: ${stuffWhy(s)}</title><rect x="${ux}" y="${uy-9}" width="32" height="9" fill="#8a6a48"/><rect x="${ux+16-tw/2}" y="${uy-11-th}" width="${tw}" height="${th}" rx="1.5" fill="#2b2b33"/><rect x="${ux+17-tw/2}" y="${uy-10-th}" width="${tw-2}" height="${th-2}" fill="${s.day>.68?'#7fb3d9':'#46505e'}"/>${big?'':`<rect x="${ux+14}" y="${uy-11}" width="4" height="2" fill="#2b2b33"/>`}</g>`}
     if(s.envel)o+=`<g><title>Red letters on the mat</title>${[...Array(s.envel)].map((_,i)=>`<rect x="${R.x+14+(i%4)*9}" y="${R.y+R.h-10-Math.floor(i/4)*4}" width="10" height="5" fill="${i%2?'#c0392b':'#e9a0a0'}"/>`).join('')}</g>`;
-    else if(s.post)o+=`<g><title>Cards and letters from friends: one for each bit of People</title>${[...Array(s.post)].map((_,i)=>`<rect x="${R.x+14+i*9}" y="${R.y+R.h-10}" width="8" height="5" fill="#f4ecd8" stroke="#bbb" stroke-width=".5"/>`).join('')}</g>`;
+    else if(s.post)o+=`<g><title>Cards and letters from friends: one for each bit of Relationships</title>${[...Array(s.post)].map((_,i)=>`<rect x="${R.x+14+i*9}" y="${R.y+R.h-10}" width="8" height="5" fill="#f4ecd8" stroke="#bbb" stroke-width=".5"/>`).join('')}</g>`;
     if(s.health>.6)o+=`<g><title>Running shoes by the door: fit and well</title><path d="M${R.x+44} ${R.y+R.h-5} h10 l2 -4 h-6Z M${R.x+56} ${R.y+R.h-5} h10 l2 -4 h-6Z" fill="#19a7c9"/></g>`;
   }
   // --- dining: table and chairs, photo wall, fruit or pills, the lamp
   const D=rooms.dine;if(D){
-    const chairs=bk?2:Math.max(2,1+(s.partner||s.partnerGone?1:0)+s.kids.length),photos=bk?1:Math.min(10,Math.floor((s.age-18)/7)+(s.partner?1:0)+s.kids.length+s.ancestors);
+    const chairs=s.bare&&!s.left?Math.min(2,1+(s.partner?1:0)+s.kids.length):Math.max(2,1+(s.partner||s.partnerGone?1:0)+s.kids.length),photos=s.sold?0:bk?1:Math.min(10,Math.floor((s.age-18)/7)+(s.partner?1:0)+s.kids.length+s.ancestors);
     const tp=bk?0:s.trips;o+=`<g><title>The photo wall: ${photos} photos${s.ancestors?', ancestors among them':''}${tp?`. ${tp} from trips away, with the sea in them`:''}</title>${[...Array(Math.min(photos,3*Math.max(2,Math.min(5,Math.floor((D.w-84)/18)))))].map((_,i,_a,pc=Math.max(2,Math.min(5,Math.floor((D.w-84)/18))))=>`<rect x="${D.x+8+(i%pc)*18}" y="${D.y+6+Math.floor(i/pc)*15}" width="13" height="11" fill="${i<s.ancestors?'#c9b08a':'#e3d2b0'}" stroke="#7a5233"/>`).join('')}${[...Array(tp)].map((_,i)=>`<g transform="translate(${D.x+8+(i%4)*15},${D.y+D.h-38-Math.floor(i/4)*12})"><rect width="12" height="10" fill="#9fd6e8" stroke="#7a5233"/><rect y="6" width="12" height="4" fill="#3a8ab0"/><circle cx="9" cy="3" r="1.6" fill="#f2c23b"/></g>`).join('')}</g>`;
     const tx=D.x+D.w/2-34,ty=D.y+D.h-24;
     o+=`<g><title>The table: ${chairs} chairs${s.partnerGone||s.dead?'. One stays empty, pushed back a little':''}</title><rect x="${tx}" y="${ty}" width="68" height="5" fill="#7a5233"/><rect x="${tx+6}" y="${ty+5}" width="4" height="15" fill="#7a5233"/><rect x="${tx+58}" y="${ty+5}" width="4" height="15" fill="#7a5233"/>`;
     for(let i=0;i<Math.min(chairs,5);i++){const cx=tx-10+i*22,empty=(s.partnerGone||s.dead)&&i===1;o+=`<path d="M${cx} ${ty+20} v-28 h4 v16 h10 v12" stroke="${empty?'#a89a8a':'#5a3a22'}" stroke-width="2.6" fill="none" ${empty?`transform="rotate(-7 ${cx} ${ty+20})"`:''}/>`}
     o+=s.health<.35?`<g><title>Pill bottles on the table</title><rect x="${tx+40}" y="${ty-8}" width="5" height="8" fill="#f4ecd8"/><rect x="${tx+47}" y="${ty-7}" width="5" height="7" fill="#e9a0a0"/></g>`:`<g><title>Fresh fruit on the table: Health is holding up</title><path d="M${tx+20} ${ty} q8 6 16 0Z" fill="#c08a4a"/><circle cx="${tx+24}" cy="${ty-2}" r="2.5" fill="#e0453a"/><circle cx="${tx+30}" cy="${ty-2}" r="2.5" fill="#f2c23b"/></g>`;
-    if(s.stuff>=2&&!bk)o+=`<g><title>A dishwasher: ${stuffWhy(s)}</title><rect x="${D.x+3}" y="${D.y+D.h-21}" width="12" height="16" fill="#eef1f4" stroke="#9aa3ad" stroke-width=".8"/><rect x="${D.x+5}" y="${D.y+D.h-19}" width="8" height="1.6" fill="#9aa3ad"/><circle cx="${D.x+13}" cy="${D.y+D.h-16}" r=".9" fill="#2e9e5b"/></g>`;
+    if(s.stuff>=2&&has('telly'))o+=`<g><title>A dishwasher: ${stuffWhy(s)}</title><rect x="${D.x+3}" y="${D.y+D.h-21}" width="12" height="16" fill="#eef1f4" stroke="#9aa3ad" stroke-width=".8"/><rect x="${D.x+5}" y="${D.y+D.h-19}" width="8" height="1.6" fill="#9aa3ad"/><circle cx="${D.x+13}" cy="${D.y+D.h-16}" r=".9" fill="#2e9e5b"/></g>`;
     if(s.mortFree!=null&&s.own&&!s.mortgage&&!bk){const fx=D.x+D.w-15,fy=D.y+D.h-38;o+=`<g><title>The last mortgage statement, balance ◕0, stuck on the fridge: the home was paid off at ${s.mortFree}</title><rect x="${fx}" y="${fy}" width="13" height="33" rx="1.5" fill="#f4f6f8" stroke="#9aa3ad" stroke-width=".8"/><line x1="${fx}" y1="${fy+12}" x2="${fx+13}" y2="${fy+12}" stroke="#9aa3ad" stroke-width=".8"/><rect x="${fx+2.5}" y="${fy+2}" width="8" height="9" fill="#fff" stroke="#c9b08a" stroke-width=".5" transform="rotate(-5 ${fx+6} ${fy+6})"/><text x="${fx+6.5}" y="${fy+9}" text-anchor="middle" style="font:700 5px Nunito,sans-serif" fill="#2e9e5b">0</text><circle cx="${fx+6.5}" cy="${fy+2.5}" r="1.4" fill="#e0453a"/></g>`}
     if(s.takeaway)o+=`<g><title>Takeaway again: food spending is high</title><rect x="${tx+50}" y="${ty-8}" width="10" height="8" fill="#fff" stroke="#c0392b"/></g>`;
     o+=`</g>`;
@@ -361,7 +372,8 @@ function dollhouse(s,id){
   // --- bedroom
   const Bd=rooms.bed;if(Bd){
     o+=`<g>${s.partner?'<title>A shared bed: they live together</title>':''}<rect x="${Bd.x+10}" y="${Bd.y+Bd.h-26}" width="${Math.min(84,Bd.w-24)}" height="20" fill="#e9e1d4"/><rect x="${Bd.x+10}" y="${Bd.y+Bd.h-32}" width="18" height="9" rx="3" fill="#fff"/>${s.partner||s.partnerGone?`<rect x="${Bd.x+30}" y="${Bd.y+Bd.h-32}" width="18" height="9" rx="3" fill="#fff"/>`:''}<rect x="${Bd.x+28}" y="${Bd.y+Bd.h-26}" width="${Math.min(66,Bd.w-42)}" height="20" fill="${s.partner||s.partnerGone?'#2e9e5b':s.col}" opacity=".7"/></g>`;
-    if(s.stuff>=2&&!bk){const art=(x,gold,i)=>`<rect x="${x}" y="${Bd.y+8}" width="24" height="17" fill="${gold?'#e2b13c':'#8a6a48'}"/><rect x="${x+2.5}" y="${Bd.y+10.5}" width="19" height="12" fill="${['#f4e3c1','#cfe6f2'][i]}"/><path d="M${x+3} ${Bd.y+22} l6 -6 l4 3 l4 -5 l5 8Z" fill="${['#2e9e5b','#b8285a'][i]}" opacity=".8"/><circle cx="${x+17}" cy="${Bd.y+14}" r="2" fill="#f2a93b"/>`;
+    if(mark('art'))marks+=gone(`<rect x="${Bd.x+12}" y="${Bd.y+8}" width="24" height="17"`,'A pale patch where a picture hung');
+    if(s.stuff>=2&&has('telly')){const art=(x,gold,i)=>`<rect x="${x}" y="${Bd.y+8}" width="24" height="17" fill="${gold?'#e2b13c':'#8a6a48'}"/><rect x="${x+2.5}" y="${Bd.y+10.5}" width="19" height="12" fill="${['#f4e3c1','#cfe6f2'][i]}"/><path d="M${x+3} ${Bd.y+22} l6 -6 l4 3 l4 -5 l5 8Z" fill="${['#2e9e5b','#b8285a'][i]}" opacity=".8"/><circle cx="${x+17}" cy="${Bd.y+14}" r="2" fill="#f2a93b"/>`;
       o+=`<g><title>${s.stuff>=4?'Art on the walls':'A painting'}: ${stuffWhy(s)}</title>${art(Bd.x+12,false,0)}${s.stuff>=4?art(Bd.x+42,true,1):''}</g>`}
     o+=`<g><title>${s.health<.35?'Curtains drawn: not well':'The window'}</title><rect x="${Bd.x+Bd.w-38}" y="${Bd.y+8}" width="28" height="24" fill="${s.day>.82?'#2c2d58':'#cfe6f2'}" stroke="#fff" stroke-width="2"/>${s.health<.35?`<rect x="${Bd.x+Bd.w-38}" y="${Bd.y+8}" width="28" height="24" fill="#8a6a8a" opacity=".8"/>`:''}</g>`;
   }
@@ -383,8 +395,9 @@ ${s.cert?`<rect x="${A.x+A.w-60}" y="${A.y+10}" width="24" height="17" fill="#ff
   // lights on: how many rooms are lit follows the energy budget
   if(!s.dead){const order=['dine','hall','bed','kid','attic'].filter(k=>rooms[k]).slice(0,bk?1:s.lit);order.forEach(k=>{const r=rooms[k];o+=`<g style="pointer-events:none"><line x1="${r.x+r.w*.62}" y1="${r.y}" x2="${r.x+r.w*.62}" y2="${r.y+10}" stroke="#555"/><path d="M${r.x+r.w*.62-6} ${r.y+16} h12 l-3 -6 h-6Z" fill="#f2c23b"/><circle cx="${r.x+r.w*.62}" cy="${r.y+20}" r="${Math.min(r.h,r.w)*.55}" fill="url(#${id}l)" opacity="${s.day>.6?1:.55}"/></g>`});
   }
-  // bankruptcy: rooms emptied
-  if(bk)o+=`<rect x="${hx+8}" y="${top+6}" width="${hw-16}" height="${by-top-12}" fill="${paper}" opacity=".55"><title>Almost everything was sold</title></rect>`;
+  // bankruptcy: rooms emptied. The wash fades once the worst turn is over; the marks stay on top of it
+  if(s.bare&&!s.left)o+=`<rect x="${hx+8}" y="${top+6}" width="${hw-16}" height="${by-top-12}" fill="${paper}" opacity="${bk?.45:.22}" style="pointer-events:none"/>`;
+  o+=marks;
   // the dark: a little lamplight remains
   // front step and nameplate
   o+=`<rect x="${hx-6}" y="${by-3}" width="${hw+12}" height="6" fill="#7a6a5a"/>`;
@@ -404,6 +417,17 @@ function shop(s,x,by){
   return`<g><title>${s.chain?'The café is a chain now':'Mo’s café, on the corner since Gran’s day'}</title><rect x="${x}" y="${by-64}" width="96" height="64" fill="${s.chain?'#d8dde2':'#e9c89a'}"/><rect x="${x}" y="${by-64}" width="96" height="12" fill="${s.chain?'#2d3748':'#b8285a'}"/>${s.chain?`<text x="${x+48}" y="${by-55}" style="font:600 8px Nunito,sans-serif" text-anchor="middle" fill="#fff" >KWIKCUP</text>`:`<path d="M${x} ${by-52} h96 l-6 10 h-84Z" fill="#f4ecd8"/>`}<rect x="${x+10}" y="${by-36}" width="40" height="24" fill="#cfe6f2"/><rect x="${x+62}" y="${by-38}" width="20" height="38" fill="#6b4a3a"/>${s.tent?`<path d="M${x+100} ${by} l15 -20 l15 20Z" fill="#6a8a5a"><title>Someone sleeping rough</title></path>`:''}</g>`;
 }
 
+/* the same key as the game's hKey: which home this is */
+const homeKey=m=>m.home>0?'o'+(m.hNo||0):'r'+(m.reg||'')+(m.rentNo||0);
+/* a pale shape where something used to be */
+const gone=(shape,t)=>`<g><title>${t}</title>${shape} fill="#fffaf0" fill-opacity=".6" stroke="#8a7a66" stroke-width="1.1" stroke-dasharray="3 2.4"/></g>`;
+/* emptying(prev, took, {sold}) -> the home before the bailiffs, then with one thing fewer at a time (v71.82).
+   Cropped to the house and the kerb; frames fade in on top of each other. */
+function emptying(p,took,opt={}){
+  const L={flat:[150,200,1],rent:[150,220,2],starter:[140,250,2],family:[120,310,3]}[p.home],top=GY-(p.home==='family'?70:84)*L[2]-44,vb=`36 ${top} ${L[0]+L[1]-26} ${GY+56-top}`;
+  const st=[];for(let i=0;i<=took.length;i++){const left=took.slice(i);st.push({...p,bare:p.bare||i>0,took:p.bare?p.took:took.slice(0,i),left:p.bare&&!took.length?undefined:left,moved:p.moved,ev:null,car:i&&!left.includes('car')&&took.includes('car')?'none':p.car,...(opt.sold&&i===took.length?{sold:true,mortgage:0}:{})})}
+  return`<div class="bkroom" role="img" aria-label="${esc(opt.label||'The home, emptied')}">${st.map((s,i)=>`<div class="bkf" style="--i:${i}">${render(s,{id:'bk'+i}).replace(/viewBox="[^"]*"/,`viewBox="${vb}"`).replace(/ data-tip="[^"]*"/g,'').replace(/<title>[^<]*<\/title>/g,'')}</div>`).join('')}</div>`;
+}
 function stuffWhy(s){return({lavish:'spending lavishly',comfortable:'spending comfortably'}[s.life]||'everyday spending')+(s.wealth>=.6?', with Wealth to spare':'')}
 /* small things that make a home look lived in; each one says why it is there */
 function extrasBack(s,gx,gy,hs){let o='';const kids=s.kids,young=kids.filter(k=>k.age<11).length,R=Math.min(gx+215,672),flat=s.home==='flat';
@@ -411,7 +435,7 @@ function extrasBack(s,gx,gy,hs){let o='';const kids=s.kids,young=kids.filter(k=>
   if(s.season==='winter'&&!s.flood&&(s.grand>0||kids.length||s.fun>.5)){const x=Math.min(gx+140,630);o+=`<g><title>${s.grand>0?'The grandchildren built a snowman':kids.length?'The children built a snowman':'A snowman: still making time for fun'}</title><ellipse cx="${x}" cy="${gy-1}" rx="15" ry="3" fill="#000" opacity=".1"/><circle cx="${x}" cy="${gy-13}" r="14" fill="#fbfdff"/><circle cx="${x}" cy="${gy-35}" r="10" fill="#fbfdff"/><circle cx="${x}" cy="${gy-52}" r="7.5" fill="#fbfdff"/><circle cx="${x-4}" cy="${gy-56}" r="3" fill="#fff" opacity=".6"/><circle cx="${x-2.5}" cy="${gy-53}" r="1" fill="#2b2b2b"/><circle cx="${x+2.5}" cy="${gy-53}" r="1" fill="#2b2b2b"/><path d="M${x} ${gy-51} l7 1.5 l-7 1Z" fill="#ef7d3c"/><path d="M${x-8} ${gy-45} q8 4 16 0 l0 3 q-8 4 -16 0Z M${x+3} ${gy-43} l1 9 l3 -1 l-1 -8Z" fill="${s.col}"/><circle cx="${x}" cy="${gy-37}" r="1.1" fill="#2b2b2b"/><circle cx="${x}" cy="${gy-31}" r="1.1" fill="#2b2b2b"/><path d="M${x-9} ${gy-37} l-12 -8 M${x+9} ${gy-37} l12 -9" stroke="#6b4a2a" stroke-width="1.8"/><path d="M${x-7} ${gy-58} h14 v-3 h-11 v-8 h8 v8" fill="#2b2b2b"/></g>`}
   if(kids.length&&!flat&&s.season!=='winter'){const sw=kids.some(k=>k.age<13),x0=sw?gx+2:gx+105,x1=sw?gx+72:Math.min(gx+205,R),ly=gy-62;const cl=[...kids.slice(0,3).map((k,i)=>['#f2a93b','#ef7d3c','#19a7c9'][i%3]),s.col,'#2e9e5b'].slice(0,2+Math.min(kids.length,3));
     o+=`<g><title>Washing on the line: ${kids.length===1?'one child':kids.length+' children'} at home</title><line x1="${x0}" y1="${gy}" x2="${x0}" y2="${ly-4}" stroke="#7a5233" stroke-width="2.5"/><line x1="${x1}" y1="${gy}" x2="${x1}" y2="${ly-4}" stroke="#7a5233" stroke-width="2.5"/><path d="M${x0} ${ly} Q${(x0+x1)/2} ${ly+8} ${x1} ${ly}" stroke="#ddd" stroke-width="1" fill="none"/>${cl.map((c,i)=>{const x=x0+12+i*((x1-x0-24)/Math.max(1,cl.length-1)),y=ly+4+Math.sin(i/(cl.length-1||1)*Math.PI)*4,w=i<kids.length?8:12;return`<path d="M${x-w/2} ${y} h${w} l${i%2?2:1} ${w*1.1} h-${w+(i%2?4:2)}Z" fill="${c}"/>`}).join('')}</g>`}
-  if(s.season==='summer'&&s.friends>=1&&s.people>.55&&!flat){const x=R-10;o+=`<g><title>A barbecue with friends: People is strong</title><path d="M${x-12} ${gy-30} h24 l-4 9 h-16Z" fill="#2b2b2b"/><path d="M${x-6} ${gy-21} l-5 21 M${x+6} ${gy-21} l5 21" stroke="#2b2b2b" stroke-width="2"/><path d="M${x-8} ${gy-31} h16" stroke="#e8742c" stroke-width="2"/><g class="ph-smoke"><circle cx="${x}" cy="${gy-40}" r="5" fill="#ddd" opacity=".8"/><circle cx="${x+4}" cy="${gy-50}" r="4" fill="#e8e8e8" opacity=".6"/></g></g>`}
+  if(s.season==='summer'&&s.friends>=1&&s.people>.55&&!flat){const x=R-10;o+=`<g><title>A barbecue with friends: Relationships are strong</title><path d="M${x-12} ${gy-30} h24 l-4 9 h-16Z" fill="#2b2b2b"/><path d="M${x-6} ${gy-21} l-5 21 M${x+6} ${gy-21} l5 21" stroke="#2b2b2b" stroke-width="2"/><path d="M${x-8} ${gy-31} h16" stroke="#e8742c" stroke-width="2"/><g class="ph-smoke"><circle cx="${x}" cy="${gy-40}" r="5" fill="#ddd" opacity=".8"/><circle cx="${x+4}" cy="${gy-50}" r="4" fill="#e8e8e8" opacity=".6"/></g></g>`}
   if(s.retired&&!flat){const x=gx+60;o+=`<g><title>A bird feeder: time to watch the garden in retirement</title><line x1="${x}" y1="${gy}" x2="${x}" y2="${gy-58}" stroke="#7a5233" stroke-width="2.5"/><path d="M${x-9} ${gy-58} l9 -7 l9 7Z" fill="#b5523b"/><rect x="${x-6}" y="${gy-58}" width="12" height="7" fill="#e9c27a"/><path d="M${x+8} ${gy-62} q4 -4 8 0 l-2 1 l2 2 h-6Z" fill="#5b5bd6"/></g>`}
   return o}
 function extrasFront(s,gx,gy,hs){let o='';const kids=s.kids;if(s.dead||s.bankrupt)return'';
@@ -450,7 +474,8 @@ function render(s,opt={}){
   if(s.petGrave)o+=`<g><title>${esc(s.petGrave.name||'The pet')}’s spot under the tree</title><path d="M${gx+52} ${gy} V${gy-10} Q${gx+58} ${gy-16} ${gx+64} ${gy-10} V${gy}Z" fill="#b9b3a8"/><circle cx="${gx+50}" cy="${gy-1}" r="2" fill="#f2c23b"/></g>`;
   if(s.kids.some(k=>k.age<13))o+=`<g><title>The swing: children under 13 at home</title><path d="M${gx+140} ${gy} L${gx+148} ${gy-60} H${gx+172} L${gx+180} ${gy}" stroke="#7a5233" stroke-width="4" fill="none"/><line x1="${gx+154}" y1="${gy-60}" x2="${gx+154}" y2="${gy-20}" stroke="#555"/><line x1="${gx+166}" y1="${gy-60}" x2="${gx+166}" y2="${gy-20}" stroke="#555"/><rect x="${gx+151}" y="${gy-21}" width="18" height="4" fill="#ef7d3c"/></g>`;
   if(s.retired&&!s.dead)o+=`<g><title>Retired: time is their own</title><path d="M${gx+14} ${gy} L${gx+34} ${gy-24} M${gx+42} ${gy} L${gx+22} ${gy-18}" stroke="#7a5233" stroke-width="3"/><path d="M${gx+18} ${gy-6} L${gx+34} ${gy-24} L${gx+40} ${gy-20} L${gx+26} ${gy-2}Z" fill="#19a7c9" opacity=".85"/></g>`;
-  if(s.bankrupt)o+=`<g><title>The bailiffs came. The house is up for sale.</title><line x1="${gx+20}" y1="${gy}" x2="${gx+20}" y2="${gy-56}" stroke="#7a5233" stroke-width="3"/><rect x="${gx}" y="${gy-70}" width="44" height="20" fill="#fff" stroke="#999"/><text x="${gx+22}" y="${gy-56}" style="font:600 9px Nunito,sans-serif" text-anchor="middle"  fill="#c0392b">SOLD</text></g><g transform="translate(560,${GY+40})"><rect x="-40" y="-36" width="64" height="30" fill="#7e8a99"/><rect x="24" y="-28" width="22" height="22" fill="#6a7482"/><circle cx="-24" cy="-6" r="7" fill="#222"/><circle cx="30" cy="-6" r="7" fill="#222"/></g>`;
+  if(s.sold){const bx=hs.hx-34;o+=`<g><line x1="${bx}" y1="${GY+4}" x2="${bx}" y2="${GY-52}" stroke="#7a5233" stroke-width="3"/><rect x="${bx-24}" y="${GY-68}" width="48" height="20" fill="#fff" stroke="#999"/><text x="${bx}" y="${GY-54}" style="font:600 11px Nunito,sans-serif" text-anchor="middle" fill="#c0392b">SOLD</text></g>`}
+  if(s.bankrupt)o+=`<g transform="translate(560,${GY+40})"><title>The bailiffs’ van</title><rect x="-40" y="-36" width="64" height="30" fill="#7e8a99"/><rect x="24" y="-28" width="22" height="22" fill="#6a7482"/><circle cx="-24" cy="-6" r="7" fill="#222"/><circle cx="30" cy="-6" r="7" fill="#222"/></g>`;
   if(s.mortgage)o+=`<g><title>Mortgage: ${C(s.mortLeft)} still owed on a home worth ${C(s.homeValue)}</title><rect x="${hs.hx-44}" y="${GY-48}" width="28" height="16" fill="#e9eef2" stroke="#7e8a99"/><text x="${hs.hx-30}" y="${GY-37}" style="font:600 8px Nunito,sans-serif" text-anchor="middle" fill="#2d3748" >BANK</text><line x1="${hs.hx-30}" y1="${GY-32}" x2="${hs.hx-30}" y2="${GY-6}" stroke="#7e8a99" stroke-width="2"/></g>`;
   if(s.home==='rent')o+=`<g><title>Rented: the landlord’s board</title><line x1="${hs.hx-34}" y1="${GY-6}" x2="${hs.hx-34}" y2="${GY-52}" stroke="#7a5233" stroke-width="3"/><rect x="${hs.hx-52}" y="${GY-66}" width="36" height="16" fill="#fff" stroke="#999"/><text x="${hs.hx-34}" y="${GY-55}" style="font:600 8px Nunito,sans-serif" text-anchor="middle"  fill="#333">TO LET</text></g>`;
   if(s.parcels&&!s.bankrupt)o+=`<g><title>Parcels on the step: the more spent on small things, the more parcels</title>${[...Array(s.parcels)].map((_,i)=>`<rect x="${hs.hx+hs.hw-34+i*10}" y="${GY-14-(i%2)*6}" width="10" height="8" fill="#c9a26b" stroke="#8a6a3a" stroke-width=".6"/>`).join('')}</g>`;
@@ -459,7 +484,7 @@ function render(s,opt={}){
   o+=plaque(s,gx-4,gy-34)+gateLoaf(s,gx-5,gy-38)+saplings(s,Math.min(gx+118,640),gy)+walledBed(s,gx+66,gy);
   // v0.23: garden things at the back of the grass sit behind the people (they used to show through them)
   o+=extrasFront(s,gx,gy,hs);
-  if(s.car==='bike'&&!s.dead)o+=bikeLean(hs.hx+34,GY+2,1.5,'#19a7c9','Walk, bike and bus: the bike leans by the door');
+  if(s.car==='bike'&&!s.dead)o+=bikeLean(s.bare&&s.took.includes('sofa')?hs.hx-30:hs.hx+34,GY+2,1.5,'#19a7c9','Walk, bike and bus: the bike leans by the door');
   // people: indoors in the evening of life, outside by day
   const fam=[];if(!s.dead){
     fam.push({c:s.col,sk:s.skin,hr:s.hair,g:s.grey,st:s.stick,sad:s.sad,j:s.jumper,sc:1,face:s.faceSVG,life:s.life,tip:s.meTip,fit:s.fit,cs:CASUAL[s.seed%8],h:s.seed});
@@ -473,15 +498,15 @@ function render(s,opt={}){
   else{let x=Math.max(hs.hx+hs.hw+28,410);fam.forEach((p,i)=>{o+=meeple(x,GY+18,1.05*p.sc,{fit:p.fit,cs:p.cs,h:p.h,wint:s.season==='winter'&&(!p.fit||p.fit==='casual'),col:p.c,skin:p.sk,hair:p.hr,grey:p.g,stick:p.st,sad:p.sad,jumper:p.j,face:p.face,life:p.life,bond:p.bond,tip:p.tip});x+=30*p.sc+2})}
   if(s.pet&&s.pet.k!=='pony'){const pos=s.pet.k==='hens'?[gx+20,gy]:s.pet.k==='parrot'&&hs.rooms.dine?[hs.rooms.dine.x+hs.rooms.dine.w-14,hs.rooms.dine.y+30]:[inside?hs.rooms.hall.x+60:Math.max(hs.hx+hs.hw+28,410)+fam.length*34+14,inside?hs.rooms.hall.y+hs.rooms.hall.h-5:GY+18];const nap=s.pet.k==='billy'&&(inside||s.retired||s.quiet);let pk=s.pet.k,pp=pos;if(pk==='billy'&&!nap){if(s.kids.some(k=>k.age<13))pp=[...pos,3];else if(s.fun>.6)pp=[...pos,s.age%10>=5&&s.health>.5?4:2]}if(nap){pk='billysleep';pp=inside&&hs.rooms.hall?[hs.rooms.hall.x+hs.rooms.hall.w*.55,hs.rooms.hall.y+hs.rooms.hall.h-5,.62]:[gx+64,gy+4]}o+=pet(pk,s.petTip||s.pet.name,...pp)}
   if(s.friends&&!s.dead&&!s.bankrupt&&!inside&&!hs.win){const x0=Math.max(hs.hx+hs.hw+28,410)+fam.length*32+(s.pet&&s.pet.k!=='pony'&&s.pet.k!=='parrot'&&s.pet.k!=='hens'?62:14);const n=Math.min(s.friends,Math.max(0,Math.floor((700-x0)/30)));
-    if(n)o+=`<g><title>${s.age<30?'Friends round for the afternoon':s.age<60?'Old friends, round for a cup of tea':'Friends of fifty years, round for tea'}. People is strong.</title>${[...Array(n)].map((_,i)=>meeple(x0+i*30,GY+18,1,{col:['#13846a','#d0732a'][i],skin:['#8d5524','#f9dcc4'][i],hair:['#1a1a1a','#e8c36a'][i],grey:s.grey,stick:s.stick&&i===1,fit:'casual',cs:CASUAL[(s.seed+3+i*5)%8],h:s.seed+i,wint:s.season==='winter',mug:1})).join('')}</g>`}
-  if(s.kite)o+=`<g class="ph-sway"><title>Out flying a kite: Freedom and fun</title><line x1="${gx+40}" y1="96" x2="${gx-10}" y2="${GY-60}" stroke="#555" stroke-width=".8"/><path d="M${gx+40} 80 L${gx+51} 96 L${gx+40} 110 L${gx+29} 96Z" fill="#19a7c9"/><path d="M${gx+40} 80 L${gx+51} 96 L${gx+40} 96Z" fill="#fff" opacity=".3"/></g>`;
+    if(n)o+=`<g><title>${s.age<30?'Friends round for the afternoon':s.age<60?'Old friends, round for a cup of tea':'Friends of fifty years, round for tea'}. Relationships are strong.</title>${[...Array(n)].map((_,i)=>meeple(x0+i*30,GY+18,1,{col:['#13846a','#d0732a'][i],skin:['#8d5524','#f9dcc4'][i],hair:['#1a1a1a','#e8c36a'][i],grey:s.grey,stick:s.stick&&i===1,fit:'casual',cs:CASUAL[(s.seed+3+i*5)%8],h:s.seed+i,wint:s.season==='winter',mug:1})).join('')}</g>`}
+  if(s.kite)o+=`<g class="ph-sway"><title>Out flying a kite: Fun</title><line x1="${gx+40}" y1="96" x2="${gx-10}" y2="${GY-60}" stroke="#555" stroke-width=".8"/><path d="M${gx+40} 80 L${gx+51} 96 L${gx+40} 110 L${gx+29} 96Z" fill="#19a7c9"/><path d="M${gx+40} 80 L${gx+51} 96 L${gx+40} 96Z" fill="#fff" opacity=".3"/></g>`;
   o+=car(s,90,GY+44);
   // night falls over everything outside; the house lamp shines through
   if(s.day>.8){o+=`<rect width="${W}" height="${H}" fill="#191736" opacity="${((s.day-.8)*1.7).toFixed(2)}" style="pointer-events:none"/>`;
     if(hs.rooms.dine)o+=`<circle cx="${hs.rooms.dine.x+hs.rooms.dine.w-22}" cy="${hs.rooms.dine.y+24}" r="52" fill="url(#${id}l)" style="pointer-events:none"/>`}
   if(s.dead&&hs.rooms.dine)o+=`<g><title>The lamp is lit. The chair is empty.</title><circle cx="${hs.rooms.dine.x+hs.rooms.dine.w/2}" cy="${hs.rooms.dine.y+hs.rooms.dine.h/2}" r="60" fill="url(#${id}l)"/></g>`;
   // the household's pie (v0.23, Loutra): cooling on the kitchen windowsill, one slice per pie slice, length = its score
-  if(s.slices){const K=[['w','Wealth'],['pi','Passive income engine'],['h','Health'],['r','People'],['p','Purpose'],['f','Freedom and fun']],D=hs.rooms.dine,W=hs.win;
+  if(s.slices){const K=[['s','Security'],['h','Health'],['r','Relationships'],['p','Purpose'],['c','Freedom'],['f','Fun']],D=hs.rooms.dine,W=hs.win;
     let cx,cy,o2='';
     if(D){const ww=58,wh=34,wx=D.x+D.w-ww-10,wy=D.y+8;cx=wx+ww/2;cy=wy+wh-2;
       o2=`<g><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="${s.day>.75?'#3a3f6a':'#bfe0f2'}" stroke="#f4ecd8" stroke-width="3"/><line x1="${wx+ww/2}" y1="${wy}" x2="${wx+ww/2}" y2="${wy+wh}" stroke="#f4ecd8" stroke-width="2"/><rect x="${wx-5}" y="${wy+wh}" width="${ww+10}" height="4" rx="1" fill="#f1ebe2"/></g>`}
@@ -494,7 +519,7 @@ function render(s,opt={}){
     pg+=`<g transform="scale(1 .5)">${top}</g>`;
     o+=o2+`<g class="ph-sill" transform="translate(${cx} ${cy-12*sc}) scale(${sc})"><title>The household’s pie, cooling on the windowsill. Each slice grows with its score.</title>${pg}</g>`}
   // one glow per turn
-  if(s.ev){const D=hs.rooms.dine||{x:hs.hx,y:hs.top,w:hs.hw,h:60},Hl=hs.rooms.hall||D;const p={keys:[hs.hx+4,GY-40,34],cleared:[gx+140,gy-12,40],fruit:[gx+90,gy-110,56],flood:[hs.hx+hs.hw/2,GY-10,90],pet:[gx+58,gy-8,24],retire:[gx+28,gy-12,26],coat:[Hl.x+30,Hl.y+30,34],chair:s.dead?null:[D.x+D.w/2,D.y+D.h-14,40],mortgage:[hs.hx-30,GY-36,26],kid:[(hs.rooms.kid||D).x+40,(hs.rooms.kid||D).y+30,40],dawn:[hs.hx+hs.hw/2,hs.top+60,70],bankrupt:[gx+22,gy-60,36],dream:[(hs.rooms.kid||D).x+(hs.rooms.kid||D).w-40,(hs.rooms.kid||D).y+16,30]}[s.ev];if(p)o+=glow(...p)}
+  if(s.ev){const D=hs.rooms.dine||{x:hs.hx,y:hs.top,w:hs.hw,h:60},Hl=hs.rooms.hall||D;const p={keys:[hs.hx+4,GY-40,34],cleared:[gx+140,gy-12,40],fruit:[gx+90,gy-110,56],flood:[hs.hx+hs.hw/2,GY-10,90],pet:[gx+58,gy-8,24],retire:[gx+28,gy-12,26],coat:[Hl.x+30,Hl.y+30,34],chair:s.dead?null:[D.x+D.w/2,D.y+D.h-14,40],mortgage:[hs.hx-30,GY-36,26],kid:[(hs.rooms.kid||D).x+40,(hs.rooms.kid||D).y+30,40],dawn:[hs.hx+hs.hw/2,hs.top+60,70],bankrupt:s.bankrupt?[556,GY+20,36]:null,dream:[(hs.rooms.kid||D).x+(hs.rooms.kid||D).w-40,(hs.rooms.kid||D).y+16,30]}[s.ev];if(p)o+=glow(...p)}
   o=o.replace(/<(g|rect|circle|line|path|ellipse)((?:\s[^>]*?)?)>\s*<title>([^<]*)<\/title>/g,(m,t,a,x)=>`<${t}${a} data-tip="${x.replace(/"/g,'&quot;')}" style="cursor:help"><title>${x}</title>`);
   return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(opt.label||'The meeple’s home')}">${o}</svg>`;
 }
@@ -504,7 +529,7 @@ const CSS=`@keyframes ph-swingk{0%,100%{transform:rotate(-2deg)}50%{transform:ro
 @media (prefers-reduced-motion:reduce){.ph-cloud,.ph-rain,.ph-snow,.ph-sway,.ph-bob,.ph-glow,.ph-smoke{animation:none}}`;
 const root=typeof window!=='undefined'?window:globalThis;
 /* ---------- the home beat: what changed this turn, one thing at a time ---------- */
-const PIEN={w:'Wealth',pi:'Passive income',h:'Health',r:'People',p:'Purpose',f:'Freedom and fun'};
+const PIEN={s:'Security',h:'Health',r:'Relationships',p:'Purpose',c:'Freedom',f:'Fun'};
 /* diff: what changed between two scenes, one step per change, each with the reason in plain words (why),
    so nothing seems to change by itself. Season and time of day are not steps: they just follow age. */
 function diff(a,b,extra=[]){
@@ -525,10 +550,15 @@ function diff(a,b,extra=[]){
   if(b.bram-a.bram>.03)add(['bram','card','envel'],'bram','The brambles crept closer.',`Card debt: ${C(a.card)} to ${C(b.card)}. Interest is added every year it isn't paid.`);
   if((b.cleared&&!a.cleared)||(a.bram>0&&b.bram===0))add(['bram','card','envel','cleared'],'bram','The brambles are gone.','The card debt is paid off.');
   else if(a.bram-b.bram>.05)add(['bram','card','envel'],'bram','Brambles cut back.',`Card debt: ${C(a.card)} to ${C(b.card)}.`);
-  if(a.car!==b.car||a.finance!==b.finance)add(['car','finance','carDebt'],'car',b.car==='none'?'The car has gone.':b.car==='bike'?'Back on the bike.':'A different car.',b.car==='none'?'No more driving.':b.life&&a.life!==b.life?`Their budget changed: now ${LIFE[b.life]}.`:b.finance&&!a.finance?'A new car, on finance.':'They changed car.');
+  // v71.82: the bailiffs, and the day the bare years end, are one change each, not a list of missing things
+  const BK=['bare','bareLate','bankrupt','took','moved','stuff','car','finance','carDebt'],bkCh=b.bankrupt&&!a.bankrupt||!!a.bare!==!!b.bare;
+  if(b.bankrupt&&!a.bankrupt)add(BK,'hall',a.bare?'The bailiffs came back.':'The rooms are empty.',a.bare?'Bankrupt again. There was little left to take.':'Bankrupt: what could be sold went to pay the card debt.');
+  else if(a.bare&&!b.bare)add(BK,'hall','Things of their own again.','The years of going without are over.');
+  else if(b.bareLate&&!a.bareLate&&a.bare)add(BK,'hall','A chair to sit in.','A second-hand armchair: the first thing back since the bankruptcy.');
+  if(!bkCh&&(a.car!==b.car||a.finance!==b.finance))add(['car','finance','carDebt'],'car',b.car==='none'?'The car has gone.':b.car==='bike'?'Back on the bike.':'A different car.',b.car==='none'?'No more driving.':b.life&&a.life!==b.life?`Their budget changed: now ${LIFE[b.life]}.`:b.finance&&!a.finance?'A new car, on finance.':'They changed car.');
   if(b.fit!==a.fit)add(['fit'],'family',b.fit==='casual'?'Work clothes off.':'New work clothes.',b.fit==='casual'?(b.retired?'They retired.':'Between jobs.'):'A new job.');
-  if(Math.abs(b.cond-a.cond)>.12)add(['cond','wealth'],'house',b.cond>a.cond?'Fresh paint.':'The house is looking tired.',`Wealth ${b.cond>a.cond?'rose':'fell'}${sl('w')!=null?` (now ${sl('w')})`:''}, so ${b.cond>a.cond?'there is money for repairs':'repairs wait'}.`);
-  if((b.stuff??0)!==(a.stuff??0))add(['stuff'],(b.stuff>=2)!==(a.stuff>=2)?'bed':'hall',b.stuff>a.stuff?'New things for the house.':'Fewer new things.',b.stuff>a.stuff?`Now ${stuffWhy(b)}.`:b.stuff===0?(b.bankrupt?'Almost everything was sold.':'They are cutting back.'):`Now ${stuffWhy(b)}.`);
+  if(Math.abs(b.cond-a.cond)>.12)add(['cond','wealth'],'house',b.cond>a.cond?'Fresh paint.':'The house is looking tired.',`Net worth ${b.cond>a.cond?'rose':'fell'}, so ${b.cond>a.cond?'there is money for repairs':'repairs wait'}.`);
+  if(!bkCh&&(b.stuff??0)!==(a.stuff??0))add(['stuff'],(b.stuff>=2)!==(a.stuff>=2)?'bed':'hall',b.stuff>a.stuff?'New things for the house.':'Fewer new things.',b.stuff>a.stuff?`Now ${stuffWhy(b)}.`:b.stuff===0?'They are cutting back.':`Now ${stuffWhy(b)}.`);
   if(b.retired&&!a.retired)add(['retired','fit'],'garden','The deckchair comes out.','They retired.');
   if(b.souv>a.souv)add(['souv'],'kid','A souvenir for the shelf.','A dream came true.');
   if((b.trips||0)>(a.trips||0))add(['trips'],'dine','New photos from a trip.','Trips and travel this turn.');
@@ -542,7 +572,7 @@ function diff(a,b,extra=[]){
   if((b.gkV||0)>500&&!((a.gkV||0)>500))add(['gkV'],'garden','A tiny walled bed.',`A Walled Garden for ${b.gkN||'a grandchild'}.`);
   if((b.loaf||0)-(a.loaf||0)>.04)add(['loaf','given'],'garden','A loaf on the gatepost.','Money given to people you will never meet.');
   if(b.cert&&!a.cert)add(['cert','medal'],'attic','A certificate on the wall.',b.purpose>.6?`Purpose is strong${sl('p')!=null?` (${sl('p')})`:''}.`:'They qualified.');
-  if(b.friends!==a.friends)add(['friends','people','post'],'street',b.friends>a.friends?'Friends round.':'Fewer friends call round.',`People ${b.friends>a.friends?'rose':'fell'}${sl('r')!=null?` to ${sl('r')}`:''}: time given to friends and family${b.friends>a.friends?' shows':' was missed'}.`);
+  if(b.friends!==a.friends)add(['friends','people','post'],'street',b.friends>a.friends?'Friends round.':'Fewer friends call round.',`Relationships ${b.friends>a.friends?'rose':'fell'}${sl('r')!=null?` to ${sl('r')}`:''}: time given to friends and family${b.friends>a.friends?' shows':' was missed'}.`);
   if(Math.abs(b.health-a.health)>.15)add(['health','sad'],'bed',b.health>a.health?'Feeling stronger.':'The curtains stay drawn.',`Health ${b.health>a.health?'rose':'fell'}${sl('h')!=null?` to ${sl('h')}`:''}.`);
   if(b.towers>a.towers||b.chain!==a.chain||b.tent!==a.tent||b.wall!==a.wall)add(['drift','towers','chain','wall','tent'],b.chain!==a.chain?'street':'far',b.chain&&!a.chain?'Mo’s café is a chain now.':b.tent&&!a.tent?'Someone sleeping in a doorway.':b.wall&&!a.wall?'Flood walls on the river.':'More towers on the skyline.','Changing times: the town changes for every family, not just this one.');
   if(b.neigh-a.neigh>.2)add(['neigh'],'neigh','Next door built again.','The neighbours are spending big.');
@@ -584,8 +614,10 @@ async function play(el,a,b,opt={}){
 
 /* the pie beat: the household pie comes forward, big, and each slice that moved changes one at a time.
    Dashed arcs mark each slice's own lines (opt.th); captions come from opt.caption or capDef. */
-const PK=[['w','Wealth'],['pi','Passive income'],['h','Health'],['r','People'],['p','Purpose'],['f','Freedom and fun']];
-const PICO={w:'<ellipse cx="0" cy="5" rx="9" ry="3.5"/><ellipse cx="0" cy="0" rx="9" ry="3.5"/><ellipse cx="0" cy="-5" rx="9" ry="3.5"/>',
+const PK=[['s','Security'],['h','Health'],['r','Relationships'],['p','Purpose'],['c','Freedom'],['f','Fun']];
+const PICO={s:'<path d="M0-11L9-7V0C9 6 4 9 0 11C-4 9-9 6-9 0V-7Z"/>',
+c:'<path d="M-12-3C-8-9-3-8 0-1C3-8 8-9 12-3C8-5 4-3 0 6C-4-3-8-5-12-3Z"/>',
+w:'<ellipse cx="0" cy="5" rx="9" ry="3.5"/><ellipse cx="0" cy="0" rx="9" ry="3.5"/><ellipse cx="0" cy="-5" rx="9" ry="3.5"/>',
 pi:'<path d="M-10-10V9H10" fill="none" stroke-width="2"/><path d="M-9 7C1 7 5 3 9-10" fill="none" stroke-width="3.2"/>',
 h:'<path d="M-3-10h6v7h7v6h-7v7h-6v-7h-7v-6h7z"/>',
 r:'<path d="M0 9C-14 0-10-11-3-8c2 1 3 3 3 3s1-2 3-3c7-3 11 8-3 17z"/>',
@@ -603,12 +635,11 @@ function pieSVG(v,hi,th,spk){th=th||(k=>TH0[k]||[]);const C=100,R=88,r0=8,W=2*Ma
     {const inside=r>=40,ir=inside?Math.max(28,r*.62):r+13,sc=inside?1:.8;o+=`<g transform="translate(${P(ir,am).replace(' ',' ')}) scale(${sc})" style="fill:${inside?'#fff':SLC[i]};stroke:${inside?'#fff':SLC[i]};opacity:${on?1:.45}">${PICO[k]}</g>`}
     o+=`<text x="${(C+Math.cos(am)*(R+24)).toFixed(1)}" y="${(C+Math.sin(am)*(R+24)+7).toFixed(1)}" text-anchor="middle" style="font:700 ${hi===i?26:21}px Fredoka,Nunito,sans-serif;fill:${SLC[i]};stroke:#fff8ea;stroke-width:4px;paint-order:stroke;opacity:${on?1:.55}">${Math.round(v[k]??0)}</text>`});
   return`<svg viewBox="-34 -34 268 268" class="ph-pie" aria-hidden="true">${o}</svg>`}
-const TH0={w:[55],pi:[],h:[30,60],r:[30,60],p:[25,60],f:[20,60]};
-const LIFT={h:['p','f'],r:['f','h'],p:['h','r'],f:['r','h']};
-const PN={w:'Wealth',pi:'Passive income',h:'Health',r:'People',p:'Purpose',f:'Fun'};
+const TH0={s:[30,60],h:[30,60],r:[30,60],p:[30,60],c:[30,60],f:[30,60]};
+const LIFT={s:['f','h'],c:['f','p'],h:['p','f'],r:['f','h'],p:['h','r'],f:['r','h']};
+const PN={s:'Security',h:'Health',r:'Relationships',p:'Purpose',c:'Freedom',f:'Fun'};
 function capDef(k,n,x0,x1){const T=TH0[k]||[],up=x1>x0,cr=T.filter(t=>(x0<t)!==(x1<t));
   const L=LIFT[k]?LIFT[k].map(j=>PN[j]).join(' and '):'',hi=T[T.length-1],lo=T[0];
-  if(cr.length&&k==='w')return up?`${n} passed ${hi}. Money worries stop eating into Fun.`:`${n} fell below ${hi}. Money worries start eating into Fun.`;
   if(cr.length&&L){const t=up?Math.max(...cr):Math.min(...cr);
     if(t===hi)return up?`${n} passed ${hi}. Now it lifts ${L} every turn.`:`${n} slipped below ${hi}. It no longer lifts ${L}.`;
     return up?`${n} climbed past ${lo}. It has stopped dragging down ${L}.`:`${n} fell below ${lo}. Now it drags down ${L} every turn.`}
@@ -665,5 +696,5 @@ async function lifeReel(el,frames,opt={}){
 }
 /* v0.25 the whole meeple, dressed as in the home scene, for small scenes elsewhere (the dog walk) */
 const figure=(m,o={})=>{const h=hsh(m.name||m.fs||'me');return meeple(o.x||0,o.y||0,o.sc||1,{face:o.face||'',fit:o.fit||'casual',cs:CASUAL[h%8],h,col:o.col,grey:o.grey,stick:o.stick})};
-root.PIEHome={sceneState,render,bind,diff,play,lifeReel,CSS,fitOf,figure,version:'0.25'};
+root.PIEHome={sceneState,render,bind,diff,play,lifeReel,CSS,fitOf,figure,emptying,version:'0.32'};
 })();

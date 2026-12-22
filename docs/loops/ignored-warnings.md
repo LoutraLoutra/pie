@@ -1,0 +1,40 @@
+# Ignored warnings
+
+The bots give warnings that don't stop a release. A warning may ship once. When it shows up in a second release, someone has to settle it: **fix** it by a named version, **accept** it with a reason and a limit, or **drop** the check because it was wrong. Until then the release lead can't publish.
+
+The verdicts live in `tools/warnings.json`. Every bot report shows where each warning stands. Before publishing, the release lead runs `node tools/warnings.js --release vNN.NN <report.json>`, which records the release and stops if a warning has been ignored.
+
+**Guard:** Claude may choose "fix". "Accept" and a change to a limit need Loutra's yes, because they lower the bar. "Drop" needs proof that the check was wrong, not only that it was annoying. When a dropped or fixed warning comes back, it blocks the release again.
+
+## Entry format
+
+```
+### Round N, YYYY-MM-DD (vNN.NN)
+- Settled: each warning, its verdict and why
+- Why it had been let through
+- Changed in how we work
+```
+
+## Entries
+
+### Round 1, 2026-12-21 (v71.85)
+- Faint text: **fix**. First seen in v71.23, still there in v71.77. The greens, reds, mood labels, partner names and missed dreams are darker now, and "passive income engine" on the title screen no longer sits in pink on pink, where nobody could read it. Greyed-out buttons no longer count.
+- Overlapping text: **drop**. It was an open tooltip lying over the buttons, by design; the bots looked for it under the wrong name. Any other overlap still counts.
+- Too much text in pop-ups, and the same pop-up again and again: **fixed** in v71.93 (Loutra, 21 Dec: "fix both").
+  - News folds into one "And as before" recap line after two full cards a game (three for the Crier).
+  - Choices fold only into the player's own earlier answer: help claimed twice, the same answer to losing work three times running, and a job hunt that carries on as chosen until a yes or the next plan. Help turned down waits on the plan with a button.
+  - A claim card for one kind of help now names it in the title, because each kind is a different lesson.
+  - Every Mira chat, claim card and hunt card fits in 120 words. `tools/popups-check.js` checks both in CI; most of its rules fail on v71.88.
+  - The guard: a card must not be renamed just to dodge the count. If "And as before" lines grow past a couple of sentences, or players say a choice was made for them, bring it back here.
+  - "A dream come true" never counts as a repeat (Loutra, 22 Dec): each is a different dream, and dreams are moments. It is the only card on the bots' `KEEP` list in `tools/journey.js`, and only Loutra adds to that list.
+- Why they had been let through: the report listed warnings afresh every time, so nobody could see that one was old. The false alarms made the real ones easy to skip.
+- Changed: warnings have a memory, and an old one stops a release.
+
+### Round 2, 2026-12-22 (v72.07)
+- Too much text in pop-ups: **fixed again**. The inheritance chat reached 146 words in a story bot's game: with no house to decide on, Mira's words of sorrow opened the money card. `tools/popups-check.js` only tried the case with a house, so it passed. It now also builds the worst case (no house, every kind of debt) and fails on v72.06 (145 words); the card is cut to fit on v72.07 (fewer words in the opening line, the question and three of the answers; the debts share one total).
+- The course-end pause ("The course is done") reached 156 words with three offers and staying put, each with the full job facts. Each offer now drops what they all share (the place, "few get there", long names). No check builds this pause yet; the journey bots' word count is what found it.
+- Same pop-up again and again: **fixed again**. "Phew: flood, but covered" came five times in one life. Insurance pay-outs were never folded. Now each kind gets the full card twice a game, then one recap line; a pay-out card that asks a question always shows. The ticker's settings sheet, which the explorer bot opens itself 15 times, no longer counts as a repeat: the player opens it, the game doesn't push it.
+- Still too much text after those fixes: a re-run found the student loan chat at its longest (125), the move into a care home (123) and the first bank account card as the explorer met it (173, where `popups-check.js` measures the same card at 112). Verdict **fix by v72.10**: the pop-up check must count words the way the journey bots do and build the worst case of every chat and moment. Chasing one card per run doesn't converge; fixing the check does.
+- Screen jumped after a tap on the plan: **fix by v72.10**. In every game of v71.77 and v72.06. The fix is with the plan screen thread.
+- Why they had been let through: the pop-up check measured the one case someone thought of, not the worst one (working rule 5), and the repeat fold was built for news and letters only.
+- Changed: the release lead runs the warnings step on the final main before writing the release note, not after.
