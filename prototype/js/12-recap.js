@@ -133,7 +133,7 @@ t(!m.home&&m.age>=24&&m.age<55&&liquid(m)>14000,'s',5,'Every month you buy your 
 t(m.stock+m.hype>Math.max(8000,.3*(inv+m.stock+m.hype)),'s',6,'A basket with one egg is just an egg.');
 t(m.age>=55&&m.bond<.2*inv&&inv>50000,'s',5,'The closer the cliff, the slower the horse.');
 t(S.gens>1&&m.kids.length&&!F.ins.life&&m.age<60,'r',5,'Who catches them if you fall?');
-t(S.gens===3&&m.grand&&!m.gk&&act()===0,'r',6,'The smallest seed, planted earliest, casts the longest shade.');
+t(S.gens>1&&m.famTalk&&!grandHere()&&!(m.basis.seed>0)&&has('gift'),'r',6,'The smallest seed, planted earliest, casts the longest shade.');
 t(L.f<35&&ratio(m)>=.5,'f',6,'Gold you never spend is just heavy.');
 t(L.h<40,'h',6,'The body keeps the receipts.');
 t(L.r<40,'r',5,'Count your friends, not your coins.');
