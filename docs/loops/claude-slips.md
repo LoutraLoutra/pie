@@ -75,3 +75,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: PR 110 (the Earn / Spend / Invest plan screen, one of Loutra's top priorities) went green on the 21st and I never merged it. The batch 3 release note then said it had gone out, and it hadn't. By the time anyone noticed, main had moved on a long way (short start, six slices, rule book), so it had to be rebuilt on top.
 - Why: once the checks passed, I reported and stopped, and nothing reminded anyone that the PR was still open. A standing OK to merge only helps if the merge step actually happens.
 - Working rule: rules 9 and 10 (from the entries below) cover the release note and stalled checks. What I add to my own practice: under a standing OK, merging is part of finishing, so when a PR's checks pass I merge it in the same turn or say why not.
+
+### 2026-12-22: a note about what the viewer knows, fixed as a note about how it looks
+- What happened: Loutra said the clouds in the opening film should hide everything until we break through them. I made the cloud deck thicker, but the town still showed clearly from space seconds before the clouds closed over it, so Loutra had to raise it again.
+- Why: I fixed the seconds Loutra named and didn't ask what a viewer has already seen by then.
+- Working rule: rule 7 covers it (look through it as a first-time viewer). For film notes: before calling one done, play the shots before and after it and ask what the viewer already knows. `tools/film-check.js` now fails if the town can be seen from space.

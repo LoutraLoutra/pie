@@ -34,11 +34,10 @@ body.fill{overflow:hidden}body.fill #stage{position:fixed;inset:0;max-height:non
 <div id="stage" class="wait"><canvas id="cv" role="img" aria-label="The PIE intro film: from a pale blue dot, down to an island and into a house, to a pie on a windowsill"></canvas>
 <button id="go" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5q0-2 2-1l14 8q1.600 1.500 0 3l-14 8q-2 1-2-1z" fill="#fff8ec"/></svg></button></div>
 <button id="shut">Close</button>
-<div id="bar"><button id="play">Play</button><input id="seek" type="range" min="0" max="70.6" step="0.05" value="0" aria-label="Position in the film, in seconds"><button id="snd" aria-pressed="true">Sound on</button><button id="fill">Fill screen</button></div>
+<div id="bar"><button id="play">Play</button><input id="seek" type="range" min="0" max="68.2" step="0.05" value="0" aria-label="Position in the film, in seconds"><button id="snd" aria-pressed="true">Sound on</button><button id="fill">Fill screen</button></div>
 <div id="now">Getting the drawings ready…</div>
-<div class="pick" role="group" aria-label="Sound of the wide shot"><b>Sound from far away</b><button data-pick="snd" data-v="hush" aria-pressed="false">1. Hush</button><button data-pick="snd" data-v="crackle" aria-pressed="false">2. Crackle</button><button data-pick="snd" data-v="swell" aria-pressed="true">3. Sunrise swell</button></div>
 <ol id="list"></ol>
-<p>Hush is almost silent until the clouds. Crackle is old-radio static that fades as we come closer. Sunrise swell starts quiet, then four slow notes of the family tune open into strings, horn and choir as the sun clears the edge of the world. All three fade into the same homely music. The music is still a stand-in until the family ensemble is recorded.</p>
+<p>The music is a stand-in until the family ensemble is recorded.</p>
 </main>
 <script src="layers.js"></script><script src="art.js"></script><script src="film.js"></script>
 <script>
@@ -46,7 +45,7 @@ body.fill{overflow:hidden}body.fill #stage{position:fixed;inset:0;max-height:non
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage');
 let t=0,playing=false,last=0,ready=false;
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-let snd='swell';const au=new Audio('sound/swell.mp3');au.preload='auto';
+const au=new Audio('sound/film.mp3');au.preload='auto';
 const list=()=>$('list').innerHTML=(marksAt=MOMENTS()).map(([s,n],i)=>`<li><button data-i="${i}"><b>${clock(s)}</b>${n}</button></li>`).join('');
 let marksAt;list();let marks=[...document.querySelectorAll('#list button')];
 let shown='';
@@ -66,7 +65,6 @@ $('seek').oninput=e=>go(+e.target.value);
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){go(marksAt[b.dataset.i][0]);if(!playing)start()}};
 $('snd').onclick=()=>{au.muted=!au.muted;$('snd').textContent=au.muted?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!au.muted)};
 $('fill').onclick=()=>{document.body.classList.add('fill');size()};$('shut').onclick=()=>{document.body.classList.remove('fill');size()};
-document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const k=b.dataset.pick,v=b.dataset.v;document.querySelectorAll(`[data-pick=${k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b));const was=playing;if(playing)stop();snd=v;au.src=`sound/${snd}.mp3`;if(!was)t=0;paint();if(was)start()});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('shut').onclick();if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
 const ro=new ResizeObserver(()=>size());ro.observe(stage);
 loadArt().then(()=>{ready=true;size()});

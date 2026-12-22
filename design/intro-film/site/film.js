@@ -3,11 +3,11 @@
    Two clocks: T is what the viewer's watch says; t is "story time", which every scene below is written in. CLOCK pairs them,
    so a stretch can be slowed without touching anything in it. sound.py reads the same table.
    The way back out, from the window to the dot, is kept for the end of the game (Loutra, 22 Dec). A first try is in this file's history. */
-const CLOCK = [[29.8, 1], [37.6, 7.2], [43.4, 12.3], [55.4, 24.3], [62, 30.2], [64, 31.2], [70.6, 36]];
+const CLOCK = [[27.4, 1], [35.2, 7.2], [41, 12.3], [53, 24.3], [59.6, 30.2], [61.6, 31.2], [68.2, 36]];
 const FILM = CLOCK[CLOCK.length - 1][0], SEAM = CLOCK[0][0];   // SEAM: inside the clouds, where space hands over to the island
 const pair = (v, a, b) => { let i = 0; while (i < CLOCK.length - 2 && v > CLOCK[i + 1][a]) i++; const p = CLOCK[i], q = CLOCK[i + 1]; return p[b] + (q[b] - p[b]) * (v - p[a]) / (q[a] - p[a]); };
 const story = T => pair(T, 0, 1), filmAt = t => pair(t, 1, 0);
-const MOMENTS = () => [[0, 'A pale blue dot'], [4, 'The ringed world'], [13, 'Past the moon'], [20.4, 'Sunrise'], [28, 'Into the clouds'], [31, 'Hearthmere'], [filmAt(6.6), 'Number 42'], [filmAt(9), 'The dollhouse opens'], [filmAt(12), 'The busy kitchen'], [filmAt(18.4), 'The pie'], [filmAt(21.2), 'A hand, then Billy'], [filmAt(24.2), 'The steam becomes PIE'], [filmAt(31.2), 'We look up'], [filmAt(33.4), 'The start screen']];
+const MOMENTS = () => [[0, 'A pale blue dot'], [9, 'Past the moon'], [16.6, 'Sunrise'], [24.2, 'Into the clouds'], [28.6, 'Hearthmere'], [filmAt(6.6), 'Number 42'], [filmAt(9), 'The dollhouse opens'], [filmAt(12), 'The busy kitchen'], [filmAt(18.4), 'The pie'], [filmAt(21.2), 'A hand, then Billy'], [filmAt(24.2), 'The steam becomes PIE'], [filmAt(31.2), 'We look up'], [filmAt(33.4), 'The start screen']];
 
 /* ---------- small helpers ---------- */
 const lerp = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -359,22 +359,22 @@ const BUF = document.createElement('canvas');
 const VIG = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 44, 64, 64, 92); r.addColorStop(0, 'rgba(58,20,8,0)'); r.addColorStop(1, 'rgba(58,20,8,.34)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; })();
 /* ---------- 0. space: the pale blue dot, and the long fall towards it ----------
    s = seconds into the fall. Everything we pass obeys one rule: it starts small beside our path, grows at a steady rate, and slides away from the middle
-   as fast as it grows. That is what flying past something looks like. The ringed world is long gone before the moon is more than a speck. */
+   as fast as it grows. That is what flying past something looks like. */
 const STARS = Array.from({ length: 520 }, (_, i) => [rnd(i) * 2 - 1, rnd(i + 400) * 2 - 1, rnd(i + 800), .5 + rnd(i + 1200) ** 5 * 1.5, i % 7 === 0 ? '#ffe2b8' : i % 5 === 0 ? '#cfdcff' : '#ffffff']);
 /* how big the world looks. It lingers: once it is a world and not a dot, we take a long time to arrive */
-const FALL = [[0, 2.3], [3.2, 2.5], [9.5, 4], [13, 7.5], [16, 20], [19, 54], [22, 120], [25, 235], [27.2, 420], [28.8, 720], [30, 1150]].map(([a, b]) => [a, Math.log(b)]);
+const FALL = [[0, 2.3], [3.2, 2.5], [6.4, 4], [9.2, 7.5], [12.2, 20], [15.2, 54], [18.2, 120], [21.2, 235], [23.4, 420], [25.2, 800], [26.6, 1500], [27.6, 2300]].map(([a, b]) => [a, Math.log(b)]);
 const DUST = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), d = g.createImageData(160, 160); for (let i = 0; i < 25600; i++) { const v = rnd(i) * 255; d.data.set([v, v, v, 255], i * 4); } g.putImageData(d, 0, 0); return c; })();
 /* what we fly past: [from, size then, until, size then], and how far off our path it lies for each unit of size, on a wide screen and on a phone */
-const PASS = { ringed: { t: [3, .13, 11, 3.7], wide: [-490, -285], port: [-235, -500] }, moon: { t: [12.4, .03, 20.8, 3.6], wide: [400, 235], port: [215, 430] } };
+const PASS = { moon: { t: [8.6, .03, 17, 3.6], wide: [400, 235], port: [215, 430] } };
 function flyBy(g, k, s) { const { t: [a, z0, b, z1], wide, port } = PASS[k], u = (s - a) / (b - a); if (u <= 0 || u >= 1) return; const z = z0 * (z1 / z0) ** u, [x, y] = PORT ? port : wide; fade(g, S(u, 0, .22) * (1 - S(u, .93, 1)), () => at(g, 800 + x * z, 450 + y * z, z, z, 0, () => sp(g, k))); }
-/* The world turns on its axis. Its flat picture is wrapped once round a ball, then each frame looks up which spot of it every point of the disc shows.
+/* The world turns on its axis. A great solid cloud lies over Hearthmere, so nobody can see the town from out here: it is the very cloud we fall into. Its flat picture is wrapped once round a ball, then each frame looks up which spot of it every point of the disc shows.
    Two sizes, so a small world doesn't flicker. When the turn has slowed to nothing, the picture is exactly the flat one, and the sharp original takes over. */
 const BALLS = [];
 function makeBall(n) {
     const D = [192, 720][n], TW = [1024, 2880][n], TH = TW / 2, c = document.createElement('canvas'), f = document.createElement('canvas'); c.width = c.height = D; f.width = f.height = TH;
-    const q = f.getContext('2d', { willReadFrequently: true }); q.setTransform(TH / 1000, 0, 0, TH / 1000, TH / 2, TH / 2); sp(q, 'globe'); fade(q, .92, () => sp(q, 'weather')); const read = () => new Uint32Array(q.getImageData(0, 0, TH, TH).data.buffer), back = read(); sp(q, 'globe'); sp(q, 'home'); fade(q, .92, () => sp(q, 'weather'));
+    const q = f.getContext('2d', { willReadFrequently: true }); q.setTransform(TH / 1000, 0, 0, TH / 1000, TH / 2, TH / 2); sp(q, 'globe'); sp(q, 'weather'); const read = () => new Uint32Array(q.getImageData(0, 0, TH, TH).data.buffer), back = read(); sp(q, 'globe'); sp(q, 'weather'); sp(q, 'cover');
     const src = read(), tex = new Uint32Array(TW * TH), half = TH / 2, col = new Int16Array(D * D), row = new Int16Array(D * D).fill(-1);
-    for (let y = 0; y < TH; y++) { const la = (y + .5) / TH * Math.PI - Math.PI / 2, cl = Math.cos(la) * .994, sy = Math.floor(half + Math.sin(la) * .994 * half); for (let x = 0; x < TW; x++) tex[y * TW + x] = (Math.abs(x + .5 - TH) < half ? src : back)[sy * TH + Math.floor(half + Math.sin((x + .5) / TW * 2 * Math.PI - Math.PI) * cl * half)]; }   // the far side is the near side mirrored, so there is no seam, but Hearthmere is only on this one
+    for (let y = 0; y < TH; y++) { const la = (y + .5) / TH * Math.PI - Math.PI / 2, cl = Math.cos(la) * .994, sy = Math.floor(half + Math.sin(la) * .994 * half); for (let x = 0; x < TW; x++) tex[y * TW + x] = (Math.abs(x + .5 - TH) < half ? src : back)[sy * TH + Math.floor(half + Math.sin((x + .5) / TW * 2 * Math.PI - Math.PI) * cl * half)]; }   // the far side is the near side mirrored, so there is no seam, but the great cloud is only on this one
     for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { const X = (x + .5) / D * 2 - 1, Y = (y + .5) / D * 2 - 1; if (X * X + Y * Y > 1) continue; const la = Math.asin(Y); row[y * D + x] = Math.min(TH - 1, Math.floor((la / Math.PI + .5) * TH)); col[y * D + x] = Math.floor((Math.asin(clamp(X / Math.cos(la), -1, 1)) / (2 * Math.PI) + .5) * TW); }
     const x = c.getContext('2d'), d = x.createImageData(D, D); BALLS[n] = { c, x, d, out: new Uint32Array(d.data.buffer), tex, col, row, TW };
 }
@@ -382,8 +382,8 @@ function turning(g, R, turn, px) {
   const B = BALLS[px < 90 ? 0 : 1], off = Math.round(turn / (2 * Math.PI) * B.TW) + B.TW * 2; for (let i = 0; i < B.out.length; i++) if (B.row[i] >= 0) B.out[i] = B.tex[B.row[i] * B.TW + (B.col[i] + off) % B.TW]; B.x.putImageData(B.d, 0, 0); g.drawImage(B.c, -R, -R, R * 2, R * 2);
 }
 function space(g, s, W, H) {
-  const R = Math.exp(along(FALL, s)[0]), cx = 800, cy = 450, far = 1 - S(s, 2.4, 6), ang = PORT ? -1.08 : -.66, ux = Math.cos(ang), uy = Math.sin(ang), deep = S(s, 2.4, 5.6), near = 1 - S(s, 25.5, 28);
-  g.imageSmoothingQuality = 'high';   // without it the rings and the moon's edge crawl while they are small
+  const R = Math.exp(along(FALL, s)[0]), cx = 800, cy = 450, far = 1 - S(s, 2.4, 6), ang = PORT ? -1.08 : -.66, ux = Math.cos(ang), uy = Math.sin(ang), deep = S(s, 2.4, 5.6), near = 1 - S(s, 21.7, 24.2);
+  g.imageSmoothingQuality = 'high';   // without it the moon's edge crawls while it is small
   box(g, -1500, -1500, 4600, 3900, '#05050f'); const n = g.createRadialGradient(900, 300, 100, 900, 300, 1300); n.addColorStop(0, '#100f2c'); n.addColorStop(1, 'rgba(5,5,15,0)'); g.fillStyle = n; g.fillRect(-500, -900, 2700, 2700);
   const k = 1.1 + s * .018; fade(g, .42 * near * deep, () => at(g, 800, 450, k, k, -.42, () => { g.translate(0, 170); sp(g, 'milky'); }));
   STARS.forEach(([x, y, z, r, c], i) => { const q = ((z - s * .014) % 1 + 1) % 1, f = 1 / (.28 + q), X = 800 + x * 560 * f, Y = 450 + y * 560 * f; if (PORT ? Math.abs(X - 800) > 480 : Math.abs(Y - 450) > 480) return; g.globalAlpha = near * (.12 + .88 * deep) * Math.min(1, q * 8, (1 - q) * 6) * (.45 + .3 * Math.sin(s * (1 + rnd(i + 5) * 2) + i)) * (.55 + r * .4); dot(g, X, Y, r * (.85 + f * .28), c); }); g.globalAlpha = 1;
@@ -392,17 +392,16 @@ function space(g, s, W, H) {
     g.fillStyle = (l => { [[0, 'rgba(14,34,44,.55)'], [.45, 'rgba(38,48,72,.62)'], [1, 'rgba(112,116,156,.66)']].forEach(([p, c]) => l.addColorStop(p, c)); return l; })(g.createLinearGradient(1000, PORT ? -450 : 0, 700, PORT ? 1350 : 900)); g.fillRect(-1500, -1500, 4600, 3900);
     at(g, cx + 5, cy, 1, 1, -1.4, () => [[0, 44, .3, '226,186,170'], [-330, 120, .1, '150,190,170'], [-640, 170, .1, '190,170,200'], [430, 210, .08, '150,170,160']].forEach(([y, h, a, c]) => { const l = g.createLinearGradient(0, y - h, 0, y + h); [[0, 0], [.3, .3], [.45, .95], [.55, .95], [.7, .3], [1, 0]].forEach(([p, v]) => l.addColorStop(p, `rgba(${c},${a * v})`)); g.fillStyle = l; g.fillRect(-1900, y - h, 3800, h * 2); }));
     g.globalAlpha *= .075; const j = Math.floor(s * 10), dz = Math.max(1, W / (PORT ? 600 : 1400)); g.setTransform(dz, 0, 0, dz, -(j * 53 % 160) * dz, -(j * 97 % 160) * dz); g.fillStyle = g.createPattern(DUST, 'repeat'); g.fillRect(0, 0, 4000, 4000); });
-  flyBy(g, 'ringed', s);
   // the sun waits behind the world, then clears its edge
-  const kk = lerp(.84, 1.2, S(s, 19.5, 25.5)), sx = cx + ux * R * kk, sy = cy + uy * R * kk, out = S(kk, .93, 1.07), size = Math.min(1, R / 130), low = S(s, 15, 19);
+  const kk = lerp(.84, 1.2, S(s, 15.7, 21.7)), sx = cx + ux * R * kk, sy = cy + uy * R * kk, out = S(kk, .93, 1.07), size = Math.min(1, R / 130), low = S(s, 11.2, 15.2);
   if (low > 0) { glow(g, sx, sy, (190 + 330 * out) * size, `rgba(255,224,176,${(.3 + .45 * out) * low})`); fade(g, near, () => dot(g, sx, sy, 30 * size * S(kk, .84, 1.02), '#fffdf4')); }
   // the world: a dot first, then a small turning ball with a lit side, then morning
   const ball = S(R, 5, 13); fade(g, .22 + .78 * S(s, 5, 9), () => glow(g, cx, cy, Math.max(R * 1.22, 11 + R * 1.5), `rgba(120,190,255,${.5 * (1 - .4 * ball)})`));
   if (ball < 1) { const q = g.createRadialGradient(cx, cy, 0, cx, cy, R); q.addColorStop(0, '#f2faff'); q.addColorStop(1, '#9fd2f8'); dot(g, cx, cy, R, q); }
   if (ball > 0) fade(g, ball, () => {
-    const z = R / 500, lit = S(s, 19.5, 25), left = 1 - ramp(s, 11, 27.6), turn = -3 * left ** 1.4, calm = S(s, 26.9, 27.5), px = R * Math.hypot(g.getTransform().a, g.getTransform().b);
-    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.translate(cx, cy); g.rotate(-.3 * (1 - S(s, 18, 27.5)));
-    if (calm < 1) turning(g, R + .5, turn, px); g.scale(z, z); if (calm > 0) fade(g, calm, () => { sp(g, 'globe'); sp(g, 'home'); fade(g, .92, () => sp(g, 'weather')); });
+    const z = R / 500, lit = S(s, 15.7, 21.2), left = 1 - ramp(s, 7.2, 23.8), turn = -3 * left ** 1.4, calm = S(s, 23.1, 23.7), px = R * Math.hypot(g.getTransform().a, g.getTransform().b);
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.translate(cx, cy); g.rotate(-.3 * (1 - S(s, 14.2, 23.7)));
+    if (calm < 1) turning(g, R + .5, turn, px); g.scale(z, z); if (calm > 0) fade(g, calm, () => { sp(g, 'globe'); sp(g, 'weather'); sp(g, 'cover'); });
     g.restore(); g.save(); g.beginPath(); g.arc(cx, cy, R + 1, 0, 7); g.clip();
     const gx = cx + ux * R * lerp(.85, .4, lit), gy = cy + uy * R * lerp(.85, .4, lit), q = g.createRadialGradient(gx, gy, R * lerp(.35, .9, lit), gx, gy, R * lerp(1.45, 2.3, lit)); q.addColorStop(0, 'rgba(6,6,24,0)'); q.addColorStop(.55, 'rgba(6,6,24,.7)'); q.addColorStop(1, 'rgba(6,6,24,.94)'); g.fillStyle = q; g.fillRect(cx - R - 2, cy - R - 2, R * 2 + 4, R * 2 + 4);
     const w = g.createRadialGradient(sx, sy, 0, sx, sy, R * 1.1); w.addColorStop(0, `rgba(255,214,170,${.42 * out})`); w.addColorStop(1, 'rgba(255,190,140,0)'); g.fillStyle = w; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore();
@@ -413,22 +412,23 @@ function space(g, s, W, H) {
   if (out > 0 && near > 0) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, sx, sy, 560 * size, `rgba(255,222,176,${.24 * out * near})`); glow(g, sx, sy, 110 * size, `rgba(255,250,236,${.8 * out * near})`); at(g, sx, sy, 1, .02, 0, () => glow(g, 0, 0, 480 * size, `rgba(236,240,255,${.5 * out * near})`)); g.restore(); }
   flyBy(g, 'moon', s);
 }
-/* We drop into the clouds, see nothing but cloud, and break out underneath. u runs 0 to 1. The deck comes up solid from the middle, and tears open in several places at once */
-function clouds(g, W, H, u) {
+/* We drop into the cloud we saw from space, see nothing but cloud, and break out underneath. The near billows only ever appear inside that cloud, so no land shows through them. u runs 0 to 1; R is how big the world looks */
+function clouds(g, W, H, u, R) {
   if (u <= 0 || u >= 1) return; const q = buf(W, H), far = Math.hypot(W, H) / 2, tear = ramp(u, .58, .96);
   const plain = op => { q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = op; }, hole = (x, y, r, k) => { const m = q.createRadialGradient(x, y, r * k, x, y, r); m.addColorStop(0, '#000'); m.addColorStop(.5, 'rgba(0,0,0,.6)'); m.addColorStop(1, 'rgba(0,0,0,0)'); return m; };
   const billow = (i, v, out = 0) => { if (v <= 0 || v >= 1) return; const z = .7 * Math.exp(v * 1.7); fade(q, Math.sin(Math.PI * v) ** .7, () => at(q, 800 + ((rnd(i + 70) - .5) * 620 + Math.cos(i * 1.7) * out) * z, 450 + ((rnd(i + 90) - .5) * 420 + Math.sin(i * 1.7) * out) * z, z * (i % 2 ? -1 : 1), z * (PORT ? 1.9 : 1.1), (rnd(i) - .5) * .5, () => sp(q, 'bank' + i % 2))); };
   q.save(); plain('source-over'); q.clearRect(0, 0, W, H); q.save(); look(q, W, H, HOLD); box(q, -2000, -2000, 6000, 5000, grad(q, -300, 1200, '#e9c9bd', '#f3dccb', '#dcc9cf')); for (let i = 0; i < 15; i++) billow(i, (u + .16 - i * .062) / .3); q.restore();
-  if (u < .2) { plain('destination-in'); q.fillStyle = hole(W / 2, H / 2, far * 2.6 * ramp(u, 0, .2) ** 1.4 + 1, .3); q.fillRect(0, 0, W, H); }
+  if (u < .5) { q.save(); look(q, W, H, HOLD); const r = R * COVER * q.getTransform().a; q.restore(); plain('destination-in'); q.globalAlpha = S(u, 0, .24); q.fillStyle = hole(W / 2, H / 2, r * (1 + 5 * S(u, .3, .48)), .5); q.fillRect(0, 0, W, H); }
   if (tear > 0) { plain('destination-out'); q.save(); look(q, W, H, HOLD); for (let i = 0; i < 9; i++) { const a = ramp(tear, i * .045, .75 + i * .02), d = i ? 120 + rnd(i + 20) * 420 : 0, z = .25 + 1.9 * a ** 1.2; fade(q, S(a, 0, .3), () => at(q, 800 + Math.cos(i * 2.4) * d, 450 + Math.sin(i * 2.4) * d * (PORT ? 1.5 : .6), z * (i % 2 ? -1 : 1), z * (PORT ? 1.7 : 1), rnd(i) * 3, () => sp(q, 'bank' + i % 2))); } q.restore(); plain('destination-out'); fade(q, S(tear, .5, 1), () => box(q, 0, 0, W, H, '#000')); }
-  plain('source-over'); look(q, W, H, HOLD); if (u < .26) for (let i = 0; i < 4; i++) billow(i + 30, (u + .02 - i * .03) / .22); if (tear > 0) for (let i = 0; i < 4; i++) billow(i + 40, (u - .54 - i * .05) / .24, 620);   // the last rags fly past
+  plain('source-over'); look(q, W, H, HOLD); if (tear > 0) for (let i = 0; i < 4; i++) billow(i + 40, (u - .54 - i * .05) / .24, 620);   // the last rags fly past
   q.restore(); g.drawImage(BUF, 0, 0);
 }
+const COVER = .5;   // the solid middle of the great cloud, as a share of the world's size
 const HOLD = { x: 800, y: 450, w: 1600, p: .55 };   // the camera in space stands still; the world comes to it
 function draw(g, W, H, T) {
   PORT = W / H < 1; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; box(g, 0, 0, W, H, '#2a1a10');
   if (T > SEAM) scenes(g, W, H, story(T)); else { g.save(); look(g, W, H, HOLD); space(g, T, W, H); g.restore(); }
-  clouds(g, W, H, ramp(T, 28, 32.4));
+  clouds(g, W, H, ramp(T, 24.8, 30), Math.exp(along(FALL, T)[0]));
   fade(g, 1 - S(T, 0, 1.6), () => box(g, 0, 0, W, H, '#000'));
 }
 const buf = (W, H) => { if (BUF.width !== W || BUF.height !== H) { BUF.width = W; BUF.height = H; } return BUF.getContext('2d'); };

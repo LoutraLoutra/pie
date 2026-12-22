@@ -4,7 +4,7 @@
 //  3. Skip works, the pie on the sill plays it again, and reloading the page doesn't.
 //  4. With motion switched off it shows still pictures instead. If its files can't load, the game still opens.
 //  5. A returning player sees it for their next three games (FRESH in js/27-first-steps.js), and it never comes before a saved game twice.
-//  6. The ringed world and the moon are never in the picture together, and the clouds are solid until we break through (Loutra, 22 Dec).
+//  6. From space a solid cloud hides the town, and it stays hidden until we break through underneath (Loutra, 22 Dec, twice).
 //  7. Nobody in the crowd appears twice in one picture, nobody is a head without a body, and every start screen picture loads.
 // Usage: node tools/film-check.js   (HTML=/path/to/index.html to check another build, SHOTS=dir to keep pictures)
 const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs'),http=require('http');
@@ -28,9 +28,10 @@ async function whole(b,name,opts){const p=await open(b,opts);
     for(let t=1;t<12.2;t+=.2){F.depth.cast=[];F.depth.log=[];F.draw(g,c.width,c.height,F.filmAt(t));const n={},melt=t>6.5&&t<7.3||t>11.8;F.depth.cast.forEach(k=>n[k]=(n[k]||0)+1);most=Math.max(most,Object.keys(n).length);for(const k in n)if(n[k]>(melt?2:1))twins.push(t.toFixed(1)+' s, passer-by '+k);
       const L=F.depth.log;L.forEach((o,i)=>{if(o.k!=='person')return;const near=L.slice(i+1).filter(q=>q.list===o.list&&(q.k==='house'||q.k==='car')&&Math.abs(q.x-o.x)<(q.w+o.w)/2),see=u=>!near.some(q=>Math.abs(o.x-q.x)<q.w*.4&&o.y-u*o.h>q.y-q.h*(q.k==='car'?.6:.8)&&o.y-u*o.h<q.y);if(see(.78)&&[.1,.25,.4].every(u=>!see(u)))heads.push(t.toFixed(1)+' s at '+Math.round(o.x)+','+Math.round(o.y))})}
     F.depth.cast=F.depth.log=null;
-    // the ringed world is out of the picture before the moon comes in, and inside the clouds there is nothing but cloud
-    const apart=F.PASS.moon.t[0]-F.PASS.ringed.t[1],holes=[];for(let t=F.SEAM-.6;t<=F.SEAM+.7;t+=.1){F.draw(g,c.width,c.height,t);const d=g.getImageData(0,0,c.width,c.height).data;let low=255;for(let i=0;i<d.length;i+=4)low=Math.min(low,d[i],d[i+1],d[i+2]);if(low<150)holes.push(t.toFixed(1)+' s ('+low+')')}return{twins,heads,most,apart,holes}});
-  if(!(r.apart>0))fail(`${name}: the moon and the ringed world share the sky`);if(r.holes.length)fail(`${name}: the clouds let the picture through (${r.holes.slice(0,3).join('; ')})`);
+    // once the great cloud faces us the middle of the world is nothing but cloud, and around the hand-over the whole picture is
+    const holes=[],spots=[];for(let t=F.SEAM-5.5;t<F.SEAM-.4;t+=.2){F.draw(g,c.width,c.height,t);const w=Math.round(c.width*.12),d=g.getImageData((c.width-w)/2|0,(c.height-w)/2|0,w,w).data;for(let i=0;i<d.length;i+=4)if(Math.min(d[i],d[i+1],d[i+2])<150){spots.push(t.toFixed(1)+' s');break}}
+    for(let t=F.SEAM-.1;t<=F.SEAM+.4;t+=.1){F.draw(g,c.width,c.height,t);const d=g.getImageData(0,0,c.width,c.height).data;let low=255;for(let i=0;i<d.length;i+=4)low=Math.min(low,d[i],d[i+1],d[i+2]);if(low<150)holes.push(t.toFixed(1)+' s ('+low+')')}return{twins,heads,most,spots,holes}});
+  if(r.spots.length)fail(`${name}: the cloud over the town has a hole, seen from space (${r.spots.slice(0,3).join('; ')})`);if(r.holes.length)fail(`${name}: the clouds let the picture through (${r.holes.slice(0,3).join('; ')})`);
   if(r.twins.length)fail(`${name}: the same passer-by twice in one picture (${r.twins.slice(0,3).join('; ')})`);if(r.heads.length)fail(`${name}: a head with its body hidden (${r.heads.slice(0,3).join('; ')})`);if(r.most<60)fail(`${name}: the crowd is only ${r.most} strong`);
   await p.evaluate(()=>document.querySelector('.filmo').seek(window.PIEFILM.LEN-.8));await p.waitForTimeout(500);await shot(p,name+'-2-last');
   await p.waitForSelector('.filmo.settle',{timeout:6000}).catch(()=>fail(name+': the film does not settle into the start screen'));
