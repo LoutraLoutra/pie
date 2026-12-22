@@ -53,6 +53,7 @@ const ACTS=[
 {k:'ptclass',s:'f',n:'Learn something together',c:700,pt:2,ok:m=>okR(m),fx:{f:3,p:2,h:1},d:'Dancing, painting or a language: a weekly class for two.'},
 {k:'ptlong',s:'f',n:'The long trip together',c:9000,pt:4,ok:m=>okR(m)&&m.lv.h>=40&&(m.pt.lv?.h??50)>=35,fx:{f:8,r:3},d:'Months away: the trip you always put off. It costs a lot, and is best done while you are both well.'},
 {k:'grand',s:'r',n:'Help with the grandchildren',t:1,ok:m=>m.age>=50&&!!m.grand,fx:{r:6,p:3,h:-1},d:'School runs and sleepovers. Uses 1 free-time point. It saves your children money and ties the family closer.'},
+{k:'gran',s:'r',n:'Time with the grandparents',t:1,ok:m=>{const g=gpOf(m);return!!g&&g.age<88&&m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<14})},fx:{r:5,p:2,f:1},d:'Sunday lunches, sleepovers and school runs with the children\'s grandparent. Uses 1 free-time point. You get an evening back, and the children get to know where they come from.'},
 {k:'gig',adv:'more',s:'w',n:'Weekend side hustle',t:1,fx:{h:-3,f:-3},d:'◕3,000 a year extra for 1 free-time point.'},
 {k:'room',adv:'more',s:'pi',n:'Rent out a spare room',fx:{f:-3},ok:m=>m.home>0,d:'◕3,000 a year of passive income. A lodger in the house.',dn:m=>lodgeAlone(m)?'\nLiving alone, a lodger is also company: Relationships up a little.':''}];
 /* v70.68 (Loutra): for someone living alone, a lodger is a bit of company as well as income */
@@ -66,7 +67,7 @@ const SLINK={'#f2a93b':'#8a5a00','#d08a1c':'#8a5a00','#2e9e5b':'#1d7a43','#ef7d3
 /* w and pi are no longer slices: they stay as names and colours for net worth and the engine gauge */
 const SLN={s:'Security',h:'Health',r:'Relationships',p:'Purpose',c:'Freedom',f:'Fun',w:'Wealth',pi:'Passive income engine'},SLC={s:'#f2a93b',h:'#2e9e5b',r:'#ef7d3c',p:'#5b5bd6',c:'#b8409f',f:'#19a7c9',w:'#f2a93b',pi:'#b8285a'};
 /* progressive unlocks, kept on this device across games */
-const UNL={gift:['Passing money on','Gift to your heirs while alive, tax-free, help with deposits, and open Walled Gardens (tax-free accounts) for grandchildren.','Unlocked by playing from a hard start, or when a family first loses ◕50,000 or more to the Table Tithe.'],
+const UNL={gift:['Passing money on','Gift to your heirs while alive, tax-free, help with deposits, pay into grandchildren\'s Walled Gardens (tax-free accounts), or set aside seed money before they are born.','Unlocked by playing from a hard start, or when a family first loses ◕50,000 or more to the Table Tithe.'],
 shel:['Pension pot top-ups','Put extra into your pension pot: tax-free growth plus 25% tax relief, locked until 58.','Unlocked after paying ◕3,000 or more of tax on growth in five years.'],
 fortune:['Investing a fortune','Rental property: a new way to put big money to work.','Unlocked when an heir starts life already financially free.'],
 ins:['Insurance','Disaster shield and gadget cover.','Unlocked the first time a disaster or breakage hits with no cover.'],

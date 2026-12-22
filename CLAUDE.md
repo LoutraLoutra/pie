@@ -72,3 +72,4 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 7. Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd; checks only find what we already know to look for.
 8. Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it.
 9. A release report names only what a merged PR shipped: check each feature against the merged PRs, and list every open PR that was meant for the batch as not in it.
+10. After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main.

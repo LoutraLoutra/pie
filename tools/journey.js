@@ -108,6 +108,7 @@ function familyScan(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!
     if(mm)out.push(['pet written as a person',`${m.name}, ${m.age}: "${mm[0]}" (${pet.name} is a ${pet.k})`])}
   /* lives overlap by design (Loutra, 20 Dec): an earlier meeple can lend while alive in the heir's years; only after their death (anc.at, in the heir's ages) is it a slip */for(const n of new Set((m.anc||[]).filter(a=>a.name&&(a.at??0)<=m.age).map(a=>a.name))){const mm=txt.match(new RegExp(`\\b(Ask ${rx(n)}\\b[^.\\n]{0,20}for a loan|${rx(n)} lends|${rx(n)} lent)`));
     if(mm)out.push(['the dead lend money',`${m.name}, ${m.age}: "${mm[0]}" (${n} has died by this age in ${m.name}'s life)`])}
+  /* v71.48 (Loutra, seed pot): a named grandchild only in the last life; earlier, the next life must stay free to choose its own children */if(m.grand&&Math.floor(S.ch/CPA)<S.gens-1&&!(S.su&&S.su.endless))out.push(['named grandchild before the last life',`${m.name}, ${m.age}: ${m.grand.name}, while act ${Math.floor(S.ch/CPA)+1} of ${S.gens}`]);
   if(/\bgrand(child|children|kids?|son|daughter)\b/i.test(dia)&&!m.grand)out.push(['diary names family that does not exist',`${m.name}, ${m.age}: grandchildren in the diary, none in the life`]);
   const fam=[...(m.kids||[]).map(k=>k.name),m.pt&&m.pt.name,...(m.pets||[]).map(p=>p.name)].filter(Boolean);
   if(m.friend&&fam.includes(m.friend)&&dia.includes(m.friend))out.push(['friend shares a name with family',`${m.name}, ${m.age}: friend ${m.friend}`]);
