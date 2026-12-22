@@ -59,7 +59,7 @@ const GLOSS=[
 ['In − Out','In − Out','Money coming in this year minus money going out. Above zero, you are saving.'],
 ['Own − Owe','Own − Owe','Everything you own minus everything you owe: your net worth.'],
 ['Free time','Free time','Spare hours each turn. Put points into Health, Relationships, Play or Learn. Work, children and big projects use some up.'],
-['[Ll]ifestyle','Lifestyle','Spending beyond the basics. It creeps up as pay rises unless you hold or trim it, and every upgrade raises all future years\' costs.'],
+['[Ll]ifestyle','Lifestyle','Spending beyond the basics. It creeps up as pay and savings grow unless you hold or trim it, and every upgrade raises all future years\' costs.'],
 ['[Mm]ortgages?','Mortgage','A loan to buy a home, repaid over 25 years. You pay interest, but each payment builds equity instead of paying rent.'],
 ['[Ee]quity','Equity','The part of your home you truly own: its price minus what is left on the mortgage.'],
 ['[Cc]ard debt','Card debt','Borrowing on cards. Above ◕8k it costs 30% a year, and it snowballs fast.'],
