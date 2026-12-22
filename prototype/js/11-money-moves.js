@@ -99,11 +99,11 @@ function freeAt(F,maxAge){const S0=S,a0=window.__audit,c0=window.__chk,R0=Math.r
  try{window.__audit=0;window.__chk=0;Math.random=()=>rn(rs);S=JSON.parse(JSON.stringify(S0));const G=S.fam[S0.fam.indexOf(F)],m=G&&G.m;if(!m)return res;m.rs=777;if(m.pt)m.pt.rs=778;G.human=false;
   for(let n=0;n<80&&m.alive&&m.age<=(maxAge||90);n++){const p=passive(m),c=costs(m);res.path.push([m.age,p,c]);if(ratio(m)>=1){res.age=m.age;res.spare=p-c;break}year(G,AVG,null)}}
  catch(e){res.err=String(e&&e.message||e)}finally{S=S0;window.__audit=a0;window.__chk=c0;Math.random=R0}return res}
-/* v72.11 (Loutra 21 Dec, Earn/Spend/Invest plan screen): the first time, Mira asks what matters most and sets the ladder's order.
+/* v72.12 (Loutra 21 Dec, Earn/Spend/Invest plan screen): the first time, Mira asks what matters most and sets the ladder's order.
    No answer is marked as best; each says what it means. After that the player drags or uses ▲▼. */
 const LADASK=[['Sleep well at night',['safe','card','sl','isa'],'Cash for bad days comes first.'],['Owe nothing',['card','sl','safe','isa'],'Clear what is owed first.'],['Grow it the most',['card','isa','safe','sl'],'Clear the dear card, then the tax-free Basket.']];
 function ladAsk(F,V){const m=F.m;return`<div class="ladask"><p><b>${ADVN}:</b> “Once life is paid for, ${esc(m.name)} has some pay left each year. What matters most right now?”</p><div class="modes">${LADASK.map(([t,o,d],i)=>`<button class="chip" data-ladset="${i}" data-tip="${esc(d)}">${t}</button>`).join('')}</div><small class="mut">This sets the order of the rungs below. Change it any time.</small></div>`}
-/* v72.11 the pay flow (Loutra picked "A's page with C's flow"): this year's take-home pours, bar by bar, into commitments, then the
+/* v72.12 the pay flow (Loutra picked "A's page with C's flow"): this year's take-home pours, bar by bar, into commitments, then the
    ladder's rungs in the player's order, then the jars. Same figures as the ladder and the money table; drawn after them (needs F._ladG). */
 const FLOWC={take:'#2f7a12',live:'#c98a4b',debt:'#7a6a8a',other:'#a08f7a',card:'#c2362f',safe:'#3f7fd9',isa:'#13846a',sl:'#9a6bc0',short:'#c2362f',left:'#7ed957'};
 function flowCols(F){const m=F.m,b=budget(F),P=b.P,N={card:'Card',safe:'Safety jar',isa:'Hearth Basket',sl:'Kilnbury Plan'},cols=[['Take-home',b.In,FLOWC.take,1],['Living',P.cost,FLOWC.live],['Debts',P.debt,FLOWC.debt],['Other',P.acts+P.give+P.ins,FLOWC.other]];
@@ -118,7 +118,7 @@ function flowDraw(F,anim){const el=document.getElementById('flow');if(!el)return
   return`<div class="fcol"><div class="fpl"><div class="fslab" data-b="${pb}" style="background:${c[2]};height:${ph}%;bottom:${anim&&i?Math.min(100-ph,cols[0][1]/top*100-ph):pb}%;opacity:${anim&&i?0:1};transition-delay:${anim?Math.min(i*.3,3):0}s">${inn?`<div class="fv in">${Cfk(h)}</div>`:''}</div>${inn?'':`<div class="fv" style="bottom:calc(${pb+ph}% + 2px)">${h>1?Cfk(h):'–'}</div>`}</div><div class="fl">${esc(c[0])}</div></div>`}).join('');
  const go=()=>el.querySelectorAll('.fslab').forEach(s=>{s.style.bottom=s.dataset.b+'%';s.style.opacity=1});if(anim&&!RM&&!window.__audit)requestAnimationFrame(()=>requestAnimationFrame(go));else{el.querySelectorAll('.fslab').forEach(s=>s.style.transitionDelay='0s');go()}}
 const Cfk=v=>'◕'+(v>=99950?Math.round(v/1000)+'k':v>=950?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':Math.round(v));
-/* v72.11 "Free at NN" over the pay flow: cached per plan, so it only replays the years when a choice changes */
+/* v72.12 "Free at NN" over the pay flow: cached per plan, so it only replays the years when a choice changes */
 function freeKey(F){const m=F.m;return JSON.stringify([m.age,m.fs,F.plan,F.lad,F.isaMax,F.isaAmt,F.cardR,F.slMode,F.slAmt,F.work,m.bud,F.life,F.acts,F.ins,F.pen,F.dd,F.mix])}
 function freeGet(F){const k=freeKey(F);if(F._freeK!==k){Object.defineProperty(F,'_freeR',{value:freeAt(F),writable:true,configurable:true,enumerable:false});Object.defineProperty(F,'_freeK',{value:k,writable:true,configurable:true,enumerable:false})}return F._freeR}
 function freeHTML(F){const m=F.m;if(m.age>=68||F.work==='stop')return'';const r=freeGet(F),nm=esc(m.name),tip=esc(`**When ${m.name} could stop work**\nWhat ${m.name} owns would pay for their life: the game's Passive income slice reaching all their costs.\nThis plays your plan forward with average years (shares about 5% a year after costs, bonds 1.5%, cash level with inflation). Real years are bumpier. Pensions open at 58 and the state pension at ${spaOf(m)}.`);

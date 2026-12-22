@@ -60,7 +60,18 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - Why: I capped the pop-ups without asking what a real person's way out of that state is; the fix only measured pop-up counts, not where lives ended up.
 - Working rule: "Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it."
 
+### 2026-12-22: told Loutra two features were live that never merged
+- What happened: after the v71.77 release, Loutra was told the Earn / Spend / Invest plan screen (PR 110) and the grandchild seed pot (PR 106) were live. Neither PR had merged, and v72.07 doesn't have them either. The in-game notes didn't name them; the claim came from a summary built from the list of version numbers handed out to threads (v71.60 and v71.61), not from what had merged.
+- Why: a reserved version number looked like a shipped feature, and no release step compared what a report names with the merged pull requests. The release lead also never listed open pull requests that were meant for the batch.
+- Working rule: "A release report names only what a merged PR shipped: check each feature against the merged PRs, and list every open PR that was meant for the batch as not in it."
+
+
+### 2026-12-22: a pull request whose checks never ran
+- What happened: PR 106 (seed pot) sat open from 21 Dec, and last night's release notes listed it as live although it never merged. Main moved between my last merge and opening the PR, so GitHub found a conflict and ran no checks at all. I ended my turn waiting for check results that were never going to come.
+- Why: I took "no news" as "still running" and never looked for a started check run.
+- Working rule: "After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main."
+
 ### 2026-12-22: a green pull request left unmerged for a day
 - What happened: PR 110 (the Earn / Spend / Invest plan screen, one of Loutra's top priorities) went green on the 21st and I never merged it. The batch 3 release note then said it had gone out, and it hadn't. By the time anyone noticed, main had moved on a long way (short start, six slices, rule book), so it had to be rebuilt on top.
 - Why: once the checks passed, I reported and stopped, and nothing reminded anyone that the PR was still open. A standing OK to merge only helps if the merge step actually happens.
-- Working rule: "Under a standing OK, merging is part of finishing: when a PR's checks pass, merge it in the same turn (or say plainly why not), and check the release note against what is actually in main."
+- Working rule: rules 9 and 10 (from the entries below) cover the release note and stalled checks. What I add to my own practice: under a standing OK, merging is part of finishing, so when a PR's checks pass I merge it in the same turn or say why not.
