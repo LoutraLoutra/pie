@@ -44,6 +44,8 @@ jobs:
         run: tools/ci-check.sh "Inheritance" node tools/inherit-check.js
       - name: Seed money letters (accept, decline, early child, death before the year or within seven)
         run: tools/ci-check.sh "Seed money letters" node tools/seed-check.js
+      - name: Gifts to an heir (given once, grown once; the monthly jar and late-gift tax)
+        run: tools/ci-check.sh "Gifts to an heir" node tools/gift-check.js
       - name: Rule book (every UK figure has a source; none typed elsewhere)
         run: tools/ci-check.sh "Rule book" node tools/rulebook-check.js
       - name: Playtest tools (export, Mira switch)
