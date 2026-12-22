@@ -36,6 +36,10 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 `node tools/setoff-check.js 2` checks the setting-off phase: it walks the five moments by tapping (at most 9 taps and 45 words a moment on a first game, 2 taps for a repeat player), sets off an heir, checks the three curated letters are valid cards, and every recipe card reads back to the same choices, the same card plays the same life whatever the browser's own dice do, the meeple's love and dread show when you meet them and the love comes back in play, and it prints scores by love and region (a quick sample, not a balance verdict).
 
+## Good life check
+
+`node tools/good-life-check.js` checks the six slices: worked examples of Security (3 months of essentials gives 30, a year 60, five years 90) and Freedom, that the bars on screen match the score, that Balanced is a plain average, that working the slices out never changes the meeple, and that a save from before v72.03 loads. It runs on every pull request. Added in v72.03 with the new slices (working rule 3).
+
 ## Journey bots (a player's whole game, in a real browser)
 
 `node tools/journey.js 6` plays six three-generation games from the title screen to the end, in Chromium, tapping only what is on screen, alternating desktop and iPhone 13. Unlike the audits it runs without `__audit`, so it walks everything a playtester sees: the intro, Mira, moments, asks, the funeral, the heir meeting, autosave and reload. About a minute per game.

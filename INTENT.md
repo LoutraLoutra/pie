@@ -22,8 +22,18 @@ PIE is also how Loutra and Max learn to work well with frontier AI on a complex 
 
 ## The pie
 
-Six scored slices: Wealth, Passive income engine, Health, People, Purpose, Freedom and fun.
-A hidden seventh slice counts what was given to strangers.
+Six scored slices: Security, Health, Relationships, Purpose, Freedom and Fun. The score is their plain average over a life; a values choice counts one of them double.
+
+- **Security**, the floor under you: if things go wrong, are the essentials safe? Money in easy reach (never the home) against a home, food and energy, counted in months if a pay packet stopped. A partner's pay counts.
+- **Health**: body and mind together. A change says which one it came from.
+- **Relationships**: people and pets the meeple knows.
+- **Purpose**: the meaning the meeple feels.
+- **Freedom**, the doors open to you: could they choose a different life? A home nobody can make them leave, money to spare after the basics, time, work they would choose and could leave, and an open future. Debt and other traps only take away. It should be hard to earn. The children's prospects can add to it; having children never takes from it directly.
+- **Fun**: enjoying the days.
+
+Money is a means, not an end. Wealth and the passive income engine are never scored; the engine stays on screen as a gauge because it feeds Security and Freedom.
+Each slice has one picture of home, used in its tooltips: Security the floor, Health the walls, Relationships the table, Purpose the light in the window, Freedom the doors, Fun the music in the kitchen.
+A hidden seventh slice counts what was given to strangers. It is never scored, labelled or explained on screen.
 Every slice compounds and passes on to the next generation. Fixed 30 and 60 lines on each slice are a memorable yardstick.
 
 ## Never

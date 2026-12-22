@@ -52,13 +52,13 @@ const GLOSS=[
 ['Bonds','Bonds','Lending money to the Hearth or big firms. Steadier and lower returns; they soften crashes.'],
 ['[Pp]ension( pot)?','Pension','Savings locked until 58. Tax relief on the way in, and 25% comes out tax-free. From 58 you can draw it down as income.'],
 ['[Dd]rawdown|[Dd]raw it down|[Dd]raw down','Drawdown','Taking a share of your pension pot each year as income. Around 4% tends to last; 10% can run dry.'],
-['Old wounds','Old wounds','Hardship before about 33 (money worry, bankruptcy, a slice falling very low) leaves scars. Scars cap Health, People, Purpose and Fun later in life, however rich you become.'],
+['Old wounds','Old wounds','Hardship before about 33 (money worry, bankruptcy, a slice falling very low) leaves scars. Scars cap Health, Relationships, Purpose and Fun later in life, however rich you become.'],
 ['The last slice is the hardest to bake','The last slice is the hardest to bake','Above 50, each slice grows more slowly the fuller it gets: at 80 you keep only 40% of any gain, and at 95 just 10%. Staying near the top takes real, varied effort.'],
 ['Hearth dues','Hearth dues','Like National Insurance: '+ukpc('niR')+' of pay between ◕'+ukn('pa')+' and ◕'+ukn('hi')+', and '+ukpc('niU')+' above that, paid while working until the Hearth Pension starts at 68. It pays for the state pension and the Hearth Service (health care).'],
 ['[Gg]ood times fade','Good times fade','Fun fades: roughly 40% of it wears off each turn unless you refill it with play, spending or time off work.'],
 ['In − Out','In − Out','Money coming in this year minus money going out. Above zero, you are saving.'],
 ['Own − Owe','Own − Owe','Everything you own minus everything you owe: your net worth.'],
-['Free time','Free time','Spare hours each turn. Put points into Health, People, Play or Learn. Work, children and big projects use some up.'],
+['Free time','Free time','Spare hours each turn. Put points into Health, Relationships, Play or Learn. Work, children and big projects use some up.'],
 ['[Ll]ifestyle','Lifestyle','Spending beyond the basics. It creeps up as pay rises unless you hold or trim it, and every upgrade raises all future years\' costs.'],
 ['[Mm]ortgages?','Mortgage','A loan to buy a home, repaid over 25 years. You pay interest, but each payment builds equity instead of paying rent.'],
 ['[Ee]quity','Equity','The part of your home you truly own: its price minus what is left on the mortgage.'],
@@ -75,11 +75,13 @@ const GLOSS=[
 ['Rental property','Rental property','A home you let out. Rent comes in, but repairs, empty months and selling fees bite.'],
 ['[Gg]ains tax','Gains tax','Tax on profit when investments grow outside a pension, Hearth Basket or Walled Garden. The first ◕'+ukn('cga')+' of gains a year is free, then '+ukpc('cgB')+', or '+ukpc('cgH')+' for higher earners.'],
 ['Hearth Pension|[Ss]tate pension','Hearth Pension','◕'+ukn('sp')+' a year from 68, whatever you saved, if you have 35 years of Hearth dues paid or credited. Fewer years pay less, and under 10 pay nothing.'],
-['(?!x)x','Wealth','Everything you own minus everything you owe: savings, investments, pension, home and gifts set aside. One slice of six: money alone doesn\'t win.'],
-['(?!x)x','Health','Grows with Health time; falls with age, overwork and money stress. Low health brings illness and a shorter life.'],
-['(?!x)x','People','Friends, family, a partner, children and pets. Fed by People time; hurt by overwork and money fights.'],
-['(?!x)x','Purpose','Work that matters, learning, teaching and giving. It sags when work is a grind and nothing new is growing.'],
-['(?!x)x','Freedom and fun','Play, rest and not having to work. Fun fades each turn, so it needs topping up; being free from work adds a lot.'],
+['(?!x)x','Security','The floor under them. If something went wrong, would they still have a home, food and heat? Counts money you can reach quickly (safety jar, Hearth Basket and other savings, less card debt) set against a home, food and energy, if a pay packet stopped. With two earners, the other one\'s pay still counts. 3 months reaches 30, a year reaches 60. The home itself doesn\'t count: you can\'t buy supper with a wall.'],
+['(?!x)x','Wealth','Everything you own minus everything you owe. It isn\'t a slice of the pie: it matters for what it makes possible.'],
+['(?!x)x','Health','The walls that hold them up. Are body and mind strong enough to carry them? Grows with Health time; falls with age, overwork and money stress. Low health brings illness and a shorter life.'],
+['(?!x)x','Relationships','The table they sit around. Who would they call with good news, or bad? Friends, family, a partner, children and pets. Fed by Relationships time; hurt by overwork and money fights.'],
+['(?!x)x','Purpose','The light in the window. What gets them up in the morning? Work that matters, learning, teaching and giving. It sags when work is a grind and nothing new is growing.'],
+['(?!x)x','Freedom','The doors open to them. If they wanted a different life, could they choose it? A home nobody can make them leave, money to spare after the basics, time of their own, work they could walk away from, and a future to look forward to. Debt and other traps close doors. (Security is the floor under them; Freedom is the doors.)'],
+['(?!x)x','Fun','The music in the kitchen. When did they last laugh? Play, treats and good company. It fades each turn, so it needs topping up.'],
 ['[Cc]are fund','Care fund','Money ring-fenced for care in old age, kept in steady bonds. It can only be spent on care; whatever is left goes to your heirs.'],
 ["Giver's Lift","Giver's Lift",'(Gift Aid) The cause claims back the basic-rate Tithe you already paid: 25p on every ◕1 you give. If some of your pay is taxed at '+ukpc('rh')+', you claim a fifth of the grossed-up gift back on that part (a quarter at 45%).'],['Leave a tenth','Leave a tenth to a cause','Gifts to causes in a will are free of the Table Tithe (Inheritance Tax). If they are at least a tenth of the estate above the tax-free band, the rest is taxed at '+ukpc('ihC')+' instead of '+ukpc('ihR')+', so heirs lose much less than the gift.'],
 ['Swap pay for pension','Swap pay for pension','Give up part of your pay and your employer puts it in your pension instead. No Tithe or Hearth dues on it, and it lowers the income the traps look at.'],
@@ -119,8 +121,8 @@ function tipScope(el){/* v71.81: a pop-up is its own place. Before, a word alrea
 const TIPIN=new Set(['SPAN','B','SMALL','STRONG','I','EM','TD','TH','Q','LABEL','DT','DD','SUP']);
 function tipTitles(root){(root.querySelectorAll?root:document).querySelectorAll('[title]').forEach(e=>{if(e.namespaceURI==='http://www.w3.org/2000/svg'&&e.tagName.toLowerCase()!=='svg')return;const t=e.getAttribute('title');e.removeAttribute('title');if(!t)return;e.dataset.tip=t;if(TIPIN.has(e.tagName))e.classList.add('tipu');if(!e.matches('button,input,a,select,textarea,[tabindex]'))e.tabIndex=0})}
 /* v40 readability (Loutra 16 Dec): in the plan, recap and diary, slice names take their slice colour, and descriptive text starts each sentence on a new line */
-const SLRX=/\b(Health|People|Purpose|Fun|Wealth|Passive income(?: engine)?)\b(?! now)/;
-const SLCOL={Health:'#2e9e5b',People:'#ef7d3c',Purpose:'#5b5bd6',Fun:'#19a7c9',Wealth:'#d08a1c','Passive income':'#b8285a','Passive income engine':'#b8285a'};
+const SLRX=/\b(Security|Health|Relationships|Purpose|Freedom|Fun|Wealth|Passive income(?: engine)?)\b(?! now| reached)/;
+const SLCOL={Health:'#2e9e5b',Relationships:'#ef7d3c',Security:'#d08a1c',Freedom:'#b8409f',Purpose:'#5b5bd6',Fun:'#19a7c9',Wealth:'#d08a1c','Passive income':'#b8285a','Passive income engine':'#b8285a'};
 const SLSCOPE='#plan,.recap,#log,.rdiary,.story,.mocard';
 function sliceColour(root){const sc=(root.closest&&root.closest(SLSCOPE))?[root]:[...(root.querySelectorAll?root:document).querySelectorAll(SLSCOPE)];sc.forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||p.closest('.sln,.tip,svg,script,style,textarea,input,select,option,h2,h3,#tipbox,.pie,.sl'))return NodeFilter.FILTER_REJECT;return SLRX.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}}),L=[];while(w.nextNode())L.push(w.currentNode);
 for(let n of L){let mm;while(n&&(mm=SLRX.exec(n.data))){const mid=n.splitText(mm.index),rest=mid.splitText(mm[1].length),sp=document.createElement('span');sp.className='sln';sp.style.color=slInk(SLCOL[mm[1]]);mid.parentNode.insertBefore(sp,mid);sp.appendChild(mid);n=rest}}})}

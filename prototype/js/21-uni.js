@@ -71,7 +71,7 @@ function uniB1Mo(F){const m=F.m,nm=esc(m.name),cost0=uniLive(m);
 function* uniB2(F){const m=F.m,U=m.uni,nm=esc(m.name);U.b2=1;
  const P=(GPOOL[m.subj]||GPOOL.mid).filter(o=>TRACKS[o[0]]),h=k=>(((m.fs>>>0)^Math.imul(k*131+7,2654435761))>>>0)%997,I=P.map((o,i)=>[h(i),o[0]]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,2);
  const opts=[...I.map(tr=>({k:'i:'+tr,l:`Apply for a summer internship: ${esc(TRACKS[tr].t[0].toLowerCase())} · ${hWord(uniP(m,tr,'int'))}`,s:`Ten paid weeks, about ◕4,000. About 101 applications for every place. A yes makes a graduate offer there much likelier. ${nm} ${JLW(jlOf(m,tr))}.`})),
-  {k:'job',l:'Work all summer',s:`Bar and shop shifts: about ${C(UNI_SUM)} for the year ahead.`},{k:'rest',l:'Travel and rest',s:'Fun and People up. Costs about ◕800.'}];
+  {k:'job',l:'Work all summer',s:`Bar and shop shifts: about ${C(UNI_SUM)} for the year ahead.`},{k:'rest',l:'Travel and rest',s:'Fun and Relationships up. Costs about ◕800.'}];
  if(m.subjFit==='hate')opts.push({k:'switch',l:'Switch to a course that fits',s:`Start again in something ${nm} likes: one more year of fees (${C(UNI_FEE)}) and loans. Purpose up.`});
  const v=window.__audit?opts[Math.floor(rn(m)*opts.length)].k:yield choiceMo({art:uniArt(m),title:'The first summer',line:m.subjFit==='hate'?`A year in, and the course still isn't right. What now?`:`A year done. What will ${nm} do with the summer?`,cur:opts[0].k,opts});
  if(v.startsWith('i:')){const tr=v.slice(2);if(uniRoll(m,tr.charCodeAt(0)*17)<uniP(m,tr,'int')){U.ret=tr;U.sum=4000;m.xp=(m.xp||0)+4000;fx(F,'A summer internship',{p:2});F.cs.ev.push(`${m.name} landed a summer internship as ${/^[aeiou]/i.test(TRACKS[tr].t[0])?'an':'a'} ${TRACKS[tr].t[0].toLowerCase()}, and was told to apply again after graduating.`)}
