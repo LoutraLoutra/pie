@@ -99,3 +99,7 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 ## Seed money letters check
 
 `node tools/seed-check.js` (about 10 seconds) plays the letters that offer a grandparent's seed money: taken, kept, declined, brought forward by a first child, several gifts, the grandparent dying before the year or within seven years, and old saves. The Table Tithe is worked out a second time from the GOV.UK rules. It fails when a letter comes in the wrong year or from someone who has died, when money is created or lost, or when the letter runs over 120 words. `SHOW=1` prints the letters.
+
+## Gifts to an heir check
+
+`node tools/gift-check.js` (a few seconds) gives money to an heir at different ages in a steady 5% market, lives the giver's years and then the heir's, and works out what should be there. It fails when a gift arrives already grown (before v72.24 the same years counted twice), when the monthly "Gifts for my heirs" jar or a promise to a child never arrives, when tax on late gifts is lost, when a grandchild's Walled Garden grows twice, or when an old save keeps the wrong figures.
