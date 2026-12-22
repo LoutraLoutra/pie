@@ -29,3 +29,10 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
   - "A dream come true" never counts as a repeat (Loutra, 22 Dec): each is a different dream, and dreams are moments. It is the only card on the bots' `KEEP` list in `tools/journey.js`, and only Loutra adds to that list.
 - Why they had been let through: the report listed warnings afresh every time, so nobody could see that one was old. The false alarms made the real ones easy to skip.
 - Changed: warnings have a memory, and an old one stops a release.
+
+### Round 2, 2026-12-22 (v72.07)
+- Too much text in pop-ups: **fixed again**. The inheritance chat reached 146 words in a story bot's game: with no house to decide on, Mira's words of sorrow opened the money card. `tools/popups-check.js` only tried the case with a house, so it passed. It now also builds the worst case (no house, every kind of debt) and fails on v72.06 (145 words); the card is cut to fit on v72.07 (fewer words in the opening line, the question and three of the answers; the debts share one total).
+- Same pop-up again and again: **fixed again**. "Phew: flood, but covered" came five times in one life. Insurance pay-outs were never folded. Now each kind gets the full card twice a game, then one recap line; a pay-out card that asks a question always shows. The ticker's settings sheet, which the explorer bot opens itself 15 times, no longer counts as a repeat: the player opens it, the game doesn't push it.
+- Screen jumped after a tap on the plan: **fix by v72.10**. In every game of v71.77 and v72.06. The fix is with the plan screen thread.
+- Why they had been let through: the pop-up check measured the one case someone thought of, not the worst one (working rule 5), and the repeat fold was built for news and letters only.
+- Changed: the release lead runs the warnings step on the final main before writing the release note, not after.
