@@ -50,3 +50,7 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
   - Job letters show the feeling and the pay at the start and the top; the pension, AI risk and security move into the offer's tooltip.
   - The guard: a chat must not lose the one figure that is its lesson to fit the count (the 9% and what is written off, the fix and float payments, the tax-free band). If a cut takes one, bring it back here.
 - Why it had been let through: the check counted card text, while the bots and the player count everything in the dialog.
+
+### Round 5, 2026-12-22 (v72.15)
+- Same pop-up again and again: **kept**, by Loutra's choice. A story game showed "A yes" (a job offer at the end of a hunt) 5 times: three for one meeple between 19 and 21 (an internship, then two more hunts), then one in each heir's life. Every yes is a different job and a real choice to take it, so folding it would hide a decision. Loutra (22 Dec): "Yes, always show it". It joins "A dream come true" on the bots' `KEEP` list.
+  - The guard: if players say the yeses come too often, look at why one meeple hunts three times in three years; don't fold the card.
