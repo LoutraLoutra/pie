@@ -38,3 +38,8 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 - Screen jumped after a tap on the plan: **fix by v72.10**. In every game of v71.77 and v72.06. The fix is with the plan screen thread.
 - Why they had been let through: the pop-up check measured the one case someone thought of, not the worst one (working rule 5), and the repeat fold was built for news and letters only.
 - Changed: the release lead runs the warnings step on the final main before writing the release note, not after.
+
+### Round 3, 2026-12-22 (v72.11)
+- Screen jumped after a tap on the plan: **fixed** in v72.11. Three causes. Folded groups and a new player's first steps were drawn by a wrapper in 99-boot.js after renderPlan had put the tapped control back, so the fold moved it again. Controls with no data-/id key (job offers, some life choices) were never found again. The journey bots' own tap markers (data-jb, data-jt) were part of the key, so the bots' taps were never found again either. Also, the bots measured the "Choose which pot gives way" link, which is meant to scroll to Move money, and the tap after it mid-scroll. Before: up to 24 a game. After: 0 in 8 journeys (explorer, story, saver, kid; laptop and iPhone).
+- Why it had been let through: it showed in two releases with nobody owning it, and a quick tap test with plain clicks didn't hit it, because the jump needed a fold to change and a bot's marker on the control.
+- Changed: the keep-your-place code runs last in renderPlan, after everything that changes the plan's layout; anything new that reshapes the plan after drawing goes in planDress().
