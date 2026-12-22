@@ -115,6 +115,14 @@ function familyScan(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m||!
   /* v71.45: a partner has their own portrait beside the meeple's, and it names the partner they are with now */{const mp=document.querySelector('#meeple');if(mp&&vis(mp)&&!mp.hidden){const pv=mp.querySelector('.pav strong'),P=m.pt&&m.pt.on?m.pt:null;
     if(P&&!(pv&&pv.textContent.includes(P.name)))out.push(['partner has no portrait',`${m.name}, ${m.age}: with ${P.name}, but no portrait of them beside the meeple`]);
     if(!P&&pv)out.push(['portrait of a partner who has gone',`${m.name}, ${m.age}: "${pv.textContent}" shown with no partner`])}}
+  /* v72.07 (story check v72.06): facts about other lives must match those lives. An earlier meeple's pension age, a pet at a funeral,
+     a grandchild who speaks, a mortgage nobody had. Each was wrong in a played game; each now fails here. */
+  {const said=txt.match(/\b([A-Z][\p{L}'-]+) got theirs at (\d+)/u);if(said){const a=(m.anc||[]).find(x=>x.name===said[1]);if(a&&a.sp!==+said[2])out.push(['wrong fact about an earlier life',`${m.name}, ${m.age}: "${said[0]}" (${a.name}'s pension started ${a.sp?'at '+a.sp:'never'})`])}
+   const nev=txt.match(/\b([A-Z][\p{L}'-]+) never lived to draw theirs/u);if(nev){const a=(m.anc||[]).find(x=>x.name===nev[1]);if(a&&a.sp)out.push(['wrong fact about an earlier life',`${m.name}, ${m.age}: "${nev[0]}" (${a.name} drew it from ${a.sp})`])}}
+  {const r=S.phase==='handover'&&S.hand&&(S.hand.rows||[]).find(x=>x.F===F),d=r&&r.m;if(d){
+    const pm=txt.match(/\b(Billy) came too|\b([A-Z][\p{L}'-]+) (lay by the stone|lay under the table)/u);if(pm&&!(d.pet&&d.pet.name===(pm[1]||pm[2])))out.push(['pet at the funeral of someone who never had it',`${d.name}'s funeral: "${pm[0]}" (${d.name}'s pet: ${d.pet?d.pet.name:'none'})`]);
+    for(const g of txt.matchAll(/\b([A-Z][\p{L}'-]+), grandchild\b/gu))if(!(d.grand&&d.grand.name===g[1]))out.push(['a grandchild who does not exist',`${d.name}'s funeral: "${g[0]}"`])}}
+  if(/last mortgage (letter|payment)|mortgage payment went out/i.test(txt)&&m.mortEnd==null&&!(m.d&&m.d.mort>0))out.push(['mortgage mentioned, but there never was one',`${m.name}, ${m.age}: ${m.home>0?'owns outright':'rents'}, no mortgage this life`]);
   return out}
 function lifeState(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)return null;
   let liq=0;try{liq=liquid(m)}catch(e){liq=(m.cash||0)+(m.idx||0)+(m.bond||0)}
@@ -265,7 +273,9 @@ async function playGame(g,browser){
       if(x.pay){H.pays++;if(!(x.from<x.age0))await issue('celebrates something the player did not decide earlier',`${st.name}, ${st.age}: ${x.pay}`,st)}
       if(recapReload.has(H.recaps)){recapReload.delete(H.recaps);await p.reload();await p.waitForTimeout(800);stat.reloads++;const a=await p.evaluate(look,{chrome:CHROME,overlap:false}),y=await p.evaluate(pullFacts).catch(()=>({}));
         if(a.phase!=='recap'||a.ch!==st.ch||a.age!==st.age||a.name!==st.name||y.q!==x.q)await issue('closing on a recap lost the turn',`before ${JSON.stringify({age:st.age,name:st.name,q:x.q})} after ${JSON.stringify({phase:a.phase,age:a.age,name:a.name,q:y.q})}`,a);continue}}}
-    if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch))stat.heirs.push(st.ch);
+    if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch)){stat.heirs.push(st.ch);
+      /* v72.07: a named grandchild "will play the final act" must be the one who does */const pr=[...story.join('\n').matchAll(/\b([A-Z][\p{L}'-]+) will play the final act/gu)].pop();
+      if(pr&&Math.floor((st.ch||0)/14)+1===GENS&&GENS>=3&&st.name!==pr[1])await issue('promised heir never played',`"${pr[0]}", but ${st.name} plays the final act`,st)}
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
     // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
     /* v71.31: moments that pop up while the years play (births, deaths, pets, dreams) are story too. Before, the transcript skipped the whole living phase, so the story check saw children with no birth */
