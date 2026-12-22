@@ -164,7 +164,7 @@ function look({chrome,overlap}){
   const ranges=plan&&!dlg?[...plan.querySelectorAll('input[type=range]')].filter(vis).length:0;
   return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,
     dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length:0,dbody:dtxt.slice(0,500),
-    btns:bs.map((e,i)=>({i,id:e.id,cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
+    btns:bs.map((e,i)=>({i,id:e.id,on:e.getAttribute('aria-pressed')==='true',cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
     wide:document.documentElement.scrollWidth-innerWidth,
     bad:(txt.match(/\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-/g)||[]).slice(0,5),
     badCtx:(()=>{const mm=txt.match(/.{0,50}(\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-).{0,50}/);return mm?mm[0].replace(/\s+/g,' '):''})(),
@@ -302,7 +302,7 @@ async function playGame(g,browser){
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
-    const choose=L=>{let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
+    /* v72.14: a person doesn't tap an option that is already ticked ("✓ Halls" on Starting university); a story bot liked its words and tapped it 40 times */const choose=L=>{if(L.some(b=>!b.on))L=L.filter(b=>!b.on);let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
       for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
     let pick,fidPick=null;
     // Wills (coordinator, 20 Dec): the spender and the 10-year-old wave Mira's will question away ("Not now"),
