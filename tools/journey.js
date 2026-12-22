@@ -20,6 +20,8 @@ const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','
 const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
 const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
+// Moments that keep their own pop-up however often they come. Only Loutra adds to this list (docs/loops/ignored-warnings.md).
+const KEEP=['A dream come true'];
 const STORY=process.env.STORY!=='0';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
@@ -328,7 +330,7 @@ async function playGame(g,browser){
     await p.waitForTimeout(st.phase==='living'?150:60);
   }
   // Design warnings: too much text, the same pop-up again and again, small text, faint text.
-  const rep=Object.entries(stat.titles).filter(([,v])=>v>=REPEAT).sort((a,b)=>b[1]-a[1]);
+  const rep=Object.entries(stat.titles).filter(([k,v])=>v>=REPEAT&&!KEEP.includes(k)).sort((a,b)=>b[1]-a[1]);
   const D={wordy:[...stat.wordy].map(([t,n])=>`${t} (${n} words)`),repeats:rep.map(([t,n])=>`${t} x${n}`),small:[...stat.small.values()],faint:[...stat.faint.values()]};
   stat.design={wordy:D.wordy.length,repeats:D.repeats.length,small:D.small.length,faint:D.faint.length,ex:D};
   if(D.wordy.length)issues['too much text in pop-ups']={n:D.wordy.length,ex:D.wordy.slice(0,4).join('; '),at:''};
