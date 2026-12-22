@@ -70,3 +70,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: PR 106 (seed pot) sat open from 21 Dec, and last night's release notes listed it as live although it never merged. Main moved between my last merge and opening the PR, so GitHub found a conflict and ran no checks at all. I ended my turn waiting for check results that were never going to come.
 - Why: I took "no news" as "still running" and never looked for a started check run.
 - Working rule: "After opening or pushing a PR, confirm its checks have started; no check run within a few minutes means a conflict, so merge main."
+
+### 2026-12-22: a green pull request left unmerged for a day
+- What happened: PR 110 (the Earn / Spend / Invest plan screen, one of Loutra's top priorities) went green on the 21st and I never merged it. The batch 3 release note then said it had gone out, and it hadn't. By the time anyone noticed, main had moved on a long way (short start, six slices, rule book), so it had to be rebuilt on top.
+- Why: once the checks passed, I reported and stopped, and nothing reminded anyone that the PR was still open. A standing OK to merge only helps if the merge step actually happens.
+- Working rule: rules 9 and 10 (from the entries below) cover the release note and stalled checks. What I add to my own practice: under a standing OK, merging is part of finishing, so when a PR's checks pass I merge it in the same turn or say why not.

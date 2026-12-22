@@ -42,13 +42,15 @@ function firstDue(F,k){if(!firstOn())return k;const m=F.m;if(k&&!['inv','give'].
 function payTalk(F){const m=F.m;if(!F.human||!firstOn()||m.fsPay||!m.adv1||!miraOn()||m.jobTBC||m.noJob>0||m.study>0||hOn(m)||F.work==='stop'||!(wage(m)>0))return null;return advChat(F,'pay1')}
 
 /* headings that stay on the plan at 18, and at 23. A heading not listed here waits, so a new section never lands on a new player by accident */
-const FIRSTP=[/^(How .+ lives:|Leaving school|Where .+ lives|Job hunt)/,/^(How .+ lives:|Leaving school|Career moves|Where .+ lives|Job hunt|Family choices|Your money ladder|Spare cash|Pension|Rung|Spend and protect|Feed the engine|Free time|Your debts|Debts|Money on its way)/];
+const FIRSTP=[/^(How .+ lives:|Leaving school|Where .+ lives|Job hunt)/,/^(How .+ lives:|Leaving school|Career moves|Where .+ lives|Where .+ pay goes|Job hunt|Family choices|Your money ladder|Spare cash|Pension|Rung|Spend and protect|Feed the engine|Free time|Your debts|Debts|Money on its way)/];
 function firstDress(){showCount();const st=firstStep(),b=document.body,el=$('#plan');
   b.classList.toggle('fs-deal',st===0&&S.phase==='deal');b.classList.toggle('fs-first',st===0&&['card','plan','living','free'].includes(S.phase));
   if(st===2||!el)return;
   if(S.phase==='deal'){el.querySelectorAll('.lookb>*').forEach(x=>{if(x.tagName==='H3'?/dreams$/.test(x.textContent):!/^(Loves|Dreads) /.test((x.querySelector('.lbk')||x).textContent)&&x!==el.querySelector('.lookb p'))x.classList.add('fsx')});return}
   if(S.phase!=='plan'||el.querySelector('.fsall'))return;
-  for(const c of[...el.children]){if(c.matches('.btns,.who,.note'))continue;const h=c.matches('h3')?c:c.querySelector('h3'),t=h?h.textContent.trim():'';if(h?!FIRSTP[st].test(t):st===0?!c.matches('.liqs'):c.matches('.lock'))c.classList.add('fsx')}
+  /* v72.13: the plan's Earn / Spend / Invest sections are dressed row by row; a section with every row waiting waits too. A folded row is named by its summary. */
+  const dress=c=>{if(c.matches('.btns,.who,.note'))return;const h=c.matches('h3')?c:c.matches('details')?c.querySelector(':scope>summary'):c.querySelector('h3'),t=h?h.textContent.trim():'';if(h?!FIRSTP[st].test(t):st===0?!c.matches('.liqs'):c.matches('.lock'))c.classList.add('fsx')};
+  for(const c of[...el.children]){if(c.matches('section.esi')){const k=[...c.children].filter(x=>!x.matches('.esih'));k.forEach(dress);if(k.every(x=>x.classList.contains('fsx')))c.classList.add('fsx');continue}dress(c)}
   const go=el.querySelector('.btns');if(!go)return;const d=document.createElement('div');d.className='fsall';
   d.innerHTML=(st===1?`<details class="grp"><summary><h3>In today's Crier</h3></summary>${crierHTML(0,ME())}</details>`:'')+'<button class="lnk" id="fsall">Show me everything</button>';
   go.before(d);d.querySelector('#fsall').onclick=()=>{S.firstAll=1;render()}}
