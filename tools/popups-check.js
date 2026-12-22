@@ -35,7 +35,7 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
     const t=w.__cards.filter(o=>/Not this time/.test(o.title)).length,b=E('ME().boards'),r=E('ME().m.hunt.r'),l=text(E('foldHTML(ME())'));return b<=2&&t<=3&&r>=7&&/kept applying/.test(l)||`${b} boards, ${t} "not this time" cards, ${r} rounds, recap "${l}"`});
   await check('hunt cards within 120 words',()=>{const x=w.__cards.map(o=>[o.title,cardWords(o)]).filter(x=>x[1]>MAX);return!x.length||x.map(x=>x.join(': ')).join('; ')});
 
-  // the worst case, not a lucky draw (v72.01: one CI run drew long job titles and reached 132 words): every job carries the
+  // the worst case, not a lucky draw (v72.02: one CI run drew long job titles and reached 132 words): every job carries the
   // longest title in the game, four answers came back, and every option that can be open is open
   const worst=(pre,run)=>async()=>{const out=[];for(const jg of[0,1])for(const rel of[0,1])for(const rich of[0,1])for(const later of[0,1]){setup(18);
     E(`{const F=ME(),m=F.m;window.__T0??=Object.fromEntries(Object.keys(TRACKS).map(k=>[k,TRACKS[k].t.slice()]));const L=Object.values(window.__T0).flat().sort((a,b)=>b.split(/\\s+/).length-a.split(/\\s+/).length||b.length-a.length)[0];for(const k in TRACKS)TRACKS[k].t=TRACKS[k].t.map(()=>L);m.name='Maximiliana';m.hunt=null;m.job=null;F.huntN=${later};hInit(F);const H=m.hunt;H.r=${later};H.mo=${jg?18:6};hRelief=()=>${!!rel};m.cash=${rich?1e6:0};m.idx=m.bond=0;${pre}}`);

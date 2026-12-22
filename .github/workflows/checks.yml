@@ -105,6 +105,23 @@ jobs:
       - name: Setting off and recipe cards (2 cards x 2 runs)
         run: tools/ci-check.sh "Setting off" node tools/setoff-check.js 2
 
+  decline:
+    name: Endless decline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      # Loutra, 22 Dec: under unchanged rules the pie must shrink for everyone, poorest first, until society breaks. The table goes in the build report.
+      - name: The pie shrinks under unchanged rules (Real-world, 6 whole games)
+        run: tools/ci-check.sh "Endless decline" node tools/decline-check.js 6
+
   journey:
     name: Journey bots
     runs-on: ubuntu-latest
