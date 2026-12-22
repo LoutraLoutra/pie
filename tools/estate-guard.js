@@ -9,7 +9,7 @@ module.exports=function estateGuard(w,add){
       return{m,da,own:nw(m)+(m.d.student||0)+P.filter(g=>g.age<=da).reduce((a,g)=>a+g.a,0),late:P.filter(g=>g.age>da)}});
     const h0=S.hand,out=orig.apply(this,arguments);
     if(S.hand&&S.hand!==h0)S.hand.rows.forEach(r=>{const x=snap.find(q=>q.m===r.m);if(!x)return;
-      /* v72.22: seed money that no letter offers in time (or its growth before a letter comes) is still the late meeple's */const sd=r.slet?r.slet.L.reduce((a,l)=>a+l.v-(w.eval('seedGiven')(r.slet.E,l)?w.eval('seedCost')(r.slet.E,l):0),0):(r.m.seed||0);
+      /* v72.23: seed money that no letter offers in time (or its growth before a letter comes) is still the late meeple's */const sd=r.slet?r.slet.L.reduce((a,l)=>a+l.v-(w.eval('seedGiven')(r.slet.E,l)?w.eval('seedCost')(r.slet.E,l):0),0):(r.m.seed||0);
       const exp=Math.max(0,x.own+sd);
       if(Math.abs(r.est-exp)>Math.max(2,exp*1e-6))add('money on its way counted in an estate',`${x.m.name} died ${x.da}: estate ${Math.round(r.est)}, owned ${Math.round(exp)}, still to come ${JSON.stringify(x.late.map(g=>[g.k,g.age,Math.round(g.a)]))}`)});
     return out};

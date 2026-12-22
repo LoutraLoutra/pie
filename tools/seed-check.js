@@ -2,7 +2,7 @@
 // Fails when: a letter comes in the wrong year, or from someone who has died; an answer creates or loses money; the Table Tithe, worked out here a second
 // time from the GOV.UK rules (not by the game's own sums), differs; a Walled Garden takes more than its yearly limit; the letter breaks or runs over 120 words;
 // a letter never shows with Mira on or off; or an old save (v72.15 to v72.21) loses its seed money.
-// Added in v72.22. Usage (repo root): node tools/seed-check.js   (HTML= for another build)
+// Added in v72.23. Usage (repo root): node tools/seed-check.js   (HTML= for another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')(),guard=require('./estate-guard.js');
 let errs=0,done=0,N=0;const bad=[];const near=(a,b,t=2)=>Math.abs(a-b)<=t;
 // GOV.UK 2026/27, typed from the pages on purpose: nil-rate band 325,000; 40%; taper 3-4 years 80%, 4-5 60%, 5-6 40%, 6-7 20% of the tax; 3,000 a year plus one unused year
