@@ -90,6 +90,7 @@ if(cs.dbw>0)add(`Pension: ${C(cs.dbw)} went into the workplace scheme, which pro
 if(cs.homeLost!=null)add(`Bankruptcy: ${homeNm(m,'the home')} was sold and ${C(cs.homeLost)} of equity went towards the debts. ${m.name} rents again.`,'#c2362f');
 if(cs.sl>100)add(`Student loan: ${C(cs.sl)} repaid, taken automatically at ${ukpc('slR')} of pay above ${C(slT(m,m.age))}. It works more like a graduate tax than a normal debt.${m.d.student>1?` ${C(m.d.student)} left.`:''}`,'#7a5c3a');
 if(cs.giveGot>1){const K=cs.giveK||{[causeOf(m)]:cs.giveGot},L=Object.keys(K).filter(k=>K[k]>1);add(`Giving: ${L.map(k=>`${C(K[k])} reached ${CAUSES[k].n} (${causeHelp(k,K[k])})`).join(', and ')}${F.gaid?', Giver\'s Lift included':''}.${cs.gaRel>1?` ${C(cs.gaRel)} of ${m.name}'s own Tithe came back as well.`:''}`,'#2f8a14')}if(cs.slX>1)add(`${C(cs.slX)} more went to the student loan on top of the 9%, by choice. Coins paid in early stop their interest, but they can't be taken back.`,'#7a5c3a');if(cs.slOff>1)add(`After 40 years, the last ${C(cs.slOff)} of the student loan was written off.`,'#2f8a14');
+if(cs.careT){const t=careLine(m,cs.careT);if(t)add(t,'#8c6bb1')}
 if(cs.itax>100)add(`The Tithe took ${C(cs.itax)}.${cs.itax>cs.inc*.25?' Earning into the 40% band means each extra coin of pay keeps only 60p.':''}`,'#7a5c3a');
 if(cs.wpen>0)add(`Baker's Half pension: you put in ${C(cs.wpen)} and your employer added the same again, straight into your pension pot.`,'#0f6f8f');
 if(cs.relief>0)add(`Tax relief added ${C(cs.relief)} to your pension pot.`,'#0f6f8f');

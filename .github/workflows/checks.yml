@@ -56,6 +56,8 @@ jobs:
         run: tools/ci-check.sh "Giving and foundations" node tools/fnd-check.js 2
       - name: Story facts (insurance bills, dreams about causes, wills, last words)
         run: tools/ci-check.sh "Story facts" node tools/story-facts.js
+      - name: Later-life care (where to live, means test, wishes, power of attorney)
+        run: tools/ci-check.sh "Later-life care" node tools/care-check.js
       - name: Scenes show whole meeples (no floating heads)
         run: tools/ci-check.sh "Scenes show whole meeples" node tools/scene-check.js
       - name: Bankruptcy is seen before it is counted

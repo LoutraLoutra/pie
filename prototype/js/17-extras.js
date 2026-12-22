@@ -28,6 +28,7 @@ const QF=[{id:'setoff',so:1,q:'Growing up before setting off (the cradle, the to
 {id:'rescue',q:'The rescue cards that trade one slice for another',a:['Useful','Fine','Not for me']},
 {id:'dilemma',q:'The hard choices between slices',a:['Gripping','Fine','Not for me']},
 {id:'nirec',q:'The Hearth Pension record: 35 years for the full pension, and filling gaps',a:['Useful','Fine','Too fiddly']},
+{id:'later',q:'Choosing where to live when care starts, and saying what you would want',a:['It moved me','Fine','Too sad']},
 {id:'carer',q:'Caring for a parent: the caring slider and the moments along the way',a:['Felt real','Fine','Too much']},
 {id:'bankrupt',q:'Going bankrupt (the bailiffs, the lean years, the clean slate)',a:['It hit hard','A bit much','Barely noticed']},
 {id:'grave',q:'The new gravestones',a:['Love them','Fine','Not for me']},
@@ -79,7 +80,7 @@ const DCARDS=[
  {l:`Sell the thing I love`,tag:'smart',f:(m,F)=>{addA(m,'cash',Math.round(costs(m)*.8));m.lv.f-=8;seenF('rescue');return'Sold. The shed looks bigger.'}},
  {l:'Ask friends for help',tag:'family',f:(m,F)=>{addA(m,'cash',Math.round(costs(m)*.8));m.lv.r-=8;seenF('rescue');return'They helped. It changed something, a little.'}},
  {l:'Muddle on',tag:'safe',f:(m,F)=>{m.lv.h-=4;m.lv.p-=2;seenF('rescue');return'More sums at the kitchen table.'}}]},
-{id:'mum',ty:'Hard choice',ar:1,max:1,st:'BPS',due:m=>!!m.pcDue&&m.age>=45&&m.age<=66,ok:m=>!!m.pcDue&&m.age>=45&&m.age<=66&&!((m.anc||[])[0]&&(m.anc[0].at??99)<=m.age),t:'Can\'t live alone',pic:m=>dFace(m.fs,m.age)+dFace((m.anc&&m.anc[0]?m.anc[0].fs:(m.fs*13+5)>>>0),m.age+28),x:m=>`${lbNames(m).parent} fell again. Nights are frightening now, and every phone call ends the same way: "When can I go home?"`,c:[
+{id:'mum',ty:'Hard choice',ar:1,max:1,st:'BPS',due:m=>!!m.pcDue&&m.age>=45&&m.age<=66&&!parCared(m),ok:m=>!!m.pcDue&&!parCared(m)&&m.age>=45&&m.age<=66&&!((m.anc||[])[0]&&(m.anc[0].at??99)<=m.age),t:'Can\'t live alone',pic:m=>dFace(m.fs,m.age)+dFace((m.anc&&m.anc[0]?m.anc[0].fs:(m.fs*13+5)>>>0),m.age+28),x:m=>`${lbNames(m).parent} fell again. Nights are frightening now, and every phone call ends the same way: "When can I go home?"`,c:[
  {l:'Move them in and care for them',wp:'35 hours a week or more: pay only up to the Carer\'s Allowance limit, ◕'+ukw('caE')+' a week after tax, while it lasts. Nobody knows how long',tag:'family',f:(m,F)=>{cgStart(F,m,2,true);m.lv.r+=10;m.lv.p+=6;m.lv.f-=6;m.lv.h-=4;const P=ptOn(m);if(P){P.bond=clamp((P.bond||60)-8,0,98);gtk(P,-3*ndW(P,'fair'),'the spare room, decided for both',m.age)};seenF('dilemma');return'The spare room has a new name. Set your caring hours on the plan.'}},
  {l:'A care home nearby',wp:'Their savings pay the care fee, ◕69,000 a year, so less reaches you later',tag:'smart',f:(m,F)=>{const g=(m.pend||[]).filter(x=>x.k==='inh'&&!x.up);if(g.length)g.forEach(x=>x.a=Math.round(x.a*.55));else m.tmp.push({a:4000,y:5,k:'care',fee:1});m.lv.r-=4;seenF('dilemma');return'Sundays at the care home.'}},
  {l:'Care for them, and keep working',wp:'About 20 hours a week: a fifth less pay while it lasts. Carer\'s Credit keeps your Hearth Pension record whole',tag:'family',f:(m,F)=>{cgStart(F,m,1,false);m.lv.r+=8;m.lv.p+=5;m.lv.f-=3;seenF('dilemma');return'Time well given. Set your caring hours on the plan.'}},
