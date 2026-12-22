@@ -57,3 +57,9 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Now: a few screens and one question at 18; pension, investing and insuring pay at the first payslip; the rest of the plan at 23 and 28, or at once with "Show me everything" (v72.05).
 - Why: Loutra chose "A, softened" after a demo, worried that the first version "might create more problems than it solves". It did: with questions spread over ten years, two of three test meeples were 22,000 to 31,000 coins poorer at 33.
 - INTENT.md: no new principle; it follows "features grow from simple skills to mastery". Guard: `tools/first-steps-check.js`.
+
+### 2026-12-22: the opening tells itself without words
+- Before: a new game opened with captioned cards about Hearthmere.
+- Now: a 36-second film without words until the pie's steam writes PIE, which then settles into the start screen (v72.06). The steam stays steam; an earlier plan had the letters set into pastry.
+- Why: Loutra: "less is more".
+- INTENT.md: no new principle; it follows show, don't tell. The four cards' words are kept on one page, behind How to play on the start screen.

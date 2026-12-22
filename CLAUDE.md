@@ -17,6 +17,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - `25-trail.js`: the last dozen screens of the game in progress, saved once a turn as `runs/stop-<id>`, so we can see where people stop (read with `tools/stops.js`).
   - `26-good-life.js`: the two slices worked out from the meeple's life, Security and Freedom, whether a Health change is body or mind, and loading saves from before v72.03. It only reads money, never changes it.
   - `27-first-steps.js`: a new player's first life opens step by step (`S.first`): which parts of the plan wait, and when Mira asks what. A new plan section is hidden from new players until 28 unless its heading is added to `FIRSTP`. It also holds `FRESH`: for the next 3 games on each device a returning player gets everything a new player gets. Change `FRESH.id` when something big and new should be shown to everyone again.
+  - `28-film.js`: plays the opening film (`film/film.js`, `film/art.js`, `sounds/intro-film.mp3`, fetched only when it plays; built in `design/intro-film`). Who sees it: `filmDue()` in `27-first-steps.js`. The start screen's pictures in `film/start/` are the film's last frame, so change them together.
   - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
   - `tips.js`: tooltips, after the game.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
@@ -36,6 +37,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 - Call `get_artifact` for the live `version`, then `publish_files` with that slug and `base_version`, mode patch, files:
   - `index.html` from `<repo>/prototype/index.html`
   - `home-scene.js` from `<repo>/prototype/home-scene.js`
+  - every changed file in `prototype/film/` (served as `film/...`)
   - every changed file in `prototype/js/`, served as `js/<name>.js`
   - only add the `sounds/` files if they changed.
 - Check the published sha256s (`list_files`) match `sha256sum prototype/index.html prototype/js/*.js`.
@@ -66,3 +68,4 @@ If a loop starts causing more problems than it solves (busywork, rules that bloc
 4. Before calling code dead or broken, read the whole statement around it, not a cut-off search line.
 5. A check on a limit (words, size, money) must build the worst case, not measure a random draw.
 6. Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first.
+7. Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd; checks only find what we already know to look for.

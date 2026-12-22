@@ -49,3 +49,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: while merging main into PR 135, my script resolved a second conflict as if it were the version line. That left `PIEV` in twice and dropped another thread's `runDoc` line. The game wouldn't load. CI failed the PR within a minute, so it never reached main.
 - Why: the checks and the push were in one command that kept going after the checks failed.
 - Working rule: "Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first."
+
+### 2026-12-22: heads without bodies and twins in the crowd
+- What happened: Loutra found people who were only heads, then many copies of the same six people, in the opening film. I had checked both versions and called them ready.
+- Why: my checks looked for technical faults (things painted in the wrong order, errors, speed). None asked what a viewer would find odd.
+- Working rule: "Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd." Both glitches are now checks in `tools/film-check.js`.
