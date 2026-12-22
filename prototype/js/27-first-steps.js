@@ -1,5 +1,5 @@
 /* PIE game script: first-steps. Functions and plain data only (see the note at the top of the other files).
-   v72.04 (Loutra chose this, 22 Dec, after trying three starts side by side): live first, explain later.
+   v72.05 (Loutra chose this, 22 Dec, after trying three starts side by side): live first, explain later.
    In a new player's first life the opening shows only what the first five years need. The rest of the plan opens at 23
    and at 28, or at once with "Show me everything". Mira asks about cash at 18, about pension, investing and insuring
    pay when the first payslip comes, and about disasters at 28. Nothing here changes a money rule.

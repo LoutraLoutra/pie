@@ -48,12 +48,12 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 
 ### 2026-12-22: Mira stops asking about past choices
 - Before: some of Mira's talks opened with "is there one earlier choice you'd like to look back on?", then showed what it had cost or earned.
-- Now: she goes straight to what needs deciding now (v72.04). Results of earlier choices still show where they happen, in the recap.
+- Now: she goes straight to what needs deciding now (v72.05). Results of earlier choices still show where they happen, in the recap.
 - Why: Loutra: "It feels grating when you're playing, and breaks the flow."
 - INTENT.md: no new principle. Lesson: show a result when it happens; don't stop the player to ask whether they want to see it.
 
 ### 2026-12-22: a first life opens step by step
 - Before: a new player met the Crier's figures, the money table, the whole plan and up to eight of Mira's questions at 18.
-- Now: a few screens and one question at 18; pension, investing and insuring pay at the first payslip; the rest of the plan at 23 and 28, or at once with "Show me everything" (v72.04).
+- Now: a few screens and one question at 18; pension, investing and insuring pay at the first payslip; the rest of the plan at 23 and 28, or at once with "Show me everything" (v72.05).
 - Why: Loutra chose "A, softened" after a demo, worried that the first version "might create more problems than it solves". It did: with questions spread over ten years, two of three test meeples were 22,000 to 31,000 coins poorer at 33.
 - INTENT.md: no new principle; it follows "features grow from simple skills to mastery". Guard: `tools/first-steps-check.js`.
