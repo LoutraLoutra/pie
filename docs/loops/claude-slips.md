@@ -39,3 +39,13 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: I told Loutra that cards promising "less pay for five years" cut pay for life, and opened PR 102 to fix it. They didn't: `setupFam` resets `m.chMult` to 1 at the start of every turn (five years). I found this while merging, closed PR 102 unmerged and took the fix out of PR 107 before it shipped.
 - Why: I searched for every place that changes `m.chMult` but not for the place that resets it, because that reset sits in the middle of a very long line in `10-turns.js`.
 - Working rule: rule 4 already covers it (read the whole statement around it); I'm adding nothing new. For a value said to "never reset", search for plain assignments (`x=`) as well as changes (`x*=`), and check one real game before calling it a bug.
+
+### 2026-12-22: a word-limit check that passed or failed by luck
+- What happened: `tools/popups-check.js` (v71.93) measured the job-hunt pop-up with whatever job titles the game drew. It passed when I merged it, then failed at random on another thread's pull request, at 132 words.
+- Why: I tested a random game and called the pop-up "within 120 words". The longest case was 154 words.
+- Working rule: "A check on a limit (words, size, money) must build the worst case, not measure a random draw."
+
+### 2026-12-22: pushed a broken merge
+- What happened: while merging main into PR 135, my script resolved a second conflict as if it were the version line. That left `PIEV` in twice and dropped another thread's `runDoc` line. The game wouldn't load. CI failed the PR within a minute, so it never reached main.
+- Why: the checks and the push were in one command that kept going after the checks failed.
+- Working rule: "Join checks and the push with `&&`, so a failed check stops the push; after a merge, read the diff against main first."
