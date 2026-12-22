@@ -48,7 +48,7 @@ function firstDress(){showCount();const st=firstStep(),b=document.body,el=$('#pl
   if(st===2||!el)return;
   if(S.phase==='deal'){el.querySelectorAll('.lookb>*').forEach(x=>{if(x.tagName==='H3'?/dreams$/.test(x.textContent):!/^(Loves|Dreads) /.test((x.querySelector('.lbk')||x).textContent)&&x!==el.querySelector('.lookb p'))x.classList.add('fsx')});return}
   if(S.phase!=='plan'||el.querySelector('.fsall'))return;
-  /* v72.NN: the plan's Earn / Spend / Invest sections are dressed row by row; a section with every row waiting waits too. A folded row is named by its summary. */
+  /* v72.11: the plan's Earn / Spend / Invest sections are dressed row by row; a section with every row waiting waits too. A folded row is named by its summary. */
   const dress=c=>{if(c.matches('.btns,.who,.note'))return;const h=c.matches('h3')?c:c.matches('details')?c.querySelector(':scope>summary'):c.querySelector('h3'),t=h?h.textContent.trim():'';if(h?!FIRSTP[st].test(t):st===0?!c.matches('.liqs'):c.matches('.lock'))c.classList.add('fsx')};
   for(const c of[...el.children]){if(c.matches('section.esi')){const k=[...c.children].filter(x=>!x.matches('.esih'));k.forEach(dress);if(k.every(x=>x.classList.contains('fsx')))c.classList.add('fsx');continue}dress(c)}
   const go=el.querySelector('.btns');if(!go)return;const d=document.createElement('div');d.className='fsall';
