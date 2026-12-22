@@ -19,11 +19,12 @@
   "too much text in pop-ups": {
     "seen": [
       "v71.23",
-      "v71.77"
+      "v71.77",
+      "v72.07"
     ],
     "verdict": "fix",
-    "by": "v71.93",
-    "why": "Loutra chose to fix it, 21 Dec: every pop-up is cut to 120 words or fewer."
+    "by": "v72.10",
+    "why": "Loutra chose to fix it, 21 Dec: every pop-up is cut to 120 words or fewer. v71.93 cut the Mira chats, claim and hunt cards. On v72.06-v72.07 the bots still found long ones in other cards and in worst cases tools/popups-check.js never builds: the inheritance chat (146) and course-end pause (156) are cut in v72.07; still open are the student loan chat at its longest (125), the move into a care home (123) and the first bank account card as the explorer met it (173, where the check measures 112, so the check and the bots count differently). Fix by v72.10: make popups-check count words as the journey bots do (the dialog's innerText) and build the worst case for every chat and moment."
   },
   "same pop-up again and again": {
     "seen": [
@@ -33,5 +34,14 @@
     "verdict": "fix",
     "by": "v71.93",
     "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap."
+  },
+  "screen jumped": {
+    "seen": [
+      "v71.77",
+      "v72.07"
+    ],
+    "verdict": "fix",
+    "by": "v72.10",
+    "why": "In every journey of v71.77 and v72.06 (up to 19 a game): after tapping a life choice (Adopt Billy, Have two) or a chip (Index fund, a house), the plan moves 190-380px. The plan keeps its place by the tapped control's attributes (99-boot.js pointerdown, rpA), and these controls still lose it. Sent to the coordinator to own a fix; it blocks the first release from v72.10 on if still there."
   }
 }
