@@ -4,6 +4,7 @@
 //  2. Every spot has a label and a 44 px target inside the screen; labels on the map don't overlap each other.
 //  3. Each settings spot opens its choice and comes back to the window in 2 taps, and the choice sticks.
 //  4. After a turn is saved, a lit house carries the meeple's name, and one tap on it continues that game.
+//  7. The Crier's longest "What changed" tooltip (every rule changed at once) fits on the screen, at 12 px or more, on small phones too.
 //  5. The first tap after reopening a game doesn't throw the plan. 6. Figures inside the pay bars are readable on every bar colour.
 // Usage: node tools/window-check.js   (HTML=/path/to/index.html to check another build)
 const {chromium,devices}=require('playwright');
@@ -61,6 +62,16 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
     await p.goto('file://'+HTML);await p.waitForFunction(()=>__pie.S.phase==='plan',null,{timeout:4000}).catch(()=>{});const now=await p.evaluate(()=>[rpK,S.phase+'|'+S.cur]);if(now[0]!==now[1])fail(name+' the first tap after reopening a game would throw the plan',now.join(' vs '))}
   /* 6. (v72.20) the figure inside a bar is readable on every colour a bar can have (WCAG AA 4.5:1) */
   const faint=await p.evaluate(()=>{const L=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]+.05};return[...new Set([...Object.values(FLOWC),...JARS.map(j=>j.c)])].map(c=>{const i=inkOn(c),a=L(c),b=L(i==='#fff'?'#ffffff':i);return[c,Math.max(a,b)/Math.min(a,b)]}).filter(x=>!(x[1]>=4.5)).map(x=>x[0]+' '+x[1].toFixed(2))});if(faint.length)fail(name+' a figure inside a bar is faint',faint.join(', '))
+  /* 7. (v72.22) the longest tooltip the Crier can write: polCard's own words with every rule worse at once, shown from the top and the foot of the screen */
+  const was=p.viewportSize();for(const[w,h]of name==='iphone'?[[was.width,was.height],[320,568],[375,553],[844,390]]:[[was.width,was.height]]){await p.setViewportSize({width:w,height:h});
+    const t=await p.evaluate(()=>{const F=__pie.S.fam.find(f=>f.human),m=F.m,P=pull(),was={...P},K=[S.ch,m.polA,addMo,foodArr];let line='';
+      try{S.ch=CPA;m.polA=null;foodArr=()=>[1,...Array(400).fill(2)];addMo=(q,o)=>{line=o.line};
+        Object.assign(P,{sp:[[12548,68],['mt',75]],bnd:[1,.5],rel:[1,.5],mt:[1,.5],care:[1,2.4],jobW:[1,2],sickW:[1,2]});polCard(F)}finally{Object.assign(P,was);[S.ch,m.polA,addMo,foodArr]=K}
+      const d=document.createElement('div');d.innerHTML=line;const s=d.querySelector('[data-tip]');if(!s)return{n:0};document.body.appendChild(s);const n=(s.dataset.tip.match(/\*\*/g)||[]).length/2,out=[];
+      for(const y of[20,innerHeight-30]){s.style.cssText=`position:fixed;left:20px;top:${y}px`;showTip(s);const b=tipBox.getBoundingClientRect();out.push([b.left,b.top,b.right,b.bottom].map(Math.round));}
+      const fs=parseFloat(getComputedStyle(tipBox).fontSize);hideTip();s.remove();return{n,out,fs,W:innerWidth,H:innerHeight}});
+    if(t.n!==8)fail(name+' the longest Crier tooltip was not built: expected 8 things',String(t.n));else{const off=t.out.filter(b=>b[0]<0||b[1]<0||b[2]>t.W||b[3]>t.H);if(off.length||t.fs<12)fail(name+` the longest Crier tooltip does not fit on ${w}x${h}`,JSON.stringify(t));else console.log(`  longest Crier tooltip on ${w}x${h}: ${t.out[0][2]-t.out[0][0]}x${t.out[0][3]-t.out[0][1]} at ${t.fs} px`)}}
+  await p.setViewportSize(was);
   done++;await b.close()}
 
 (async()=>{await run('desktop',{viewport:{width:1280,height:900}});await run('iphone',devices['iPhone 13']);
