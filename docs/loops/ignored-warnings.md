@@ -63,3 +63,7 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 - Same pop-up again and again: back in one of six journeys of v72.20. "What next?", the question after losing a job, came 5 times over three lives. The v71.93 fold only applies after the same answer three times running, and this bot varied its answers. Verdict **fix by v72.25**. Keeping the question every time, as with "A yes", would lower the bar, so that is Loutra's call.
 - New: a button in Mira's will chat was covered for a moment on iPhone (one game, three tries). The screenshot shows it clear, so it looks like a tap during a redraw. It may ship once.
 - The release was tested and published as v72.18 plus this PR. PR 153 (v72.19, scoring) merged to main during the release and is not in v72.20.
+
+### Round 7, 2026-12-22 (v72.24)
+- "What next?" after losing a job: **kept**, by Loutra's choice ("Always show it"). Every job loss now asks how to look for work, even the fifth in a family. It joins the bots' `KEEP` list, and the v71.93 rule that reused an answer given three times running is gone.
+  - The guard: if players say the question comes too often, look at how often meeples lose jobs; don't fold the question.

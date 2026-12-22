@@ -35,7 +35,7 @@
     ],
     "verdict": "fix",
     "by": "v72.25",
-    "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap. In v72.15 a story game showed \"A yes\" (a job offer after a hunt) 5 times; Loutra, 22 Dec: it always shows, like a dream, so it joins the KEEP list in tools/journey.js. In v72.20 a saver game showed \"What next?\" (the question after losing a job) 5 times over three lives, because the bot answered differently each time, so the three-same-answers fold never applied. Fix by v72.25: Loutra is asked whether it should always show (KEEP) or fold sooner."
+    "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap. In v72.15 a story game showed \"A yes\" (a job offer after a hunt) 5 times; Loutra, 22 Dec: it always shows, like a dream, so it joins the KEEP list in tools/journey.js. In v72.20 a saver game showed \"What next?\" (the question after losing a job) 5 times over three lives, because the bot answered differently each time, so the three-same-answers fold never applied. Loutra, 22 Dec: always show it, so v72.24 adds it to the KEEP list and drops that fold. Any other card that repeats still counts, with a fix due by v72.25."
   },
   "screen jumped": {
     "seen": [
