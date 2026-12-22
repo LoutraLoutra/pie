@@ -185,3 +185,5 @@ const offerCard=o=>({id:o.id,ty:o.msg?'Message':'Opportunity',st:'LBPSF',t:o.t,x
  {l:o.msg?'Send the money':'Put in '+C(o.a),tag:o.legit?'smart':'risky',f:(m,F)=>{take(m,o.a,null);addA(m,'scheme',o.a);m.bets.push({id:o.id,a:o.a});if(o.id==='startup'&&wage(m)>UK.pa)addA(m,'cash',o.a*.3);return C(o.a)+' in. Time will tell.'}},
  ...(o.msg?[]:[{l:'Try a little: '+C(o.a/5),tag:'fun',f:(m,F)=>{take(m,o.a/5,null);addA(m,'scheme',o.a/5);m.bets.push({id:o.id,a:o.a/5});if(o.id==='startup'&&wage(m)>UK.pa)addA(m,'cash',o.a/5*.3);return C(o.a/5)+' in, just to see.'}}]),
  {l:o.msg?'Say no':'Pass',tag:o.legit?'safe':'smart',f:()=>'You let it go.'}]});
+/* v72.24: a partner's lift to Relationships by bond (0 to 98): nothing at 55, half as steep as before, full at 85. Below BONDLO home is a strain on Health; a partner rallies round only from BONDHI */
+const BONDLO=40,BONDHI=65,ptLift=b=>Math.min(3,(b-55)/10);
