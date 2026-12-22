@@ -16,6 +16,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - `24-ticker.js`: the Crier news ticker along the bottom (whole-nation news only, never about the player's meeple, no money advice; settings in localStorage `pie-tk`).
   - `25-trail.js`: the last dozen screens of the game in progress, saved once a turn as `runs/stop-<id>`, so we can see where people stop (read with `tools/stops.js`).
   - `26-good-life.js`: the two slices worked out from the meeple's life, Security and Freedom, whether a Health change is body or mind, and loading saves from before v72.03. It only reads money, never changes it.
+  - `27-first-steps.js`: a new player's first life opens step by step (`S.first`): which parts of the plan wait, and when Mira asks what. A new plan section is hidden from new players until 28 unless its heading is added to `FIRSTP`.
   - `99-boot.js`: every statement that runs while the page loads (wiring, wrappers, data tables built from other values, the first render), in its original order. It must load last.
   - `tips.js`: tooltips, after the game.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
