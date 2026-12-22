@@ -55,6 +55,11 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - Why: my checks looked for technical faults (things painted in the wrong order, errors, speed). None asked what a viewer would find odd.
 - Working rule: "Before showing a scene or screen to a person, look through it as a first-time viewer and list what seems odd." Both glitches are now checks in `tools/film-check.js`.
 
+### 2026-12-22: a job hunt that could last a whole life
+- What happened: v71.24's "quiet" job hunt waited for the player to tick openings on the plan. Nothing else ever brought work, so 3 of 18 bot lives (v72.06 story check) were "Looking for work" from 18 to retirement, with funerals mentioning colleagues and income protection paying out on pay never earned.
+- Why: I capped the pop-ups without asking what a real person's way out of that state is; the fix only measured pop-up counts, not where lives ended up.
+- Working rule: "Every waiting state (looking for work, renting, single) needs a way out that happens at real-world rates, and a check of how many lives stay in it."
+
 ### 2026-12-22: told Loutra two features were live that never merged
 - What happened: after the v71.77 release, Loutra was told the Earn / Spend / Invest plan screen (PR 110) and the grandchild seed pot (PR 106) were live. Neither PR had merged, and v72.07 doesn't have them either. The in-game notes didn't name them; the claim came from a summary built from the list of version numbers handed out to threads (v71.60 and v71.61), not from what had merged.
 - Why: a reserved version number looked like a shipped feature, and no release step compared what a report names with the merged pull requests. The release lead also never listed open pull requests that were meant for the batch.
