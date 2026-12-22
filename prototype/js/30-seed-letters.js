@@ -57,6 +57,6 @@ function seedSay(F,l){const m=F.m,G=gpOf(m),K=seedKids(m),a=seedAmt(l),g=K.lengt
   o:[...K.map(k=>[String(k.fs),`Into ${esc(k.name)}'s Walled Garden`,k.wg>1?`${C(k.wg)} so far.`:'Empty so far.']),['keep','Keep it as my own','It joins your index fund.'],['no','No, thank you',`${esc(G.name)} keeps it. What is left one day comes in the will, after any Table Tithe.`]]}}
 /* with Mira off, the letter still comes, on a plain card */
 async function seedCard(F){for(const l of seedOpen(F.m)){const x=seedSay(F,l),G=gpOf(F.m),v=await choiceMo({art:moFace(G.fs,G.age),title:x.t,line:x.q,cur:x.o[0][0],opts:x.o.map(([k,l,s])=>({k,l,s}))});seedAns(F,l,v)}render()}
-/* saves from v72.15 to v72.18 kept both kinds of seed money in one jar, inside the estate: split them, and give the money set aside a letter */
+/* saves from v72.15 to v72.21 kept both kinds of seed money in one jar, inside the estate: split them, and give the money set aside a letter */
 function seedSave(st){(st.fam||[]).forEach(F=>{const m=F.m;if(!m)return;m.basis??={};const old=m.seedW==null&&m.seed>0;POTS.forEach(([k])=>{if(m[k]==null)m[k]=0;if(m.basis[k]==null)m.basis[k]=0});if(F.plan&&F.plan.seed==null)F.plan.seed=0;
  if(F.cs&&F.cs.j0&&F.cs.j0.seedW==null)F.cs.j0.seedW=0;if(!old)return;const w=m.famTalk?Math.min(m.seed,m.seedRx||0):m.seed;if(w>0){take1(m,'seed',w);addA(m,m.seedRx>0?'seedW':'idx',w)}if(m.seed>=1)m.seedL=[{a:m.seed,ga:m.age}];else m.seed=0});return st}
