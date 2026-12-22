@@ -21,13 +21,13 @@ def play(parts,length,room=.95,level=.95):
     x=subprocess.run(['ffmpeg','-v','error','-i',d+'/a.wav','-f','f32le','-ac','2','-ar',str(R),'-'],capture_output=True).stdout
     x=np.frombuffer(x,np.float32).reshape(-1,2).copy();n=int(length*R);return np.pad(x,((0,max(0,n-len(x))),(0,0)))[:n]
 def opening():
-    """0 to 14 s. Near silence, four slow notes of the family tune, the sun, then it thins out as the clouds close"""
-    chords=[(2.2,3.1,[38,50,57]),(5.1,2.4,[35,47,54,62]),(7.4,2.5,[43,55,59,62,67]),(9.7,3.6,[38,50,57,62,66,69])]
+    """0 to 17 s. Dust and near silence; four slow notes of the family tune as the ringed world passes; the moon; then the sun. It thins out as the clouds close"""
+    chords=[(3.4,4,[38,50,57]),(7.2,4.1,[35,47,54,62]),(11.1,2.2,[43,55,59,62,67]),(13.1,3.4,[38,50,57,62,66,69])]
     pad=[(t,d+.5,m,70) for t,d,c in chords for m in c]
-    swell=[(0,0),(2.2,8),(5,38),(7.2,70),(8.2,118),(9.8,112),(11.2,60),(13,14),(14,0)]
-    tune=[(3.4,2,78,66),(4.6,1.4,81,62),(5.3,1.6,83,62),(6.1,2.5,81,60)]
-    return play([(STRINGS,100,56,pad,swell),(CHOIR,88,72,[(t,d,m+12 if m<55 else m,64) for t,d,m,_ in pad if t>5],swell),(CELESTA,104,70,tune,None),(HARP,100,44,[(t,3,m-12,58) for t,_,m,_ in tune]+[(7.4+i*.075,3,m,60+i*3) for i,m in enumerate([43,50,55,59,62,67,71,74,79])],None),
-      (HORN,84,50,[(7.5,1.1,62,86),(8.6,1.2,67,92),(9.7,2.6,69,84)],[(0,90),(9.7,100),(11,60),(12.6,0)]),(BASS,96,64,[(5.1,2.3,35,60),(7.4,2.4,31,84),(9.7,2.8,38,70)],swell),(TIMP,92,64,[(6.6+i*.07,.12,43,22+i*6) for i in range(12)]+[(7.45,2,43,96)],None)],14)
+    swell=[(0,0),(3.4,6),(5.6,40),(7.4,46),(9.8,62),(11.4,118),(13,112),(14.4,58),(16,14),(17,0)]
+    tune=[(4.6,2.2,78,64),(6.0,1.6,81,60),(6.8,1.8,83,60),(7.7,3,81,58)]
+    return play([(STRINGS,100,56,pad,swell),(CHOIR,88,72,[(t,d,m+12 if m<55 else m,64) for t,d,m,_ in pad if t>7],swell),(CELESTA,104,70,tune,None),(HARP,100,44,[(t,3,m-12,58) for t,_,m,_ in tune]+[(9.2,3,66,46),(9.9,3,69,48),(10.5,2,74,52)]+[(11.15+i*.075,3,m,60+i*3) for i,m in enumerate([43,50,55,59,62,67,71,74,79])],None),
+      (HORN,84,50,[(11.2,1,62,86),(12.2,.95,67,92),(13.1,2.4,69,84)],[(0,90),(13.1,100),(14.3,60),(15.8,0)]),(BASS,96,64,[(7.2,3.9,35,58),(11.1,2.1,31,84),(13.1,2.6,38,70)],swell),(TIMP,92,64,[(10.25+i*.07,.12,43,22+i*6) for i in range(12)]+[(11.12,2,43,96)],None)],17)
 def closing(L,end):
     """L seconds, from the window to the candle; end = when the candle is lit. The tune opens out over the island, then loses its players one by one until one is left"""
     # last four bars of the theme, slow: G over the island, then home to D at the candle
