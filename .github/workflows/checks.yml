@@ -163,6 +163,8 @@ jobs:
         # Takes about 30 seconds; it hung for over 10 minutes on 21 Dec, so a hang now fails fast instead of blocking the merge.
         timeout-minutes: 4
         run: tools/ci-check.sh "Start window" node tools/window-check.js
+      - name: First screens on a phone (loading, account saves, childhood pictures, no flashes, steady film)
+        run: tools/ci-check.sh "First screens on a phone" node tools/phone-start-check.js
       # The opening film: plays, skips, settles into the start screen, shows a crowd with no twins, and never blocks the game.
       - name: Opening film (laptop, iPhone, calm version, missing files)
         timeout-minutes: 4
