@@ -36,6 +36,9 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
     const t=w.__cards.filter(o=>/Not this time/.test(o.title)).length,b=E('ME().boards'),r=E('ME().m.hunt.r'),l=text(E('foldHTML(ME())'));return b<=2&&t<=3&&r>=7&&/kept applying/.test(l)||`${b} boards, ${t} "not this time" cards, ${r} rounds, recap "${l}"`});
   await check('hunt cards within 120 words',()=>{const x=w.__cards.map(o=>[o.title,cardWords(o)]).filter(x=>x[1]>MAX);return!x.length||x.map(x=>x.join(': ')).join('; ')});
 
+  // v72.42: the bots met this one at 128 and 129 words. The longest name, two internships, and a course that doesn't fit
+  await check('the first summer at university within 120 words, every subject and pair of internships',()=>{const r=E(`(()=>{let top=0,seen=0;const F=ME(),m=F.m,n0=m.name;m.name=NAMES.slice().sort((a,b)=>b.length-a.length)[0];for(const s of ['hi','mid','lo'])for(let i=0;i<150;i++){m.subj=s;m.subjFit='hate';m.fs=(i*7919+13)>>>0;m.uni={n:1,hrs:15};const g=uniB2(F);window.__cards=[];g.next();const o=window.__cards[0];if(!o)continue;seen++;window.__sum??=[];window.__sum.push(o)}m.name=n0;return seen})()`);const L=w.__sum.map(cardWords),k=Math.max(...L);return r>300&&k<=MAX||`${k} words, ${r} built`});
+
   // the worst case, not a lucky draw (v72.02: one CI run drew long job titles and reached 132 words): every job carries the
   // longest title in the game, four answers came back, and every option that can be open is open
   const worst=(pre,run)=>async()=>{const out=[];for(const jg of[0,1])for(const rel of[0,1])for(const rich of[0,1])for(const later of[0,1]){setup(18);
