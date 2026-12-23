@@ -205,6 +205,10 @@ jobs:
       - name: Your habit gets a face (every habit and answer, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Your habit" node tools/habit-check.js
+      # "Enough?" (38-enough.js): the number on the lid, the day the jar passes it, every answer in three generations, what each costs, and that no fixed answer wins.
+      - name: Enough? (every job, wish and answer, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Enough?" node tools/enough-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5

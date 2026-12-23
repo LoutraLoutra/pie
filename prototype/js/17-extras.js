@@ -45,6 +45,7 @@ const QF=[{id:'setoff',so:1,q:'Growing up before setting off (the cradle, the to
 {id:'kpock',q:'The pocket money card: worth having?',a:['Worth having','Not sure','Clutter']},
 {id:'taxtrap',q:'Seeing how much of your next ◕1,000 you keep, with the pension swap tickbox: worth having?',a:['Worth having','Not sure','Clutter']},
 {id:'once',q:'Friends and family asking once, and it coming back years later: how did it feel?',a:['Stayed with me','Fine','Too sad']},
+{id:'enough',q:'The number on the lid of the jar, and what came after: how did it feel?',a:['Made me stop and think','Fine','Too long']},
 {id:'line',q:'The street map, and choosing a big school: how did it feel?',a:['Like real life','Fine','Too long']},
 {id:'normal',q:'Going home first at work, or filling party bags: how did it feel?',a:['Like real life','Fine','Too much of it']},
 {id:'debtadv',q:'The free debt table card: worth having?',a:['Worth having','Not sure','Clutter']},
