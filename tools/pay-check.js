@@ -44,6 +44,9 @@ for(const tr in TRACKS){const T=TRACKS[tr];for(const l of[0,1]){if(needDeg(tr,l)
 }}
 // graduate adverts, read before graduation, against the first year after it
 for(const tr of['law','tech','teach','gov','design','sales']){const l=tr==='teach'?1:0,m=mk({age:20,reg:'gild',grad:1,subj:'mid',gradAt:21,study:1,uni:{n:2,hrs:15}});setJob(m,'retail',0);const ad=num(hPayS(m,tr,l));m.age=21;m.study=0;setJob(m,tr,l);const g=run(m,'steady');if(!near(ad,g,TRACKS[tr]))__bad('graduate advert is not what is paid',TRACKS[tr].t[l]+': advert '+ad+', paid '+Math.round(g))}
+// an internship on the board shows the six months' pay, not the pay of the job it may lead to
+{const m=mk({age:18,reg:'bright',hunt:{on:1,r:0,rec:{},cv:[],ap:[],mo:0}});setJob(m,'retail',0);F.m=m;F.cs=newCS(m);window.__audit=0;try{hBoardMo(F)}finally{window.__audit=1}
+ const i=hBoard(m).findIndex(o=>o.k==='int'),b=document.querySelector('[data-hbo="'+i+'"] small'),x=b&&b.textContent;if(!x)__bad('no internship advert found to check','');else if(num(x)!==hPay6(m,37.5))__bad('an internship advert is not what is paid',x+' | '+hPay6(m,37.5))}
 // promotion and next step on the plan
 F.plan0=1;for(const age of[20,30]){const m=mk({age,reg:'salt',xp:200000});setJob(m,'retail',0);F.m=m;F.work='steady';F.cs=newCS(m);S.phase='plan';S.cur=S.fam.indexOf(F);renderPlan();const t=document.querySelector('[data-dk="job"][data-dv="up"]'),tx=t?(t.textContent+' '+(t.dataset.tip||'')):document.body.innerHTML.match(/Pay ◕[^.]*\\./)?.[0]||'',x=/ay (◕[\\d,]+) → (◕[\\d,]+)/.exec(tx),w0=wage(m);setJob(m,m.track,1);const w1=run(m,'steady');
  if(!x)__bad('no promotion advert found to check','age '+age);else if(!near(num(x[1]),w0,{})||!near(num(x[2]),w1,{}))__bad('promotion advert is not what is paid',x[0]+' against '+Math.round(w0)+' → '+Math.round(w1))}
