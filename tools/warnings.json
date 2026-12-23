@@ -34,8 +34,8 @@
       "v72.20"
     ],
     "verdict": "fix",
-    "by": "v72.25",
-    "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap. In v72.15 a story game showed \"A yes\" (a job offer after a hunt) 5 times; Loutra, 22 Dec: it always shows, like a dream, so it joins the KEEP list in tools/journey.js. In v72.20 a saver game showed \"What next?\" (the question after losing a job) 5 times over three lives, because the bot answered differently each time, so the three-same-answers fold never applied. Loutra, 22 Dec: always show it, so v72.24 adds it to the KEEP list and drops that fold. Any other card that repeats still counts, with a fix due by v72.25."
+    "by": "v72.28",
+    "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap. In v72.15 a story game showed \"A yes\" (a job offer after a hunt) 5 times; Loutra, 22 Dec: it always shows, like a dream, so it joins the KEEP list in tools/journey.js. In v72.20 a saver game showed \"What next?\" (the question after losing a job) 5 times over three lives, because the bot answered differently each time, so the three-same-answers fold never applied. Loutra, 22 Dec: always show it, so v72.24 adds it to the KEEP list and drops that fold. Any other card that repeats still counts, with a fix due by v72.25. v72.28: an extra test game (not one of the six release games) showed \"Mira: a benefits check\" 5 times. The card for \"nothing new is due\" now folds after two in a game; the card that offers help still always asks."
   },
   "screen jumped": {
     "seen": [
@@ -50,6 +50,8 @@
     "seen": [
       "v72.20"
     ],
-    "verdict": null
+    "verdict": "fix",
+    "by": "v72.28",
+    "why": "A real fault on phones. In retirement the Safety jar's longest button (\"Two years of costs: a bad stretch in the markets\") did not wrap, so the plan was 23 px wider than an iPhone and taps on Mira's chat landed beside the button. Fixed in v72.28; tools/window-check.js measures the plan at 36 stages of life, and journey.js can now see a page that is too wide on a phone."
   }
 }

@@ -166,7 +166,7 @@ function look({chrome,overlap}){
   return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,
     dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length:0,dbody:dtxt.slice(0,500),
     btns:bs.map((e,i)=>({i,id:e.id,on:e.getAttribute('aria-pressed')==='true',cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
-    wide:document.documentElement.scrollWidth-innerWidth,
+    wide:document.documentElement.scrollWidth-Math.min(innerWidth,screen.width),/* v72.28: on a phone innerWidth grows with a page that is too wide, so the old sum was always 0 there */
     bad:(txt.match(/\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-/g)||[]).slice(0,5),
     badCtx:(()=>{const mm=txt.match(/.{0,50}(\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-).{0,50}/);return mm?mm[0].replace(/\s+/g,' '):''})(),
     money:(window.__auditLog||[]).length,
