@@ -175,6 +175,10 @@ jobs:
       - name: Opening film (laptop, iPhone, calm version, missing files)
         timeout-minutes: 4
         run: tools/ci-check.sh "Opening film" node tools/film-check.js
+      # The childhood scenes and the first morning (31-first-mornings.js), with every slice, clashing names and the longest words.
+      - name: First mornings (every slice, phone and laptop)
+        timeout-minutes: 4
+        run: tools/ci-check.sh "First mornings" node tools/first-mornings-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5

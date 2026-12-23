@@ -46,7 +46,7 @@ const FIRSTP=[/^(How .+ lives:|Leaving school|Where .+ lives|Job hunt)/,/^(How .
 function firstDress(){showCount();const st=firstStep(),b=document.body,el=$('#plan');
   b.classList.toggle('fs-deal',st===0&&S.phase==='deal');b.classList.toggle('fs-first',st===0&&['card','plan','living','free'].includes(S.phase));
   if(st===2||!el)return;
-  if(S.phase==='deal'){el.querySelectorAll('.lookb>*').forEach(x=>{if(x.tagName==='H3'?/dreams$/.test(x.textContent):!/^(Loves|Dreads) /.test((x.querySelector('.lbk')||x).textContent)&&x!==el.querySelector('.lookb p'))x.classList.add('fsx')});return}
+  if(S.phase==='deal'){if(S.lived)return;el.querySelectorAll('.lookb>*').forEach(x=>{if(x.tagName==='H3'?/dreams$/.test(x.textContent):!/^(Loves|Dreads) /.test((x.querySelector('.lbk')||x).textContent)&&x!==el.querySelector('.lookb p'))x.classList.add('fsx')});return}
   if(S.phase!=='plan'||el.querySelector('.fsall'))return;
   /* v72.13: the plan's Earn / Spend / Invest sections are dressed row by row; a section with every row waiting waits too. A folded row is named by its summary. */
   const dress=c=>{if(c.matches('.btns,.who,.note'))return;const h=c.matches('h3')?c:c.matches('details')?c.querySelector(':scope>summary'):c.querySelector('h3'),t=h?h.textContent.trim():'';if(h?!FIRSTP[st].test(t):st===0?!c.matches('.liqs'):c.matches('.lock'))c.classList.add('fsx')};
