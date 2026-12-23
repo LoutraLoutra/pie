@@ -197,6 +197,10 @@ jobs:
       - name: What's normal (every way through, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "What's normal" node tools/normal-check.js
+      # Your habit gets a face (36-habit.js): every habit, wish and answer in three generations, who gets asked "What happened to you?", the plan's slider, and that no fixed answer wins.
+      - name: Your habit gets a face (every habit and answer, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Your habit" node tools/habit-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5
