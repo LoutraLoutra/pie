@@ -45,4 +45,4 @@ Read these first: they set the ear. Add every line Loutra or Max calls unnatural
 
 ## Rounds
 
-- **Round 1, 23 Dec 2026 (v72.42).** Read: everything said aloud in the game, all of the first mornings, past families, invitations and what's normal (files 31, 32, 34, 35), and the habit mock-up. Not read: the rest of the narration, about 4,500 lines. Flags went to Loutra; verdicts go in the table above.
+- **Round 1, 23 Dec 2026 (v72.42).** Read: everything said aloud in the game, all of the first mornings, past families, invitations and what's normal (files 31, 32, 34, 35), and the habit mock-up. Not read: the rest of the narration, about 4,500 lines. Five flags, all reworded in v72.44 on the coordinator's call; Loutra can veto any, and that goes in the table above.
