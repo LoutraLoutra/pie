@@ -80,3 +80,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: Loutra said the clouds in the opening film should hide everything until we break through them. I made the cloud deck thicker, but the town still showed clearly from space seconds before the clouds closed over it, so Loutra had to raise it again.
 - Why: I fixed the seconds Loutra named and didn't ask what a viewer has already seen by then.
 - Working rule: rule 7 covers it (look through it as a first-time viewer). For film notes: before calling one done, play the shots before and after it and ask what the viewer already knows. `tools/film-check.js` now fails if the town can be seen from space.
+
+### 2026-12-23: a tooltip that showed code
+- What happened: the debt table's tooltip was a function, and cards expect text, so tapping it showed the code (PR 170). The journey bots caught it before it merged.
+- Why: I checked the two scenes in screenshots, which never open a tooltip, and my own check read only the words on the card.
+- Working rule: none: one-off. `tools/traces-check.js` now reads the tooltips too, and it fails on the old build.

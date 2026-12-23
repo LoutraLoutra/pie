@@ -16,7 +16,7 @@ const debtDue=m=>owing(m)&&!(m.brA&&m.age-m.brA<10)&&!(m.brNo&&m.age-m.brNo<10);
 /* the plan the adviser helps with: whatever is spare goes to the card first. The player can change it on the plan screen */
 function brStart(m,F){m.brS=1;m.brA=m.age;if(F.lad){F.cardR=true;F.lad=['card',...F.lad.filter(x=>x!=='card')]}return`Still owed: ${C(m.d.card)}. No interest is added for ${UK.bsD} days, while they work out a plan.${F.lad?' Spare money goes to the card first now.':''}`}
 const brNo=m=>{m.brNo=m.age;return`Still owed: ${C(m.d.card)}. The interest carries on.`};
-const BRTIP=()=>`Free debt advice. An adviser can ask for ${UK.bsD} days in which lenders add no interest and don't chase you. You still owe the money and still make your payments. (= Breathing Space, in England and Wales)`;
+const BRTIP=`Free debt advice. An adviser can ask for ${UK.bsD} days in which lenders add no interest and don't chase you. You still owe the money and still make your payments. (= Breathing Space, in England and Wales)`;
 
 /* the lenders can take everything soon: the debt card says so itself, so the red envelope pop-up steps aside for it (setupFam) */
 const nearBk=m=>m.d.card>=.65*Math.max(25000,1.5*costs(m)),bkSay=m=>nearBk(m)?'<br><br>The debt is close to the point where the lenders can take everything.':'';
