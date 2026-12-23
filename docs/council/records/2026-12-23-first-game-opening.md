@@ -30,7 +30,10 @@
 
 | Idea | Picked / rejected / parked | Why (Loutra or Max) |
 | --- | --- | --- |
-| (awaiting Loutra) | | |
+| A childhood and first morning in the meeple's own voice | Picked | Loutra, 23 Dec, after playing the mock-up: "I do like the way it felt human and warm. Let's try it." Built in v72.32 |
+| First choice is working, studying or both | Picked | Loutra pointed out that the first draft only led to a job. Built in v72.33 |
+| Safety jar asked at the first payslip | Picked | Same. Built in v72.33 |
+| More to choose in the years to 23 | Picked | Loutra: the early years matter for play, and the first draft was too narrow. To build next |
 
 ## Did it work? (fill at the next fortnightly review)
 
