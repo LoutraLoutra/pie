@@ -5,6 +5,7 @@
 //  - the will names a cause that got nothing, leaves out one that got something, or the amounts don't add up to what was given;
 //  - a one-off gift goes to a different cause from the one on its button;
 //  - Mira's giving chat doesn't say which cause is the meeple's dream;
+//  - someone with a partner, a child or a parent at home is said to eat alone;
 //  - last words don't say they are for the player (a reader took "You didn't give up on me" as said to the heir).
 // Usage (repo root): node tools/story-facts.js   (HTML= for another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -37,5 +38,11 @@ T('one-off gifts',`F.fnd=null;const K=Object.keys(CAUSES);for(const d of K)for(c
  if((typeof giftK==='function'?giftK:causeOf)(m)!==d)no('a one-off gift skips the dream',d+' vs '+g)}`);
 T('Mira names the dream',`m.dr=[{id:'g_care',at:null,gone:0}];F.fnd=null;advChat(F,'give');const L=[...document.querySelectorAll('.mo.adv [data-i]')].filter(b=>/'s dream/.test(b.textContent));if(L.length!==1||!/nobody dies alone/i.test(L[0].textContent))no('Mira does not say which cause is the dream',L.length)`);
 T('last words',`m.bkAge=23;m.dAge=78;const s=txt('<p class="'+(funeralHTML({m,F,N:1,h:null},F).split("lastw")[1]||"").slice(0,300));if(!s)no('no last words found','');else if(!/last words, to you, who played this life/.test(s))no('last words do not say who they are for',s)`);
+// v72.43: nobody with a partner, a child or a parent at home lays the table for one or eats supper alone.
+T('who is at the table',`const Q=OQ.find(o=>o.k==='love');m.solo=0;m.age=32;m.pt=null;m.crg=null;const kid=a=>[{name:'Ada',fs:8,born:32-a,tie:60}];
+ const cases=[['a child of 4',()=>{m.kids=kid(4)},0],['a new baby',()=>{m.kids=kid(0)},0],['a child of 17',()=>{m.kids=kid(17)},0],['a partner',()=>{m.pt={on:true,name:'Rowan',fs:21,off:0}},0],['a parent at home',()=>{m.crg={on:1,who:'Edith',live:true}},0],['nobody',()=>{},1],['a grown child',()=>{m.age=45;m.kids=[{name:'Ada',fs:8,born:20,tie:60}]},1]];
+ for(const[n,set,alone]of cases){m.age=32;m.kids=[];m.pt=null;m.crg=null;set();if(!!Q.q(m,F)!==!!alone)no(alone?'a meeple alone is never asked about the table':'someone with company lays the table for one',n);
+  let sup=0;for(let i=0;i<60;i++){F.rdU=[];m.fs=i;sup+=/^Ate supper alone/.test(rdPick(F,m,RDP.r[1],'r1'))}if(!!sup!==!!alone)no(alone?'the lonely supper line is gone for everyone':'someone with company eats supper alone in the diary',n)}
+ m.age=36;m.kids=kid(2);m.pt=null;m.crg=null;if(/Not yet/.test(Q.a(m,F,{})))no('a baby since then, and the table is still for one',Q.a(m,F,{}))`);
 for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);
 console.log('games',done,'/',N,'errors',errs);process.exitCode=done===N&&!errs&&!bad.size?0:1;

@@ -84,7 +84,8 @@ return`<div class="mwhy"><h4>Why your money changed</h4><p>Each year: ${lw(L0)} 
 function ranShortHTML(F){const cs=F.cs,m=F.m;if(!F.human||!(cs.card>100||cs.bk||cs.cutBack>500))return'';const R=cs.rows||[],b0=cs.bud0,K=[],cm=costs(m)/12;
 if(cs.lost>500)K.push([cs.lost,(m.forced||cs.ipPay>0)?`${m.name} couldn't work for a while`:cs.jsa?`${m.name} was out of work, so pay stopped for a while`:'Pay was lost to time off, short hours or study','lost']);
 if(cs.bump>500)K.push([cs.bump,'Unexpected bills hit','bump']);
-if(b0&&b0.Out-b0.In>100)K.push([(b0.Out-b0.In)*YPC,`The plan spent ${C(b0.Out-b0.In)} a year more than came in`,'plan']);
+/* v72.43: help claimed after the plan was made (or that rose since) comes off, so the reason matches what really went short */
+if(b0&&b0.Out-b0.In>100){const P=b0.P,H=P.H||{},n0=(P.sn||0)+(P.hlp||0)-(H.mnt||0),got=['hr','ctr','fsm','esa','dis','ca'].reduce((a,k)=>a+((cs.sn||{})[k]||0),0),gap=b0.Out-b0.In-Math.max(0,got/YPC-n0);if(gap>100)K.push([gap*YPC,`The plan spent ${C(gap)} a year more than came in${got>100?', help included':''}`,'plan'])}
 {const ci=R.reduce((a,r)=>a+(r.int||0),0)-(cs.mfee||0);if(ci>500&&(cs.card0||0)>500)K.push([ci,'Interest on debts kept growing','int'])}
 if(cs.spent>500)K.push([cs.spent,'Spending from savings that you chose','spent']);
 if(R.length>1){const c0=R[0].living-(R[0].cp?R[0].cp.cut||0:0),c1=R[R.length-1].living-(R[R.length-1].cp?R[R.length-1].cp.cut||0:0);if(c1-c0>1000)K.push([(c1-c0)*(R.length-1)/2,'Costs rose during these years','rise'])}

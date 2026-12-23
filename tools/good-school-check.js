@@ -1,4 +1,4 @@
-// The house by the good school (prototype/js/36-good-school.js, v72.43). Plays every card and answer on a phone, in three generations, owning and renting. Fails when:
+// The house by the good school (prototype/js/36-good-school.js, v72.44). Plays every card and answer on a phone, in three generations, owning and renting. Fails when:
 //  - a card is taller than the phone, over 120 words, has a broken word or picture, or names the pattern while it is happening;
 //  - moving costs anything but what the card said, staying costs anything, or a home already paid off has the whole sum fall due at once;
 //  - paying and missing out is common (over 1 in 5 after a rumour, 1 in 10 otherwise), or can never happen;
@@ -48,7 +48,7 @@ async function gen(b,A,own){const c=await b.newContext({...devices['iPhone 13'],
       /* somebody always asks, once. The card waits for the story, and asks if it can't */
       {const card=CARDS.find(c=>c.id==='sch2');for(let off=0;off<5;off++)for(const at of[1,2,6,8]){const m=set(30,{kid:at-off});let story=0,crd=0;for(let a=31;a<48;a++){const y=(a-31)%5;if(y===0){m.age=a-1;if(card.due(m)){crd++;m.sch2='local'}}m.age=a;S.y=y;m.onLast=a%2?a:0;const was=m.sch2;window.__audit=1;nmYear(F);delete window.__audit;if(was==null&&m.sch2!=null)story++}if(story+crd!==1)no('the school question came '+(story+crd)+' times',`child ${at-off} at the start`)}
         const B=S.fam.find(f=>!f.human);if(B){const k={name:'Zed',fs:3,born:B.m.age-7};const kk=B.m.kids,s=B.m.sch2;B.m.kids=[k];B.m.sch2=null;if(!card.due(B.m))no('a computer family is never asked','');B.m.kids=kk;B.m.sch2=s}}
-      /* a save from before v72.43 */
+      /* a save from before v72.44 */
       {const m=set(38);S.nm={act:0,go:6,bag:1,board:0,cap:0,out:{}};delete m.nm;if(nmDue(F)!=='line')no('an older save has no map','');S.nm.act=0;S.ch=CPA;const T=nmTown();if(!(T.line>=1&&T.line<=6))no('an older save has no line',T.line);S.ch=0}
       if(own){const m=set(50,{mort:0,end:45});catchMove(F);const due=prinOf(m,'mort');if(due>m.d.mort*.12)no('a paid-off home owes the whole sum at once',Math.round(due)+' of '+m.d.mort)}}
     else for(const[o,t]of[[{},{line:2,say:'fire'}],[{ln:{said:'toast'}},{line:5,say:'toast'}],[{dead:1,ln:{k:'Lena',buy:1,in:1,said:'dk'}},{line:1,say:'fire'}],[{ln:{reg:'elsewhere'}},{line:2,say:'fire'}],[{ln:{},cash:300},{line:2,say:'fire'}]])for(const need of[0,1])for(const fs of[182137,...(need?[]:[3,5,11,17,23,31,47,53])].slice(0,SH?1:9))await all('again',()=>set(38,{ln:{},...o,need,fs,town:t}));
