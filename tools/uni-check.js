@@ -8,6 +8,7 @@
 //  - a study year pays no living-costs loan, or the loan is not added to the student loan balance;
 //  - the student loan at graduation is far from the fees plus three years of living costs;
 //  - the meeple goes bankrupt before 25.
+//  - a letter that says yes at graduation goes missing, or the graduate who takes it is still shown as looking for work.
 // Prints "games N / N errors E" and "<n> x <problem>" lines, so tools/ci-check.sh can run it.
 // Usage: node tools/uni-check.js [runs per start]   (HTML=/path/to/index.html for another copy)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -53,6 +54,21 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   if(m.bkAge&&m.bkAge<25)bad(`${diff}: bankrupt before 25 after university`,`at ${m.bkAge}, card ${Math.round(cardEnd||0)}`);
   games++;
  }catch(e){errs++;console.log('EXC',diff,e.stack.split('\n').slice(0,3).join(' | '))}
+ w.close()}
+// v72.40: every way a graduate with no job yet can meet the letters that say yes, one of them from the track the first hunt was heading for.
+// That letter used to be dropped, and with no other the graduate was paid for years while shown as looking for work. The random games above
+// met it in about one run in ten, so each case is built here: one letter or two, picked at the pause or on the plan, and an old save.
+{const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.Math.random=mb(7);w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.onerror=e=>{errs++;console.log('ERR',e)}}}),w=dom.window,P=w.__pie;
+ const wy={cash:0,idx:.0045,bond:0,infl:.02,debt:0,hy:1};
+ for(const way of['pause','plan','old save'])for(const L of[[['lab',0]],[['lab',0],['it',0]],[['it',0],['lab',0]]])for(let pk=0;pk<(way==='old save'?1:L.length);pk++){total++;const nm=`${way}, letters ${L.map(o=>o[0]).join('+')}, pick ${L[pk][0]}`;
+  try{P.S.su.gens=1;P.S=P.newGame(P.S.su);const S=P.S,F=S.fam.find(f=>f.human),m=F.m;S.cur=S.fam.indexOf(F);w.setJob(m,'lab',0);
+   Object.assign(m,{age:21,study:0,grad:1,subj:'mid',jobTBC:1,noJob:0,uni:{n:3,hrs:15,done:1,cls:1},hunt:{on:0,uni:1,rec:{},cv:[],ap:[],got:{uni:1,age:20}},gradOff:way==='old save'?null:L.map(o=>o.slice())});F.cs=w.eval('newCS')(m);
+   let shown=null;w.__jpPick=(k,O)=>{shown=O.length;return pk};
+   if(way==='pause'){w.jobPause(F);if(shown!==L.length)bad('a graduate letter went missing',`${nm}: ${shown||0} of ${L.length} shown`)}
+   else if(way==='plan'){F.dec=Object.assign(F.dec||{},{gj:pk});w.applyDec(F)}else w.jobSave(S);
+   if(m.jobTBC)bad('a graduate with a yes is still shown as looking for work',nm);else if(way!=='old save'&&(m.track!==L[pk][0]||m.since!==21))bad('a graduate did not start the job they picked',`${nm}: ${m.job}, since ${m.since}`);
+   w.__auditLog=[];w.eval('year')(F,wy,null);(w.__auditLog||[]).forEach(x=>x.bad.forEach(b=>{if(/looking for work/.test(b))bad(b,nm)}));games++;
+  }catch(e){errs++;console.log('EXC',nm,e.stack.split('\n').slice(0,3).join(' | '))}w.__jpPick=null}
  w.close()}
 console.log('studied:',went,'| degree classes (first, 2:1, 2:2, third):',stat.cls.join(', '),'| with a graduate yes:',stat.yes,'| internship or placement employer:',stat.int,'| placement year:',stat.plc,'| bankrupt from a starting card debt over ◕8,000 (not failed):',stat.spiral);
 console.log('games',games,'/',total,'errors',errs);
