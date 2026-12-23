@@ -64,7 +64,7 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
     E(`{const F=ME(),m=F.m;window.__y0??=year;window.__s0??=showMo;window.__c0??=choiceMo;S.W[S.ch].type='calm';F.moq=[];m.hunt=null;m.pip=null;m.pt=null;m.kids=[];m.bcK={};m.bcP=null;m.bcUsed=0;m.clNo=null;m.bcS={nj:false,sk:false,pt:false,kd:0,old:false};S.y=0;
       showMo=o=>{window.__seq.push([/Nothing new is due/.test(o.line)?'none':'other',Math.round(window.__owed),m.age]);return Promise.resolve()};
       {const c=choiceMo;choiceMo=o=>{if(/owed and not claimed|could have had/.test(o.line))window.__seq.push(['claim',Math.round(window.__owed),m.age]);return c(o)}}
-      const y=${stub||'window.__y0'};year=(f,...a)=>{const r=y(f,...a);if(f===F)window.__owed=Object.values(m.owedY||{}).reduce((s,v)=>s+v,0);return r};endChapter=async()=>{};askFree=()=>false;${prep}}`);
+      const y=${stub||'window.__y0'};year=(f,...a)=>{const r=y(f,...a);if(f===F)window.__owed=Object.values(m.owedY||{}).reduce((s,v)=>s+v,0);return r};endChapter=async()=>{};askFree=()=>false;/* v72.38: an invitation waits for a tap nobody makes here */onYear=()=>null;${prep}}`);
     await E('liveYears(false)');E('year=window.__y0;showMo=window.__s0');w.__pick=null;return w.__seq.filter(x=>x[0]!=='other')};
   const show=q=>q.map(x=>`${x[0]} (owed ${x[1]}, age ${x[2]})`).join(', ')||'nothing shown',stale=q=>q.some((x,i)=>x[0]==='none'&&(x[1]>1||(q[i+1]||[])[0]==='claim'&&q[i+1][2]===x[2]));
   await check('sick pay, then sickness pay: Mira never says nothing is due beside a claim',async()=>{const q=await lived(`m.age=40;m.lvl=1;m.cash=60000;m.track=Object.keys(TRACKS).find(t=>secOf(m,t)==='pub'&&(m.track=t,secOf(m)==='pub'));if(secOf(m)!=='pub')throw Error('no public-service job found');m.claim={};m.esaOK=true;m.sickNJ=2;m.sickY2=0;m.forced=false;F.ins.ip=false`);return q.some(x=>x[0]==='claim'&&x[1]===7587)&&!stale(q)||show(q)});
@@ -83,4 +83,6 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
     for(let i=0;i<6000;i++){const ph=Q.S.phase;if(ph==='end')break;if(ph==='card'){const b=qa('[data-c]');b[Math.floor(R()*b.length)].click()}else if(ph==='plan'){const L=qa('[data-life]');if(L.length&&R()<.3)L[Math.floor(R()*L.length)].click();q('#live')&&q('#live').click()}else if(ph==='recap'){q('#nx')&&q('#nx').click()}else if(ph==='crash')Q.crashChoice(R()<.3);else if(ph==='free')Q.freeChoice(R()<.5);else if(ph==='pass')Q.afterPass();else{const b=q('#nx')||q('#ok');if(b)b.click();else break}}
     for(const h of v.__mos){const k=words(h);if(k>MAX)long.push(`"${text(h).slice(0,40)}" ${k} words`)}}
     return!long.length||[...new Set(long)].slice(0,5).join('; ')});
-  bad.forEach(b=>console.log(`1 x ${b}`));console.log(`games 1 / 1 errors ${bad.length}`);process.exit(bad.length?1:0)})();
+  bad.forEach(b=>console.log(`1 x ${b}`));console.log(`games 1 / 1 errors ${bad.length}`);finished=1;process.exit(bad.length?1:0)})();
+// v72.38: a scene that waits for ever used to end the run early with exit code 0, which looked like a pass
+let finished=0;process.on('exit',c=>{if(!finished&&!c){console.log('1 x stopped before the end: something is waiting for an answer');process.exitCode=1}});
