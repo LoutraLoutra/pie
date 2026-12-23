@@ -8,6 +8,7 @@
 //   node tools/journey.js [games]            default 2 games
 //   PERSONA=new|explorer|mix  (default mix: game 1 "new player", then alternating)
 //   DEVICE=desktop|iphone|mix (default mix: alternates desktop and iPhone 13)
+//   FAMILY=1 or 2: every persona asks for that many babies in each life (the story player always asks for two), so a release run covers families with children
 //   GENS=3 (default; 1 for one life)   SEED=1   OUT=/tmp/journeys   HTML=/path/to/index.html
 //
 // It prints one summary line per game and "journeys N / N finished, issues K".
@@ -46,7 +47,7 @@ const PERSONAS={
     likes:[[/invest|index|pension|insur|safety|save|isa|basket|ring the|hang up|pay (it )?off|overpay|cover|sign up/i,2.5],
       [/\bno\b|not now|pass|sit this one out|say no|keep the money|skip it|make do|ignore the tip|i'll manage/i,1.2],
       [/hype|go big|lavish|move the savings|lend it|on the card|buy now|splash/i,-3]]},
-  story:{who:'Plays for the story: people, love, children and moments over money',go:.5,plan:1,noise:1,
+  story:{family:2,who:'Plays for the story: people, love, children and moments over money',go:.5,plan:1,noise:1,
     likes:[[/people|friend|family|together|child|kid|baby|adopt|partner|love|visit|keep saying yes|join|lead|volunteer|donate|give|trip|sea|dog|time with|stay|go,|yes/i,2.5],
       [/not now|skip it|say no|send a card|keep my days|thanks, mira|manage on my own/i,-1.5]]},
   spender:{who:'Little money knowledge, impulsive: buys, borrows and gambles',go:.5,plan:1,noise:1,
@@ -211,6 +212,7 @@ async function playGame(g,browser){
   const R=rng(SEED*1000+g);
   const PL=(process.env.PERSONA&&process.env.PERSONA!=='mix'?process.env.PERSONA.split(','):ORDER);
   const persona=PL[g%PL.length],P=PERSONAS[persona];if(!P)throw new Error('unknown persona '+persona);
+  const wantKids=process.env.FAMILY!=null?+process.env.FAMILY:P.family||0;let babyAt=null;
   const device=process.env.DEVICE&&process.env.DEVICE!=='mix'?process.env.DEVICE:(g%2===0?'desktop':'iphone');
   const ctx=await browser.newContext({...(device==='iphone'?devices['iPhone 13']:{viewport:{width:1280,height:800}}),reducedMotion:'reduce'});
   // Speed: every timer runs 20 times faster, keeping their order, so pauses and animations don't make a game take an hour.
@@ -253,7 +255,7 @@ async function playGame(g,browser){
       if(k&&kidPrev&&k.name===kidPrev.name&&k.kids>kidPrev.kids&&!k.pt&&babyAsk==null)await issue('baby born with no partner and no choice',`${k.name}, ${k.age}: ${kidPrev.kids} -> ${k.kids} children`,st);
       // v71.31: every child who joins the family is introduced on screen (a birth, an adoption, a partner's child) before the next plan.
       if(k&&kidPrev&&k.name===kidPrev.name&&STORY)for(const n of k.names)if(!kidPrev.names.includes(n)&&!recent.includes(n))await issue('child appears with no moment',`${k.name}, ${k.age}: ${n} is in the family, but no screen since the last turn named them`,st);
-      recent='';
+      recent='';if(k){const o=(stat.fam??={})[k.name]??={kids:0};o.kids=Math.max(o.kids,k.kids)}
       if(k&&(!kidPrev||k.name!==kidPrev.name))babyAsk=null;kidPrev=k}
     if(process.env.DEBUG&&(st.phase!==dbgPh||st.name!==dbgN)){dbgPh=st.phase;dbgN=st.name;console.log('DBG',step,await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human),m=F.m;return JSON.stringify({ph:S.phase,ch:S.ch,epi:S.epi,Fepi:F.epi,hd:S.handDone,name:m.name,age:m.age,alive:m.alive,end:m.end,dAge:m.dAge,gens:F.gens.length,work:F.work,forced:m.forced,mj:(document.querySelector("#meeple .mjob")||{}).textContent})}))}
     if(st.phase==='end'){done=true;break}
@@ -320,6 +322,9 @@ async function playGame(g,browser){
       const txt=B.map(b=>b.lab).join(' ');if(/candle/i.test(txt))pick=B.find(b=>GENS===1?/One candle/.test(b.lab):/Three candles/.test(b.lab));
       if(!pick)pick=choose(B)}
     else if(st.dlg){if(!pick)pick=choose(B)}
+    // Children of their own (v72.41). Before this no bot ever pressed "Have a baby", so whole releases were tested on families whose heirs were nieces and nephews.
+    else if(st.phase==='plan'&&wantKids&&babyAt!==st.age&&await p.evaluate(n=>{const S=__pie.S,m=S.fam.find(f=>f.human).m;if(m.age<23||m.kids.length>=n)return false;const b=document.querySelector('#plan [data-dk="baby"][data-dv="1"]');if(!b||b.getAttribute('aria-pressed')==='true')return false;for(let d=b.closest('details');d;d=d.parentElement.closest('details'))d.open=true;b.scrollIntoView({block:'center'});return b.getBoundingClientRect().height>0},wantKids)){
+      babyAt=st.age;babyAsk=st.age;stat.babyAsk=(stat.babyAsk||0)+1;await p.click('#plan [data-dk="baby"][data-dv="1"]',{timeout:2500}).catch(()=>issue('could not press "Have a baby"',`age ${st.age}`,st));stat.clicks++;await p.waitForTimeout(60);continue}
     else if(st.phase==='plan'&&fiddle<P.plan&&R()<.7){fiddle++;
       // Try the plan screen like a curious player: move a slider or press a plan button.
       if(st.ranges&&R()<.5){await p.evaluate(r=>{const s=[...document.querySelectorAll('#plan input[type=range]')].filter(e=>e.getBoundingClientRect().width>0);const e=s[Math.floor(r*s.length)];if(!e)return;const mn=+e.min||0,mx=+e.max||100;e.value=String(mn+Math.round((mx-mn)*((r*7)%1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},R());stat.clicks++;await p.waitForTimeout(80);continue}
@@ -382,6 +387,7 @@ async function playGame(g,browser){
   // Ignored-warnings loop: where each warning stands (tools/warnings.js; the release lead settles them before publishing).
   md+=`\n## Warnings, and how long they have been let through\n\n`+WARN.table(WARN.judge(WARN.tally([res]),WARN.ledger()));
   const dk={};res.forEach(r=>Object.entries(r.stat.dialogs).forEach(([k,v])=>dk[k]=(dk[k]||0)+v));
+  md+=`\n## Families (children of their own in each life)\n\n`+res.map(r=>`- ${r.tag}: ${Object.entries(r.stat.fam||{}).map(([n,o])=>`${n} ${o.kids}`).join(', ')}; "Have a baby" pressed ${r.stat.babyAsk||0}x`).join('\n')+'\n';
   md+=`\n## Wills\n\n`+res.map(r=>`- ${r.tag}: will question ${r.stat.will.asked}x, declined ${r.stat.will.declined}x, no-will funeral ${r.stat.will.noWill}x`).join('\n')+'\n';
   md+=`\n## Honest pull (Loutra, 21 Dec: a real stopping point, one open question, celebrations earned by a decision)\n\n`+res.map(r=>{const H=r.stat.pull;return`- ${r.tag}: ${H.recaps} recaps, ${H.saved} saved (${H.said} say so), ${H.asked} open questions, ${H.answered} answered, ${H.pays} celebrations${Object.entries(H.hand).map(([n,t])=>`\n  - Handed down to ${n}: ${t}`).join('')}\n${H.list.map(l=>'  - '+l).join('\n')}`}).join('\n')+'\n';
   md+=`\n## Claiming help (taps per claim, Loutra 20 Dec: support without the chore)\n\n`+res.map(r=>`- ${r.tag}: ${r.stat.claim.cards} claim cards, ${r.stat.claim.taps} taps${r.stat.claim.cards?` (${(r.stat.claim.taps/r.stat.claim.cards).toFixed(1)} per card)`:''}`).join('\n')+'\n';
