@@ -131,9 +131,11 @@ late(F,m){const P=onMate(m),t=onGet(m,'trip');if(!P||!t)return null;const T=onTr
 
 /* what is due this year. The second life has fewer of them, so the pattern doesn't show. One a year at most, two in five years, and never in a year that is already hard */
 function onDue(F){const m=F.m,a=m.age,O=id=>onGet(m,id),t=O('trip'),e=O('elder');if(m.alive===false||m.eol)return null;
+  if(F.human&&S.y<YPC-1&&m.sch2==null&&lnKid(m,10,10)&&lnDue(F))return null;/* a child of ten can't wait for a big school; an invitation can */
   if(e&&!e.gone&&(e.c==='Gran'?a>e.a:!onElder(m)))return'gone';
   if(t&&!m.onOut&&m.onOff&&a-m.onOff<=2&&a>=28&&a<62&&onMate(m))return'out';
-  if((m.onN||[]).filter(x=>x>a-YPC).length>=2)return null;
+  if([...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length>=2)return null;/* what's normal, the big school and the habit count too */
+  if(hfReady(F))return null;/* the friend's impression goes first: these can come a year or two later */
   if(!t&&a>=20&&a<=26&&(availW(m)>=850*onG()||a>=22)&&!(hOn(m)&&a<24))return'trip';
   if(!e&&onWork(F,m)&&a>=22){const E=onElder(m);if(E&&(E.gran?a>=27&&a<=40:E.left<=3))return'elder'}
   if(t&&!O('hollow')&&act()%3!==1&&a>=t.a+2&&a>=24&&a<=32)return'hollow';
