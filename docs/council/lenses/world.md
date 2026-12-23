@@ -11,6 +11,7 @@
 - Adrian Tchaikovsky, Children of Time: minds unlike ours, built from rules.
 - Kurt Vonnegut: plain, funny, humane.
 - Terry Pratchett: a comic world that is morally serious.
+- Douglas Adams, The Hitchhiker's Guide to the Galaxy and Dirk Gently: cosmic ideas carried by small annoyances; jokes that turn out to be the plot.
 - Tove Jansson, the Moomins: cosiness edged with melancholy.
 - Tonda Ros, Blue Prince; Chants of Sennaar; Against the Storm: worlds told through play, not text.
 - Read first: the world bible notes (Hearthmere canon).
