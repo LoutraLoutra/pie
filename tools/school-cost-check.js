@@ -24,6 +24,6 @@ for(const lv of[1,2]){
   if(b.cost-a.cost!==up)no('the rent and the living costs rose by different amounts',[b.cost-a.cost,up])}
 }
 {const[,b,c]=w.__move([1,2],{home:330000,mort:100000});if(!(c.home>b.home))no('a second move, for secondary school, cost nothing',[b.home,c.home])}
-/* v72.44: a paid-off home gets a new mortgage over the usual years, not the whole sum in one */
+/* v72.45: a paid-off home gets a new mortgage over the usual years, not the whole sum in one */
 {const y=w.eval(`(()=>{const F=S.fam.find(f=>f.human),k=F.m,cs=F.cs,m=JSON.parse(JSON.stringify(k));Object.assign(m,{age:50,cash:100000,home:330000,rent:0,mortEnd:45,kids:[]});m.d.mort=0;F.m=m;F.cs=newCS(m);try{catchMove(F);return[prinOf(m,'mort'),m.d.mort]}finally{F.m=k;F.cs=cs}})()`);if(!(y[0]<y[1]*.12))no('a paid-off home owes the whole extra sum in one year',y.map(Math.round))}
 console.log('games',bad.length||errs?0:1,'/ 1 errors',errs);bad.slice(0,20).forEach(b=>console.log('1 x bad school cost:',b));process.exit(bad.length||errs?1:0);

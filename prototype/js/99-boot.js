@@ -27,7 +27,7 @@ const CARDS=[...OFFERS.map(offerCard),
 {id:'prhome',ty:'Milestone',st:'BPS',t:'A promise',ok:m=>isHum(m)&&promOpen(m).length<2&&!!promKid(m,12,19),x:m=>{const k=promKid(m,12,19);return`${k.name}, ${kidAge(m,k)}, looking at house prices on the Crier: “Will I ever afford one? Will you help me, when I'm grown?”`},c:[
  {l:'Promise',s:`Keep it when they're 24 to 34: about ◕15,000 in today's coins`,tag:'smart',f:(m,F)=>{const k=promKid(m,12,19);promise(m,'home',{name:k.name,kfs:k.fs});return`${m.name} promised to help ${k.name} with a first home.`}},
  {l:'“We\'ll see”',tag:'fun',f:()=>'No promise.'}]},
-{id:'pristes',ty:'Milestone',st:'BP',t:'A promise',ok:m=>isHum(m)&&promOpen(m).length<2&&m.pt&&m.pt.on&&!(m.prom||[]).some(p=>p.id==='isles'),x:m=>`${m.pt.name}, over washing-up: “When the children have flown, or in ten years if none come, let's see the Ember Isles. Just us. Promise me.”`,c:[
+{id:'pristes',ty:'Milestone',st:'BP',t:'A promise',ok:m=>isHum(m)&&promOpen(m).length<2&&m.pt&&m.pt.on&&!(m.prom||[]).some(p=>p.id==='isles'),x:m=>`${m.pt.name}, over washing-up: “One day, ${m.kids.length?'when it\'s just us again':'just the two of us'}, let's see the Ember Isles. Promise me.”`,c:[
  {l:'Promise',s:'About ◕6,000 when the time comes',tag:'smart',f:(m,F)=>{promise(m,'isles',{name:m.pt.name,pt:1});return`${m.name} promised ${m.pt.name} the Ember Isles.`}},
  {l:'“Let\'s see”',tag:'fun',f:()=>'No promise.'}]},
 {id:'course',ty:'Opportunity',st:'LBP',t:'Night-school course',x:m=>`A part-time course would boost ${m.name}'s skills. It costs ◕4,000.`,c:[

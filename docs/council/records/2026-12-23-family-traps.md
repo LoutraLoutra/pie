@@ -32,7 +32,7 @@ Scores leave out real money and evidence, so the set is not simply the top three
 | The first phone rather than the Saturday club | Picked | Loutra: "yes" on the results doc |
 | The house can be eased but not escaped | Picked | Loutra: "yes" on the results doc |
 | What's normal around here: the last one out, with the party-bag agreement | Picked after a mock-up, built in v72.40 | Loutra: "These are great", "I love 'what's normal around here'" |
-| The house by the good school: the price stays put, the line moves | Picked after a mock-up, built in v72.44 | Loutra: "Build it. And yes, you can pay and miss out (but fairly low probability)." |
+| The house by the good school: the price stays put, the line moves | Picked after a mock-up, built in v72.45 | Loutra: "Build it. And yes, you can pay and miss out (but fairly low probability)." |
 | Homes near a top school cost 7% more, not 12% | Picked, built in v72.36 | Closer to the UK studies |
 
 ## Did it work? (fill at the next fortnightly review)

@@ -72,7 +72,7 @@ function schPriv(m,lv){const s0=lv===1?4:11;m.kids.forEach(k=>{const a=kidAge(m,
 const CATCHP=.07;
 /* what moving there adds to the home or the yearly rent, and what the move costs. The scenes in 36-good-school.js quote the same sums */
 const catchEx=m=>m.home>0?Math.round(m.home*CATCHP/1000)*1000:Math.round((m.rent||6000)*CATCHP),catchFee=m=>m.home>0?Math.round((3000+catchEx(m)*.05)/100)*100:2500;
-/* years left to pay it back. A home already paid off, or nearly, gets a new mortgage over the usual years; before v72.44 the whole sum fell due at once */
+/* years left to pay it back. A home already paid off, or nearly, gets a new mortgage over the usual years; before v72.45 the whole sum fell due at once */
 const lnYrs=m=>Math.max(1,(m.d.mort>1&&m.mortEnd>m.age+5?m.mortEnd:Math.max(m.age+5,Math.min(m.age+25,78)))-m.age);
 function catchMove(F){const m=F.m;let t;if(m.home>0){const ex=catchEx(m),fee=catchFee(m);m.mortEnd=m.age+lnYrs(m);m.home+=ex;m.d.mort+=ex;if(m.basis&&m.basis.home!=null)m.basis.home+=ex;t=`A smaller house in a better postcode: ◕${ex.toLocaleString('en-GB')} more on the mortgage, and ${pay(F,fee)} in moving costs.`}else{const ex=catchEx(m);m.rent=(m.rent||0)+ex;m.cost+=ex;t=`Rent ◕${ex.toLocaleString('en-GB')} a year higher, closer to the good school. Moving cost ${pay(F,catchFee(m))}.`}kMoved(m);return t}
 const schC=(lv)=>[

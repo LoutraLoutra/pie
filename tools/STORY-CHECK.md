@@ -23,7 +23,7 @@ Read the transcript from start to end as the player would, and keep track of wha
 
 For each flag give: the transcript heading, a short quote, what's wrong, why a player would care, and how sure you are (sure, likely, unsure). End with the three flags that matter most, then a one-line verdict: would a new player follow this story and care about it?
 
-Don't flag balance or money maths: the money audit covers those. Don't suggest fixes beyond one line each: Loutra chooses.
+Don't flag balance or money maths: the money audit covers those. Lines that sound unnatural have their own reading (`NATURAL-LINES.md`). Don't suggest fixes beyond one line each: Loutra chooses.
 
 ## Peaks and callbacks (a required section of every build report)
 
