@@ -1,10 +1,10 @@
-// "Enough?" (prototype/js/38-enough.js): the number on the lid, the day the jar goes past it, what came of the answer, and who comes round at seventy. Plays every job, wish and answer in three generations on a phone. Fails when:
+// "Enough?" (prototype/js/39-enough.js): the number on the lid, the day the jar goes past it, what came of the answer, and who comes round at seventy. Plays every job, wish and answer in three generations on a phone. Fails when:
 //  - a card is taller than the phone, over 120 words, or has a broken word or picture;
 //  - the scene comes before the jar is really past the number, with debts to pay, out of work, or to somebody already on shorter weeks;
 //  - the card doesn't show whether the work is still alive for them, or shows the wrong one;
 //  - a shorter week, the course or the new pay is not what the button said, or carrying on moves money;
 //  - one fixed answer does as well as noticing whether they still talk about their day;
-//  - the visit remembers something that didn't happen, the lid is not handed on, or the number has the wrong mark;
+//  - the visit remembers something that didn't happen, the lid is not remembered, or the number has the wrong mark;
 //  - two scenes come in a year, a scene comes twice, or a save from before this build breaks.
 // Usage (repo root): node tools/enough-check.js   (HTML=... for another build; SHOTS=folder saves a picture of each card)
 const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
@@ -28,7 +28,7 @@ async function gen(b,A){const c=await b.newContext({...devices['iPhone 13'],redu
       if(!done)no('a scene that never ends',w);for(const k in m.lv)m.lv[k]=clamp(m.lv[k],0,100);if(!Object.values(m.lv).every(Number.isFinite)||!Number.isFinite(nw(m)))no('a scene breaks a number',w);return txt};
     const num=s=>+s.replace(/,/g,'');
     /* the lid: every wish, with something and nothing in the jar */
-    for(const w of['own','all','fri'])for(const rich of[0,9000,140000]){const m=set(25,{rich});if(!rich)m.cash=0;const w0=nw(m),t=await play('lid',m,w,`lid ${w} ${rich}`);if(m.en.w!==w)no('the wish is not remembered',w);if(m.en.n<liquid(m)*1.5||m.en.n<2*costs(m)-1||m.en.n%1e4)no('an odd number for the lid',`${m.en.n} with ${liquid(m)} put by`);if(Math.abs(nw(m)-w0)>1)no('the lid moves money',w);if(/Clementine/.test(t)!==!!A)no('the lid is not handed on',A)}
+    for(const w of['own','all','fri'])for(const rich of[0,9000,140000]){const m=set(25,{rich});if(!rich)m.cash=0;const w0=nw(m),t=await play('lid',m,w,`lid ${w} ${rich}`);if(m.en.w!==w)no('the wish is not remembered',w);if(m.en.n<liquid(m)*1.5||m.en.n<2*costs(m)-1||m.en.n%1e4)no('an odd number for the lid',`${m.en.n} with ${liquid(m)} put by`);if(Math.abs(nw(m)-w0)>1)no('the lid moves money',w);if(/Mum's lid/.test(t)!==!!A)no('the last life\'s lid is not remembered',A)}
     /* forty: every job, wish and answer; then what came of it, and who comes round */
     for(const lit of[1,0])for(const ans of['more','less','new'])for(const w of['own','all','fri'])for(const kid of[8,0])for(const love of w==='own'?['cook','org']:['cook']){const T=`${lit?'alive':'dead'} ${ans} ${w} ${kid?'child':'friend'} ${love}`,o={lit,w,kid,love,ago:w==='all'?3:0,elder:kid?1:0,r:w==='fri'?70:55};let m=set(41,o);
       if(!enReady(F))no('nobody asks',T);if(!!enLit(F)!==!!lit)no('the work is read wrongly',T);const w0=nw(m),y0=wage(m),pm=payMe(m),t=await play('forty',m,ans,T),e=m.en;if(e.ans!==ans||onGet(m,'enough').ans!==ans)no('the answer is not remembered',T);

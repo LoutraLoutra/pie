@@ -136,7 +136,7 @@ function onDue(F){const m=F.m,a=m.age,O=id=>onGet(m,id),t=O('trip'),e=O('elder')
   if(e&&!e.gone&&(e.c==='Gran'?a>e.a:!onElder(m)))return'gone';
   if(t&&!m.onOut&&m.onOff&&a-m.onOff<=2&&a>=28&&a<62&&onMate(m))return'out';
   if([...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length>=2)return null;/* what's normal, the big school and the habit count too */
-  if(hfReady(F)||enReady(F))return null;/* so does the number on the lid (38-enough.js) *//* the friend's impression goes first: these can come a year or two later */
+  if(hfReady(F)||enReady(F))return null;/* so does the number on the lid (39-enough.js) *//* the friend's impression goes first: these can come a year or two later */
   if(!t&&a>=20&&a<=26&&(availW(m)>=850*onG()||a>=22)&&!(hOn(m)&&a<24))return'trip';
   if(!e&&onWork(F,m)&&a>=22){const E=onElder(m);if(E&&(E.gran?a>=27&&a<=40:E.left<=3))return'elder'}
   if(t&&!O('hollow')&&act()%3!==1&&a>=t.a+2&&a>=24&&a<=32)return'hollow';

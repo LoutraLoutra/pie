@@ -3,7 +3,7 @@
    Functions and plain data only. Council record: docs/council/records/2026-12-23-sensible-play.md. Check: tools/enough-check.js
    m.en = {n: the first number, w: what it was for ('own' | 'all' | 'fri'), hob: words for 'own', by: who asked, L: [[number, mark]] every number on the lid, in order; mark is '' | 'x' crossed out | 'v' ticked | 'm' somebody else's,
      past: age the jar went past it, at: age it was talked about, lit: 1 if the work was still alive for them, ans: 'more' | 'less' | 'new', fr: years of shorter weeks since, late: age they cut down after all, aft, vis: ages those scenes came}.
-   F.lid = {L, who, act}: the lid the next life gets with the jar.
+   F.lid = {L, who, act}: what the last life wrote, for the next one to remember. It is words on the top of a lid; the jar itself is not handed on here.
    "Enough" is not always right. Somebody who still talks about their day loses something by leaving; somebody who can't remember Tuesday loses something by staying. That is enLit(), it is read off the real job, plan and Purpose, and the card always shows it.
    Money: a shorter week is the plan's own "Easy-going" (three quarters of the pay) and starting again is the plan's own retraining (retrainTo in 06-plan-apply.js). Nothing else here touches a coin. */
 const enOf=m=>m.en||null,enHob=m=>m.love&&LOVES[m.love]?LOVES[m.love].hob:'a small boat',enTen=v=>Math.ceil(v/1e4)*1e4,enBig=n=>Math.round(n*2.5/1e4)*1e4;
@@ -35,12 +35,12 @@ const enSea=x=>`${onSea(0)}<path d="M0 252q110-16 220-4t170-8v90H0z" fill="#e8cf
 /* ---- the scenes ---- as in 35-normal.js: a card is {h, svg, p, o: choices or b, next}, and go() or next() gives the card after it */
 const ENS={
 /* twenty-something: a number, a pen, and what it's for */
-lid(F,m){const P=onMate(m)||(m.pt&&m.pt.on?{n:m.pt.name}:null);if(!P)return null;const J=P.n,was=F.lid&&F.lid.act<act()?F.lid:null,n=enNum(m),v=hfMoney(Math.max(0,liquid(m))),e=m.en={n,w:'',hob:enHob(m),by:J,L:[[n,'']]},pic=onArt(onAt(m,(onMate(m)?onPal(m,0,328,3.4):nmWith(m,328,3.4))+onMe(m,232,3.4)));
-  const pick=w=>()=>{e.w=w;fx(F,`A number on the lid, with ${J}`,{r:1,p:1});F.cs.ev.push(`${J} made ${m.name} write a number on the lid of the jar: ${C(n)}.`);return{h:'On the lid',svg:onArt(enLid(e,{w:1})),p:[`${J} made me write that down as well.`,`“You'll only forget,” said ${J}.`],b:'Go on',next:()=>null}};
+lid(F,m){const P=onMate(m)||(m.pt&&m.pt.on?{n:m.pt.name}:null);if(!P)return null;const J=P.n,was=F.lid&&F.lid.act<act()&&((m.anc||[])[0]||{}).name===F.lid.who&&!m.orphan?F.lid:null,n=enNum(m),v=hfMoney(Math.max(0,liquid(m))),e=m.en={n,w:'',hob:enHob(m),by:J,L:[[n,'']]},pic=onArt(onAt(m,(onMate(m)?onPal(m,0,328,3.4):nmWith(m,328,3.4))+onMe(m,232,3.4)));
+  const pick=w=>()=>{e.w=w;fx(F,`A number on the lid, with ${J}`,{r:1,p:1});F.cs.ev.push(`${J} made ${m.name} write a number on the lid of the jar: ${C(n)}.`);return{h:'On the lid',svg:onArt(enLid(e,{w:1})),p:[`${J} made me write that down as well, on the top, where I'd see it.`,`“You'll only forget,” said ${J}.`],b:'Go on',next:()=>null}};
   const ask=()=>({h:'Thursday night',svg:pic,p:[`${liquid(m)>=100?`There's ${v} put by.`:'There\'s a button in the jar, and a bus ticket.'} ${J} gave me a pen. “How much is enough, then?”`,`I said <b>${C(n)}</b>. It was the biggest number I could say with a straight face. “And <b>then</b> what?” said ${J}.`],au:['all','fri'],
     o:[{ic:'happy',t:`“Then I'll have more time for ${e.hob}.”`,d:'I\'ve only ever had evenings.',tag:'own',go:pick('own')},{ic:'home',t:'“Then nobody goes without.”',d:'Not me. Not anyone who turns up later.',tag:'all',go:pick('all')},{ic:'cal',t:'“Then I\'ll have Fridays.”',d:'Just Fridays. I\'d be very good at them.',tag:'fri',go:pick('fri')}]});
-  if(!was)return ask();const old={L:was.L},who=esc(was.who);
-  return{h:'The lid',svg:onArt(enLid(old)),p:[`The jar was ${who}'s before it was mine. There's writing on the lid.`,was.L.length>1?`${nmCap(onN(was.L.length))} numbers, one under the other. ${J} turned it over, and the other side was blank.`:`Just the one number. ${J} turned it over, and the other side was blank.`],b:'Thursday night',next:ask}},
+  if(!was)return ask();const old={L:was.L},A0=m.anc[0],who=A0.rel==='mum'?'Mum':A0.rel==='dad'?'Dad':esc(was.who);
+  return{h:`${who}'s lid`,svg:onArt(enLid(old)),p:[`${who} had writing on the lid of the jar at home. I used to read it while I waited for my egg.`,was.L.length>1?`${nmCap(onN(was.L.length))} numbers, one under the other. I never asked. The one on my shelf's got nothing written on it.`:'Just the one number. I never asked. The one on my shelf\'s got nothing written on it.'],b:'Thursday night',next:ask}},
 /* about forty: the day, the jar, and somebody reading the lid out loud */
 forty(F,m){const e=m.en,W=enWho(m);if(!e||!W)return null;const lit=enLit(F),K=W.n,A=act()%3,E=A===1?onElder(m):null,N=enNew(m),cut=enCut(F),ago=m.age-(e.past||m.age),fire=onWork(F,m);if(!fire)return null;e.at=m.age;e.lit=lit?1:0;
   const day=E?lit?[`${E.c} rang on Thursday. “Anything to report?”`,`There was. By the time I'd finished, ${E.c}'s kettle had boiled dry.`]:[`${E.c} rang on Thursday. “Anything to report?”`,'I opened my mouth, and there wasn\'t anything in it.']
@@ -87,7 +87,7 @@ visit(F,m){const e=m.en,k=enGrown(m);if(!e||!e.ans)return null;const n=k?k.name:
   return{h:`${n} is ${a===40?'forty':a}`,svg:kit(T[0],'content'),p:[k?`${n} came round on a Thursday night, without ringing first, and had the lid off the jar before I'd found the biscuits.`:`${n} started at work the year I left. ${n} came round on a Thursday night, and had the lid off the jar before I'd found the biscuits.`,T[1]],b:'Go on',next:()=>({h:T[2],svg:how==='more1'?nmPark(V(122,3.3,T[3])+onMe(m,226,3.3,'thriving',306)):kit(T[3],'content'),p:T[4],b:'Look at the lid',next:last})}}};
 /* the grown-up child who comes: about forty, and not the eldest when there is a choice, because the eldest may be the next life */
 const enGrown=m=>{const L=m.kids.filter(k=>!k.dead&&kidAge(m,k)>=38&&kidAge(m,k)<=46);return L.at(-1)||null};
-/* the next life gets the jar, and the lid with it */
+/* the next life grew up with that lid in the kitchen, and remembers what was on it */
 const enKeep=F=>{const e=F.m.en;if(e&&e.L)F.lid={L:e.L.map(x=>[...x]),who:F.m.name,act:act()}};
 
 /* the jar is past the number, there are no debts to pay first, and they work full weeks. While this is true the invitations let it go first (onDue) */
