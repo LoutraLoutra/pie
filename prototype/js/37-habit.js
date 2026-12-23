@@ -109,11 +109,13 @@ last(F,m){const H=hfOf(m),f=H.face,K=H.k,e=onGet(m,'face');if(!f||!K)return null
    :{save:[`“It's all right,” said ${n}, in my voice. “I've checked. Go back to bed. I've checked it.”`,'Nobody laughed, for a second. Then somebody at the back said, “Every night. Every single night.”'],shift:[`${n} knocked on the table, and listened to it, with one ear. “That'll hold,” said ${n}, in my voice.`,'“It did, too,” said somebody at the back. “It still does.”'],out:[`“One more!” said ${n}, in my voice. “One more, and then I'm going.” ${n} said it eleven times.`,'Everybody did the last one together. They all knew when it was coming.']}[h];
   return{h:`${m.age}, and a bigger cake`,svg:onArt(hfParty(bg+fig(''),'#7b5a2c')),p:[`The coat did last. It's older than ${n}, and ${n} is ${a}.`,`${bad?`${e.who} sent a card. `:''}${n} has got it on. “Quiet! I'm going to do an impression.” Nobody asked who of.`],b:'Go on, then',next:()=>({h:`${n} does me`,svg:onArt(hfParty(bg+fig(hfProp(f.bits.at(-1))),'#7b5a2c')),p:T,b:'Go on',next:()=>{fx(F,`${n} did the voice`,bad?{r:-4,h:-2}:{r:5,p:3,f:3});F.cs.ev.push(`At ${m.name}'s birthday, ${n} put on the old mustard coat and did the voice.`);return null}})}}};
 
+/* somebody has a habit to do an impression of. The window is short and habits fade, so while this is true the invitations let it go first (onDue) */
+const hfReady=F=>{const m=F.m,a=m.age;return act()<=2&&!hfOf(m).face&&a>=28&&a<=36&&!!onMate(m)&&onWork(F,m)&&!!hfHabit(m)};
 /* which scene is due. They share the invitations' limits: one a year, two in five years */
 function hfDue(F){const m=F.m,a=m.age,H=hfOf(m),f=H.face;if(m.alive===false||m.eol||act()>2)return null;
   if(!H.chip&&!f&&a>=19&&a<=22&&!m.once)return'chip';
   if([...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length>=2)return null;
-  if(!f)return a>=28&&a<=36&&onMate(m)&&onWork(F,m)&&hfHabit(m)?'face':null;
+  if(!f)return hfReady(F)?'face':null;
   if(!H.need&&(act()!==1||hfLost(m))/* the second life has fewer, so the pattern doesn't show */&&a>=f.a+4&&a<=48&&onMate(m))return'need';
   if(!H.draw&&a>=f.a+6&&a<=58&&(hfArtist(m).own||a>=46))return'draw';
   if(!H.last&&H.draw&&a>=76&&a<=84&&m.lv.h>=20)return'last';
