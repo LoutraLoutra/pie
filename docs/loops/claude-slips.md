@@ -90,3 +90,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: the pop-up check stopped in the middle because a new invitation waited for a tap (PR 175). It ended with exit code 0 and no summary line, and I pushed without noticing. The checks on GitHub caught it.
 - Why: I ran the check directly and glanced at its last line, instead of running it the way GitHub does.
 - Working rule: none: one-off. `tools/popups-check.js` now fails when it stops before the end. Run checks through `tools/ci-check.sh`, which asks for the summary line.
+
+### 2026-12-23: a gift check that failed one life in a hundred
+- What happened: the gifts check (v72.24) stopped PR 183, which had not touched gifts. The money was right: an heir with a well-paid job pays the higher rate on part of the growth. The check's lower limit was too high.
+- Why: the limit was typed as 4.3% a year because that fitted the lives I had seen, though the comment beside it said "up to 24% tax", which is 3.8%.
+- Working rule: rule 5 covers it (a check on a limit builds the worst case). `tools/gift-check.js` now works the limit out from the rule book and has a case with every gain taxed at the higher rate.

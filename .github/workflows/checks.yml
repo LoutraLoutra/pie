@@ -145,8 +145,8 @@ jobs:
       - run: npm ci
         working-directory: tools
       # Loutra, 22 Dec: under unchanged rules the pie must shrink for everyone, poorest first, until society breaks. The table goes in the build report.
-      - name: The pie shrinks under unchanged rules (Real-world, 6 whole games)
-        run: tools/ci-check.sh "Endless decline" node tools/decline-check.js 6
+      - name: The pie shrinks under unchanged rules (Real-world, 18 whole games)
+        run: tools/ci-check.sh "Endless decline" node tools/decline-check.js 18
 
   journey:
     name: Journey bots
@@ -197,6 +197,10 @@ jobs:
       - name: What's normal (every way through, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "What's normal" node tools/normal-check.js
+      # The house by the good school (36-good-school.js): every way through in three generations, what a move costs, how often a family pays and misses out, and what is handed on.
+      - name: The house by the good school (every way through, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The house by the good school" node tools/good-school-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5

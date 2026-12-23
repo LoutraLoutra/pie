@@ -20,11 +20,13 @@ const die=g=>{const d=g.m.dAge;g.m.age=d;g.S.ch=CPA-1;w.handover();const h=g.F.m
 const pend=(x,f)=>x.h.pend.filter(f).reduce((a,p)=>a+p.a,0),gifts=x=>pend(x,p=>p.k==='gift'&&!p.jar),inh=x=>pend(x,p=>p.k==='inh');
 /* live the heir's years with nothing but what arrives, and enough cash for the bills */
 const heir=(x,to,keep)=>{const h=x.h;clear(h);h.cash=3e6;h.kids=[];h.pend=h.pend.filter(keep);for(let a=18;a<to;a++){h.age=a;x.S.ch=CPA+Math.floor((a-18)/5);if((a-18)%5===0)x.F.cs=E('newCS')(h);for(const k in x.F.plan)x.F.plan[k]=0;w.year(x.F,wy,null)}h.age=to;return h};
-const drag=(a,y)=>[a*Math.pow(1.043,y),a*Math.pow(1.0501,y)];/* 5% a year, less up to 24% tax on the growth */
+const drag=(a,y)=>[a*Math.pow(1+.05*(1-E('UK.cgH')),y),a*Math.pow(1.0501,y)];/* 5% a year, less up to 24% tax on the growth. The least is worked out from the rule book: a typed 4.3% was too high, and failed about 1 life in 100, whenever the heir had a well-paid job */
 const within=(v,[lo,hi])=>v>=lo-2&&v<=hi+2;
 
 T('a gift at 30 grows once, not twice',no=>{const g=giver(60);give(g,1e5);live(g,80);const x=die(g);if(!near(gifts(x),1e5))no(`100,000 given when the heir is 30 arrives as ${R(gifts(x))}`);if(!near(x.r.gift,1e5))no(`the handover shows ${R(x.r.gift)}`);if(!near(x.h.recv.gifts,1e5))no(`the heir's story counts ${R(x.h.recv.gifts)}`);
   const h=heir(x,50,p=>p.k==='gift');if(!within(h.idx,drag(1e5,20)))no(`at 50 the heir has ${R(h.idx)}, should be ${drag(1e5,20).map(R).join(' to ')}`)});
+T('an heir on top pay stays inside the limits',no=>{const g=giver(60);give(g,1e5);live(g,80);const x=die(g),U=E('UK'),hi=U.hi;let h;U.hi=0;try{h=heir(x,50,p=>p.k==='gift')}finally{U.hi=hi}/* every taxed gain at the higher rate */
+  let v=1e5;for(let i=0;i<20;i++)v+=v*.05-U.cgH*Math.max(0,v*.05-U.cga);if(!near(h.idx,v,.01))no(`the heir has ${R(h.idx)}, should be about ${R(v)}`);if(!within(h.idx,drag(1e5,20)))no(`${R(h.idx)} is outside ${drag(1e5,20).map(R).join(' to ')}`)});
 T('a gift before 18 grows until 18, no longer',no=>{const g=giver(40);give(g,1e5);live(g,80);const x=die(g),v=x.h.fam;if(!within(v,drag(1e5,8)))no(`100,000 given when the heir is 10 is ${R(v)} at 18, should be ${drag(1e5,8).map(R).join(' to ')}`)});
 T('several gifts, two children',no=>{const g=giver(60,{two:1});give(g,1e5);live(g,65);g.S.ch++;give(g,4e4);live(g,80);const x=die(g),L=x.h.pend.filter(p=>p.k==='gift');if(L.length!==2||!near(L[0].a,5e4)||L[0].age!==30||!near(L[1].a,2e4)||L[1].age!==35)no(JSON.stringify(L.map(p=>[p.age,R(p.a)])))});
 T('the monthly jar reaches the heir, at the death',no=>{const g=giver(60);E('addA')(g.m,'heir',5e4);live(g,80);const x=die(g),L=x.h.pend.filter(p=>p.k==='gift');if(L.length!==1||L[0].age!==50||!within(L[0].a,drag(5e4,20)))no(`50,000 in the jar 20 years before the death: the heir is due ${JSON.stringify(L.map(p=>[p.age,R(p.a)]))}`)});
