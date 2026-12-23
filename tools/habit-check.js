@@ -1,0 +1,59 @@
+// Your habit gets a face (prototype/js/37-habit.js): the friend's impression at about thirty, the friend in need, the child's drawing and the voice at eighty. Plays every habit, wish and answer in three generations on a phone. Fails when:
+//  - a card is taller than the phone, over 120 words, or has a broken word or picture;
+//  - a habit is seen where there is none (debt, a tight year, a mixed life), or a real one is missed;
+//  - "What happened to you?" is asked of somebody whose pie says they're fine, or "I'm happy as I am" leaves a crack when the habit fits;
+//  - any scene moves money, or the plan's slider doesn't move by what the button said;
+//  - "I'm fine, honestly" never comes back, can't be mended, or a friend who was brushed off turns up anyway;
+//  - one fixed answer does as well as listening first;
+//  - more than one scene comes in a year, a scene comes twice, or a save from before this build breaks.
+// Usage (repo root): node tools/habit-check.js   (HTML=... for another build; SHOTS=folder saves a picture of each card)
+const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
+let errs=0,n=0;const seen=new Set(),bad=(k,x)=>{errs++;const s=`ERR ${k} | ${x??''}`;if(!seen.has(s)){seen.add(s);console.log(s)}};
+async function gen(b,A){const c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',A+' '+e.message));let sn=0;
+  await p.exposeFunction('snap',async h=>{if(SH)await p.screenshot({path:path.join(SH,`g${A+1}-${String(sn++).padStart(2,'0')}-${h.replace(/\W+/g,'_').slice(0,24)}.png`)})});
+  await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto(HTML);await p.waitForTimeout(500);
+  const r=await p.evaluate(async([A,SH])=>{const out=[],no=(k,x)=>out.push([k,`generation ${A+1}: ${x}`]);let n=0;const shot=new Set();
+    await startFromSeed('Stream · Pancake · Roll · Seal · Lotus · Pillow · 11');document.querySelector('#go').click();const F=S.fam.find(f=>f.human),base=JSON.stringify(F.m),L='Bartholomew';S.phase='living';S.lived=A?0:1;S.secret=false;
+    const LOW={h:35,r:30,p:35,f:25},HI={h:80,r:80,p:80,f:80};
+    const set=(age,o={})=>{S.ch=A*CPA;S.y=1;const m=F.m=JSON.parse(base);Object.assign(m,{hunt:null,noJob:0,study:0,once:null,onP:null,onN:null,nmN:null,hf:null,onLast:0,forced:false,pend:[],pt:null,friend:null,age});setJob(m,'office',1);for(const[k]of POTS)m[k]=0;for(const k in m.d)m.d[k]=0;m.cash=o.cash??9000;m.lv={...(o.lv||LOW)};
+      m.kids=o.kid?[{name:L,fs:90211,born:age-o.kid,tie:60,mem:[]}]:[];m.anc=A?[{name:'Clementine',fs:4243,rel:'mum',age:84,at:60}]:[];F.work=o.h==='shift'?'hustle':'steady';F.plan={...BLANK,safeM:3,fun:o.h==='out'?80:10,idx:o.h==='out'?20:90};F.mode=o.w?SLMODE[o.w]||'Balanced':'Balanced';F.hf={...(A?{coat:'Clementine',act:A-1}:{})};F.cs=newCS(m);F.moq=[];
+      onPals(m);m.friend=onPals(m)[0].n;m.hf={y:o.y||Array(8).fill(o.h||0),chip:o.chip??1};return m};
+    const MIX=['save','save','save','out','out','shift','shift','shift'],tick=ms=>new Promise(z=>setTimeout(z,ms));
+    const look=async w=>{const M=[...document.querySelectorAll('.fmmo')].at(-1),c=M.querySelector('.mocard'),t=c.innerText,H=c.querySelector('h2').textContent;n++;if(c.getBoundingClientRect().height>innerHeight||c.scrollHeight>c.clientHeight+1)no('taller than the phone',w+': '+H);if(t.split(/\s+/).length>120)no('over 120 words',w+': '+H);if(/undefined|NaN|null|\[object/.test(c.innerHTML))no('something broken on a card',w+': '+H);if(!c.querySelector('svg'))no('no picture',w+': '+H);
+      if(SH&&!shot.has(t)){shot.add(t);await tick(320);await snap(H)}return{M,t}};
+    /* play a scene, choosing by tag's place; returns every word on the way */
+    const play=async(id,m,tag,w)=>{const q=HFS[id](F,m);if(!q){no('a scene that is not there',w);return''}let done=0,txt='',cur=q;const w0=nw(m),y0=wage(m);nmPlay(F,q,()=>{}).then(()=>done=1);
+      for(let i=0;i<12&&!done;i++){const{M,t}=await look(w);txt+=t+'\n';const O=[...M.querySelectorAll('[data-so]')],lab={soft:/One Saturday|late shifts back|put some away/,own:/something else now/,keep:/fine, honestly|happy as I am/,yes:/What should I/,no:/lovely/}[tag];const b=O.length>1?O.find(x=>lab.test(x.textContent)):O[0];if(!b){no('an answer that is not there',w+' '+tag);b||O[0].click()}else b.click();await tick(done?0:9)}
+      if(!done)no('a scene that never ends',w);for(const k in m.lv)m.lv[k]=clamp(m.lv[k],0,100);if(Math.abs(nw(m)-w0)>1||Math.abs(wage(m)-y0)>1)no('a scene moves money',w);if(!Object.values(m.lv).every(Number.isFinite)||Object.keys(m.lv).length!==4)no('a scene breaks a number',w);return txt};
+    /* what counts as a habit */
+    {const h=y=>{const m=set(30,{y});const x=hfHabit(m);return x&&x.h},s='save',u='out',t='shift',Z=null;for(const[y,w]of[[[s,s,s,s,s,s,s],s],[[0,s,s,s,0,s,s],s],[[u,Z,u,u,Z,u,Z,u],u],[[s,s,s,s],null],[[Z,Z,Z,Z,Z,Z],null],[[s,s,s,u,u,u,0],null],[[0,0,0,0,s,0,s],null],[MIX,'mix'],[[t,t,t,t,t,t,u],'no'],[[],null]]){n++;const g=h(y);if(w==='no'?g==='shift':g!==w)no('the wrong habit',JSON.stringify(y)+' gives '+g)}}
+    for(const[h,o,w]of[['save',{},'save'],['out',{},'out'],['shift',{},'shift'],['save',{card:4000},null]]){const m=set(30,{h,cash:o.card?0:9000});m.d.card=o.card||0;m.hf.y=[];const b=budget(F),left=b.In-b.Out;F.cs.fun=h==='out'?left*.8:left*.1;S.y=0;const g=hfKind(F);n++;if(g!==w)no('a year misread',`${h}: ${g}, ${Math.round(left)} left`)}
+    /* the chip paper, then every habit, wish and answer */
+    for(const w of Object.keys(HFW)){const m=set(19,{w});await play('chip',m,'','chip '+w)}
+    for(const h of['save','shift','out','mix'])for(const w of Object.keys(HFW))for(const lv of[LOW,HI]){const o={h,w,lv,...(h==='mix'?{y:MIX}:{}),chip:w==='h'?0:1};let m=set(30,o);const c=hfClash(F,h),fit=HFFIT[w].includes(h);n++;
+      if(c&&(h==='mix'||fit))no('asked what happened when it fits',h+' '+w);if(c&&lv===HI&&'hrpf'.includes(w))no('asked what happened with a full slice',h+' '+w);if(!c&&lv===LOW&&h!=='mix'&&!fit&&w!=='all'&&w!=='s'&&w!=='c')no('nobody asks',h+' '+w);
+      for(const a of h==='mix'?['']:c?['soft','own','keep']:['keep','soft']){m=set(30,o);const T=h+' '+w+' '+a+(lv===HI?' full':''),sh0=hfShare(F);const txt=await play('face',m,a,T),e=onGet(m,'face');if(!e){no('nothing remembered',T);continue}
+        if(/What happened to you/.test(txt)!==!!c)no('the question and the pie disagree',T);if(!!e.rg!==(c&&a==='keep'))no('a crack in the wrong place',T);
+        if(a==='soft'){if(h==='shift'){if(F.work!=='steady')no('the late shifts were not given back',T)}else{const b=budget(F),left=Math.max(0,b.In-b.Out),say=/About ◕([\d,]+) a year/.exec(txt),d=Math.abs(hfShare(F)-sh0)/100*left;if(!say||Math.abs(+say[1].replace(/,/g,'')-d)>60)no('the slider moved by something else',`${T}: ${say&&say[1]} against ${Math.round(d)}`);if(h==='save'?hfShare(F)<=sh0:hfShare(F)>=sh0)no('the slider moved the wrong way',T)}}
+        else if(F.work!==(h==='shift'?'hustle':'steady')||Math.abs(hfShare(F)-sh0)>.1)no('the plan changed without asking',T);
+        if(w!=='f'&&w!=='s'&&w!=='r')continue;/* the later scenes only read the habit and the answer */
+        const lost=hfLost(m);m.age=36;for(const cash of[9000,0]){m.cash=cash;const t=await play('need',m,'',T+' need');if(/told me/.test(t)!==lost)no('the wrong friend at the door',T);if(!cash&&/◕/.test(t))no('money that is not there',T)}
+        for(const own of[1,0])for(const d of lost?['yes','no']:['']){const j=JSON.stringify(m);m.age=own?40:47;m.kids=own?[{name:L,fs:90211,born:33,tie:60,mem:[]}]:[];const t=await play('draw',m,d,T+' drawing');if(lost&&hfLost(m)!==(d==='no'))no('the drawing mends it wrongly',T+d);if(!hfOf(m).k)no('nobody drew it',T);
+          m.age=80;const v=await play('last',m,'',T+' eighty');if(/second verse/.test(v)!==(h!=='mix'&&(a==='soft'||lost)))no('the wrong ending',T+d);if(/sent a card/.test(v)!==(d==='no'))no('the friend is in the wrong place',T+d);F.m=JSON.parse(j);m=F.m}}}
+    /* the friend who was brushed off doesn't turn up with bags, and the crack is called by its name */
+    {const m=set(30,{h:'save',w:'f'});const e=onAdd(m,'face',onPals(m)[0].n,onPals(m)[0].fs,'keep',{rg:1});onAdd(m,'trip','x',1,'yes',{k:ONTRIP[A].k,c:850});n++;if(/staying till/.test(ONS.out(F,m).before[0].p.join(' ')))no('a friend who was brushed off comes to stay','');if(!/fine, honestly/.test(onTip(m)))no('the crack has the wrong name',onTip(m));m.hf.face={h:'save',ans:'keep'};if(hfLetter(m).length!==1)no('no line in the letter','');e.mend=40;if(!/staying till/.test(ONS.out(F,m).before[0].p.join(' ')))no('mended, and still nobody comes','')}
+    /* the crack stays in its slice, and the gap is as it was */
+    {const g=()=>{const v=document.createElementNS('http://www.w3.org/2000/svg','svg');drawPie(v,slicePts(F.m),true);return v.querySelector('.gap').outerHTML+v.querySelector('.flk').outerHTML};const m=set(30,{h:'save',w:'f'}),a=g();onAdd(m,'face','x',1,'keep',{rg:1});if(g()!==a)no('the gap in the pie changed','')}
+    /* whole lives by answer. Each scene starts from the middle, so the sum is what the answers did */
+    const res={},real=nmPlay;for(const ans of['keep','soft','own','listen']){let sum=0,N=0;for(const h of['save','shift','out'])for(const w of['f','r','s','p']){const m=set(18,{h,w,y:[]});m.hf.chip=0;const got=[];
+        nmPlay=(F,q)=>{for(let i=0;q&&i<12;i++){if(!q.o){q=q.next();continue}const T=q.o.map(o=>o.tag),t=T.includes('yes')?(ans==='keep'?'no':'yes'):ans==='listen'?(T.includes('own')?'soft':'keep'):T.includes(ans)?ans:'keep';q=q.o.find(o=>o.tag===t).go()}};
+        for(let a=19;a<=84;a++){m.age=a;S.y=(a-19)%5;F.work=h==='shift'?'hustle':'steady';F.plan.fun=h==='out'?80:10;F.plan.idx=100-F.plan.fun;const b=budget(F),left=b.In-b.Out;if(!S.y)F.cs.fun=0;F.cs.fun+=Math.max(0,left)*(h==='out'?.8:.1);if(a===33)m.kids=[{name:'Wren',fs:90211,born:33,tie:60,mem:[]}];m.lv=a<37?{...LOW}:{h:50,r:50,p:50,f:50};const l0={...m.lv},d=hfDue(F),k0=got.length;const g0=(m.onN||[]).length,c0=m.hf.chip;hfYear(F);if((m.onN||[]).length>g0||m.hf.chip!==c0)got.push(d);if(got.length-k0>1)no('two scenes in a year',a);for(const k in m.lv)sum+=m.lv[k]-l0[k]}
+        if(new Set(got).size<got.length)no('a scene comes twice',got.join(' '));N+=got.length;if(got.filter(x=>x!=='need').join(' ')!=='chip face draw last')no('scenes that never come',`${h} ${w} ${ans}: ${got.join(' ')}`)}
+      res[ans]={sum:Math.round(sum/12*10)/10,N};n++}
+    nmPlay=real;/* changing your mind honestly is as good as listening, never better */for(const[a,by]of[['keep',10],['soft',1],['own',0]])if(res.listen.sum<res[a].sum+by)no('a fixed answer does as well as listening',JSON.stringify(res));
+    /* a save from before this build, and a computer family */
+    {const m=set(30);delete m.hf;delete F.hf;hfYear(F);if(!m.hf||!Array.isArray(m.hf.y))no('an older save breaks','');const s=JSON.parse(JSON.stringify(m.hf));if(s.y.length!==1)no('an older save starts twice','');const B=S.fam.find(f=>!f.human);if(B){const q=B.m;q.once=null;q.onN=null;q.nmN=null;q.onLast=0;q.age=30;q.study=0;q.hunt=null;q.noJob=0;setJob(q,'office',1);B.work='hustle';q.friend=null;onPals(q);q.friend=onPals(q)[0].n;q.hf={y:Array(8).fill('shift')};B.cs=newCS(q);S.y=1;hfYear(B);n++;if(!onGet(q,'face'))no('a computer family is never teased',B.id)}}
+    return{out,n,res}},[A,!!SH]);
+  r.out.forEach(x=>bad(...x));n+=r.n;console.log(`generation ${A+1}`,Object.entries(r.res).map(([k,v])=>`${k} ${v.sum}`).join(' | '));await c.close()}
+(async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch();await Promise.all([0,1,2].map(A=>gen(b,A)));await b.close();console.log('games',n,'/',n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
