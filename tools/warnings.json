@@ -20,22 +20,24 @@
     "seen": [
       "v71.23",
       "v71.77",
-      "v72.07"
+      "v72.07",
+      "v72.42"
     ],
     "verdict": "fix",
-    "by": "v72.10",
-    "why": "Loutra chose to fix it, 21 Dec: every pop-up is cut to 120 words or fewer. v71.93 cut the Mira chats, claim and hunt cards. On v72.06-v72.07 the bots still found long ones in other cards and in worst cases tools/popups-check.js never builds: the inheritance chat (146) and course-end pause (156) are cut in v72.07; still open are the student loan chat at its longest (125), the move into a care home (123) and the first bank account card as the explorer met it (173, where the check measures 112, so the check and the bots count differently). Fix by v72.10: make popups-check count words as the journey bots do (the dialog's innerText) and build the worst case for every chat and moment."
+    "by": "v72.50",
+    "why": "Loutra chose to fix it, 21 Dec: every pop-up is cut to 120 words or fewer. v71.93 cut the Mira chats, claim and hunt cards. On v72.06-v72.07 the bots still found long ones in other cards and in worst cases tools/popups-check.js never builds: the inheritance chat (146) and course-end pause (156) are cut in v72.07; still open are the student loan chat at its longest (125), the move into a care home (123) and the first bank account card as the explorer met it (173, where the check measures 112, so the check and the bots count differently). Fix by v72.10: make popups-check count words as the journey bots do (the dialog's innerText) and build the worst case for every chat and moment. v72.42: \"New openings\" (the job adverts) reached 122 words in one of 12 final journeys, two over. Fix by v72.50, with a worst case in tools/popups-check.js."
   },
   "same pop-up again and again": {
     "seen": [
       "v71.23",
       "v71.77",
       "v72.15",
-      "v72.20"
+      "v72.20",
+      "v72.42"
     ],
     "verdict": "fix",
-    "by": "v72.28",
-    "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap. In v72.15 a story game showed \"A yes\" (a job offer after a hunt) 5 times; Loutra, 22 Dec: it always shows, like a dream, so it joins the KEEP list in tools/journey.js. In v72.20 a saver game showed \"What next?\" (the question after losing a job) 5 times over three lives, because the bot answered differently each time, so the three-same-answers fold never applied. Loutra, 22 Dec: always show it, so v72.24 adds it to the KEEP list and drops that fold. Any other card that repeats still counts, with a fix due by v72.25. v72.28: an extra test game (not one of the six release games) showed \"Mira: a benefits check\" 5 times. The card for \"nothing new is due\" now folds after two in a game; the card that offers help still always asks. Also in v72.28, \"Noes, then a yes\" (the same job offer as \"A yes\", after some rejections) came 5 times in one explorer game; Loutra, 23 Dec: always show it, so it joins the KEEP list."
+    "by": "v72.50",
+    "why": "Loutra chose to fix it, 21 Dec: after the first few, repeats fold into one line in the recap. In v72.15 a story game showed \"A yes\" (a job offer after a hunt) 5 times; Loutra, 22 Dec: it always shows, like a dream, so it joins the KEEP list in tools/journey.js. In v72.20 a saver game showed \"What next?\" (the question after losing a job) 5 times over three lives, because the bot answered differently each time, so the three-same-answers fold never applied. Loutra, 22 Dec: always show it, so v72.24 adds it to the KEEP list and drops that fold. Any other card that repeats still counts, with a fix due by v72.25. v72.28: an extra test game (not one of the six release games) showed \"Mira: a benefits check\" 5 times. The card for \"nothing new is due\" now folds after two in a game; the card that offers help still always asks. Also in v72.28, \"Noes, then a yes\" (the same job offer as \"A yes\", after some rejections) came 5 times in one explorer game; Loutra, 23 Dec: always show it, so it joins the KEEP list. v72.42: \"Flood\" was counted 9 times in one spender game over three lives. Fix by v72.50: find out whether that is nine floods or one card redrawn, before folding anything."
   },
   "screen jumped": {
     "seen": [
@@ -53,5 +55,11 @@
     "verdict": "fix",
     "by": "v72.28",
     "why": "A real fault on phones. In retirement the Safety jar's longest button (\"Two years of costs: a bad stretch in the markets\") did not wrap, so the plan was 23 px wider than an iPhone and taps on Mira's chat landed beside the button. Fixed in v72.28; tools/window-check.js measures the plan at 36 stages of life, and journey.js can now see a page that is too wide on a phone."
+  },
+  "card doesn't fit": {
+    "seen": [
+      "v72.42"
+    ],
+    "verdict": null
   }
 }
