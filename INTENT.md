@@ -18,7 +18,8 @@ PIE is also how Loutra and Max learn to work well with frontier AI on a complex 
 3. **Win-win, not a race.** Rules, not villains, shape outcomes. Old Stoker (the Moloch pressure) is felt but never named or flagged.
 4. **Fiction on screen, reality underneath.** Hearthmere names and Pie Coins (◕) on screen; real UK terms only in tooltips.
 5. **Simple to mastery.** Features grow from simple skills to mastery and unlock on mastery or on pain the player couldn't avoid.
-6. **Less on screen.** Keep a feature only if its play or teaching value is worth the clutter. Each version names one thing taken off the screen or simplified.
+6. **Big choices come back through a person.** A big choice comes back years later through a person, not a score. For every new dilemma, ask who it will come back through, and when.
+7. **Less on screen.** Keep a feature only if its play or teaching value is worth the clutter. Each version names one thing taken off the screen or simplified.
 
 ## The pie
 

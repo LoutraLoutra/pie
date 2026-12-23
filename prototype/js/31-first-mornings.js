@@ -156,18 +156,15 @@ function fmDil(F){const m=F.m,mate=fmMate(m),D=m.fmy.d,app=/^Apprentice/.test(m.
     {ic:'bed',t:'Not this year',d:'I\'ve only just learned where everything is.',say:'Someone else got it. They look tired.',f:()=>fx(F,'An easier year at work',{h:1,f:1})}]},
    free&&regOf(m)!=='kiln'&&mv.w>=500&&{k:'move',mate:1,q:`${mate} has found work in ${VOICE.kiln}, the capital. “They're desperate for people like you. Come?”`,o:[
     {ic:'map',t:`Move to ${VOICE.kiln}`,d:`Pay about ${C(mv.w)} a year higher. Rent about ${C(mv.r)} higher. The van costs ${C(2500)}.`,say:'Everyone here walks as if they\'re late. By the second week, so did I.',f:()=>{moveTo(F,'kiln');fx(F,'The big city',{f:2})}},
-    {ic:'own',t:`Stay in ${VOICE[regOf(m)]}`,d:'The people I know, and the bus times I know.',say:'I waved from the platform until the train was the size of a sweet.',f:()=>fx(F,'Staying near everyone',{r:2})}]},
-   {k:'trip',q:'A week off, and nothing written on it. There\'s a ferry at nine.',o:[
-    {ic:'map',t:'Get on the ferry',d:`About ${C(800)}, and no idea where it goes.`,say:'It was leaving, so I got on. That was the whole plan, and it was a good one.',f:()=>{pay(F,800);fx(F,'A week somewhere else',{f:4,r:1})}},
-    {ic:'bed',t:'Stay in and sleep',d:'It\'s free, and it\'s warm.',say:'I slept for the first two days. On the third I found out what the bakery smells like at noon.',f:()=>fx(F,'A week of sleep',{h:3})}]}];
+    {ic:'own',t:`Stay in ${VOICE[regOf(m)]}`,d:'The people I know, and the bus times I know.',say:'I waved from the platform until the train was the size of a sweet.',f:()=>fx(F,'Staying near everyone',{r:2})}]}];
   return L.find(d=>d&&!D.includes(d.k))}
 /* what a move would change, in tens of coins a year. Someone on the legal minimum earns the same everywhere, so nobody tells them the capital pays more */
 function fmMv(m,k){const o=m.reg,r0=m.rent||rentOf(m),w0=wage(m);try{m.reg=k;return{w:Math.round((wage(m)-w0)/10)*10,r:Math.round((Math.round(rent0(m)*RP(m))-r0)/10)*10}}finally{m.reg=o}}
 const fmNight=m=>Math.round(8*2*NMW(m.age)*(1-UK.rb-UK.niR)/10)*10,fmStepP=m=>clamp(.22+.12*Math.min(3,m.fmy.n.class||0)+(m.str==='studious'?.05:0),.05,.7);
-const fmRoomAt=(m,mate)=>fmRoom(m.reg||'bright',`${mate?fmFig(FMKID[0].fs,m.age,322,302,3.6,{flip:1,name:fmMate(m),mood:'thriving',col:'#3f8f8a'}):''}${fmFig(m.fs,m.age,mate?214:250,302,3.6,{name:m.name})}`,clamp((m.cash||0)/Math.max(1,costs(m)*.5),0,1));
+const fmRoomAt=(m,mate)=>fmRoom(m.reg||'bright',`${onRoomBits(m)}${mate?fmFig(FMKID[0].fs,m.age,322,302,3.6,{flip:1,name:fmMate(m),mood:'thriving',col:'#3f8f8a'}):''}${fmFig(m.fs,m.age,mate?214:250,302,3.6,{name:m.name})}`,clamp((m.cash||0)/Math.max(1,costs(m)*.5),0,1));
 const fmBig=(o,i)=>({k:'o'+i,cl:'fmdl',l:`<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">${FMIC[o.ic]}</svg><span>${o.t}<small>${o.d}</small></span>`});
 async function fmDilemma(F,d){const m=F.m;m.fmy.d.push(d.k);await fmScene(s=>s.say?{age:m.age,h:s.t,svg:fmArt(fmRoomAt(m,d.mate),230,70),p:[s.say],b:[{k:'go',go:1,l:'Go on'}]}
-  :{age:m.age,h:d.mate?`A knock from ${fmMate(m)}`:({exam:'Thursday night',step:'A notice on the wall',wash:'The kitchen',trip:'A week off'})[d.k],svg:fmArt(fmRoomAt(m,d.mate),190,90),p:[d.q],b:d.o.map(fmBig)},
+  :{age:m.age,h:d.mate?`A knock from ${fmMate(m)}`:({exam:'Thursday night',step:'A notice on the wall',wash:'The kitchen'})[d.k],svg:fmArt(fmRoomAt(m,d.mate),190,90),p:[d.q],b:d.o.map(fmBig)},
   (k,s)=>{if(k==='go')return true;const o=d.o[+k.slice(1)];s.t=o.t;s.say=o.f()||o.say;for(const q in m.lv)m.lv[q]=clamp(m.lv[q],0,100);return false})}
 async function fmEvenings(F){const m=F.m,Y=m.fmy,L=FMEV.filter(e=>!e.ok||e.ok(m)),paid=!(m.study>0),SP=[[50,'Enjoy most of it'],[25,'A bit of both'],[8,'Save most of it']];let two=[],sp=SP.find(x=>x[0]===F.plan.fun)?F.plan.fun:25,say=null;
   const tag=e=>e.s.length?e.s.map(k=>SLN[k]).join(', '):`+${C(fmShift(m))} a year`;
@@ -178,4 +175,4 @@ async function fmEvenings(F){const m=F.m,Y=m.fmy,L=FMEV.filter(e=>!e.ok||e.ok(m)
     say=two.map(q=>{const e=FMEV.find(x=>x.k===q),c=Y.n[q]=(Y.n[q]||0)+1;return e.say[Math.min(c,e.say.length)-1]});if(two.includes('shift'))addA(m,'cash',fmShift(m));if(paid)F.plan.fun=sp;Y.y++;fmPips(F);return false})}
 /* after each of the first four years. Nothing while looking for work: that has its own letters. The payslip's own year has no dilemma */
 function fmYear(F){const m=F.m;if(!F.human||window.__audit||S.ch!==0||!firstOn()||S.firstAll||m.alive===false||S.y>=YPC-1||!(m.age>18&&m.age<23)||!(m.study>0)&&(hOn(m)||m.jobTBC||m.noJob>0||!(wage(m)>0)))return null;
-  if(!m.fmy){m.fmy={n:{},y:0,d:[]};m.friend=fmMate(m)}/* the friend from the first day at big school is the friend for life */const d=m.study>0||m.fsSlip===m.age?null:fmDil(F);return(async()=>{if(d)await fmDilemma(F,d);await fmEvenings(F)})()}
+  if(!m.fmy){m.fmy={n:{},y:0,d:[]};m.friend=fmMate(m)}/* the friend from the first day at big school is the friend for life */const d=m.study>0||m.fsSlip===m.age||m.onLast===m.age?null:fmDil(F);return(async()=>{if(d)await fmDilemma(F,d);await fmEvenings(F)})()}
