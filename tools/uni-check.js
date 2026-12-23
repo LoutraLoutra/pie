@@ -38,7 +38,7 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   // v71.47 uni season: a placement year pays a wage instead of the loan; switching course adds a year of fees
   const U=m.uni||{},fees=w.eval('uniFee')(m)+(yrs.length-(U.plcY!=null?1:0)>3?w.eval('UNI_FEE'):0)+(U.plcY!=null?w.eval('UNI_PLCF'):0),exp=fees+slTot;
   for(const y of yrs){
-   /* new borrowing on the card, beyond the interest on what a hard start already owed and the yearly gap the game showed when the hours were picked (v72.38) */if(y.card>y.c0+y.ci+y.gap+1)bad(`${diff}: card debt grew while studying`,`age ${y.age} card ${Math.round(y.c0)} -> ${Math.round(y.card)} (hours ${U.hrs}, home ${U.home}, gap shown ${Math.round(y.gap)})`);
+   /* new borrowing on the card, beyond the interest on what a hard start already owed and the yearly gap the game showed when the hours were picked (v72.39) */if(y.card>y.c0+y.ci+y.gap+1)bad(`${diff}: card debt grew while studying`,`age ${y.age} card ${Math.round(y.c0)} -> ${Math.round(y.card)} (hours ${U.hrs}, home ${U.home}, gap shown ${Math.round(y.gap)})`);
    if(!y.plc&&!(y.fh>0))bad(`${diff}: a study year had no family help`,`age ${y.age}`);if(!y.plc&&y.sIn<1)bad(`${diff}: a study year paid no living-costs loan`,`age ${y.age}`);
    if(!y.plc&&y.s1<y.s0+1)bad(`${diff}: the living-costs loan was not added to the student loan`,`age ${y.age} ${Math.round(y.s0)} -> ${Math.round(y.s1)}`);}
   if(slEnd!=null&&Math.abs(slEnd-exp)>exp*.08)bad(`${diff}: student loan at graduation far from fees plus living costs`,`${Math.round(slEnd)} vs ${Math.round(exp)}`);

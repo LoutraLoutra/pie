@@ -66,6 +66,8 @@ jobs:
         run: tools/ci-check.sh "Story facts" node tools/story-facts.js
       - name: Later-life care (where to live, means test, wishes, power of attorney)
         run: tools/ci-check.sh "Later-life care" node tools/care-check.js
+      - name: Childcare (care week bill, free hours, Top-up or Relief, screen matches engine)
+        run: tools/ci-check.sh "Childcare" node tools/cc-check.js
       - name: Past families and the free debt table
         run: tools/ci-check.sh "Past families and the free debt table" node tools/traces-check.js
       - name: Scenes show whole meeples (no floating heads)
@@ -187,7 +189,7 @@ jobs:
       - name: Early years (dilemmas and evenings)
         timeout-minutes: 3
         run: tools/ci-check.sh "Early years" node tools/early-years-check.js
-      # Invitations that come once (33-once.js): every scene and answer in three generations, the money, the crack, and that no fixed habit wins.
+      # Invitations that come once (34-once.js): every scene and answer in three generations, the money, the crack, and that no fixed habit wins.
       - name: Once-only invitations (every scene and answer, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Once-only invitations" node tools/once-check.js

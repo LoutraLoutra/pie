@@ -85,3 +85,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: the debt table's tooltip was a function, and cards expect text, so tapping it showed the code (PR 170). The journey bots caught it before it merged.
 - Why: I checked the two scenes in screenshots, which never open a tooltip, and my own check read only the words on the card.
 - Working rule: none: one-off. `tools/traces-check.js` now reads the tooltips too, and it fails on the old build.
+
+### 2026-12-23: a check that stopped halfway looked like a pass
+- What happened: the pop-up check stopped in the middle because a new invitation waited for a tap (PR 175). It ended with exit code 0 and no summary line, and I pushed without noticing. The checks on GitHub caught it.
+- Why: I ran the check directly and glanced at its last line, instead of running it the way GitHub does.
+- Working rule: none: one-off. `tools/popups-check.js` now fails when it stops before the end. Run checks through `tools/ci-check.sh`, which asks for the summary line.

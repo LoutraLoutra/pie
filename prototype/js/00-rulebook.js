@@ -36,7 +36,12 @@ const RULESRC={
  fee:'https://www.carehome.co.uk/advice/care-home-fees-and-costs-how-much-do-you-pay?faq=1',
  hcost:'https://www.which.co.uk/money/pensions-and-retirement/financing-later-life-care/home-care-finance/paying-for-care-at-home-abknm6q9rmu4',
  bs:'https://www.gov.uk/options-for-paying-off-your-debts/breathing-space',
- cop:'https://www.careadvocate.co.uk/blog/deputyship-uk-family-guide-2026'};
+ cop:'https://www.careadvocate.co.uk/blog/deputyship-uk-family-guide-2026',
+ fch:'https://www.gov.uk/30-hours-free-childcare/eligibility',
+ tfc:'https://www.gov.uk/tax-free-childcare',
+ ucc:'https://www.gov.uk/guidance/universal-credit-childcare-costs',
+ cor:'https://www.coram.org.uk/wp-content/uploads/2026/03/Childcare-Survey-2026.pdf',
+ corH:'https://www.coramfamilyandchildcare.org.uk/research/holiday-childcare-survey-2026/'};
 
 /* v = the figure exactly as published; p = how it is published ('w' a week, 'm' a month, otherwise a year or a plain figure or rate);
    s = source above; y = tax year; c = date checked; next = a change already published {v, from, st:'announced'|'proposed'}; g = the rounded yearly figure the game uses, when it is not simply v x 52 or v x 12 */
@@ -80,6 +85,13 @@ add('fee',{careF:['A year in a care home',69000,'',{est:1}]});
 add('hcost',{homeH:['An hour of a home carer',34,'',{est:1,c:'2026-12-22'}]});
 add('bs',{bsD:['Breathing Space: days in which lenders add no interest',60,'',{c:'2026-12-23'}]});
 add('cop',{cop:['The Court of Protection, with a solicitor, in the first year',3500,'',{est:1,c:'2026-12-22'}]});
+/* childcare (v72.38, Loutra chose 23 Dec). Prices are Coram's England averages for 2026 (no official figure exists); the help is GOV.UK's */
+add('fch',{ccFH:['Free childcare hours a year for working parents, 9 months to school (30 a week, 38 weeks)',1140,'',{c:'2026-12-23'}],ccUH:['Free hours a year for every 3 and 4 year old (15 a week, 38 weeks)',570,'',{c:'2026-12-23'}],
+ ccMin:['Earnings each parent needs over 3 months for free hours and Tax-Free Childcare, 21 and over',2643.68,'',{g:10575,c:'2026-12-23'}],ccMinY:['The same, 18 to 20',2256.80,'',{g:9027,c:'2026-12-23'}]});
+add('tfc',{tfcR:['Tax-Free Childcare: the share of the bill the government adds (2 for every 8)',.2,'',{c:'2026-12-23'}],tfcX:['Tax-Free Childcare, most a year for each child',2000,'',{c:'2026-12-23'}]});
+add('ucc',{uccR:['Universal Credit: the share of childcare it pays',.85,'',{c:'2026-12-23'}],uccM1:['Universal Credit: most childcare counted a month, one child',1071.09,'m',{c:'2026-12-23'}],uccM2:['Universal Credit: most childcare counted a month, two or more children',1836.16,'m',{c:'2026-12-23'}]});
+add('cor',{ccU2:['Nursery, 50 hours a week, under 2',372.06,'w',{est:1,c:'2026-12-23'}],ccT2:['Nursery, 50 hours a week, age 2',351.81,'w',{est:1,c:'2026-12-23'}],ccP:['Nursery, 50 hours a week, age 3 to 4',331.79,'w',{est:1,c:'2026-12-23'}],ccA:['After-school club, five days',69.38,'w',{est:1,c:'2026-12-23'}]});
+add('corH',{ccH:['Holiday club, a week',190.77,'w',{est:1,c:'2026-12-23'}]});
 return R})();
 
 /* UK.x = the yearly figure the sums use; UKP.x = the figure as published (a weekly benefit stays weekly); ukn('x') = the yearly figure for the words, with a comma; ukw('x') = the published figure for the words;
@@ -100,4 +112,7 @@ const RULEGAPS=[
  ['Full Hearth Pension is 12,500 a year, the UK figure (12,548) rounded; the drift settings lower it from there.','sp'],
  ['The Hearth Pension starts at 68 from the first generation; in the UK it is 66, rising to 67 by 2028, with 68 planned later.','sp'],
  ['Pension pots open at 58; in the UK it is 55, and 57 from 6 April 2028.','lsa'],
- ['Child maintenance uses 12%, 16% and 19% of all pay; the UK rate is lower on pay above 800 a week.',null]];
+ ['Child maintenance uses 12%, 16% and 19% of all pay; the UK rate is lower on pay above 800 a week.',null],
+ ['Childcare is counted by the year: a nursery open 51 weeks, the free hours taken off the year\'s hours, school from 4, after-school and holiday clubs to 11. Extra charges for meals and nappies are left out.','ccU2'],
+ ['Universal Credit pays childcare a month behind in the UK; the game counts it in the same year, and Mira only mentions the wait.','uccR'],
+ ['Free hours for 2 year olds in families on low incomes are left out, and so is the grace period when a parent stops work.','ccFH']];
