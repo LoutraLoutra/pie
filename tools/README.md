@@ -70,6 +70,10 @@ The `newbie` bot walks the golden path (`tools/GOLDEN-PATH.md`); re-check that f
 
 When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES.md` and add the check that would have caught it.
 
+## Natural lines
+
+`node tools/lines.js` (a second) lists every sentence a player can read that nobody has read aloud yet, scene by scene, with speech marked. `SINCE=origin/main` lists what a branch adds, a file name reads a mock-up, `SPOKEN=1` keeps speech only, and `--release` fails while new lines are unread. It judges nothing itself: the reader's brief is `tools/NATURAL-LINES.md`. It covers branches the bots never reach, because it reads the source, not a game. Added after a mock-up's punchline felt unnatural to Loutra.
+
 ## First-year check
 
 `node tools/first-year.js` sets every shock's chance to 1 for each meeple at 18 and fails if a job or tenancy shock (laid off, off sick, hours cut, landlord selling, rent rise) lands before a first year is lived. It also runs on every pull request.
