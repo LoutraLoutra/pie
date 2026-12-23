@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PIE prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=Cinzel:wght@500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="film/start/window.webp">
 <style>
 /* VOICE playful family board game for ages 10 to 99: bright, warm, plain words, never babyish
@@ -295,6 +295,7 @@ h3[data-tip],h4[data-tip]{text-decoration:underline dotted 1.5px;text-underline-
 details.facts{margin-top:14px}.livebar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;gap:8px;margin:0}.livebar button{box-shadow:0 2px 10px rgba(0,0,0,.25)}details.facts>summary{cursor:pointer;font-weight:700;font-size:17px}
 .qf{margin:18px 0;padding:12px 16px;border:2px dashed light-dark(#d9c9b0,#4a4130);border-radius:12px}.qf h3{margin:0 0 4px}.qfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid light-dark(#eee4d2,#3a3326)}.qfb button{margin:2px;padding:4px 8px}.qfb button small{font-size:12px}.qfr.done{opacity:.7}.qfb button.on{outline:3px solid #2f8a14;opacity:1}.qfc input{width:min(380px,70%);padding:6px;border-radius:8px;border:1px solid #d9c9b0}
 .cpics{display:flex;gap:6px;margin:4px 0 6px}.cpics .mof svg{width:64px;height:64px}
+.trdoor,.trstreet{display:block;width:100%;max-width:400px;height:auto;border-radius:12px}.trstreet{max-width:520px}.mo .trdoor{width:min(300px,72vw)}.trdoor text{font-family:Caveat,"Segoe Script","Bradley Hand","Snell Roundhand",cursive;font-weight:600;stroke:none}.trdoor.off .strip{animation:trpeel 1.1s .15s cubic-bezier(.5,0,.9,.6) both}.trdoor.off .s2{animation-delay:.5s}.trdoor.off .s3{animation-delay:.85s}@keyframes trpeel{to{transform:translateY(430px) rotate(9deg);opacity:0}}.trdoor .new{animation:trpen 1.2s .6s both}@keyframes trpen{from{opacity:0}}@media(prefers-reduced-motion:reduce){.trdoor .strip,.trdoor .new{animation-duration:.01s!important;animation-delay:0s!important}}
 .willw{max-width:640px;margin:18px auto}.wlaw{display:flex;gap:10px;align-items:center;margin:10px 0}.wlaw .mof svg{width:56px;height:56px}.wlaw p{margin:0;opacity:.85}
 .will{padding:22px 28px;background:light-dark(#fbf8ef,#24211a);border:1px solid light-dark(#d8ccb0,#4a4130);box-shadow:inset 0 0 0 4px light-dark(#fbf8ef,#24211a),inset 0 0 0 5px light-dark(#d8ccb0,#4a4130);font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55}.will .wh{text-align:center;font-variant:small-caps;letter-spacing:.08em;font-size:20px;margin-bottom:12px}.will .wh small{display:block;font-size:14px;letter-spacing:.02em;font-variant:normal;font-style:italic}.will p{margin:0 0 9px}.wa{font-style:italic;color:light-dark(#7a5a3a,#d0b48a)}.wsch{margin:14px 0 8px;border-top:1px solid light-dark(#d8ccb0,#4a4130);padding-top:8px}.wt{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}.wt td{padding:3px 4px;border-bottom:1px dotted light-dark(#e2d8c2,#3a3326)}.wt td:last-child{text-align:right;white-space:nowrap}.wt .neg{color:var(--no)}.wt tr.wtot td{font-weight:700;color:var(--ok)}.wsig{font-style:italic;font-size:13px;opacity:.75;text-align:right;margin-top:10px}.lenv{text-align:center;margin:14px 0}
 .pcross{position:fixed;left:0;bottom:6px;z-index:60;pointer-events:none;display:flex;align-items:flex-end;gap:30px;animation:pcross 7.5s linear forwards}.pcross .pbody{pointer-events:auto;cursor:pointer}.pcross.dog .pstick{position:absolute;margin:-6px 0 0 -18px}.pcross .leg{animation:pleg .25s ease-in-out infinite alternate;transform-origin:top}.pcross .leg.l2{animation-delay:.12s}.prey{animation:phop .3s ease-in-out infinite alternate}
@@ -506,6 +507,7 @@ details.fold>.grp,details.fold>.money,details.fold>div{margin:8px 10px 10px}
 <script src="js/29-later-life.js"></script>
 <script src="js/30-seed-letters.js"></script>
 <script src="js/31-first-mornings.js"></script>
+<script src="js/32-past-traces.js"></script>
 <script src="js/99-boot.js"></script>
 <script src="js/tips.js"></script>
 </body>

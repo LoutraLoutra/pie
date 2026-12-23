@@ -35,6 +35,7 @@ const RULESRC={
  care:'https://www.gov.uk/government/publications/social-care-charging-for-local-authorities-2026-to-2027/social-care-charging-for-care-and-support-2026-to-2027-local-authority-circular',
  fee:'https://www.carehome.co.uk/advice/care-home-fees-and-costs-how-much-do-you-pay?faq=1',
  hcost:'https://www.which.co.uk/money/pensions-and-retirement/financing-later-life-care/home-care-finance/paying-for-care-at-home-abknm6q9rmu4',
+ bs:'https://www.gov.uk/options-for-paying-off-your-debts/breathing-space',
  cop:'https://www.careadvocate.co.uk/blog/deputyship-uk-family-guide-2026'};
 
 /* v = the figure exactly as published; p = how it is published ('w' a week, 'm' a month, otherwise a year or a plain figure or rate);
@@ -77,6 +78,7 @@ add('sf',{fee:['University fees',9790],mlA:['Living-costs loan, away from home',
 add('care',{cHi:['Savings above this pay full care fees',23250],cLo:['Savings below this are left alone',14250],cPx:['Spending money left in a care home',31.80,'w'],mig:['Income left alone when care comes to your home',241.45,'w']});
 add('fee',{careF:['A year in a care home',69000,'',{est:1}]});
 add('hcost',{homeH:['An hour of a home carer',34,'',{est:1,c:'2026-12-22'}]});
+add('bs',{bsD:['Breathing Space: days in which lenders add no interest',60,'',{c:'2026-12-23'}]});
 add('cop',{cop:['The Court of Protection, with a solicitor, in the first year',3500,'',{est:1,c:'2026-12-22'}]});
 return R})();
 
@@ -87,6 +89,7 @@ const ukn=(k,to=1)=>(Math.round(UK[k]/to)*to).toLocaleString('en-GB'),ukw=k=>UKP
 
 /* rules with no figure in them: n = the rule in words, s = source above, c = date checked. England and Wales */
 const RULELAW={
+ bs:{n:'Breathing Space: a debt adviser applies, free of charge. For up to 60 days lenders add no interest or fees, take no action and do not chase. The person still owes the money and still makes their payments. Card debt counts; it can be used once in 12 months (the game allows once in ten years)',s:'bs',c:'2026-12-23'},
  nmw:{n:'The minimum wage goes by age: 18 to 20, then 21 and over. An apprentice gets the apprentice rate under 19 or in the first year, then the rate for their age. People who work for themselves have no minimum wage, and nor do students on a course placement of up to a year',s:'nmwWho',c:'2026-12-23'},
  pet:{n:'A gift to a person is free of Inheritance Tax if the giver lives seven more years. If not, it uses the tax-free band first; above it the tax is 40%, tapering from three years (32%, 24%, 16%, 8%), and whoever got the gift pays. 3,000 a year is free at once, and one unused year can be carried forward',s:'gift',c:'2026-12-22'},
  lapse:{n:'An heir who dies before the person leaving the money gets nothing, so it is not in the heir\'s estate. If the heir was that person\'s child (or grandchild) and leaves children, they take the share in equal parts (Wills Act 1837, section 33)',s:'lapse',c:'2026-12-22'},
