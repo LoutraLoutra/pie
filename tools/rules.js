@@ -7,7 +7,7 @@ const {JSDOM}=require('jsdom');const html=require('./page.js')();
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=function(){return{set onfinish(f){}}}}});
 const w=dom.window,P=w.__pie,E=s=>w.eval(s);let errs=0;const bad=[];
 P.S=P.newGame(P.S.su);
-const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,pip:null,pipS:0,care:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1],crg:null,_pe:0,niQ:undefined,niGap:undefined});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
+const base=()=>{const m=P.S.fam[0].m;for(const[k]of E('POTS'))m[k]=0;Object.assign(m,{age:30,home:0,rent:6000,kids:[],tmp:[],pt:null,partner:null,forced:false,lcwra:0,esaOK:undefined,sickNJ:0,pip:null,pipS:0,care:0,grad:0,gradAt:0,ucOffTo:0,hd:0,spAdj:null,g1:0,niH:[1,1],crg:null,ccw:{d:0,who:'me',g:0},_pe:0,niQ:undefined,niGap:undefined});m.lv=Object.assign({},m.lv,{h:70});for(const k in m.d)m.d[k]=0;return m};
 const D=E("DR_('rel')"),SPA=(()=>{try{return E('spaOf(__pie.S.fam[0].m)')}catch(e){return E("DR_('sp')[1]")}})();
 // Yes/no and year-count checks (expected under 50) must match closely: a flat ◕2 tolerance let every 0-or-1 check pass whatever the game did (found in v71.79).
 const near=(a,b)=>Math.abs(a-b)<=(Math.abs(b)<50?.5:Math.max(2,Math.abs(b)*.0005));
