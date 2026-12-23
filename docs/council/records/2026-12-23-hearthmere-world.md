@@ -32,7 +32,8 @@
 
 | Idea | Picked / rejected / parked | Why (Loutra or Max) |
 | --- | --- | --- |
-| | | |
+| The chipped jar | Picked, built as v72.48 | Loutra: "I like this idea. Implement it". Ticks or smiles instead of scratches, "since most uses are about the jar fulfilling its intended function" |
+| The signed last line in a biscuit | Waiting | Loutra: fortune cookies feel "a little odd" in this world, so what carries the line has to be settled first |
 
 ## Did it work? (fill at the next fortnightly review)
 

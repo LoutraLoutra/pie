@@ -57,7 +57,7 @@ const onStage=`<rect width="390" height="330" fill="#3a2440"/><path d="M0 70h390
 const onArt=(x,hi)=>fmArt(x,hi?200:240,hi?120:80);
 const onMe=(m,x,z,mood,y)=>fmFig(m.fs,m.age,x,y||302,z,{name:m.name,mood});
 const onCol=['#2e9e5b','#d9645a','#5b5bd6'],onPal=(m,i,x,z,y,o={})=>{const p=onPals(m)[i];return fmFig(p.fs,m.age,x,y||302,z,{name:p.n,mood:'thriving',col:onCol[i],...o})};
-const onAt=(m,inner)=>fmRoom(m.reg||'bright',onRoomBits(m)+(inner||''),clamp((m.cash||0)/Math.max(1,costs(m)*.5),0,1));
+const onAt=(m,inner)=>fmRoom(m.reg||'bright',onRoomBits(m)+(inner||''),clamp((m.cash||0)/Math.max(1,costs(m)*.5),0,1),!jrHas(m));
 
 /* ---- the crack ---- i = which one (0 to 2), always inside the Relationships slice, no longer than the slice itself (v) */
 function onCrack(i,v,mend,bg){const R=22+.7*clamp(v,18,100)-3,c=[39,26,52][i%3],n=6,p='M'+[...Array(n)].map((_,j)=>{const d=23+(R-23)*j/(n-1),a=(c+(j%2?5:-5))*Math.PI/180;return(100+d*Math.cos(a)).toFixed(1)+' '+(100+d*Math.sin(a)).toFixed(1)}).join('L');
@@ -69,8 +69,8 @@ const onSmallPie=(m,x,y,w)=>{const v=slicePts(m),s=fmPie(x,y,w,{s:v.s,h:v.h,r:v.
 const onWhat=o=>o.id==='trip'?`stayed home when ${o.who} asked, at ${o.a}`:o.id==='elder'?`didn't walk to the lighthouse with ${o.c}, at ${o.a}`:o.id==='play'?`missed ${o.who}'s play, at ${o.a}`:o.id==='face'?`told ${o.who} “I'm fine, honestly”, at ${o.a}`:`said “another weekend” to ${o.who}, at ${o.a}`;
 const onTip=m=>{const L=onRegrets(m);return L.length?`\n${L.length>1?'The cracks':'The crack'}: ${L.map(o=>onWhat(o)+(o.mend?' (stitched)':'')).join('; ')}.`:''};
 /* the first crack of a game gets a moment of its own, and so does the first stitching; after that the big pie shows them */
-const onCrackBeat=m=>({h:'The pie on my wall',svg:onArt(fmRoom(m.reg||'bright',onSmallPie(m,190,84,176)+onMe(m,120,3.4,'worried'),.6)),p:['There\'s a crack in Relationships. It\'s thin. You\'d have to know where to look.','I know where to look.']});
-const onStitchBeat=(m,t)=>({h:'The pie on my wall',svg:onArt(fmRoom(m.reg||'bright',onSmallPie(m,190,84,176)+onMe(m,120,3.4,'content'),.7)),p:[t||'I\'ve stitched it. You can still see where it was. I don\'t mind that.']});
+const onCrackBeat=m=>({h:'The pie on my wall',svg:onArt(fmRoom(m.reg||'bright',onSmallPie(m,190,84,176)+onMe(m,120,3.4,'worried'),.6,!jrHas(m))),p:['There\'s a crack in Relationships. It\'s thin. You\'d have to know where to look.','I know where to look.']});
+const onStitchBeat=(m,t)=>({h:'The pie on my wall',svg:onArt(fmRoom(m.reg||'bright',onSmallPie(m,190,84,176)+onMe(m,120,3.4,'content'),.7,!jrHas(m))),p:[t||'I\'ve stitched it. You can still see where it was. I don\'t mind that.']});
 const onOnce=(m,k)=>{const F=FofM(m)||{},S=F.onSeen??={};return S[k]?false:S[k]=1},onFirst=m=>onOnce(m,'crack')?[onCrackBeat(m)]:[],onStitch=(m,t)=>onOnce(m,'stitch')?[onStitchBeat(m,t)]:[];
 
 /* ---- the trips ---- one for each life, then round again. J asks; X and Y are the other two */
