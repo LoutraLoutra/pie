@@ -57,6 +57,6 @@ async function who(b,name,has,want){const p=await open(b,{viewport:{width:900,he
 
 (async()=>{await new Promise(k=>srv.listen(0,'127.0.0.1',k));URL0=`http://127.0.0.1:${srv.address().port}/`;const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});
   await Promise.all([whole(b,...SIZES[0]),whole(b,...SIZES[1]),calm(b),broken(b),early(b)]);const old={'pie-intro':1,'pie-plays':9};
-  await Promise.all([who(b,'a returning player',old,true),who(b,'a returning player on their third game',{...old,'pie-show':{id:'film2',n:2}},true),who(b,'a returning player after three games',{...old,'pie-show':{id:'film2',n:3},due:false},false),
-    who(b,'a player with a saved game, first time',{...old,'pie-save':SAVE},true),who(b,'a player with a saved game who has seen it',{...old,'pie-save':SAVE,'pie-show':{id:'film2',n:1},'pie-film':'film2:0',due:true},false)]);srv.close();await b.close();
+  await Promise.all([who(b,'a returning player',old,true),who(b,'a returning player on their third game',{...old,'pie-show':{id:'opening',n:2}},true),who(b,'a returning player after three games',{...old,'pie-show':{id:'opening',n:3},due:false},false),
+    who(b,'a player with a saved game, first time',{...old,'pie-save':SAVE},true),who(b,'a player with a saved game who has seen it',{...old,'pie-save':SAVE,'pie-show':{id:'opening',n:1},'pie-film':'opening:0',due:true},false)]);srv.close();await b.close();
   console.log(`games ${done} / 10 errors ${errs}`);bad.forEach(m=>console.log('1 x '+m));process.exit(bad.length||errs||done<10?1:0)})();

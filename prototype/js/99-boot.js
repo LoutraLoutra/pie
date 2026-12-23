@@ -387,6 +387,7 @@ cake:`<svg viewBox="0 0 200 100" width="220" height="110" aria-hidden="true"><re
 window:`<svg viewBox="0 0 200 100" width="220" height="110" aria-hidden="true"><rect width="200" height="100" rx="12" fill="#eef0f3"/><rect x="40" y="10" width="120" height="80" rx="4" fill="#6b4a2a"/><rect x="46" y="16" width="52" height="68" fill="#bfe2f2"/><rect x="102" y="16" width="52" height="68" fill="#8a97a6"/><circle cx="64" cy="34" r="9" fill="#f6c453"/><path d="M110 36q8-10 18-4q10-6 18 4z" fill="#5d6876"/><path d="M116 46l-3 8M126 46l-3 8M136 46l-3 8" stroke="#dfe7ee" stroke-width="2"/><path d="M146 56l-6 10h6l-4 10" stroke="#f6c453" stroke-width="2" fill="none"/></svg>`};
 const ADVK={acct:{t:'A first bank account',line:`${'Mira'} at the Hearth Bank slides a form across the desk.<br>"A few questions. You can change any answer later, on your plan."`},
 pay1:{t:'The first payslip',line:`A note from Mira, folded into the envelope.<br>"Well done. A few things to decide."`},
+pay2:{t:'A year of payslips',line:`Mira has them in a neat pile.<br>"You've got the hang of this."`},
 bad:{t:'A longer look ahead',line:`Mira looks up at the rain on the window.<br>"You've found your feet. One question for the years that don't go to plan."`},
 job:{t:'Your first proper pay',line:`${'Mira'} has your first payslips spread out on the desk.<br>"Now that the pay is coming in, a few things to decide."`},
 home:{t:'Keys, and a talk with Mira',line:`"Congratulations on the new home!"<br>${'Mira'} turns the form round.`},
