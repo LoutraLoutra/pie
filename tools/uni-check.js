@@ -4,7 +4,7 @@
 // Loutra's run (21 Dec 2026): the living-costs loan was only added as debt, never paid out, so the
 // meeple ran up about ◕27,000 on a 20% card and went bankrupt by graduation.
 // For each family start (easy, normal, hard), with life's shocks switched off, it fails when:
-//  - card debt grows during the years of study;
+//  - card debt grows during the years of study by more than the gap the game showed for the hours of work picked;
 //  - a study year pays no living-costs loan, or the loan is not added to the student loan balance;
 //  - the student loan at graduation is far from the fees plus three years of living costs;
 //  - the meeple goes bankrupt before 25.
@@ -24,8 +24,10 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   // No shocks: the check is about how study is paid for, not about bad luck
   w.eval('for(const k in BYR)BYR[k]=()=>0');
   const card0=m.d.card||0,yrs=[];let cardEnd=null,slEnd=null,cost=null,asked=0;
-  let slTot=0;const oy=w.year;w.year=function(F2){const st=m.study>0,c0=m.d.card||0,s0=m.d.student||0,plc=st&&w.eval('uniPlc')(m),sl0=F.cs.slIn||0;const r=oy.apply(this,arguments);
-   if(F2===F&&st){const sIn=(F.cs.slIn||0)-sl0;slTot+=Math.max(0,sIn);yrs.push({age:m.age,card:m.d.card||0,c0,s0,s1:m.d.student||0,sIn,plc,ci:(m.yI&&m.yI.card)||0,fh:((F.cs.rows||[]).at(-1)||{src:{}}).src.fh||0});if(!(m.study>0)){cardEnd=m.d.card||0;slEnd=m.d.student||0}}return r};
+  // The freshers' screen shows what a year leaves at the hours picked. Few hours leave a gap, in red, and a meeple with an empty jar borrows it: that is the player's choice, so only borrowing beyond it fails
+  w.eval('window.uniLeft=m=>{const U=m.uni||{},h=U.home?1:0;return uniWork(m)+famML(m,h)+(FAMLV[famLvl(m)]||FAMLV.normal).help-(uniLive(m)-(h?UNI_HOME:0))}');const shown=m=>Math.max(0,-w.uniLeft(m));
+  let slTot=0;const oy=w.year;w.year=function(F2){const st=m.study>0,gap=st?shown(m):0,c0=m.d.card||0,s0=m.d.student||0,plc=st&&w.eval('uniPlc')(m),sl0=F.cs.slIn||0;const r=oy.apply(this,arguments);
+   if(F2===F&&st){const sIn=(F.cs.slIn||0)-sl0;slTot+=Math.max(0,sIn);yrs.push({gap,age:m.age,card:m.d.card||0,c0,s0,s1:m.d.student||0,sIn,plc,ci:(m.yI&&m.yI.card)||0,fh:((F.cs.rows||[]).at(-1)||{src:{}}).src.fh||0});if(!(m.study>0)){cardEnd=m.d.card||0;slEnd=m.d.student||0}}return r};
   for(let i=0;i<400&&m.age<25&&P.S.phase!=='end';i++){const ph=P.S.phase,q=s=>w.document.querySelector(s);
    if(ph==='card'){const b=q('[data-c]');b&&b.click()}
    else if(ph==='plan'){if(!asked&&!m.grad){asked=1;F.dec=F.dec||{};F.dec.study='mid';cost=w.eval('h_uniCost')(m)}const lv=q('#live');lv&&lv.click()}
@@ -36,7 +38,7 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   // v71.47 uni season: a placement year pays a wage instead of the loan; switching course adds a year of fees
   const U=m.uni||{},fees=w.eval('uniFee')(m)+(yrs.length-(U.plcY!=null?1:0)>3?w.eval('UNI_FEE'):0)+(U.plcY!=null?w.eval('UNI_PLCF'):0),exp=fees+slTot;
   for(const y of yrs){
-   /* new borrowing on the card, beyond the interest on what a hard start already owed */if(y.card>y.c0+y.ci+1)bad(`${diff}: card debt grew while studying`,`age ${y.age} card ${Math.round(y.c0)} -> ${Math.round(y.card)} (hours ${U.hrs}, home ${U.home})`);
+   /* new borrowing on the card, beyond the interest on what a hard start already owed and the yearly gap the game showed when the hours were picked (v72.38) */if(y.card>y.c0+y.ci+y.gap+1)bad(`${diff}: card debt grew while studying`,`age ${y.age} card ${Math.round(y.c0)} -> ${Math.round(y.card)} (hours ${U.hrs}, home ${U.home}, gap shown ${Math.round(y.gap)})`);
    if(!y.plc&&!(y.fh>0))bad(`${diff}: a study year had no family help`,`age ${y.age}`);if(!y.plc&&y.sIn<1)bad(`${diff}: a study year paid no living-costs loan`,`age ${y.age}`);
    if(!y.plc&&y.s1<y.s0+1)bad(`${diff}: the living-costs loan was not added to the student loan`,`age ${y.age} ${Math.round(y.s0)} -> ${Math.round(y.s1)}`);}
   if(slEnd!=null&&Math.abs(slEnd-exp)>exp*.08)bad(`${diff}: student loan at graduation far from fees plus living costs`,`${Math.round(slEnd)} vs ${Math.round(exp)}`);

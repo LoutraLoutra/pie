@@ -1,4 +1,4 @@
-// Invitations that come once, and the regrets they leave (prototype/js/33-once.js, v72.36). Plays every scene and answer in three generations on a phone. Fails when:
+// Invitations that come once, and the regrets they leave (prototype/js/33-once.js, v72.38). Plays every scene and answer in three generations on a phone. Fails when:
 //  - a card is taller than the phone, over 120 words, or has a broken word or picture;
 //  - a crack leaves the Relationships slice, or the gap in the pie changes when there is one;
 //  - "I haven't got it" leaves a regret, or someone who can pay is told they can't;

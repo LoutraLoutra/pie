@@ -22,13 +22,16 @@ Scores leave out real money and evidence, so the set is not simply the top three
 
 **Strongest dissent:** if every trap yields to "ten neighbours and a list", the game teaches that everything does (What people need). Suggested answer: the house can be eased but not escaped.
 **Repeated idea:** all three lenses chose the first phone, so by our rule the session failed as a search for new ideas, although the brief held no example cards. The lenses share one AI model, so leaving examples out is not enough. Next time, try asking each lens to drop its most obvious answer.
-**Fact found on the way:** the "Move near a top school" card charges about 12% more for a home. The studies found say about 2.5% to 8% (DfE 2017; Greaves and Venturin 2026). Needs a check.
+**Fact found on the way:** the "Move near a top school" card charges about 12% more for a home. The studies found say about 2.5% to 8% (DfE 2017; Greaves and Venturin 2026). Changed to 7% in v72.36.
 
 ## Decisions
 
 | Idea | Picked / rejected / parked | Why (Loutra or Max) |
 | --- | --- | --- |
-| (awaiting Loutra) | | |
+| The last one out, the house by the good school, the first phone | Picked | Loutra: "These are good. Let's do them." |
+| The first phone rather than the Saturday club | Picked | Loutra: "yes" on the results doc |
+| The house can be eased but not escaped | Picked | Loutra: "yes" on the results doc |
+| Homes near a top school cost 7% more, not 12% | Picked, built in v72.36 | Closer to the UK studies |
 
 ## Did it work? (fill at the next fortnightly review)
 
