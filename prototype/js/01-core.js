@@ -33,7 +33,7 @@ const SL=[['s','Security','#f2a93b'],['h','Health','#2e9e5b'],['r','Relationship
 /* v37: each mode doubles exactly one slice (order s,h,r,p,c,f); score rescales to 100 */
 const MODES={Balanced:[2,2,2,2,2,2],'Treasure Keeper':[4,2,2,2,2,2],'Healthy and Wise':[2,4,2,2,2,2],'Family First':[2,2,4,2,2,2],Legacy:[2,2,2,4,2,2],'Free Spirit':[2,2,2,2,4,2],'Merry Heart':[2,2,2,2,2,4]};
 const RATE={card:.2,car:.08,student:.01,mort:.04},PRIN={card:.03,car:.15,student:.05,mort:.04},DN={card:'card',car:'car loan',student:'student loan',mort:'mortgage'};
-const WM={easy:{inc:.75,pips:6,n:'Easy-going',d:'75% pay, lots of free time'},part:{inc:.5,pips:7,n:'Part-time',d:'Half pay, much more free time'},steady:{inc:1,pips:4,n:'Steady',d:'Full pay, some free time'},hustle:{inc:1,pips:2,n:'Hustle',d:'Long hours: better odds of promotion and faster skills. Extra pay only in hourly or gig work (+20%). Little free time, wears down health and people'},stop:{inc:0,pips:8,n:'Stop work / retire',d:'No pay, all your time is yours'}};
+const WM={easy:{inc:.75,pips:6,n:'Easy-going',d:'75% pay, lots of free time'},part:{inc:.5,pips:7,n:'Part-time',d:'Half pay, much more free time'},steady:{inc:1,pips:4,n:'Steady',d:'Full pay, some free time'},hustle:{inc:1,pips:2,n:'Hustle',d:'Long hours: better odds of promotion and faster skills. Extra pay only in hourly, gig or minimum-wage work (up to +20%). Little free time, wears down health and people'},stop:{inc:0,pips:8,n:'Stop work / retire',d:'No pay, all your time is yours'}};
 const CPA=14,YPC=5;/* turns per act, years per turn */
 const PIPS=[['h','Health (exercise, sleep)'],['r','Relationships (friends, family)'],['f','Play (hobbies, rest)'],['l','Learn (study, reading)']];
 const ACTS=[

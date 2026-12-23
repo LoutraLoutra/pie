@@ -29,6 +29,7 @@ const RULESRC={
  bsp:'https://www.gov.uk/bereavement-support-payment/what-youll-get',
  red:'https://www.gov.uk/redundancy-your-rights/redundancy-pay',
  nmw:'https://www.gov.uk/national-minimum-wage-rates',
+ nmwWho:'https://www.gov.uk/national-minimum-wage/who-gets-the-minimum-wage',
  sl:'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
  sf:'https://www.gov.uk/student-finance/new-fulltime-students',
  care:'https://www.gov.uk/government/publications/social-care-charging-for-local-authorities-2026-to-2027/social-care-charging-for-care-and-support-2026-to-2027-local-authority-circular',
@@ -70,7 +71,7 @@ add('cap',{capE:['Earnings that lift the benefit cap',881,'m']});
 add('pc',{pcLo:['Savings that start to reduce Pension Credit',10000]});
 add('bsp',{bsF:['Bereavement Support, raising children (all payments)',9800],bsP:['Bereavement Support, no children (all payments)',4300]});
 add('red',{red:['Most a week counts for in redundancy pay',751]});
-add('nmw',{nmw:['Minimum wage an hour, 21 and over',12.71,'',nx(13.21,'announced')],nmwY:['Minimum wage an hour, 18 to 20',10.85,'',nx(11.27,'announced')]});
+add('nmw',{nmw:['Minimum wage an hour, 21 and over',12.71,'',nx(13.21,'announced')],nmwY:['Minimum wage an hour, 18 to 20',10.85,'',nx(11.27,'announced')],nmwA:['Minimum wage an hour, apprentices under 19 or in their first year, and anyone under 18',8,'',{...nx(8.31,'announced'),c:'2026-12-23'}]});
 add('sl',{slT:['Student loan (Plan 5) repaid above',25000],slR:['Student loan share of pay above the line',.09]});
 add('sf',{fee:['University fees',9790],mlA:['Living-costs loan, away from home',10830],mlH:['Living-costs loan, at home',9118]});
 add('care',{cHi:['Savings above this pay full care fees',23250],cLo:['Savings below this are left alone',14250],cPx:['Spending money left in a care home',31.80,'w'],mig:['Income left alone when care comes to your home',241.45,'w']});
@@ -86,6 +87,7 @@ const ukn=(k,to=1)=>(Math.round(UK[k]/to)*to).toLocaleString('en-GB'),ukw=k=>UKP
 
 /* rules with no figure in them: n = the rule in words, s = source above, c = date checked. England and Wales */
 const RULELAW={
+ nmw:{n:'The minimum wage goes by age: 18 to 20, then 21 and over. An apprentice gets the apprentice rate under 19 or in the first year, then the rate for their age. People who work for themselves have no minimum wage, and nor do students on a course placement of up to a year',s:'nmwWho',c:'2026-12-23'},
  pet:{n:'A gift to a person is free of Inheritance Tax if the giver lives seven more years. If not, it uses the tax-free band first; above it the tax is 40%, tapering from three years (32%, 24%, 16%, 8%), and whoever got the gift pays. 3,000 a year is free at once, and one unused year can be carried forward',s:'gift',c:'2026-12-22'},
  lapse:{n:'An heir who dies before the person leaving the money gets nothing, so it is not in the heir\'s estate. If the heir was that person\'s child (or grandchild) and leaves children, they take the share in equal parts (Wills Act 1837, section 33)',s:'lapse',c:'2026-12-22'},
  lapseN:{n:'With no will the same holds: the children of a child who died first share that child\'s part equally',s:'intest',c:'2026-12-22'}};

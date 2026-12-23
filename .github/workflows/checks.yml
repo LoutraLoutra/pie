@@ -40,6 +40,8 @@ jobs:
         run: tools/ci-check.sh "Job hunt and safety nets" node tools/hunt-check.js 2
       - name: Benefit rules (test households vs GOV.UK)
         run: tools/ci-check.sh "Benefit rules" node tools/rules.js
+      - name: Pay (the advert is what is paid, nobody employed is below the legal minimum)
+        run: tools/ci-check.sh "Pay" node tools/pay-check.js
       - name: Inheritance (an heir who dies before the giver)
         run: tools/ci-check.sh "Inheritance" node tools/inherit-check.js
       - name: Seed money letters (accept, decline, early child, death before the year or within seven)
