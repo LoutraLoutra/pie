@@ -50,7 +50,7 @@ for(let g=0;g<N;g++){
       const yes=/^(Yes|It did|Someone did|They did|Gone)/.test(an),K=prev.k,F0=prev;
       if(K==='job'&&yes&&(m.noJob>0||m.jobTBC))flag('answer disagrees with the game',`${who}: "${an}" but no job`);
       if(K==='keys'&&yes!==(m.home>0))flag('answer disagrees with the game',`${who}: "${an}" home ${m.home}`);
-      if(K==='love'&&yes!==!!(m.pt&&m.pt.on))flag('answer disagrees with the game',`${who}: "${an}"`);
+      /* since v72.43 a child or parent at home fills the second place too */if(K==='love'&&yes!==!!((m.pt&&m.pt.on)||w.homeWith(m)))flag('answer disagrees with the game',`${who}: "${an}"`);
       if(K==='card'&&!F.cs.bk&&(/^Smaller|^Gone/.test(an)&&m.d.card>=F0.card||/^Bigger/.test(an)&&m.d.card<=F0.card))flag('answer disagrees with the game',`${who}: "${an}" was ${F0.card}`);
       if(process.env.V)console.log(`  ${who} [${K}] ${prev.q} -> ${an}`)}}
     else if(!prev&&an)flag('an answer to a question nobody asked',`${who}: ${an}`);

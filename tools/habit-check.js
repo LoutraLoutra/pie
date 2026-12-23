@@ -1,4 +1,4 @@
-// Your habit gets a face (prototype/js/36-habit.js): the friend's impression at about thirty, the friend in need, the child's drawing and the voice at eighty. Plays every habit, wish and answer in three generations on a phone. Fails when:
+// Your habit gets a face (prototype/js/37-habit.js): the friend's impression at about thirty, the friend in need, the child's drawing and the voice at eighty. Plays every habit, wish and answer in three generations on a phone. Fails when:
 //  - a card is taller than the phone, over 120 words, or has a broken word or picture;
 //  - a habit is seen where there is none (debt, a tight year, a mixed life), or a real one is missed;
 //  - "What happened to you?" is asked of somebody whose pie says they're fine, or "I'm happy as I am" leaves a crack when the habit fits;

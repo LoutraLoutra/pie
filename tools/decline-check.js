@@ -7,6 +7,7 @@
 //  4. It is not hopeless at once: the poorest third keeps at least a third of its generation 3 score in generation 5.
 // Bots are few and lives vary, so the limits are wide: this catches a decline that has vanished or run away, not a drift of a few points.
 // If it fails, find what changed. Tune COM in 09-partners-world.js (a design choice), never a money rule.
+// Play 18: with 6, luck alone moves the richest third's share by about 8 points either way (one standard deviation), so an unchanged build failed 3 times in 10. With 18 it is about 5.
 // Usage: node tools/decline-check.js [games]   (PULL=real|gentle|harsh  G=12 most generations  HTML=… another build  OUT=file.json)
 const os=require('os'),{spawn}=require('child_process');
 if(process.env.DC_SEED){// one game in its own process (jsdom keeps memory)
@@ -22,7 +23,7 @@ let stop=0,end=0;try{for(let i=0;i<20000&&!stop;i++){const S=P.S,F=S.fam[S.cur],
  else if(ph==='handover'){const g=S.hand.gi+1;S.hand.rows.forEach(r=>rows.push({g,fam:r.F.id,sc:r.sc,est:r.est}));if(S.broke||g>=G){stop=1;end=S.broke||0;for(let a=3;a<=g;a++)lv.push(Math.round(E(`typeof comAt==='function'?comAt(${a}):100`)))}else q('#nx').click()}
  else{const b=q('#nx')||q('#ok');if(!b)throw Error('stuck '+ph);b.click()}}}catch(e){errs++;console.error(e.stack.split('\n').slice(0,3).join(' | '))}
 process.stdout.write(JSON.stringify({rows,broke:end,lv,errs,ok:stop})+'\n',()=>process.exit(0));
-}else(async()=>{const N=+process.argv[2]||6,S0=+(process.env.SEED||1),pull=process.env.PULL||'real',J=[],q=[...Array(N).keys()].map(i=>S0+i);
+}else(async()=>{const N=+process.argv[2]||18,S0=+(process.env.SEED||1),pull=process.env.PULL||'real',J=[],q=[...Array(N).keys()].map(i=>S0+i);
 await Promise.all([...Array(Math.min(N,Math.max(1,os.cpus().length-(process.env.CI?0:1))))].map(async()=>{while(q.length){const s=q.shift();J.push(await new Promise(r=>{let o='';const c=spawn(process.execPath,[__filename],{env:{...process.env,DC_SEED:s},stdio:['ignore','pipe','inherit']});c.stdout.on('data',d=>o+=d);c.on('close',()=>{try{r(JSON.parse(o.trim().split('\n').pop()))}catch(e){r({rows:[],broke:0,lv:[],errs:1,ok:0})}})}))}}));
 const bad=[],mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,T={};const gm=Math.max(3,...J.flatMap(j=>j.rows.map(r=>r.g)));
 for(let g=1;g<=gm;g++){const x=J.flatMap(j=>j.rows.filter(r=>r.g===g)).sort((a,b)=>a.est-b.est||a.sc-b.sc),n=x.length;if(!n)continue;const t=i=>mean(x.slice(Math.round(n*i/3),Math.round(n*(i+1)/3)).map(r=>r.sc));T[g]={n,p:t(0),m:t(1),r:t(2),lv:g<4?100:mean(J.map(j=>j.lv[g-4]).filter(v=>v!=null))}}
