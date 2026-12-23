@@ -35,6 +35,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
 1. Work on a branch (`claude/<topic>`), never directly on the default branch.
 2. Make the change in `prototype/`.
 3. If money logic changed, run the quick audit locally (`tools/README.md`). The same audit and a bot smoke test also run automatically on every pull request (`.github/workflows/checks.yml`). Both must pass before merging or publishing.
+   If it adds story lines or a mock-up, read them aloud first with `node tools/lines.js` (`tools/NATURAL-LINES.md`).
 4. Commit with a message that starts with the version, e.g. `v70.46: ...`, open a PR and merge it (or have Loutra merge it).
 5. Publish the merged `prototype/` to the live artifact (below).
 6. Mirror `prototype/index.html`, `prototype/home-scene.js` and `prototype/js/` to `/mnt/project-files/pie-prototype/` while other threads still read from there.
@@ -49,6 +50,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - only add the `sounds/` files if they changed.
 - Check the published sha256s (`list_files`) match `sha256sum prototype/index.html prototype/js/*.js`.
 - Before publishing, run the journey bots on main and then `node tools/warnings.js --release vNN.NN <OUT>/report.json`. If it finds an ignored warning, settle it first (`docs/loops/ignored-warnings.md`), and commit the updated `tools/warnings.json`.
+- Then `node tools/lines.js --release`: every new story line must have been read aloud once (`tools/NATURAL-LINES.md`). Settle the flags, run it with `--read vNN.NN`, and commit `tools/lines-read.json`.
 - Never publish from a branch that has not been merged, so the live game and the default branch stay the same.
 - Before the release report: list the PRs merged since the last release (`gh api "repos/LoutraLoutra/pie/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100"`, keep those with `merged_at` after the last release) and the open PRs (`state=open`). Every feature named in the "what changed" notes or the report must match a merged PR; every open PR that was meant for the batch is listed in the report as "not in this release". A reserved version number is not a shipped feature.
 
