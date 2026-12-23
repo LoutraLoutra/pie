@@ -30,6 +30,7 @@ function tap(){const mo=[...document.querySelectorAll('.mo:not(.out)')].pop();if
   const L=[...r.querySelectorAll('button')].filter(x=>x.checkVisibility()&&!x.disabled&&!/advoff|\blnk\b/.test(x.className)),has=re=>L.find(x=>re.test(x.innerText));let t=null;
   if(mo&&/Tick up to|Tick at least/.test(mo.innerText)){const C=L.filter(x=>/chance/i.test(x.innerText)),on=C.filter(x=>/✓/.test(x.innerText));t=on.length>=Math.min(4,C.length)?has(/^Send the/):C.find(x=>!/✓/.test(x.innerText))}
   /* v72.33: the first plan is one question at a time */if(!mo&&r.querySelector('.fmpl')){const K=[...r.querySelectorAll('[data-fmh]')];t=r.querySelector('[data-fmhome="0"]')||r.querySelector('[data-fmp="work"]')||K.find(x=>x.getAttribute('aria-pressed')!=='true')}
+  if(mo&&/Pick [12] more/.test(mo.innerText))t=['mum','ball','hob','rest'].map(k=>r.querySelector(`[data-so="${k}"][aria-pressed="false"]`)).find(x=>x);
   if(!t&&!mo)t=r.querySelector('#go,#live,#nx,#ok');
   t=t||has(/^Take it|guaranteed interview/)||L.find(x=>/\bgo\b/.test(x.className))||has(/yes|join|little|three months|^3 months|take/i)||L[0];if(t)t.click()}
 // words met: each line counts once, figures aside

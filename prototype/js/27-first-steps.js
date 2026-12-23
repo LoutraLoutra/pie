@@ -10,7 +10,7 @@
    gets: the film, the childhood moments, the first life step by step, and Billy on offer. A game counts once its meeple
    reaches 28, so one given up early doesn't use a turn. To show off something new, change FRESH.id: the count starts again.
    film: 1 plays introSeq() in those games too. Leave it 0 for news that has nothing to do with the film. */
-const FRESH={id:'film2',n:3,film:1};   // film2: the longer opening from space (22 Dec)
+const FRESH={id:'opening',n:3,film:1};   // opening: a new player's childhood, first morning and years to 23, with the film (23 Dec); before that film2, the longer film (22 Dec)
 function showSeen(){const o=store.get('pie-show',{});return o.id===FRESH.id?o:{id:FRESH.id,n:0}}
 const showNew=()=>!window.__audit&&showSeen().n<FRESH.n;
 /* the film shows once for each of those games: filmKey changes when one of them is used up */
