@@ -7,7 +7,7 @@ const fs=require('fs');
 function docs(txt){const out=[],take=x=>{if(Array.isArray(x))x.forEach(take);else if(x&&typeof x==='object'){if(x.data&&x.data.type)out.push({id:x.id,...x.data});else if(x.type&&x.steps)out.push(x);else for(const k of['docs','documents','items'])if(Array.isArray(x[k]))take(x[k])}};
   try{take(JSON.parse(txt))}catch(e){txt.split('\n').forEach(l=>{try{take(JSON.parse(l))}catch(e){}})}return out}
 function stops(all,days=3,now=Date.now()){return all.filter(d=>d.type==='stop'&&!d.done&&now-Date.parse(d.at)>days*864e5).map(d=>({...d,steps:JSON.parse(d.steps||'[]')})).sort((a,b)=>a.at<b.at?1:-1)}
-const say=s=>`${s.p} at ${s.a}${s.t?` "${s.t}"`:''}${s.n>1?` (${s.n} taps)`:''}`;
+const say=s=>`${s.p} at ${s.a}${s.t?` "${s.t}"`:''}${s.n>1?` (${s.n} ${s.t?'times':'taps'})`:''}${s.k?`, then ${s.k} tap${s.k>1?'s':''} on it or the screen behind`:''}`;
 function report(all,days,now){const T=all.filter(d=>d.type==='stop'),L=stops(all,days,now),by={};L.forEach(d=>{const l=d.steps[d.steps.length-1]||{},k=`gen ${d.gen}, ${l.t||l.p||'?'}`;by[k]=(by[k]||0)+1});
   return`# Where players stop\n\n${T.length} games started, ${T.filter(d=>d.done).length} finished, ${L.length} stopped, ${T.length-L.length-T.filter(d=>d.done).length} still going.\n\n`+(L.length?`## Last screen\n\n${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`- ${n} x ${k}`).join('\n')}\n\n## Each game\n\n${L.map(d=>`### ${d.at.slice(0,10)}, ${d.v}, generation ${d.gen}, age ${d.age}, ${d.mins} minutes in${d.phone?', on a phone':''}\n${d.steps.slice(-6).map(s=>'- '+say(s)).join('\n')}`).join('\n\n')}\n`:'')}
 module.exports={docs,stops,report};

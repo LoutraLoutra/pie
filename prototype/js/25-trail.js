@@ -8,9 +8,9 @@ function trailGet(){if(!TR)TR=store.get('pie-trail',null);if(!TR||TR.rs!==S.rs)T
 /* one step: the screen, and the pop-up if one is open. Time counts only while someone is playing: a gap of over two minutes is a break */
 function trailStep(pop){if(!trailOn())return;const T=trailGet(),H=S.fam.find(f=>f.human);if(!H)return;const now=Date.now(),gap=now-T.last;if(gap>0&&gap<12e4)T.ms+=gap;T.last=now;
   const x={p:S.phase,g:Math.floor(S.ch/CPA)+1,a:H.m.age,t:pop?String(pop).replace(/\s+/g,' ').trim().slice(0,60):''},l=T.steps[T.steps.length-1];
-  if(l&&l.p===x.p&&l.a===x.a&&l.g===x.g&&(!x.t||l.t===x.t)){l.n=(l.n||1)+1}else{T.steps.push(x);T.steps=T.steps.slice(-TRAILN)}
+  /* n = times this pop-up opened or this screen was tapped; k = taps on the screen after a pop-up, which used to count as the pop-up's own ("23 taps on a pop-up", 22 Dec) */if(l&&l.p===x.p&&l.a===x.a&&l.g===x.g&&(!x.t||l.t===x.t)){if(l.t&&!x.t)l.k=(l.k||0)+1;else l.n=(l.n||1)+1}else{T.steps.push(x);T.steps=T.steps.slice(-TRAILN)}
   if(S.phase==='end')T.done=1;T.dirty=1;store.set('pie-trail',T)}
-function trailPop(n){if(n.nodeType!==1)return;const d=n.matches('.mo,[role=dialog]')?n:n.querySelector&&n.querySelector('.mo,[role=dialog]');if(!d||d.id==='notesp')return;const h=d.querySelector('h2,h3');trailStep(h?h.textContent:'pop-up')}
+function trailPop(n){if(n.nodeType!==1)return;const d=n.matches('.mo,[role=dialog]')?n:n.querySelector&&n.querySelector('.mo,[role=dialog]');if(!d||d.id==='notesp')return;const h=d.querySelector('h2,h3');trailStep(h?h.textContent:'pop-up: '+(d.getAttribute('aria-label')||d.className))}
 function trailDoc(){const T=trailGet(),l=T.steps[T.steps.length-1]||{};return{type:'stop',v:PIEV,at:new Date(T.last).toISOString(),rs:S.rs,gen:l.g||1,age:l.a||18,gens:S.gens,pull:S.su&&S.su.pull||'real',mins:Math.round(T.ms/6e4),phone:innerWidth<700?1:0,done:T.done,steps:JSON.stringify(T.steps)}}
 async function trailSend(){if(!trailOn()||trBusy)return false;const T=trailGet();if(!T.dirty||!T.steps.length)return false;trBusy=true;try{const db=await window.claude?.use?.('db');if(!db)return false;T.dirty=0;await db.doc('runs/stop-'+T.rs+'-'+T.start.toString(36)).set(trailDoc());store.set('pie-trail',T);return true}catch(e){T.dirty=1;console.warn('trail not saved',e);return false}finally{trBusy=false}}
 /* wiring, called once from 99-boot.js */

@@ -20,7 +20,7 @@ const gone=(p,ms)=>p.waitForSelector('.filmo',{state:'detached',timeout:ms}).the
 
 async function whole(b,name,opts){const p=await open(b,opts);
   if(!await p.waitForSelector('.filmo .introskip',{timeout:4000}).catch(()=>0))return fail(name+': no film for a new player');
-  if(!await p.waitForSelector('.filmgo:not([hidden])',{timeout:20000}).catch(()=>0))return fail(name+': the film never became ready');
+  if(!await p.waitForSelector('.filmgo:not([hidden]):not(.wait)',{timeout:20000}).catch(()=>0))return fail(name+': the film never became ready');
   for(const s of['.filmgo','.introskip']){const r=await p.locator(s).boundingBox();if(r.width<44||r.height<44)fail(`${name}: ${s} is under 44 px`)}
   await shot(p,name+'-1-tap');await p.click('.filmgo');await p.waitForTimeout(500);if(await p.isVisible('.filmgo'))fail(name+': the play button stays over the film');
   // every picture, a few times a second: no twins and no floating heads

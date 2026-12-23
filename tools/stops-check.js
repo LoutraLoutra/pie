@@ -8,6 +8,8 @@ async function check(name,fn){try{const r=await fn();if(r!==true)bad.push(`bad t
 const mine=()=>Object.entries(w.__saved).filter(([k])=>k.startsWith('runs/stop-')).map(([,d])=>d),pop=t=>E(`{const d=document.createElement('div');d.className='mo';d.innerHTML='<h2>${t}</h2><textarea>my private words</textarea>';document.body.appendChild(d)}`);
 (async()=>{w.localStorage.setItem('pie-tut','1');P.S=P.newGame(P.S.su);E('S.phase="plan"');
   await check('a pop-up is remembered and saved',async()=>{pop('Bankrupt');await wait(30);await E('trailSend()');const d=mine()[0];return!!d&&JSON.parse(d.steps).some(s=>s.t==='Bankrupt')&&!d.done||JSON.stringify(d)});
+  await check('taps on the screen are not counted as more pop-ups',()=>{E('TR=null;store.set("pie-trail",null)');pop('Billy');return wait(30).then(()=>{for(let i=0;i<23;i++)E('trailStep("")');const l=E('JSON.stringify(trailGet().steps.slice(-1)[0])'),s=JSON.parse(l);return s.t==='Billy'&&!(s.n>1)&&s.k===23||l})});
+  await check('a pop-up without a heading is named, never by its words',async()=>{E("{const d=document.createElement('div');d.className='mo ask';d.textContent='my private words';document.body.appendChild(d)}");await wait(30);const t=E('trailGet().steps.slice(-1)[0].t');return t==='pop-up: mo ask'||t});
   await check('typed words are never saved',()=>!JSON.stringify(w.__saved).includes('private words'));
   await check('only the last dozen screens are kept',async()=>{for(let i=0;i<20;i++)pop('Card '+i);await wait(30);const n=E('trailGet().steps.length');return n===12||n});
   await check('a reload carries on the same trail',()=>{const a=E('trailGet().start');E('TR=null');return E('trailGet().start')===a});

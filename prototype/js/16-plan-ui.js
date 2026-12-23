@@ -7,7 +7,7 @@ function renderPlan0(){const el=$('#plan'),F=ME(),m=F.m;
 if(S.phase==='setup'&&!window.__resumeTried&&!S.reg){window.__resumeTried=1;const lv=store.get('pie-live',0);if(lv&&Date.now()-lv<45*60000&&store.get('pie-save',null)&&loadSave())return}
 /* v71.66: the start screen is the window on Hearthmere (23-window.js), for new and returning players alike */
 document.body.classList.toggle('atwin',S.phase==='setup'&&!S.reg);
-if(S.phase==='setup'&&!S.reg){el.innerHTML=newsHTML()+windowHTML();bindWindow(el);return}
+if(S.phase==='setup'&&!S.reg){windowShow(el);return}
 if(S.phase==='setup'){el.innerHTML=newsHTML()+setupHTML();{const nx=el.querySelector('#newsx');if(nx)nx.onclick=()=>{store.set('pie-news',NEWSV);renderPlan()}}const su=S.su,keep=()=>su.humans.forEach((n,i)=>{const e=$('#hn'+i);if(e)su.humans[i]=e.value});
 el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();su.humans.splice(+b.dataset.rm,1);renderPlan()});
 const ah=$('#addh');if(ah)ah.onclick=()=>{keep();su.humans.push('Player '+(su.humans.length+1));renderPlan()};
