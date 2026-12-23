@@ -5,6 +5,7 @@
 //  - the plan's care week says one thing and the money engine charges another (working rule 3), or a year doesn't add up;
 //  - covering days at home doesn't cut the right parent's pay, or a grandparent's help ends without the nursery taking the days;
 //  - the plan's budget counts pay for days a parent spends at home;
+//  - the plan leaves out help that is claimed and paid (Hearth Relief and the rest), or the recap's shortfall does;
 //  - a childcare card or Mira chat breaks (undefined, NaN, over 120 words).
 // Usage (repo root): node tools/cc-check.js   (HTML= for another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -39,6 +40,17 @@ T('worked examples',`
 
 // v72.42: the plan's budget left out the days a parent covers at home, so a three-day week looked as good as five
 T('the plan counts the pay the engine pays',`for(const o of[{ages:[1],ccw:{d:3,who:'me',g:0}},{ages:[1],ccw:{d:1,who:'both',g:0}},{ages:[3],pt:0,ccw:{d:3,who:'me',g:0}},{ages:[1],ccw:{d:3,who:'me',g:0},work:'part'},{ages:[1],ccw:{d:5,who:'both',g:0}},{ages:[3],ccw:{d:3,who:'pt',g:0}}]){const[F,m]=life(o);const plan=budget(F).P.inc,i0=F.cs.inc||0,full=wage(m)*wkInc(F,m)*ccMeP(F,m);if(!near(plan,full,1))no('the plan shows other pay than the days worked',JSON.stringify(o.ccw)+': '+Math.round(plan)+' / '+Math.round(full));const p5=budget(Object.assign({},F,{m:{...m,ccw:{...m.ccw,d:5}}})).P.inc;if(o.ccw.d<5&&o.ccw.who==='me'&&!o.work&&!(plan<p5*.7))no('three days at work look as good as five on the plan',Math.round(plan)+' / '+Math.round(p5))}`);
+
+// v72.43: the plan's five-year warning and the recap's "spent more than came in" left out Hearth Relief, so families on it looked tens of thousands short
+T('the plan counts the help the engine pays',`let relief=0;for(const o of[{ages:[1,3],pt:0,wage:24000,cash:0},{ages:[7],pt:0,wage:24000,cash:0},{ages:[1],wage:22000,pw:20000,cash:0},{ages:[1],wage:60000,pw:50000},{ages:[12],pt:0,wage:22000,cash:0},{ages:[],pt:0,wage:22000,cash:0,m:{rent:9000}},{ages:[2],pt:0,wage:22000,cash:0,m:{forced:true,esaOK:true,fY:1,lcwra:1,pip:{st:'on',pre:1}},work:'stop'},{ages:[],pt:0,m:{age:72},work:'stop',cash:2000}])for(const cl of[1,0]){
+  const[F,m]=life(o);m.claim=cl?{hr:1,dis:1,ca:1,jsa:1,esa:1}:{};m.relief=1;const k0=m._ccR,b=budget(F),P=b.P,H=P.H||{},n=JSON.stringify(o)+(cl?'':' not claimed');if(m._ccR!==k0)no('the plan changes how childcare is helped',n);
+  // the engine's own year, for the same age: year() ages the meeple first, so the plan is asked again at that age
+  const src={};const st=snTrack;snTrack=(f,s,a)=>{if(f===F)Object.assign(src,s)};try{yr(F)}finally{snTrack=st}
+  for(const k of['hr','ctr','fsm','esa','dis','ca']){const e=src[k]||0,p=H[k]||0;if(k==='hr')relief+=e>1;if(Math.abs(e-p)>Math.max(600,e*.12))no('the plan and the engine disagree about help: '+k,n+': plan '+Math.round(p)+', paid '+Math.round(e))}
+  if(P.H){const t=Object.values(P.H).reduce((a,v)=>a+v,0),sum=P.inc-P.pen-P.tx-P.ni+P.dA+P.oth+P.ben+P.pts+P.sn+P.slB+t;if(!near(sum,b.In,2))no('money in does not add up on the plan',n+': '+sum+' / '+b.In)}}
+ if(relief<3)no('too few families on Relief to test',relief);
+ {const[F,m]=life({ages:[1,3],pt:0,wage:24000,cash:0});m.claim={hr:1};m.d.card=3000;F.cs.card=3000;const b=budget(F);F.cs.bud0=b;F.cs.sn={hr:(b.P.H||{}).hr*5||0,ctr:6500,fsm:0};const gap=b.Out-b.In,t=txt(ranShortHTML(F)),x=t.match(/spent ◕([\\d,]+) a year more/);if(gap>100?!x||!near(+x[1].replace(/,/g,''),gap,60):x)no('the recap gives another shortfall than the plan',t.slice(0,200)+' / '+gap);
+  const b1={...b,In:b.In-(b.P.hlp||0),P:{...b.P,hlp:0,H:{}}};F.cs.bud0=b1;const y=txt(ranShortHTML(F)).match(/spent ◕([\\d,]+) a year more/),v=y?+y[1].replace(/,/g,''):0;if(v>Math.max(100,gap)+60)no('help claimed after the plan was made is left out of the recap',v+' / '+gap)}`);
 
 T('Hearth Relief or the Top-up, never both',`
  {const[F,m]=life({ages:[1,3],pt:0,wage:24000,cash:0});const b=ccBill(m);yr(F);const r=F.cs.rows?F.cs.rows[0]:null;if(m._ccR==='uc'){if(!(ccUC(m)>0))no('Relief chosen with no childcare part','')}else if(m._ccR!=='tfc')no('no route chosen',m._ccR);
