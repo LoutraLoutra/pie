@@ -58,6 +58,8 @@ Every pull request runs the money audit and a bot smoke test on GitHub (`.github
 
 It checks for: script errors, stuck screens, buttons covered or off screen, broken text (NaN, undefined), text drawn on top of other text, the per-year money audit on the human's own path (`window.__chk`), a reload that loses the game, and the handover (funeral heading, heir's age and job, no baby from nowhere, first-turn order).
 
+`FAMILY=2` gives every player two children of their own in each life (the story player always has them); the report lists them under "Families".
+
 Players (`PERSONA=`, comma-separated; default all six in turn): `newbie` (new adult, follows suggestions), `kid` (a 10-year-old: quick taps, fun first), `saver` (money-savvy, plays for the score), `story` (people and moments over money), `spender` (impulsive), `explorer` (presses anything). Other settings: `TRAIL=1` (print every screen and dialog in order), `DEVICE=desktop|iphone`, `GENS=1|3`, `SEED=`, `RELOAD=0` (or turn numbers), `OUT=` (default `/tmp/journeys`: `report.md` plus a screenshot per issue).
 
 Each run also writes two lists beside `report.md` (from `tools/screen-scan.js`): `show-not-tell.md`, the lines where the game explains, repeats, names a feeling or puts numbers on a big moment (read it with `tools/SHOW-NOT-TELL.md`); and `peaks.md`, every big emotional moment with its lead-up, what crowds it and whether it is called back later (read it with `tools/STORY-CHECK.md`). It warns about words with no tooltip (the glossary plus `tools/tip-words.json`) and fails on a tooltip that opens empty, broken or off the screen.

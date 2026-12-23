@@ -52,3 +52,10 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Why the audit missed it: the audit checks that the money paid adds up. Nothing compared the words on the advert with the payslip, or pay with the law. The minimum wage was in the rule book, but only shifts and internships used it.
 - New audit rule: `tools/pay-check.js` (every pull request) runs a year of pay for every first and second rung job, by age and region, against its own advert and the GOV.UK rates, and builds the worst case for the law.
 - Proof: fails on v72.30 (3,157 of 3,584 adverts wrong; 1,671 of the ordinary full-time cases under the minimum), passes on v72.31.
+
+### 2026-12-23: savings spent on skills missing from the year's picture (v71.08 to v72.41)
+- Seen by: a journey bot (the chaos tester), one of 12 final games before the v72.42 release, not a player.
+- What went wrong: when savings were set to pay for skills over five years, the money left and the skills arrived, but the year's money-in and money-out picture did not show it going out. Balances were right; the picture was short by that sum.
+- Why the audit missed it: the rule that money in equals money out was there. The random play that feeds it almost never set the spending slider and the skills choice in the same turn.
+- New audit rule: `tools/audit.js` builds the case (none, half and all of the spending on skills) in every run.
+- Proof: fails on v72.41 (2 of 3 shares), passes on v72.42.

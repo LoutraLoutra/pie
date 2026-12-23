@@ -4,6 +4,7 @@
 //  - a family gets Hearth Relief childcare and the Nursery Top-up in the same year, or Relief childcare while a parent isn't working;
 //  - the plan's care week says one thing and the money engine charges another (working rule 3), or a year doesn't add up;
 //  - covering days at home doesn't cut the right parent's pay, or a grandparent's help ends without the nursery taking the days;
+//  - the plan's budget counts pay for days a parent spends at home;
 //  - a childcare card or Mira chat breaks (undefined, NaN, over 120 words).
 // Usage (repo root): node tools/cc-check.js   (HTML= for another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -35,6 +36,9 @@ T('worked examples',`
  {const[F,m]=life({ages:[12]});if(ccOn(m)||ccBill(m).P)no('care is still paid for a 12-year-old','')}
  {const[F,m]=life({ages:[0]});const b=ccBill(m);const want=Math.round((51*50-1140)*hr('ccU2')*.25);if(!near(b.P,want))no('the first year is mostly parental leave',b.P+' / '+want)}
  {const[F,m]=life({ages:[1],pt:0,ccw:{d:1,who:'me',g:0}});const b=ccBill(m);if(b.E)no('a parent under the 16-hour line still gets the free hours',ccMeG(F,m))}`);
+
+// v72.42: the plan's budget left out the days a parent covers at home, so a three-day week looked as good as five
+T('the plan counts the pay the engine pays',`for(const o of[{ages:[1],ccw:{d:3,who:'me',g:0}},{ages:[1],ccw:{d:1,who:'both',g:0}},{ages:[3],pt:0,ccw:{d:3,who:'me',g:0}},{ages:[1],ccw:{d:3,who:'me',g:0},work:'part'},{ages:[1],ccw:{d:5,who:'both',g:0}},{ages:[3],ccw:{d:3,who:'pt',g:0}}]){const[F,m]=life(o);const plan=budget(F).P.inc,i0=F.cs.inc||0,full=wage(m)*wkInc(F,m)*ccMeP(F,m);if(!near(plan,full,1))no('the plan shows other pay than the days worked',JSON.stringify(o.ccw)+': '+Math.round(plan)+' / '+Math.round(full));const p5=budget(Object.assign({},F,{m:{...m,ccw:{...m.ccw,d:5}}})).P.inc;if(o.ccw.d<5&&o.ccw.who==='me'&&!o.work&&!(plan<p5*.7))no('three days at work look as good as five on the plan',Math.round(plan)+' / '+Math.round(p5))}`);
 
 T('Hearth Relief or the Top-up, never both',`
  {const[F,m]=life({ages:[1,3],pt:0,wage:24000,cash:0});const b=ccBill(m);yr(F);const r=F.cs.rows?F.cs.rows[0]:null;if(m._ccR==='uc'){if(!(ccUC(m)>0))no('Relief chosen with no childcare part','')}else if(m._ccR!=='tfc')no('no route chosen',m._ccR);
