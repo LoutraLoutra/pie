@@ -2,18 +2,19 @@
    Two everyday habits that creep up when everyone keeps pace with everyone else: the hour people go home from work, and what goes in a party bag.
    Functions and plain data only. Council record: docs/council/records/2026-12-23-family-traps.md. Check: tools/normal-check.js
    S.nm = {act, go: the hour people go home (6 to 9), bag: what a party bag costs, board: 1 while an agreement about nights holds, cap: 1 while one about bags holds, out: {family: what their life did to each}}.
+     line and say belong to the house by the good school (36-good-school.js).
      The next generation starts from it: nmTown() rolls it on. Left alone, both creep up.
    F.nm = what this family will remember: {by: who started the board, sol: the child who had tummy aches, note: a sticky note with two names}.
    m.nm = where this life has got to. m.nm.own = the hour this meeple usually gets home, felt in Relationships and Fun by nmLate() until they stop work.
    Norms change chances, time and feelings. They never change a price or a tax: a step up is payUp() and the bags are pay(), like any other card.
    Not everyone should join in. In some lives Ade can't go home at six, or the street likes its bags; the clue is always there if you ask or look (nmHard, nmKeen).
    Nothing on screen says what the pattern is while it is happening. */
-const nmFresh=()=>({act:0,go:6,bag:1,board:0,cap:0,out:{}}),nmC=n=>n%1?'◕'+n.toFixed(2):C(n),NMH={6:'six',7:'seven',8:'eight',9:'nine',10:'ten'},nmCap=s=>s[0].toUpperCase()+s.slice(1);
+const nmFresh=()=>({act:0,go:6,bag:1,board:0,cap:0,line:6,say:'fire',out:{}}),nmC=n=>n%1?'◕'+n.toFixed(2):C(n),NMH={6:'six',7:'seven',8:'eight',9:'nine',10:'ten'},nmCap=s=>s[0].toUpperCase()+s.slice(1);
 /* the town today. At a new generation it moves to where the last one left it: every player's family counts, and the computer families lean on it a little */
 function nmTown(){const T=S.nm??=nmFresh(),bot=id=>S.fam.some(f=>f.id===id&&!f.human);
   while(T.act<act()){const O=Object.entries(T.out),H=S.fam.filter(f=>f.human).map(f=>T.out[f.id]||{}),avg=(k,d)=>H.length?H.reduce((n,o)=>n+(o[k]??d),0)/H.length:d,push=O.filter(([id])=>bot(id)).reduce((n,[,o])=>n+(o.go==null?0:o.go>6?.12:-.12),0);
     const any=k=>H.some(o=>o[k]===1)||T[k]&&!H.some(o=>o[k]===0);T.board=any('board')?1:0;T.cap=any('cap')?1:0;
-    T.go=T.board?6:clamp(Math.round(avg('go',Math.max(8,T.go))+push),6,9);T.bag=T.cap?.5:Math.round(avg('bag',T.bag<18?18:T.bag+8)*2)/2;T.out={};T.act++}
+    T.go=T.board?6:clamp(Math.round(avg('go',Math.max(8,T.go))+push),6,9);T.bag=T.cap?.5:Math.round(avg('bag',T.bag<18?18:T.bag+8)*2)/2;lnTown(T,H);T.out={};T.act++}
   return T}
 const nmOut=(F,o)=>{const T=nmTown();T.out[F.id]={...T.out[F.id],...o}},nmFam=F=>F.nm??={};
 const nmOwn=F=>{const m=F.m;return(m.nm&&m.nm.own)||nmTown().go};
@@ -60,7 +61,7 @@ const nmBuzz=(x,y)=>`<g transform="translate(${x} ${y}) rotate(-8)"><rect x="-17
 const NMIC={home:'<path d="M8 32L32 10l24 22v24H8z" fill="#f2a93b"/><path d="M4 34L32 8l28 26" fill="none" stroke="#7a3f2a" stroke-width="6"/><rect x="26" y="36" width="13" height="20" fill="#7a3f2a"/>',lamp:'<rect x="8" y="10" width="48" height="44" fill="#ffdf8f" stroke="#7a4657" stroke-width="5"/><circle cx="32" cy="30" r="9" fill="#d99a6a"/><path d="M14 52q18-22 36 0z" fill="#b8285a"/>',
 night:'<rect x="8" y="12" width="48" height="44" rx="5" fill="#fff" stroke="#8a7a92" stroke-width="3"/><path d="M8 17q0-5 5-5h38q5 0 5 5v9H8z" fill="#d0453f"/><path d="M20 6v11M44 6v11" stroke="#2b2440" stroke-width="4"/><path d="M22 42l7 7 14-15" stroke="#2e9e5b" stroke-width="5" fill="none"/>',phone:'<rect x="18" y="6" width="28" height="52" rx="5" fill="#2b2440"/><rect x="22" y="12" width="20" height="38" fill="#bfe3f0"/>',door:'<rect x="14" y="6" width="36" height="52" fill="#b8285a"/><circle cx="43" cy="33" r="3" fill="#f2c14e"/><path d="M22 14h20v12H22z" fill="#fff0b8"/>',shh:'<circle cx="32" cy="32" r="24" fill="#f2a93b"/><path d="M22 42h20" stroke="#2b1620" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="26" r="3"/><circle cx="40" cy="26" r="3"/>',
 coat:'<path d="M22 8h20l14 12-7 12-5-4v28H20V28l-5 4-7-12z" fill="#3f8f8a"/><path d="M32 12v44" stroke="#24605c" stroke-width="3"/><circle cx="36" cy="30" r="2" fill="#fff"/><circle cx="36" cy="40" r="2" fill="#fff"/>',cake:'<path d="M8 34l34-18q14 4 14 18z" fill="#fff0c8"/><path d="M8 34h48v16H8z" fill="#d99a4a"/><path d="M8 40h48" stroke="#b8285a" stroke-width="4"/><circle cx="42" cy="17" r="5" fill="#d0453f"/>',ball:'<circle cx="32" cy="32" r="20" fill="#19a7c9"/><path d="M14 26q18 12 36 0" stroke="#fff" stroke-width="5" fill="none"/>',sweets:'<path d="M20 32L6 22v20zM44 32l14-10v20z" fill="#f2a93b"/><circle cx="32" cy="32" r="14" fill="#b8409f"/>',bub:'<rect x="24" y="30" width="18" height="28" rx="4" fill="#5b5bd6"/><circle cx="20" cy="18" r="9" fill="#bfe3f0" stroke="#5f9fb5" stroke-width="2"/><circle cx="42" cy="14" r="7" fill="#bfe3f0" stroke="#5f9fb5" stroke-width="2"/>',kite:'<path d="M34 4l20 20-20 22-16-22z" fill="#d0453f"/><path d="M34 4v42M18 24h36" stroke="#fff" stroke-width="2"/><path d="M34 46q-14 6-8 12" stroke="#5b5bd6" stroke-width="3" fill="none"/>',comp:'<circle cx="32" cy="34" r="22" fill="#f2c14e" stroke="#8a5a1a" stroke-width="4"/><circle cx="32" cy="34" r="15" fill="#fff8ee"/><path d="M32 22l5 12-5 12-5-12z" fill="#b8285a"/>',torch:'<path d="M6 26h26l10-8v30l-10-8H6z" fill="#5b5bd6"/><path d="M44 18l16-8v46l-16-8z" fill="#ffe08a"/>'};
-const nmIc=k=>NMIC[k]||onIc(k),nmIcn=(k,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z||1})">${NMIC[k]||ONIC[k]}</g>`,nmBtn=(k,t,d)=>`<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">${nmIc(k)}</svg><span>${t}<small>${d}</small></span>`;
+const nmIc=k=>NMIC[k]||LNIC[k]||onIc(k),nmIcn=(k,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z||1})">${NMIC[k]||ONIC[k]}</g>`,nmBtn=(k,t,d)=>`<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">${nmIc(k)}</svg><span>${t}<small>${d}</small></span>`;
 
 /* ---- the evenings ---- */
 /* when the other three go home, if I went at `me` last time. Ade never lets anyone stay later for long */
@@ -169,17 +170,18 @@ const nmJob=(F,m)=>onWork(F,m)&&!TRACKS[m.track]?.gig&&!['drive','para','build',
 function nmDue(F){const m=F.m,a=m.age,A=act(),N=m.nm??={},T=nmTown(),fam=nmFam(F);if(m.alive===false||m.eol||A>2)return null;
   if(N.w==='offer'){if(nmJob(F,m)&&m.track===N.tr&&a<=36)return'offer';N.w='done';N.own=N.win}
   if(N.b==='nell'){const k=m.kids.find(x=>x.name===N.bk&&!x.dead);if(k&&kidAge(m,k)<=10)return'nell';N.b='done'}
+  const ln=lnDue(F);if(ln)return ln;
   if([...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length>=2)return null;
   if(!N.w&&a>=(A?22:24)&&a<=33&&nmJob(F,m)){if(A)return T.board?'board':'coat';if(nmUp(m)>=300)return'aut'}
   if(!N.st&&!fam.st&&N.w==='done'&&nmChild(m,4,7)&&onWork(F,m))return'story';
   if(!N.b&&nmChild(m,5,8)){if(!fam.sol)return A<2?'bags':null;if(fam.sol.act===A-1&&(fam.sol.k===m.name||(m.sibs||[]).some(b=>b.name===fam.sol.k)))return'fen'}
   return null}
 /* called once a year from liveYears, after the invitations. Computer families answer in character, with the same draws, costs and effects */
-function nmYear(F){const m=F.m;if(S.y>=YPC-1||m.onLast===m.age||m.alive===false)return null;const id=nmDue(F);if(!id)return null;const q=NMS[id](F,m);if(!q)return null;(m.nmN??=[]).push(m.age);const fix=()=>{for(const k in m.lv)m.lv[k]=clamp(m.lv[k],0,100)};fix();
+function nmYear(F){const m=F.m;if(S.y>=YPC-1||(m.onLast===m.age&&!(m.sch2==null&&lnKid(m,10,10)))||m.alive===false)return null;const id=nmDue(F);if(!id)return null;const q=(NMS[id]||LNS[id])(F,m);if(!q)return null;(m.nmN??=[]).push(m.age);const fix=()=>{for(const k in m.lv)m.lv[k]=clamp(m.lv[k],0,100)};fix();
   if(!F.human||window.__audit){nmAuto(F,q);fix();return null}
-  seenF('normal');return nmPlay(F,q,fix)}
+  seenF(LNS[id]?'line':'normal');return nmPlay(F,q,fix)}
 /* 1 = keeps up with everyone, 0 = goes home */
 const nmLean=F=>{const L=(BOTS[F.id]||{likes:['smart','safe','family']}).likes,i=k=>{const x=L.indexOf(k);return x<0?9:x};return Math.min(i('family'),i('fun'))>Math.min(i('safe'),i('smart'),i('risky'))?1:0};
 function nmAuto(F,q,L){L??=nmLean(F);for(let i=0;q&&i<30;i++)q=q.auto?q.auto(L):q.o?q.o.find(o=>o.tag===q.au[L?0:1]).go():q.next()}
-function nmPlay(F,q,fix){const m=F.m;return fmScene(()=>({age:m.age,h:q.h,svg:q.svg,p:q.p,row:q.row,b:q.o?q.o.map((o,i)=>o.raw?{k:'o'+i,l:o.l,go:o.main,on:o.on,off:o.off}:{k:'o'+i,cl:'fmdl',l:nmBtn(o.ic,o.t,o.d)}):[{k:'go',go:1,l:q.b}]}),
+function nmPlay(F,q,fix){const m=F.m;return fmScene(()=>({age:m.age,h:q.h,svg:q.svg,p:q.p.filter(Boolean),row:q.row,b:q.o?q.o.map((o,i)=>o.raw?{k:'o'+i,l:o.l,go:o.main,on:o.on,off:o.off}:{k:'o'+i,cl:'fmdl',l:nmBtn(o.ic,o.t,o.d)}):[{k:'go',go:1,l:q.b}]}),
   k=>{q=k==='go'?q.next():q.o[+k.slice(1)].go();fix();return!q})}
