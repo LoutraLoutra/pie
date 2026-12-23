@@ -34,5 +34,7 @@ The council never decides. Loutra and Max make every call, and taste (fun, feeli
 - AI can't hear sound or watch movement. Sound writes briefs and cue sheets; people judge.
 - Reviewing lenses give checklists, fixes and ideas, never a verdict that something is beautiful.
 - Give lenses one or two contact sheets (screens tiled into one image), not dozens of separate screenshots: in session 1, 28 images made a review cost ~760k tokens. Only picture-judging lenses (Look, Clear story) need images.
+- A full three-generation transcript costs each lens about 100k tokens (session 4). Let one or two lenses read the whole game and give the others one life.
+- To test what play alone gets across, have each lens write its blind answer to a file before it opens the design notes.
 - At most twice a month, never the week before Max plays. Note the weekly usage % before and after, and write the real cost in the record.
 - A session can be kept private to Loutra. Private sessions get no record here.
