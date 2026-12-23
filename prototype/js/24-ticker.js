@@ -8,11 +8,13 @@
    Files 00-19 rule: only functions and plain data here; tkInit() is called from 99-boot.js. */
 
 const TK_TOPICS=[['world','Hearthmere','The state of the nation, and crashes, booms and price rises as they happen'],['rum','Coming up','Leaked plans and forecasts about the years ahead'],['mkt','Markets','What the pundits at the Counting Rows are saying'],['life','Around Hearthmere','Stories from the towns and regions'],['fun','Lighter side','Odd and cheerful stories']];
-const TK_SPEED={slow:38,normal:60,fast:95};
+/* pixels a second. v72.30: 38, 60 and 95 were far too fast to read on a phone (Loutra), so even Fast is now slower than the old Normal, and Slow is the default */
+const TK_SPEED={slow:28,normal:38,fast:50};
 const TK_TAG={world:'Hearthmere',rum:'Coming up',mkt:'Markets',life:'Around Hearthmere',fun:'And finally'};
 const TK_PHASES=['plan','card','living','recap','pass','crash','free'];
 
-function tkSet(){const d={on:1,sp:'normal',t:{world:1,rum:1,mkt:1,life:1,fun:1}},s=store.get('pie-tk',null)||{};return{...d,...s,t:{...d.t,...(s.t||{})}}}
+/* before v72.30 any change to the settings also saved the old default speed, so a saved 'normal' without v:2 was probably never chosen: it becomes slow */
+function tkSet(){const d={on:1,sp:'slow',t:{world:1,rum:1,mkt:1,life:1,fun:1}},s={...(store.get('pie-tk',null)||{})};if(!s.v&&s.sp==='normal'||!TK_SPEED[s.sp])delete s.sp;s.v=2;return{...d,...s,t:{...d.t,...(s.t||{})}}}
 function tkSave(s){store.set('pie-tk',s)}
 
 /* a small seeded shuffle, so the order holds steady within a turn */
@@ -111,7 +113,7 @@ function tkRender(force){const bar=document.getElementById('tkbar');if(!bar)retu
  const run=bar.querySelector('.tkrun');if(!L.length){run.innerHTML='<span class="tki mut">No news is good news.</span>';run.style.animation='none';return}
  if(RM){clearInterval(tkStepT);tkStepI=0;const step=()=>{run.innerHTML=tkItemHTML(L[tkStepI%L.length]);tkStepI++};step();tkStepT=setInterval(()=>{if(!bar.matches(':hover,:focus-within'))step()},9000);run.style.animation='none';return}
  const h=L.map(tkItemHTML).join('<span class="tksep" aria-hidden="true">◆</span>')+'<span class="tksep" aria-hidden="true">◆</span>';run.innerHTML=h+`<span aria-hidden="true" class="tkdup">${h.replace(/ tabindex="0"/g,'')}</span>`;
- requestAnimationFrame(()=>{const w=run.scrollWidth/2,d=Math.max(12,w/(TK_SPEED[set.sp]||60));run.style.animation='none';void run.offsetWidth;run.style.animation=`tkscroll ${d}s linear infinite`})}
+ requestAnimationFrame(()=>{const w=run.scrollWidth/2,d=Math.max(12,w/TK_SPEED[set.sp]);run.style.animation='none';void run.offsetWidth;run.style.animation=`tkscroll ${d}s linear infinite`})}
 
 function tkPanel(){let p=document.getElementById('tkset');if(p){p.remove();return}const s=tkSet();p=document.createElement('div');p.id='tkset';p.className='tkset';p.setAttribute('role','dialog');p.setAttribute('aria-label','News ticker settings');
  p.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>The ticker</b><button class="lnk" id="tkx" aria-label="Close">✕</button></div>
@@ -125,6 +127,6 @@ function tkPanel(){let p=document.getElementById('tkset');if(p){p.remove();retur
  p.querySelector('#tkoff').onclick=()=>{const s=tkSet();s.on=0;tkSave(s);p.remove();tkRender(1)}}
 function tkOn(){const s=tkSet();s.on=1;tkSave(s);tkRender(1)}
 function tkInit(){if(tkHeadless()||document.getElementById('tkbar'))return;/* the audits run in jsdom: a timer would keep them from ever finishing */const bar=document.createElement('div');bar.id='tkbar';bar.className='tkbar';bar.hidden=true;bar.setAttribute('role','region');bar.setAttribute('aria-label','News ticker');
- bar.innerHTML='<span class="tklab" aria-hidden="true">Crier</span><div class="tkwin"><div class="tkrun"></div></div><button class="tkcog" id="tkcog" aria-label="Ticker settings" title="Ticker: speed, topics, off">⚙</button>';document.body.appendChild(bar);
+ bar.innerHTML='<span class="tklab" aria-hidden="true">Crier</span><div class="tkwin"><div class="tkrun"></div></div><button class="tkcog" id="tkcog" aria-label="Ticker settings"'+(noteTouch()?'':' title="Ticker: speed, topics, off"')+'>⚙</button>';document.body.appendChild(bar);
  bar.querySelector('#tkcog').onclick=tkPanel;{const b=document.getElementById('tkoffb');if(b)b.onclick=tkOn}
  setInterval(()=>{try{tkRender()}catch(e){}},1500)}

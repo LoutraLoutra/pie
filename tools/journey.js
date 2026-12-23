@@ -13,7 +13,7 @@
 // It prints one summary line per game and "journeys N / N finished, issues K".
 // Every issue gets a screenshot in OUT, and OUT/report.md lists them all.
 const {chromium,devices}=require('playwright');
-const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js'),WARN=require('./warnings.js');
+const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js'),WARN=require('./warnings.js'),covered=require('./covered.js');
 
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
@@ -231,8 +231,9 @@ async function playGame(g,browser){
   const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(process.env.RELOAD==='0'?[]:[1,8]);
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
-    try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
+    const checked=checkNext;try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
     if(st.read){for(const x of st.read.small){const k=x.replace(/^[\d.]+px /,'');if(!stat.small.has(k)){stat.small.set(k,x)}}for(const x of st.read.faint){const k=x.replace(/^[\d.]+:1 /,'');if(!stat.faint.has(k))stat.faint.set(k,x)}}
+    if(checked)for(const c of await p.evaluate(covered).catch(()=>[]))await issue('button covered by another floating button',c+' in '+st.phase,st);
     if(st.overlap)await issue(`text overlaps in ${st.phase}${st.dlg?' ['+st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]+']':''}`,st.overlap,st);
     for(const e of (stat.err||[]).splice(0))await issue(e.replace(/\d+/g,'#'),e,st);
     if(st.bad.length)await issue('broken text on screen: '+st.bad[0],st.badCtx,st);
