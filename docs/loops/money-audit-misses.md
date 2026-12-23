@@ -59,3 +59,11 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Why the audit missed it: the rule that money in equals money out was there. The random play that feeds it almost never set the spending slider and the skills choice in the same turn.
 - New audit rule: `tools/audit.js` builds the case (none, half and all of the spending on skills) in every run.
 - Proof: fails on v72.41 (2 of 3 shares), passes on v72.42.
+
+### 2026-12-23: the plan's shortfall left out Hearth Relief (up to v72.42)
+- Seen by: Claude, reading the bots' stories for the v72.42 release (one plan said ◕49,070 short over five years; ◕3,156 of bills went unpaid), not a player.
+- What went wrong: the plan's budget counted Child Benefit but not the other help a family had claimed: Hearth Relief, council rates, school meals, sickness and disability help, carer's pay, maintenance. The recap's "the plan spent more than came in" had the same gap.
+- Why the audit missed it: the audit checks the years that were played, and those were right. Nothing compared the plan's forecast with the year that followed.
+- New audit rule: `tools/cc-check.js` plans and plays the same year for eight households, claimed and not claimed, and compares each kind of help.
+- Proof: fails on v72.42 (7 mismatches in Relief), passes on v72.43.
+- Still rough: the forecast repeats this year five times, so a family whose savings will soon fall low enough for Relief sees a shortfall a little too large.
