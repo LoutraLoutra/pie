@@ -1,4 +1,4 @@
-// Ticker check (v72.29). Loutra, 23 Dec, on an iPhone: the ticker "was much, much too fast" and its options button was "hidden underneath the dev notes button".
+// Ticker check (v72.30). Loutra, 23 Dec, on an iPhone: the ticker "was much, much too fast" and its options button was "hidden underneath the dev notes button".
 //  1. Speed, measured on the moving band: a player who never chose gets Slow, also where the old default was saved for them; a chosen Slow or Fast is kept; no speed is faster than 50 px a second.
 //  2. On every phone size, with the longest things the corner can hold, no floating button lies under another: on the plan, while years pass, with a pet's card, with the settings open, ticker on and off.
 //  3. A real tap on ⚙ opens the settings, all of the sheet is on the screen or scrolls, and taps on a speed and "off" work.

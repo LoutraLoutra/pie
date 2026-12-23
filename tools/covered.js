@@ -1,6 +1,6 @@
 // Runs in the page: buttons that float over the screen (the ticker's ⚙, "Skip to the end…", the settings sheet) and have another floating thing on top.
 // A person can scroll the page out from under a floating button, but never move one floating button off another.
-// Added in v72.29: on an iPhone the notes button lay over the ticker's ⚙ (Loutra), and bots had been told to look past both.
+// Added in v72.30: on an iPhone the notes button lay over the ticker's ⚙ (Loutra), and bots had been told to look past both.
 module.exports=function covered(){
   const float=e=>{for(;e&&e!==document.body;e=e.parentElement)if(getComputedStyle(e).position==='fixed')return e;return null},out=[];
   const name=e=>(e.getAttribute('aria-label')||e.textContent||e.id||e.className).trim().replace(/\s+/g,' ').slice(0,40);

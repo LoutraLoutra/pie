@@ -8,12 +8,12 @@
    Files 00-19 rule: only functions and plain data here; tkInit() is called from 99-boot.js. */
 
 const TK_TOPICS=[['world','Hearthmere','The state of the nation, and crashes, booms and price rises as they happen'],['rum','Coming up','Leaked plans and forecasts about the years ahead'],['mkt','Markets','What the pundits at the Counting Rows are saying'],['life','Around Hearthmere','Stories from the towns and regions'],['fun','Lighter side','Odd and cheerful stories']];
-/* pixels a second. v72.29: 38, 60 and 95 were far too fast to read on a phone (Loutra), so even Fast is now slower than the old Normal, and Slow is the default */
+/* pixels a second. v72.30: 38, 60 and 95 were far too fast to read on a phone (Loutra), so even Fast is now slower than the old Normal, and Slow is the default */
 const TK_SPEED={slow:28,normal:38,fast:50};
 const TK_TAG={world:'Hearthmere',rum:'Coming up',mkt:'Markets',life:'Around Hearthmere',fun:'And finally'};
 const TK_PHASES=['plan','card','living','recap','pass','crash','free'];
 
-/* before v72.29 any change to the settings also saved the old default speed, so a saved 'normal' without v:2 was probably never chosen: it becomes slow */
+/* before v72.30 any change to the settings also saved the old default speed, so a saved 'normal' without v:2 was probably never chosen: it becomes slow */
 function tkSet(){const d={on:1,sp:'slow',t:{world:1,rum:1,mkt:1,life:1,fun:1}},s={...(store.get('pie-tk',null)||{})};if(!s.v&&s.sp==='normal'||!TK_SPEED[s.sp])delete s.sp;s.v=2;return{...d,...s,t:{...d.t,...(s.t||{})}}}
 function tkSave(s){store.set('pie-tk',s)}
 
