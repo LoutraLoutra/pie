@@ -396,10 +396,13 @@ details.rlines{margin:10px 0}details.rlines>summary{cursor:pointer;font:600 16px
 .tki.hot{color:#ffd27a}.tki.hot b{background:#c2362f;color:#fff}
 .tkq{font-style:normal;opacity:.7;font-size:12px}
 .tksep{color:var(--gold);opacity:.6;padding:0 14px;font-size:10px}
-.tkcog{flex:none;min-height:0;height:32px;width:40px;padding:0;border-radius:0;background:#ffffff14;color:#f8eaf0;font-size:17px}
-.tkset{position:fixed;right:10px;bottom:calc(42px + env(safe-area-inset-bottom));z-index:1150;width:min(360px,calc(100vw - 20px));background:var(--panel);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0004;display:grid;gap:8px;font-size:15px}
+.tkcog{flex:none;min-height:0;height:32px;width:40px;padding:0;border-radius:0;background:#ffffff14;color:#f8eaf0;font-size:17px}@media(pointer:coarse){.tkcog{width:48px;position:relative}.tkcog::before{content:'';position:absolute;inset:-12px 0 0}}
+.tkset{position:fixed;right:10px;bottom:calc(42px + env(safe-area-inset-bottom));z-index:1195;max-height:calc(100dvh - 54px);overflow:auto;width:min(360px,calc(100vw - 20px));background:var(--panel);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #0004;display:grid;gap:8px;font-size:15px}
 .tkrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tkrow>span{width:3.4em;font-weight:700}.tkts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.tkts>span{grid-column:1/-1;width:auto}.tkts label{display:flex;gap:6px;align-items:center;min-height:32px}
 body.tk-on{padding-bottom:34px}body.tk-on .livebar,body.tk-on .pwalk,body.tk-on .notesp{bottom:calc(48px + env(safe-area-inset-bottom))}body.tk-on .pcross{bottom:40px}body.tk-on #sndcap{bottom:50px}
+/* v72.29: on a phone the round notes button sits above the ticker, never on its ⚙, and the other corner buttons stop beside it (tools/ticker-check.js) */
+body.tk-on .notesfab{bottom:calc(48px + env(safe-area-inset-bottom))}body:has(.notesfab){padding-bottom:74px}body.tk-on:has(.notesfab){padding-bottom:108px}
+body:has(.notesfab) .livebar,body:has(.notesfab) .pwalk{right:calc(max(12px,env(safe-area-inset-right)) + 62px)}body:has(.notesfab) .livebar{left:10px}body:has(.notesfab) .pwalk{max-width:min(320px,calc(100vw - 84px))}.livebar .alt{background:var(--panel)}
 @media(min-width:901px){body.tk-on .board,body.tk-on .plan{max-height:calc(100vh - 54px)}}
 .fsx,.fs-deal .crier,.fs-deal .board,.fs-deal .low,.fs-deal #plan>.note,.fs-deal .recipe,.fs-first #tbl,.fs-first .low,.fs-first #tkbar,.fs-first #meeple .io,.fs-first #meeple .cmp{display:none!important}.fs-deal .game .wrap{display:block}.fs-deal #plan{max-width:680px;margin:0 auto;max-height:none}.fsall summary h3{display:inline}
 /* v72.13 Earn / Spend / Invest plan screen with the pay flow */

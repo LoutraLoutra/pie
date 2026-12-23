@@ -98,6 +98,8 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 
 `node tools/phone-start-check.js` (about 10 seconds) plays the first screens at iPhone size: what shows while the game loads, a game kept only in the account, every childhood picture with the longest words it can hold, no flash or stray tooltip between questions, and the film's clock and picture size. It can't measure how smooth a real iPhone feels, so try that by hand.
 
+`node tools/ticker-check.js` (about 12 seconds) measures how fast the news ticker really moves, who gets which speed, and, on four iPhone shapes, whether any floating button (⚙, notes, "Skip to the end…", a pet's card, the settings sheet) lies under another. The rule for covered buttons is in `tools/covered.js`; the journey bots use it too, on every screen they check. `SHOTS=folder` keeps the pictures.
+
 ## Seed money letters check
 
 `node tools/seed-check.js` (about 10 seconds) plays the letters that offer a grandparent's seed money: taken, kept, declined, brought forward by a first child, several gifts, the grandparent dying before the year or within seven years, and old saves. The Table Tithe is worked out a second time from the GOV.UK rules. It fails when a letter comes in the wrong year or from someone who has died, when money is created or lost, or when the letter runs over 120 words. `SHOW=1` prints the letters.
