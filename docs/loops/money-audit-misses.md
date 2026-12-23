@@ -45,3 +45,10 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Why the audit missed it: the audit's only rule about it said no money on its way may be left over at death. Adding it to the estate satisfied that rule.
 - New audit rule: `tools/estate-guard.js`, used by audit.js, audit3.js and auditE.js: an estate equals what the meeple owned at death. `tools/inherit-check.js` tests four families against the UK rule (`RULELAW.lapse`).
 - Proof: fails on v72.06, passes on v72.08.
+
+### 2026-12-23: job adverts promised more than the job paid, and many jobs paid under the minimum wage (v72.30)
+- Seen by: the council thread, while building a mock-up of the opening (not a player).
+- What went wrong: adverts showed a job's pay at about age 30, while the engine paid 18-year-olds about a fifth less, and each employer up to 12% more or less. Most first jobs and every apprenticeship then fell below the legal minimum at some age or in some region. Partners too.
+- Why the audit missed it: the audit checks that the money paid adds up. Nothing compared the words on the advert with the payslip, or pay with the law. The minimum wage was in the rule book, but only shifts and internships used it.
+- New audit rule: `tools/pay-check.js` (every pull request) runs a year of pay for every first and second rung job, by age and region, against its own advert and the GOV.UK rates, and builds the worst case for the law.
+- Proof: fails on v72.30 (3,157 of 3,584 adverts wrong; 1,671 of the ordinary full-time cases under the minimum), passes on v72.31.

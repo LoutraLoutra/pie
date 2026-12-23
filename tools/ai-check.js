@@ -18,8 +18,8 @@ try{
   window.__audit=0;try{
   for(const age of[35,55])for(const[v,x]of[['quick',.8],['hold',.85],['retrain',1]]){reset(age);lose();if(!m._jl){bad.push('no choice offered');continue}
     if(m.wageX!==1||m.noJob||m.noPay)bad.push('pay cut before the choice');
-    const Q=askQ(F,{id:'job'}),o=Q.o.find(z=>z[0]===v),w0=wage(m);if(!o[2].includes(C(w0*x)))bad.push(v+': text does not show '+C(w0*x)+' | '+o[2]);
-    askOn(F,'job',v);if(!near(m.wageX*100,x*100))bad.push(v+': pay is ×'+m.wageX+', not ×'+x);
+    const Q=askQ(F,{id:'job'}),o=Q.o.find(z=>z[0]===v),xp0=m.xp;
+    askOn(F,'job',v);/* v72.31: the pay it leads to, which can't go below the legal minimum; retraining's extra skills come on top */{const w1=wage({...m,xp:xp0});if(!o[2].includes(C(w1)))bad.push(v+': text does not show '+C(w1)+' | '+o[2])}if(!near(m.wageX*100,x*100))bad.push(v+': pay is ×'+m.wageX+', not ×'+x);
     const gap=v==='quick'?[0,0]:v==='retrain'||age>=50?[1,0]:[0,1];if(m.noJob!==gap[0]||m.noPay!==gap[1])bad.push(v+' at '+age+': wrong time without pay '+[m.noJob,m.noPay])}
   // an ordinary lay-off keeps its own figures
   reset(35);BUMPS.filter(Boolean).find(b=>b.id==='jobloss').f(m,F);askOn(F,'job','hold');if(!near(m.wageX*100,90))bad.push('ordinary lay-off changed: ×'+m.wageX);
