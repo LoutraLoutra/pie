@@ -1,0 +1,48 @@
+# Natural lines: the reader's brief
+
+Loutra (23 Dec 2026), on a best friend's joke that ended “I can't do him”: "feels unnatural. It needs a better punchline." No check looked for that, so now one does.
+
+A script can't hear whether a line sounds natural. `tools/lines.js` collects the lines and remembers which are still unread; a reader (Claude) says them aloud and judges.
+
+## When it runs
+
+- **Before a mock-up or scene is shown to Loutra:** `node tools/lines.js mock-up.html`.
+- **Before a pull request that adds story lines:** `SINCE=origin/main node tools/lines.js`.
+- **Before a release:** `node tools/lines.js --release` stops while any new line is unread. After the reading, `node tools/lines.js --read vNN.NN` on the merged main, and commit `tools/lines-read.json`.
+
+Whoever wrote a line hears what they meant, not what it says. At a release, the reader should be someone who wrote none of it: the release thread, or a fresh reader given only this brief and the list.
+
+## What the reader does
+
+Read each line aloud, in the order of the scene. `[said]` marks speech, and `{…}` is a name or a sum. The list leaves out who is speaking and what the player just chose, so open the source before flagging. Ask of each line:
+
+1. **Would this person say it, out loud, to this person?** A seven-year-old, a gran and an old friend don't talk alike. Nobody speaks in clauses ("or in ten years if none come").
+2. **Does it answer what was just said?** Cover the narration and read only the speech. It should still be a conversation.
+3. **Is somebody being told what they already know,** so that the player can hear it?
+4. **Is it the writer talking?** A neat saying, a metaphor or the theme of the scene, put in someone's mouth. So is a statistic, a rule or a leaflet.
+5. **Does the joke land by itself?** The laugh comes from something this person did or would do, and its last words are the funny ones. If the next line has to explain it, or it only makes sense to whoever built the scene, it needs a new ending.
+6. **Is it a habit?** The same shape of line, ending or joke in scene after scene. One is charm, five is a machine.
+
+For each flag give: the place, the line, which question it fails, how sure you are (sure, likely, unsure), and **two rewrites that differ in idea, not just in wording**. Say each rewrite aloud too. Put the three that matter most first.
+
+Then: a line you are sure about and that is only clumsy, fix. A punchline, or a line that carries a big moment, goes to Loutra with the rewrites.
+
+## Don't flag
+
+- **Odd on purpose.** PIE's people are dry, a bit daft and say less than they mean: “We've got you a place. You in?”, “He's stopped waiting.” Strange is fine, stiff is not. Never sand a line down until anyone could have said it.
+- Buttons, labels, tooltips and money lines. They have to be clear, not chatty.
+- Facts that clash or come out of order: that is `STORY-CHECK.md`.
+
+## Lines a person has called
+
+Read these first: they set the ear. Add every line Loutra or Max calls unnatural, and every flag they turn down.
+
+| Date | Line | Verdict | Why, and what replaced it |
+|---|---|---|---|
+| 23 Dec | A friend's impression of someone who keeps changing, ending “I can't do him” (habit mock-up) | unnatural (Loutra) | Question 5: the joke stops instead of landing. Now the friend does every version in turn, out of breath: “And that's just since Easter.” Loutra chose it from four |
+
+**Guard:** the check works if Loutra and Max stop meeting lines like these, not if it finds a lot. If they turn down most of a round's flags, the ear is wrong: fix this brief, or drop the check.
+
+## Rounds
+
+- **Round 1, 23 Dec 2026 (v72.42).** Read: everything said aloud in the game, all of the first mornings, past families, invitations and what's normal (files 31, 32, 34, 35), and the habit mock-up. Not read: the rest of the narration, about 4,500 lines. Flags went to Loutra; verdicts go in the table above.
