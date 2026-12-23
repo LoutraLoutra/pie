@@ -55,7 +55,7 @@ for(const diff of['easy','normal','hard'])for(let g=0;g<N;g++){total++;
   games++;
  }catch(e){errs++;console.log('EXC',diff,e.stack.split('\n').slice(0,3).join(' | '))}
  w.close()}
-// v72.40: every way a graduate with no job yet can meet the letters that say yes, one of them from the track the first hunt was heading for.
+// v72.41: every way a graduate with no job yet can meet the letters that say yes, one of them from the track the first hunt was heading for.
 // That letter used to be dropped, and with no other the graduate was paid for years while shown as looking for work. The random games above
 // met it in about one run in ten, so each case is built here: one letter or two, picked at the pause or on the plan, and an old save.
 {const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.Math.random=mb(7);w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.onerror=e=>{errs++;console.log('ERR',e)}}}),w=dom.window,P=w.__pie;
