@@ -40,9 +40,6 @@ const CARDS=[...OFFERS.map(offerCard),
 {id:'flat',ty:'Milestone',st:'L',t:'Where to live',x:m=>`${m.name} is moving out.`,c:[
  {l:'Share with flatmates',s:'◕1,500 a year cheaper, more company',tag:'smart',f:m=>{m.cost-=1500;m.lv.r+=6;return'Flatmates! Costs down.'}},
  {l:'Live alone',s:'◕1,500 a year dearer, more freedom',tag:'fun',f:m=>{m.cost+=1500;m.fb+=6;return'Your own place. Costs up.'}}]},
-{id:'ski',ty:'Temptation',st:'LB',t:'Ski trip',x:()=>'Friends are going skiing. It costs ◕3,000.',c:[
- {l:'Go!',s:'◕3,000, big fun, closer friends',tag:'fun',f:(m,F)=>{const h=pay(F,3000);m.fb+=10;m.lv.r+=7;return'Paid '+h+'. What a week.'}},
- {l:'Skip it',s:'Keep the money',tag:'safe',f:m=>{m.lv.r-=3;return'Saved, but you missed the photos.'}}]},
 {id:'phone',ty:'Temptation',st:'LBPS',t:'The new phone',x:()=>'Everyone has the new phone. A contract costs ◕700 a year for 3 years.',c:[
  {l:'Get it',s:'◕700 a year for 3 years',tag:'fun',f:m=>{m.tmp.push({a:700,y:3});m.fb+=3;return'Shiny. ◕700 a year for 3 years.'}},
  {l:'Keep my old one',tag:'smart',f:()=>'Still works fine.'}]},
@@ -81,7 +78,6 @@ const CARDS=[...OFFERS.map(offerCard),
  {l:'Ask family',s:'Costs nothing but pride',tag:'family',f:m=>{seenF('bnpl');m.lv.r-=1;m.lv.p-=1;return'A transfer arrived within the hour, with "pay me back whenever" and a worried emoji.'}},
  {l:'Go without for a fortnight',tag:'safe',f:m=>{seenF('bnpl');m.lv.h-=2;m.lv.f-=3;return'Beans, toast, walking everywhere. It was a long two weeks, but it was over.'}}]},
 {id:'lend',ty:'Opportunity',max:1,st:'BP',t:'A loan to a friend',x:()=>'An old friend asks to borrow ◕2,000 "until payday". They have asked before.',c:[  {l:'Lend it',s:'Maybe you get it back',tag:'family',f:(m,F)=>{const h=pay(F,2000);if(rn(m)<.5){addA(m,'cash',2000);m.lv.r+=3;return'Paid back in full, with a bottle of wine. '+h+' came back.'}m.lv.r-=2;return'Paid '+h+'. It never came back, and neither did the friend.'}},  {l:'Say no kindly',tag:'safe',f:m=>{m.lv.r-=3;return'They said they understood. They didn\'t call for a while.'}}]},
- {id:'wedding',ty:'Temptation',max:1,st:'LBP',t:'A wedding abroad',x:()=>'Your oldest friend is getting married on the Ember Isles. Flights, hotel and a gift: about ◕2,500.',c:[  {l:'Go',s:'◕2,500; a memory for life',tag:'fun',f:(m,F)=>{const h=pay(F,2500);m.lv.r+=6;m.lv.f+=5;return'Paid '+h+'. You gave a speech and nobody cried for the wrong reasons.'}},  {l:'Send a gift and your love',s:'◕200',tag:'safe',f:(m,F)=>{pay(F,200);m.lv.r-=4;return'The photos looked wonderful. You weren\'t in any of them.'}}]},
  {id:'move',ty:'Opportunity',max:1,st:'BP',t:'A job across the island',x:()=>'A job in Gildhaven pays 15% more, but it means leaving your friends and family behind.',ok:m=>m.age<55&&!m.retired,c:[  {l:'Take it',s:'Pay up 15%; Relationships down for a long while',tag:'risky',f:m=>{payUp(m,1.15);m.lv.r-=10;m.lv.p+=3;return'Better pay, a lovely flat, and nobody to call on a Sunday.'}},  {l:'Stay',tag:'family',f:m=>{m.lv.r+=3;return'You stayed. Your mother pretended she wasn\'t relieved.'}}]},
 {id:'startup',ty:'Opportunity',st:'BP',t:'Friend\'s startup',x:()=>'A friend\'s startup wants ◕10,000. "It\'s the next big thing."',ok:m=>liquid(m)>10000,c:[
  {l:'Invest ◕10,000',s:'Most startups fail; a few win big',tag:'risky',f:m=>{take(m,10000,null);addA(m,'biz',10000);return'◕10,000 into the startup.'},ck:'basket'},

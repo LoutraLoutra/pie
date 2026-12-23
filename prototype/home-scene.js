@@ -71,6 +71,7 @@ function sceneState(m,ctx={}){
   s.purpose=(lv.p||45)/100;s.cert=!!ctx.qualified||s.purpose>.6;s.medal=!!ctx.publicService;
   s.fun=(lv.f||45)/100;s.souv=(m.dr||[]).filter(x=>x.met).length+(ctx.souvenirs||0);
   s.kite=s.fun>.55&&age<78;
+  s.things=ctx.things||[]; // v72.39: what an invitation left behind: a photo, a postcard, a pebble, a pair of boots
   s.give=(m.give||0);s.cards=Math.min(4,Math.floor(s.give/2000));
   s.retired=!!(ctx.retired||m.retired);
   s.grey=age>=58;s.stick=age>=78;s.sad=s.health<.3||s.partnerGone||s.bram>.6;
@@ -518,6 +519,9 @@ function render(s,opt={}){
       top+=`<path d="M0 0 L${Math.cos(a0)*r} ${Math.sin(a0)*r} A${r} ${r} 0 0 1 ${Math.cos(a1)*r} ${Math.sin(a1)*r}Z" fill="${SLC[i]}"><title>${n}: ${Math.round(v*100)}</title></path>`;((s.th&&s.th[k])||TH0[k]||[]).forEach(t=>{const rr=4+t/100*32;top+=`<path d="M${Math.cos(a0)*rr} ${Math.sin(a0)*rr} A${rr} ${rr} 0 0 1 ${Math.cos(a1)*rr} ${Math.sin(a1)*rr}" fill="none" stroke="#5a3a22" stroke-width=".9" stroke-dasharray="2 1.5"/>`})});
     pg+=`<g transform="scale(1 .5)">${top}</g>`;
     o+=o2+`<g class="ph-sill" transform="translate(${cx} ${cy-12*sc}) scale(${sc})"><title>The household’s pie, cooling on the windowsill. Each slice grows with its score.</title>${pg}</g>`}
+  // v72.39: what an invitation left behind stays in the home: on the hall wall and floor, or on the sill of a rented room
+  if(s.things&&s.things.length&&!s.bankrupt){const R=hs.rooms.hall,W=hs.win,at=t=>R?t.k==='boots'?[R.x+R.w-66,R.y+R.h-17,.42]:t.k==='pebble'?[R.x+R.w-58,R.y+34,.4]:[R.x+R.w-66,R.y+13,.42]:t.k==='boots'?[W.x-44,W.y+W.h-15,.5]:t.k==='pebble'?[W.x+W.w-54,W.y+W.h-10,.44]:[W.x+W.w-38,W.y+W.h-24,.46];
+    if(R||W){if(R&&s.things.some(t=>t.k!=='boots'))o+=`<rect x="${R.x+R.w-70}" y="${R.y+(s.things.some(t=>t.k==='pebble')?43:34)}" width="34" height="3" fill="#7a5233"/>`;s.things.forEach(t=>{const[x,y,z]=at(t);o+=`<g><title>${esc(t.t)}</title><g transform="translate(${x} ${y}) scale(${z})">${t.svg}</g></g>`})}}
   // one glow per turn
   if(s.ev){const D=hs.rooms.dine||{x:hs.hx,y:hs.top,w:hs.hw,h:60},Hl=hs.rooms.hall||D;const p={keys:[hs.hx+4,GY-40,34],cleared:[gx+140,gy-12,40],fruit:[gx+90,gy-110,56],flood:[hs.hx+hs.hw/2,GY-10,90],pet:[gx+58,gy-8,24],retire:[gx+28,gy-12,26],coat:[Hl.x+30,Hl.y+30,34],chair:s.dead?null:[D.x+D.w/2,D.y+D.h-14,40],mortgage:[hs.hx-30,GY-36,26],kid:[(hs.rooms.kid||D).x+40,(hs.rooms.kid||D).y+30,40],dawn:[hs.hx+hs.hw/2,hs.top+60,70],bankrupt:s.bankrupt?[556,GY+20,36]:null,dream:[(hs.rooms.kid||D).x+(hs.rooms.kid||D).w-40,(hs.rooms.kid||D).y+16,30]}[s.ev];if(p)o+=glow(...p)}
   o=o.replace(/<(g|rect|circle|line|path|ellipse)((?:\s[^>]*?)?)>\s*<title>([^<]*)<\/title>/g,(m,t,a,x)=>`<${t}${a} data-tip="${x.replace(/"/g,'&quot;')}" style="cursor:help"><title>${x}</title>`);

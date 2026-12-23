@@ -72,7 +72,7 @@ for(const F of S.fam)if(F.human&&F.m.alive){const up=uniPause(F);if(up&&up.then)
 for(const F of S.fam)if(F.human&&F.m.alive)askFlush(F);
 while(S.y<YPC){const wy=w.yrs[S.y],fl={};S.fam.forEach(F=>{if(F.m.alive)year(F,wy,F===ME()?fl:null)});S.fam.forEach(F=>{if(F.m.alive)try{askAfterYear(F);handAsk(F)}catch(e){if(window.__audit)console.error(e)}});
 if(anim&&!S.skip)await animYear(fl);else renderTable();if(ME()?.moq?.length)await drainMo(ME());
-for(const F of S.fam)if(F.m.alive){const cp=claimPause(F);if(cp)await cp;if(F.human){const jp=jobPause(F);if(jp)await jp;const pt=payTalk(F);if(pt)await pt;const fy=fmYear(F);if(fy)await fy;if(S.y<YPC-1){const up=uniPause(F);if(up&&up.then)await up}}}
+for(const F of S.fam)if(F.m.alive){const cp=claimPause(F);if(cp)await cp;if(F.human){const jp=jobPause(F);if(jp)await jp;const pt=payTalk(F);if(pt)await pt;const on=onYear(F);if(on)await on;const fy=fmYear(F);if(fy)await fy;if(S.y<YPC-1){const up=uniPause(F);if(up&&up.then)await up}}else onYear(F)}
 S.y++;
 if(w.type==='crash'&&S.y-1===w.cy){S.fam.forEach(F=>{if(F.id==='cass'&&F.m.alive){F.m.panic=1;let v=0;for(const k of['idx','star','stock']){v+=take1(F.m,k,F.m[k])}addA(F.m,'cash',v)}});
  }
@@ -224,7 +224,7 @@ const hm=m.home>0&&F.human?{v:Math.round(m.home),t:m.homeType||'family',n:m.hNam
 gl.forEach(g=>{const{a,age}=g;if(a<1)return;row.gifts.push(g.jar?{a,age,k:g.k,jar:1}:{a,age,k:g.k});if(age<=18){addA(h,'fam',a);now0+=a;if(g.k==='dep')h.depGift=(h.depGift||0)+a}else h.pend.push(g.jar?{a,age,k:g.k,jar:1,from:m.name,dA}:{a,age,k:g.k,from:m.name})});row.gift=row.gifts.filter(g=>g.k==='gift').reduce((a,g)=>a+g.a,0);
 /* v72.08: a grandparent who outlives the late meeple leaves the late meeple's share straight to the grandchildren (up:1) */
 const upL=[];if(kid&&m.kids[0])((row.due||{}).on||[]).forEach(g=>{const a=g.a/N,age=Math.max(18,g.age-(kid.born??18));if(a<1)return;upL.push({a,age,from:g.from});if(age<=18)addA(h,'idx',a);else h.pend.push({a,age,k:'inh',up:1,from:g.from,dA:g.dA})});
-{const bn=kid&&kid.born!=null?kid.born:m.age-18;h.anc=[{fs:m.fs,age:dA,name:m.name,at:inhAge,sp:m.spGot||null,care:m.cp?m.cp.at:null},...(m.anc||[]).slice(0,1).map(a=>({...a,at:(a.at||0)-bn}))];/* v71.31 (story check): a godchild's own mum or dad (the late meeple's brother or sister), who can still help in the new life; ages in the heir's years */if(!m.kids[0]&&kid&&kid.par&&kid.parD!=null)h.par={name:kid.par,w:kid.parW==='sister'?'mum':'dad',at:kid.parD-bn}}
+{const bn=kid&&kid.born!=null?kid.born:m.age-18;h.anc=[{fs:m.fs,age:dA,name:m.name,at:inhAge,sp:m.spGot||null,care:m.cp?m.cp.at:null,on:(onGet(m,'elder')||{}).ans},...(m.anc||[]).slice(0,1).map(a=>({...a,at:(a.at||0)-bn}))];/* v71.31 (story check): a godchild's own mum or dad (the late meeple's brother or sister), who can still help in the new life; ages in the heir's years */if(!m.kids[0]&&kid&&kid.par&&kid.parD!=null)h.par={name:kid.par,w:kid.parW==='sister'?'mum':'dad',at:kid.parD-bn}}
 if(F.human&&kid){const L=regretsOf(m);if(L.length)h.hdD={n:m.name,at:inhAge,d:dA,q:share<1?1:0,L:L.map(d=>({id:d.id,o:handBy(d)}))}}
 if(m.gk>0){addA(h,'gk',m.gk);h.basis.gk=m.basis.gk;h.gkInfo={by:m.name,put:m.basis.gk,for:m.grand?m.grand.name:'',fs:m.grand?m.grand.fs:0};if(h.next)h.next.fund=1}
 if(share>150000&&pP<45){h.windfall=true;h.lv.p=Math.min(h.lv.p,30);if(!re)row.trig.push('fire')}else if(ratio(h)>=.5&&!re)row.trig.push('head');if(pR>62)h.network=true;
