@@ -39,7 +39,7 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
   const svgT=await p.evaluate(()=>[...document.querySelectorAll('.hw svg text')].map(t=>({t:t.textContent,h:t.getBoundingClientRect().height})).filter(x=>x.h&&x.h<11));for(const x of svgT)fail(name+' scene text under 11 px: '+x.t,Math.round(x.h)+' px');
   const regs=B.filter(x=>x.l&&!x.pri&&/^(Saltmarsh|Hollow Downs|Sparkwright|Longfield|Kilnbury|Gildhaven|Brightwater)$/.test(x.txt));if(regs.length<7)fail(name+' region names missing on the map',regs.length+' of 7');
   const map=B.filter(x=>x.l);for(let i=0;i<map.length;i++)for(let j=i+1;j<map.length;j++){const a=map[i],c=map[j];if(a.x<c.x+c.w-2&&c.x<a.x+a.w-2&&a.y<c.y+c.h-2&&c.y<a.y+a.h-2)fail(name+' labels overlap: '+a.id+' and '+c.id)}
-  const scroll=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(scroll>1)fail(name+' page scrolls sideways by '+scroll+' px');
+  const scroll=await p.evaluate(()=>document.documentElement.scrollWidth-Math.min(innerWidth,screen.width));if(scroll>1)fail(name+' page scrolls sideways by '+scroll+' px');
   // 3. each setting: tap the spot, tap a choice, back at the window
   for(const [id,pick] of SETTINGS){await p.click('#'+id);const ok=await p.waitForSelector('.mo.choose',{timeout:3000}).catch(()=>null);if(!ok){fail(name+' '+id+' opens no choice');continue}
     const sel=pick?`.mo.choose [data-ck="${pick}"]:not([disabled])`:'.mo.choose [data-ck]:not([disabled])';const btns=await p.$$(sel);if(!btns.length){fail(name+' '+id+' has no choice to tap');await p.click('.mo.choose [data-ck]:last-child');continue}
@@ -72,6 +72,10 @@ async function run(name,opts){games++;console.log(name);const b=await chromium.l
       const fs=parseFloat(getComputedStyle(tipBox).fontSize);hideTip();s.remove();return{n,out,fs,W:innerWidth,H:innerHeight}});
     if(t.n!==8)fail(name+' the longest Crier tooltip was not built: expected 8 things',String(t.n));else{const off=t.out.filter(b=>b[0]<0||b[1]<0||b[2]>t.W||b[3]>t.H);if(off.length||t.fs<12)fail(name+` the longest Crier tooltip does not fit on ${w}x${h}`,JSON.stringify(t));else console.log(`  longest Crier tooltip on ${w}x${h}: ${t.out[0][2]-t.out[0][0]}x${t.out[0][3]-t.out[0][1]} at ${t.fs} px`)}}
   await p.setViewportSize(was);
+  /* 8. (v72.28) no plan is wider than the screen: every stage of life, working or stopped, poor or rich, every fold open. In retirement one long button pushed the plan 23 px off an iPhone, and taps landed beside the buttons */
+  const wide=await p.evaluate(()=>{const W=Math.min(innerWidth,screen.width),keep=__pie.S,out=[];let n=0;for(const age of[18,24,30,40,55,62,68,75,83])for(const stop of[0,1])for(const rich of[0,1]){S=newGame({...keep.su,humans:['A'],bots:[],gens:3,mode:'Balanced',depth:'full'});S.cur=0;S.phase='plan';const F=ME(),m=F.m;m.age=age;m.adv1=m.advJ=18;if(stop)F.work='stop';if(rich)Object.assign(m,{cash:1e6,idx:2e6,sh:5e5,home:9e5,homeType:'family'}),m.d.mort=2e5;else m.d.card=2e4,m.d.student=6e4;
+    render();document.querySelectorAll('.mo').forEach(e=>e.remove());document.querySelectorAll('#plan details').forEach(d=>d.open=true);n++;const x=document.documentElement.scrollWidth-W;if(x>1){const e=[...document.querySelectorAll('#plan *')].filter(e=>!e.children.length&&e.getBoundingClientRect().right>W+1)[0];out.push(`${age}${stop?', stopped work':''}: ${x} px, "${e?e.textContent.slice(0,40):'?'}"`)}}S=keep;render();return{n,out}});
+  if(wide.n!==36)fail(name+' the plan was not measured at every stage of life',String(wide.n));if(wide.out.length)fail(name+' the plan is wider than the screen',wide.out.length+' of 36, e.g. '+wide.out[0]);
   done++;await b.close()}
 
 (async()=>{await run('desktop',{viewport:{width:1280,height:900}});await run('iphone',devices['iPhone 13']);

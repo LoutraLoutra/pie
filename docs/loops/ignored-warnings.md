@@ -67,3 +67,10 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 ### Round 7, 2026-12-22 (v72.24)
 - "What next?" after losing a job: **kept**, by Loutra's choice ("Always show it"). Every job loss now asks how to look for work, even the fifth in a family. It joins the bots' `KEEP` list, and the v71.93 rule that reused an answer given three times running is gone.
   - The guard: if players say the question comes too often, look at how often meeples lose jobs; don't fold the question.
+
+### Round 8, 2026-12-23 (v72.28)
+- Button covered by something else: seen again in one of six journeys of v72.27, and **fixed**. Round 6 took it for a tap during a redraw. It was real: in retirement, the Safety jar's longest button did not wrap, so the plan was 23 px wider than an iPhone, and a tap on Mira's "I'll manage on my own" landed beside it. It has been live since at least v72.20.
+- Why it had been let through: the "page wider than the screen" check compared the page with `innerWidth`, which grows with the page on a phone, so it always read 0 there. The screenshot looked clear, so the warning was explained away instead of reproduced.
+- Changed: `journey.js` and `window-check.js` compare with the screen's own width. `window-check.js` also measures the plan at 36 stages of life with every fold open; v72.20 fails 24 of them.
+- Same pop-up again and again: an extra game, played from a v72.20 save into v72.27, showed "Mira: a benefits check" 5 times. The "nothing new is due" card now folds into one recap line after two in a game (`tools/popups-check.js`). The card that offers unclaimed help still asks. The six release games did not show this.
+- `tools/phone-start-check.js` failed about 1 run in 8 for a reason that isn't a fault: if no second dream fits the first, that picture is skipped by design. The check now always draws dreams that fit.
