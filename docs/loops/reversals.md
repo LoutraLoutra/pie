@@ -75,3 +75,9 @@ When Loutra reverses an earlier call, log why and update `INTENT.md` if the reas
 - Now: every job loss asks (v72.24).
 - Why: Loutra picked "Always show it" on a card whose stated reason was that each job loss is a real choice with different figures. No other reason given.
 - INTENT.md: no new line needed; "never make a run-defining choice for the player" already covers it.
+
+### 2026-12-23: a home near a top school costs 7% more, not 12%
+- Before: 12%, up from 8% (18 Dec, part of the evidence-sized school effects, v70.44).
+- Now: 7%, to buy or to rent (v72.36).
+- Why: the 12% seems to have come from an estate agent. The government, PwC and a 2026 study put it at about 6 to 8% near a top school. Claude found this while checking facts for a council session; Loutra agreed.
+- INTENT.md: no new principle; "credible money" already covers it. `tools/school-cost-check.js` now fails if the figure leaves the studies' range.

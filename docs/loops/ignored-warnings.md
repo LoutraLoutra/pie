@@ -76,7 +76,7 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 - `tools/phone-start-check.js` failed about 1 run in 8 for a reason that isn't a fault: if no second dream fits the first, that picture is skipped by design. The check now always draws dreams that fit.
 - "Noes, then a yes" came 5 times in one of the six release games: **kept**, by Loutra's choice (23 Dec: "Always show it, and release"). It is the same job offer as "A yes", with the rejections listed first, so it joins the bots' `KEEP` list. The guard is the one for "A yes" (round 5).
 
-### Round 9, 2026-12-23 (v72.36)
+### Round 9, 2026-12-23 (v72.37)
 - Too much text in pop-ups: **fixed again**. An explorer bot met "Your payslips so far" at 128 words in one of six journeys of v72.35. In a new player's guided first life, the talk after a long wait for pay starts with the investing question, and the long opening line and the longest question landed on one card. It is cut to fit: "You can take it out any time" is said once, in the question, instead of twice.
 - Why it had been let through: `tools/popups-check.js` built every Mira talk as a returning player gets it. A guided life asks other questions in the same talks (`firstIds` in `27-first-steps.js`). The check now builds those five too, and fails on v72.35.
 - Found while looking through the opening as a first-time viewer: the Crier's "Quiet quitting" page had a stray quotation mark above and below it. Fixed.
