@@ -44,6 +44,8 @@ const QF=[{id:'setoff',so:1,q:'Growing up before setting off (the cradle, the to
 {id:'kboom',q:'A grown-up child moving back home: worth having?',a:['Worth having','Not sure','Clutter']},
 {id:'kpock',q:'The pocket money card: worth having?',a:['Worth having','Not sure','Clutter']},
 {id:'taxtrap',q:'Seeing how much of your next ◕1,000 you keep, with the pension swap tickbox: worth having?',a:['Worth having','Not sure','Clutter']},
+{id:'debtadv',q:'The free debt table card: worth having?',a:['Worth having','Not sure','Clutter']},
+{id:'trdoor',q:'What was behind the wallpaper in the first home?',a:['Loved it','Fine','Not for me']},
 {id:'raise',q:'The pay review card (ask, move, or wait): worth having?',a:['Worth having','Not sure','Clutter']},
 {id:'lotto',q:'The lottery and betting card: worth having?',a:['Worth having','Not sure','Clutter']},
 {id:'gadcov',q:'The "Cover it?" card at the checkout: worth having?',a:['Worth having','Not sure','Clutter']},{id:'spend2',q:'Spending savings now happens in one slider: clearer?',a:['Clearer','About the same','Missed the old way']},{id:'oldwork',q:'Burning out from working long hours late in life',a:['A fair warning','Fine','Too harsh']},{id:'care',q:'Moving into a care home at the end of life',a:['Moving','Fine','Too sad']},{id:'bond',q:"Your partner's needs and the give and take",a:['Felt real','Fine','Too much']},
