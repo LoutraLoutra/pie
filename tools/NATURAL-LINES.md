@@ -46,3 +46,4 @@ Read these first: they set the ear. Add every line Loutra or Max calls unnatural
 ## Rounds
 
 - **Round 1, 23 Dec 2026 (v72.42).** Read: everything said aloud in the game, all of the first mornings, past families, invitations and what's normal (files 31, 32, 34, 35), and the habit mock-up. Not read: the rest of the narration, about 4,500 lines. Five flags, all reworded in v72.44 on the coordinator's call; Loutra can veto any, and that goes in the table above.
+- **Round 2, 23 Dec 2026 (v72.47).** Read by the release thread, which wrote none of it: all 327 lines new since v72.42, mostly the house by the good school and the friend's impression (files 36 and 37). One flag, fixed: “There really was a bucket” spoke as if somebody had mentioned a bucket, and nobody had yet. It is now “There was a bucket in the corner”, and Keith gets his name on the next card. Worth watching for question 6: three people in three scenes “had a think”.

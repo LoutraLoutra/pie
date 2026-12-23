@@ -5,7 +5,8 @@
 //  - the money that moves is not what the button said, or a computer family is treated differently;
 //  - a regret never comes back, or saying sorry, walking with a child or going late doesn't mend it;
 //  - always saying yes, or always saying no, does as well over a life as looking at who is asking;
-//  - more than one scene comes in a year or more than two in a turn, or a scene comes twice in a life.
+//  - more than one scene comes in a year or more than two in a turn, or a scene comes twice in a life;
+//  - an invitation lands on top of two other big scenes, or in the year a child of ten needs a school (v72.47).
 // Usage (repo root): node tools/once-check.js   (HTML=... for another build)
 const {chromium,devices}=require('playwright'),path=require('path');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
@@ -27,6 +28,9 @@ async function gen(b,A){const c=await b.newContext({...devices['iPhone 13'],redu
       if((id==='wed'||id==='walk'||id==='late')&&t==='no'&&ch===0&&onOpen(m).length>=before)no('it is not mended',id);if(id==='late'&&ch===1&&onOpen(m).length!==before)no('mended by staying home','')}
     /* the step up: what the button says is what the job pays, at once or two years later */
     {const m=set(A?34:27);const w=wage(m),q=ONS.elder(F,m);const say=+/About ◕([\d,]+) a year/.exec(q.o[1].d)[1].replace(/,/g,'');q.o[1].go();if(Math.abs(wage(m)-w-say)>50)no('the step up pays something else',`${wage(m)-w} against ${say}`);const x=set(A?34:27);const y=wage(x);ONS.elder(F,x).o[0].go();onAdd(x,'hollow','',0,'no');if(wage(x)!==y)no('a step up for walking','');S.y=4;x.age+=2;onYear(F);S.y=1;if(!(wage(x)>y*1.05))no('the late step up never comes','')}
+    /* invitations wait their turn: other big scenes count towards two in five years, and a child of ten comes first */
+    {const at=(o={})=>{const m=set(25,o);S.y=1;return m};if(onDue(F,at())!=='trip')no('the trip is never due','');let m=at();m.nmN=[22,24];if(onDue(F))no('an invitation on top of two other big scenes',onDue(F));
+      m=set(40,{kids:[10]});add(m,'trip','yes');if(onDue(F))no('an invitation in the year a child of ten needs a school',onDue(F));m.sch2='local';if(!onDue(F))no('nothing is due once the school is settled','')}
     /* a godchild is asked by the aunt or uncle who raised the last life; a stranger's child is not */
     if(A){const m=set(34);m.orphan=1;m.mentee0=1;if(!onElder(m)||onElder(m).c!=='Rosa')no('a godchild is never asked','');m.mentee0=0;if(onElder(m))no('asked by someone they never met','')}
     /* the crack: inside its slice for any size, and the gap as it was */
