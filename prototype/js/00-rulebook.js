@@ -85,7 +85,7 @@ add('fee',{careF:['A year in a care home',69000,'',{est:1}]});
 add('hcost',{homeH:['An hour of a home carer',34,'',{est:1,c:'2026-12-22'}]});
 add('bs',{bsD:['Breathing Space: days in which lenders add no interest',60,'',{c:'2026-12-23'}]});
 add('cop',{cop:['The Court of Protection, with a solicitor, in the first year',3500,'',{est:1,c:'2026-12-22'}]});
-/* childcare (v72.36, Loutra chose 23 Dec). Prices are Coram's England averages for 2026 (no official figure exists); the help is GOV.UK's */
+/* childcare (v72.38, Loutra chose 23 Dec). Prices are Coram's England averages for 2026 (no official figure exists); the help is GOV.UK's */
 add('fch',{ccFH:['Free childcare hours a year for working parents, 9 months to school (30 a week, 38 weeks)',1140,'',{c:'2026-12-23'}],ccUH:['Free hours a year for every 3 and 4 year old (15 a week, 38 weeks)',570,'',{c:'2026-12-23'}],
  ccMin:['Earnings each parent needs over 3 months for free hours and Tax-Free Childcare, 21 and over',2643.68,'',{g:10575,c:'2026-12-23'}],ccMinY:['The same, 18 to 20',2256.80,'',{g:9027,c:'2026-12-23'}]});
 add('tfc',{tfcR:['Tax-Free Childcare: the share of the bill the government adds (2 for every 8)',.2,'',{c:'2026-12-23'}],tfcX:['Tax-Free Childcare, most a year for each child',2000,'',{c:'2026-12-23'}]});

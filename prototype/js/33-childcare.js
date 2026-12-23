@@ -1,4 +1,4 @@
-/* PIE game script: childcare (v72.36). Loutra chose 23 Dec: real costs to age 11 and five choices
+/* PIE game script: childcare (v72.38). Loutra chose 23 Dec: real costs to age 11 and five choices
    (doc "Childcare dilemmas in PIE: UK rules and proposed choices", thread "Model real childcare dilemmas for parents").
    UK rules, England 2026/27, all figures in the rule book:
    - Free hours: every 3 and 4 year old gets 15 a week in term time (UK.ccUH a year). Working parents get 30 a week (UK.ccFH)
