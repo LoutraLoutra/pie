@@ -7,7 +7,7 @@
 //  - any of it moves money, a slice or the pie, lands on two other big scenes, or uses the word tradition;
 //  - a card is taller than the phone, over 90 words or broken.
 // Usage (repo root): node tools/names-coats-check.js   (HTML=... for another build, SHOTS=folder to keep pictures)
-const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
 let errs=0,n=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
 (async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',e.message));let sn=0;

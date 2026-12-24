@@ -6,7 +6,7 @@
 //  - somebody in the family shares a neighbour's name, a scene lands on two other big scenes, or the audits, a computer family or a rich life are asked;
 //  - a card is taller than the phone, over 100 words or broken.
 // Usage (repo root): node tools/pot-check.js   (HTML=... for another build, SHOTS=folder to keep pictures)
-const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
 let errs=0,n=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
 (async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch(),c=await b.newContext(process.env.WIDE?{viewport:{width:1280,height:800},reducedMotion:'reduce'}:{...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',e.message));let sn=0;
