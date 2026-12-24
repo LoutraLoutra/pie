@@ -223,6 +223,10 @@ jobs:
       - name: The baby's name and the coats-on supper (three lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Names and coats" node tools/names-coats-check.js
+      # The neighbours' savings pot (43-the-pot.js): every answer through two lives, with each route's money worked out by hand.
+      - name: The savings pot (every answer, two lives, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The savings pot" node tools/pot-check.js
       # The tattoo, the harbour wall and the half-built boat (41-handed-on.js): every answer in all three, through three lives, and which life gets which.
       - name: The tattoo, the wall and the boat (three lives, on a phone)
         timeout-minutes: 3

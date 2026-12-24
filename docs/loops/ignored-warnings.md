@@ -98,3 +98,8 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 - Too much text in pop-ups: "A first bank account" at 173 words was an heir being asked where their Walled Garden should go. `popups-check.js` never gave anyone a Walled Garden, so it measured a different question. **Fixed**: the question is cut, and the check now builds it.
 - "New openings" went over with four openings ticked (121 in a first round on v72.49). **Fixed**: shorter, and the check ticks four.
 - Same pop-up again and again: "The same map" was one scene stepped through, and "Flood" was counted twice for one flood (the news, then how to pay). **The count is fixed** in `journey.js`: each now counts once. What is left is real repeats of real events. A river home on the coast floods about once in 30 years, so a long family game can still meet several.
+
+### Round 13, 2026-12-24 (v72.59)
+- No warnings in the twelve release games.
+- Same pop-up again and again: "Burglary" five times in one of three trial games, played before the release games. **Not settled.** A saver who rented, with an empty Safety jar, was burgled in all three lives, and each bill put off with "Make do without" came back later under the same title. It looks like real events rather than one card counted twice, but the pop-ups were not counted one by one. If it is back in a release game, count them first.
+- `tools/old-saves.js` called a good save stuck: it held a scene still to be told (meeting somebody new), which plays for a couple of seconds, and the check gave up at once. It did the same on v72.55. It now waits up to ten seconds, and still fails if nothing moves.
