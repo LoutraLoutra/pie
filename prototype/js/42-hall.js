@@ -121,7 +121,8 @@ bo(F,m){const G=hdOf(F),w=hdWho(m),L=hdTown().L,n=hdN(L),C=hlC(m),up=G.i==='up',
 /* who is walking along with the third life: their child, or else a partner or the best friend */
 function hdWho(m){const k=m.kids.find(k=>!k.dead&&!k.gone&&kidAge(m,k)>=5&&kidAge(m,k)<=9);if(k)return{n:k.name,fs:k.fs,age:kidAge(m,k),kid:1};if(m.age<36)return null;const p=m.pt&&m.pt.on?m.pt:onMate(m);return p?{n:p.name||p.n,fs:p.fs,age:m.age+(p.off||0)}:null}
 
-/* which scene is due. They count towards two big scenes in five years, and wait for a year with nothing else in it */
+/* which scene is due. They wait for a year with nothing else in it, and for fewer than two big scenes in five years. Only the big ones count towards that themselves: in whole games, counting all six took invitations away */
+const HDBIG=['key','back','spoon'];
 function hdDue(F){const m=F.m,a=m.age,G=hdOf(F),A=act(),did=id=>G.d[id+A];if(A>2||m.alive===false||m.eol||m.onLast===a||(m.nmN||[]).at(-1)===a||S.y>=YPC-1)return null;
   const id=(()=>{
    if(!G.k&&A<2){if(a>=36&&a<=50)return hOn(m)?null:'key';return a>=24&&a<=35&&!did('eight')?'eight':null}
@@ -134,5 +135,5 @@ function hdDue(F){const m=F.m,a=m.age,G=hdOf(F),A=act(),did=id=>G.d[id+A];if(A>2
   if(m.sch2==null&&lnKid(m,10,10)&&lnDue(F)||ncNine(m)||hfReady(F)||enReady(F))return null;
   return id}
 /* called once a year from liveYears, after the scenes that hang on a birth or a death. The hall has room to wait: the key can come any year from 36 to 50 */
-function hdYear(F){const m=F.m;if(!F.human||m.alive===false||window.__audit)return null;const id=hdDue(F);if(!id)return null;hdOf(F).d[id+act()]=m.age;m.onLast=m.age;(m.onN??=[]).push(m.age);seenF('hall');return hdPlay(F,HDSC[id](F,m))}
+function hdYear(F){const m=F.m;if(!F.human||m.alive===false||window.__audit)return null;const id=hdDue(F);if(!id)return null;hdOf(F).d[id+act()]=m.age;m.onLast=m.age;if(HDBIG.includes(id))(m.onN??=[]).push(m.age);seenF('hall');return hdPlay(F,HDSC[id](F,m))}
 function hdPlay(F,q){return fmScene(()=>({age:q.age||F.m.age,h:q.h,svg:q.svg,p:q.p.filter(Boolean),b:q.o?q.o.map((o,i)=>o.main?{k:'o'+i,go:1,l:o.t}:{k:'o'+i,cl:'fmdl'+(o.tag==='ring'?' hdr':''),off:o.off,l:`${o.ic}<span>${o.t}<small>${o.d}</small></span>`}):[{k:'go',go:1,l:q.b}]}),k=>{q=k==='go'?q.next():q.o[+k.slice(1)].go();return!q})}
