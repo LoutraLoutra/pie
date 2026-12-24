@@ -93,3 +93,8 @@ The verdicts live in `tools/warnings.json`. Every bot report shows where each wa
 - Too much text in pop-ups: "A first bank account" at 173 words, in one of 12 journeys, as the explorer opens it. It is the card from rounds 2 and 4 that `popups-check.js` measures at 112. The verdict stands: **fix by v72.50**, and that fix must build the card the way the explorer reaches it.
 - Same pop-up again and again: "The same map" five times in one explorer game. The school map comes back each time the player opens "Other schools" and goes back, so it looks like one scene revisited, not five. Under the same verdict, **fix by v72.50**: count a scene once however often the player steps back, as with Mira's chats and the childhood scenes.
 - "Dylan, again" (a card that doesn't fit an 18-year-old), "New openings" over the limit and "Flood" nine times did not come back in these 12 journeys. Nobody has fixed them, so they stay open.
+
+### Round 12, 2026-12-24 (v72.50)
+- Too much text in pop-ups: "A first bank account" at 173 words was an heir being asked where their Walled Garden should go. `popups-check.js` never gave anyone a Walled Garden, so it measured a different question. **Fixed**: the question is cut, and the check now builds it.
+- "New openings" went over with four openings ticked (121 in a first round on v72.49). **Fixed**: shorter, and the check ticks four.
+- Same pop-up again and again: "The same map" was one scene stepped through, and "Flood" was counted twice for one flood (the news, then how to pay). **The count is fixed** in `journey.js`: each now counts once. What is left is real repeats of real events. A river home on the coast floods about once in 30 years, so a long family game can still meet several.
