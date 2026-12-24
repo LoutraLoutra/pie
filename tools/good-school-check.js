@@ -6,7 +6,7 @@
 //  - a child reaches eleven with no school chosen, the old card and the story both ask, or a computer family or an old save breaks;
 //  - the next generation does not start from the line and the talk the last one left, or the pie's gap changes.
 // Usage (repo root): node tools/good-school-check.js   (HTML=... for another build). SHOTS=dir saves a picture of every card.
-const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
 let errs=0,n=0;const seen=new Set(),bad=(k,x)=>{errs++;const s=`ERR ${k} | ${x??''}`;if(!seen.has(s)){seen.add(s);console.log(s)}};
 async function gen(b,A,own){const c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',A+' '+e.message));await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));

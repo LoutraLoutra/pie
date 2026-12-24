@@ -46,6 +46,16 @@ Loutra (21 Dec 2026) wants the "one more turn" pull to come from the story, neve
 3. **Celebrations:** does each ✦ line name something this player really chose? Quote any that would ring false. Did a big result of a player's choice go by without one?
 4. **Contradictions:** every place where two screens disagree about the same life. Each new kind becomes a check in `tools/pull-check.js`.
 
+## What's at stake (a required section of every build report)
+
+Loutra (24 Dec 2026): in the new events it is "sometimes difficult for the player to work out, in the moment, likely trade-off". Each event now has one line under its answers about the meeple's year (`44-at-stake.js`). The script checks that its figures are right and that it names what the answers can move; only a reader can say whether the choice makes sense. Take up to ten questions from the transcript, a different scene each time, and use **only the words on that card**, the line at the bottom included. Don't look at the plan, earlier screens or the code. For each one report:
+
+1. **What each answer probably costs, and what it might give,** in one short sentence per answer. Write "can't tell" when the card doesn't let you.
+2. **Which answer you would give this meeple, and why.** Then name a year in which you'd answer differently.
+3. **Flag it** if you wrote "can't tell"; if one answer looks right in every year you can think of; if the line gives the answer away or hints at what comes later; or if the line spoils the moment (a figure under a death, a joke under bad news).
+
+A choice can be hard, and how it turns out should stay unknown. What it asks of the meeple this year should not. Compare with what Loutra and Max say about the same events: if they hesitated because they couldn't see the cost and the reader didn't flag it, change this section.
+
 ## The double loop
 
 When the same kind of flag turns up in two rounds, turn it into a scripted check in `journey.js` (as `CARD_RULES` did for cards that don't fit the meeple's life) and log it in `ESCAPES.md`. Scripted checks are free and repeatable; the reader then spends its attention on new kinds of problem.

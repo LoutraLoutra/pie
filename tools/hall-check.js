@@ -7,7 +7,7 @@
 //  - the food bank and the debt table are somewhere the hall says they aren't;
 //  - a card is taller than the phone, over 90 words, or broken; or the audits or a computer family are asked.
 // Usage (repo root): node tools/hall-check.js   (HTML=... for another build, SHOTS=folder to keep pictures)
-const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
 let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
 (async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch(),T={};let n=0;

@@ -6,7 +6,7 @@
 //  - more than one scene comes in a year, a scene repeats in a life, or a life's scenes never come;
 //  - a computer family acts out of character, a save made before v72.40 breaks, or the pie's gap changes.
 // Usage (repo root): node tools/normal-check.js   (HTML=... for another build). About half a minute.
-const {chromium,devices}=require('playwright'),path=require('path');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
 let errs=0,n=0;const seen=new Set(),bad=(k,x)=>{errs++;const s=`ERR ${k} | ${x??''}`;if(!seen.has(s)){seen.add(s);console.log(s)}};
 async function gen(b,A){const c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',A+' '+e.message));await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto(HTML);await p.waitForTimeout(500);
