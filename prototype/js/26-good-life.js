@@ -73,7 +73,7 @@ function cNow(m){const F=FofM(m);return F?freeOfL(F).v:50}
 function ptFree(m){const P=m.pt;if(!P||!P.on)return 50;const old=P.retd||m.age+P.off>=68;return clamp((old?85:P.noJob>0?45:55)+(P.ptm&&!old?10:0)-(m.d.card>costs(m)*.25?15:0)-((P.bond??60)<40&&(P.out??1)<.6?20:0)-(P.ill?10:0),0,100)}
 /* a year of mortgage payments */
 const mortY=m=>m.home>0&&m.d.mort>1?mortPay(m.d.mort,Math.max(1,(m.mortEnd||m.age+25)-m.age),RATE.mort):0;
-/* v72.64 (Loutra: "it isn't clear to me why security dropped"): the event behind the figures, in words, before the figures. Only what the snapshot can prove; older saves have no such fields and say nothing */
+/* v72.65 (Loutra: "it isn't clear to me why security dropped"): the event behind the figures, in words, before the figures. Only what the snapshot can prove; older saves have no such fields and say nothing */
 function secCause(m,o,v){const L=[];if(o.own==null)return L;const mo=mortY(m);
  if(!o.own&&m.home>0)L.push(mo>0?`Bought a home. The deposit came out of savings, and the mortgage takes ${C(mo)} a year${o.rent>0?`, where rent took ${C(o.rent)}`:''}`:'Bought a home outright: money in reach became bricks, and there is no rent to pay');
  else if(o.own&&!(m.home>0))L.push('No longer owns a home, so there is rent to pay');

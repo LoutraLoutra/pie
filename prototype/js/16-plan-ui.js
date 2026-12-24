@@ -77,7 +77,7 @@ ${oqHTML(R)}<button class="go" id="nx">${S.rq.length>1?'Next player\'s turn':!al
 // plan
 if(fmFirstPlan(F)){F.dec??={};fmPlanGo(el,F);return}
 const inc=m.age>=68?spA(m)+dbNow(m):(F.work==='stop'?0:cgPay(m,wage(m)*wkInc(F,m)*m.chMult*ccMeP(F,m)))+dbNow(m),am=actMoney(F,m.age<68?inc:0),room=F.acts.room&&m.home>0?3000:0,cost=costs(m)+(F.ins.big?300:0)+(F.ins.gad?250:0);
-/* v72.64: every figure in this list is the budget's own, so the list, the chart and the year can't disagree */const bg=budget(F),mins=bg.P.debt,pen=bg.P.pen,sac=bg.P.sac,dA=ddAmt(F),itx=bg.P.tx+bg.P.ni,nyk=m.kids.filter(k=>kidAge(m,k)>=0&&kidAge(m,k)<18).length,ben=bg.P.ben,raw=bg.In-bg.Out,/* v72.43: the one sum every money panel uses */short=Math.max(0,-raw),spare=Math.max(0,raw);
+/* v72.65: every figure in this list is the budget's own, so the list, the chart and the year can't disagree */const bg=budget(F),mins=bg.P.debt,pen=bg.P.pen,sac=bg.P.sac,dA=ddAmt(F),itx=bg.P.tx+bg.P.ni,nyk=m.kids.filter(k=>kidAge(m,k)>=0&&kidAge(m,k)<18).length,ben=bg.P.ben,raw=bg.In-bg.Out,/* v72.43: the one sum every money panel uses */short=Math.max(0,-raw),spare=Math.max(0,raw);
 if(F.human&&F.plan.stock>0){F.plan.idx=(F.plan.idx||0)+F.plan.stock;F.plan.stock=0}
 const spl=spare,vis=JARS.filter(j=>j.k!=='angel'&&j.k!=='star'&&j.k!=='hype'&&j.k!=='stock'&&(!j.adv||has(j.adv))&&(j.k!=='debt'||m.d.card+m.d.car+m.d.mort>1)&&(!j.ok||j.ok(m))),tot=vis.reduce((a,j)=>a+F.plan[j.k],0)||1;
 if(m.age>=68||m.forced)F.work='stop';trimPips(F);const canStop=true,runway=Math.max(0,costs(m)-passive(m))>0?liquid(m)/Math.max(1,costs(m)-passive(m)):99,used=PIPS.reduce((a,[k])=>a+(F.pips[k]||0),0),avail=pipsAvail(F),D=F.dec,lastAct=act()>=S.gens-1;

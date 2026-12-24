@@ -73,4 +73,4 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - What went wrong: the year took the swapped pay out of take-home and put it in the pension, but the plan's budget, its pay chart and its student loan payment did not. In Loutra's own game the plan promised about 13,500 a year more than would arrive.
 - Why the audit missed it: the audit checks the years that were played, and those were right. `tools/cc-check.js` compares the plan with the year for benefits and childcare only.
 - New audit rule: `tools/plan-words-check.js` plans and plays the same year with and without the tick, for sixteen households, and compares take-home, the amount swapped, the student loan and the words under the tick. The plan's list of figures now reads the budget instead of doing its own sums.
-- Proof: fails on v72.63, passes on v72.64.
+- Proof: fails on v72.63, passes on v72.65.
