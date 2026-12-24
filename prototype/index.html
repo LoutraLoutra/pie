@@ -408,6 +408,8 @@ body.tk-on .notesfab{bottom:calc(48px + env(safe-area-inset-bottom))}body:has(.n
 body:has(.notesfab) .livebar,body:has(.notesfab) .pwalk{right:calc(max(12px,env(safe-area-inset-right)) + 62px)}body:has(.notesfab) .livebar{left:10px}body:has(.notesfab) .pwalk{max-width:min(320px,calc(100vw - 84px))}.livebar .alt{background:var(--panel)}
 @media(min-width:901px){body.tk-on .board,body.tk-on .plan{max-height:calc(100vh - 54px)}}
 .fsx,.fs-deal .crier,.fs-deal .board,.fs-deal .low,.fs-deal #plan>.note,.fs-deal .recipe,.fs-first #tbl,.fs-first .low,.fs-first #tkbar,.fs-first #meeple .io,.fs-first #meeple .cmp{display:none!important}.fs-deal .game .wrap{display:block}.fs-deal #plan{max-width:680px;margin:0 auto;max-height:none}.fsall summary h3{display:inline}
+/* the hall: what people said when you rang stays easy to read (42-hall.js) */
+.fmmo .hdr:disabled{opacity:1;border-style:dashed;background:transparent}
 /* v72.13 Earn / Spend / Invest plan screen with the pay flow */
 .flowg .flowh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
 .flowg .free{text-align:right;max-width:30ch}.flowg .free b{display:block;font:600 30px/1.05 Fredoka,sans-serif;color:light-dark(#2f7a12,#8fdc6a)}.flowg .free.no b{color:var(--mut);font-size:22px}.flowg .free small{color:var(--mut);font-size:12.5px;line-height:1.3}
@@ -519,6 +521,7 @@ details.fold>.grp,details.fold>.money,details.fold>div{margin:8px 10px 10px}
 <script src="js/39-enough.js"></script>
 <script src="js/40-names-coats.js"></script>
 <script src="js/41-handed-on.js"></script>
+<script src="js/42-hall.js"></script>
 <script src="js/43-the-pot.js"></script>
 <script src="js/99-boot.js"></script>
 <script src="js/tips.js"></script>

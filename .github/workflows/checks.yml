@@ -227,6 +227,10 @@ jobs:
       - name: The tattoo, the wall and the boat (three lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Handed on" node tools/handed-on-check.js
+      # The hall, lit by who opens it (42-hall.js): every answer about the key through three lives, and where the food bank ends up.
+      - name: The hall (every answer about the key, three lives, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The hall" node tools/hall-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5
