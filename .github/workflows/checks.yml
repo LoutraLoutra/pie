@@ -215,6 +215,10 @@ jobs:
       - name: Enough? (every job, wish and answer, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Enough?" node tools/enough-check.js
+      # The baby's name and supper with your coats on (40-names-coats.js): every name and both suppers through three lives, and what comes back later.
+      - name: The baby's name and the coats-on supper (three lives, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Names and coats" node tools/names-coats-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5

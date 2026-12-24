@@ -55,12 +55,12 @@ smile(F,m,k){const T=jrAll(m),t=jrOf(m).t.at(-1);return[
   {h:'What are those for?',svg:jrTable(m,jrFull(m),`${fmFig(k.fs,kidAge(m,k),332,272,2.5,{name:k.name,mood:'content',flip:1,col:'#3f8f8a'})}`),p:[`${k.name} wanted to know what the ticks were. I said there was one for every time the jar had looked after us.`,`I was about to add one for ${jrW(t)}. ${k.name} asked for the pen.`],b:'Hand it over',next:()=>{Object.assign(t,{s:1,by:k.name,fs:k.fs})}},
   {h:'Inside the lid',svg:()=>jrShow(T,m),p:['It\'s got ears. None of the others have ears.'],b:'Put the lid back'}]},
 /* after the funeral: the heir turns the lid over */
-come(F,m){const J=jrOf(m),f=J.from,C=f.C,L=J.old.filter(t=>t.n===f.n),far=f.k==='far',home=f.k==='kid'&&f.bn!=null?L.filter(t=>t.a>=f.bn+3&&t.a<f.bn+18):[],mine=L.find(t=>t.s&&t.fs===m.fs),sm=mine||L.find(t=>t.s),n=J.old.length,was=J.t.length,shelf=(enOf(m)||{}).w?'Put it next to mine':'Put it on the shelf',
+come(F,m){const J=jrOf(m),f=J.from,C=f.C,L=J.old.slice(J.old.findLastIndex(t=>t.n!==f.n)+1),far=f.k==='far',home=f.k==='kid'&&f.bn!=null?L.filter(t=>t.a>=f.bn+3&&t.a<f.bn+18):[],mine=L.find(t=>t.s&&t.fs===m.fs),sm=mine||L.find(t=>t.s),n=J.old.length,was=J.t.length,shelf=(enOf(m)||{}).w?'Put it next to mine':'Put it on the shelf',
   smile=mine?'One of them is a smile with ears. That one\'s mine.':sm?`One of them is a smile with ears. ${sm.by} did that one.`:'';
   const p=!L.length?[`I turned the lid over. ${n===1?'There was one tick':`There were ${onN(n)} ticks`}, from before ${C}'s time.`,`${C} hadn't added any, but had kept it all the same.`]
     :[L.length===1?`I turned the lid over. There was one tick under ${C}'s name, for a time the jar had got ${far?'somebody':'us'} through.`:`I turned the lid over. There were ${onN(L.length)} ticks under ${C}'s name, one for each time the jar had got ${far?'somebody':'us'} through.`,
       home.length?`${soCap1(jrSome(home,3))}. I was living there, and I never knew.`:`${soCap1(jrSome(L.slice(-3),3))}. ${far?'I\'d have liked to hear about it.':`${C} never said.`}`,smile];
-  return[
+  return[...ncWake(F,m,f),
   {h:far?'A parcel':'What I asked for',svg:onArt(fmRoom(m.reg||'bright',`${onMe(m,250,3.4,'worried',306)}${fmJar(292,212,1.05,0,1)}`,null)),p:far?[`A parcel came with the letter about ${C}'s will. It was a jar, wrapped in newspaper.`,`I never met ${C}. The jar had a chip in it, and it was empty.${jrTop(J)}`]:[`They asked if there was anything I wanted from ${C}'s kitchen. I said the jar.`,`It had been washed, and it was empty.${jrTop(J)}`],b:'Look inside the lid'},
   {h:'Inside the lid',svg:jrShow(J.old,m),p:p.filter(Boolean),b:was?'Find a pen':shelf},
   ...(was?[{h:'Inside the lid',svg:jrShow([...J.old,...J.t],m),p:[`I'd had ${onN(was)} of my own by then. I put ${was===1?'it':'them'} underneath.`],b:shelf}]:[])]}};
@@ -77,9 +77,9 @@ const jrKid=m=>m.kids.find(k=>!k.dead&&kidAge(m,k)>=4&&kidAge(m,k)<=8);
 function jrYear(F){const m=F.m;if(!F.human||m.alive===false)return null;const id=jrDue(F);if(!id)return null;const B=JRS[id](F,m,id==='smile'?jrKid(m):null),done=()=>{if(id==='come')jrOf(m).got=m.age;else F.jr[id]=1};
   m.onLast=m.age;(m.onN??=[]).push(m.age);if(window.__audit){B.forEach(b=>b.next&&b.next());done();return null}
   seenF('jar');return jrPlay(m,B).then(done)}
-const jrPlay=(m,B)=>{let n=0;return fmScene(()=>{const b=B[n];return{age:m.age,h:b.h,svg:typeof b.svg==='function'?b.svg():b.svg,p:b.p,b:[{k:'go',go:1,l:b.b}]}},()=>{const b=B[n];if(b.next)b.next();return++n>=B.length})};
+const jrPlay=(m,B)=>{let n=0;return fmScene(()=>{const b=B[n];return{age:m.age,h:b.h,svg:typeof b.svg==='function'?b.svg():b.svg,p:b.p,b:[{k:'go',go:1,l:b.b||'Go on'}]}},()=>{const b=B[n];if(b.next)b.next();return++n>=B.length})};
 /* tapping the lid on the money table: who, and what for */
-function jrLook(m){const T=jrAll(m),G=[];T.forEach(t=>{const g=G.find(x=>x.n===t.n);if(g)g.t.push(t);else G.push({n:t.n,t:[t]})});
+function jrLook(m){const T=jrAll(m),G=[];T.forEach(t=>{const g=G.at(-1);/* not find: a grandchild can have the first owner's name */if(g&&g.n===t.n)g.t.push(t);else G.push({n:t.n,t:[t]})});
   return jrPlay(m,[{h:jrWhose(m),svg:jrShow(T,m),p:G.slice(-4).map(g=>`<b>${esc(g.n)}:</b> ${esc(jrSome(g.t,4))}.`),b:'Put the lid back'}])}
 /* the farewell letter: one line, and only if there is somebody to leave it to */
 function jrLetter(m){const k=m.kids.find(k=>kidAge(m,k)>=0&&!k.dead);if(!isHum(m)||!k||!jrHas(m)||!jrOf(m).t.length||(onGet(m,'trip')||{}).ans==='cant')return[];return[`The jar with the chip in it is for you, ${esc(k.name)}. It'll be empty. It was empty when I got it. Look inside the lid.`]}

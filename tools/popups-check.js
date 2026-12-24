@@ -49,8 +49,10 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
   await check('a round of noes within 120 words at its longest',worst('hRoll=()=>false',letters));
   await check('four yeses within 120 words at their longest',worst('hRoll=()=>true;window.__pick=()=>"down"',letters));w.__pick=null;
   /* v72.50: with four openings ticked, as it is sent: the ticks took it two words over in a bot game (122) */
-  await check('the openings board, four ticked, within 120 words',worst('hBoardMo=hBoardMo0','void hBoardMo(ME());for(let i=0;i<4;i++)document.querySelectorAll("[data-hbo]")[i]?.click()'));
-  await check('the openings board within 120 words at its longest',worst('hBoardMo=hBoardMo0','void hBoardMo(ME())'));
+  /* v72.53: one CI run drew 121. So every opening now says "about", has the longest feeling and headline, and one is a guaranteed interview */
+  E(`LOVES.__all={tr:Object.keys(TRACKS)};LOVES.__none={tr:[]};window.__pay0=hPayS;window.__news0=hNewsHTML;const __nl=HNEWS.map((x,i)=>i).sort((a,b)=>HNEWS[b][0].split(' ').length-HNEWS[a][0].split(' ').length)[0];hNewsHTML=()=>__news0(__nl);hPayS=(...a)=>__pay0(...a).replace(/^Starts (?!about)/,'Starts about ')`);
+  await check('the openings board, four ticked, within 120 words',worst('hBoardMo=hBoardMo0;m.love="__all";m.dread="__none";H.sw=(hBoard(m)[0]||{}).tr','void hBoardMo(ME());for(let i=0;i<4;i++)document.querySelectorAll("[data-hbo]")[i]?.click()'));
+  await check('the openings board within 120 words at its longest',worst('hBoardMo=hBoardMo0;m.love="__all";m.dread="__none"','void hBoardMo(ME())'));E('delete LOVES.__all;delete LOVES.__none;hPayS=__pay0;hNewsHTML=__news0');
 
   // every Mira chat: open it, answer each question, measure each card as it shows
   for(const worst of[0,1])for(const[kind,age,first]of[['acct',18],['acct',22],['job',24],['inv',25],['give',30],['give',45],['inh',30],['inh',45],['lisa',60],['step',40],['home',33],['refix',38],['sl',26],['stop',62],['retire',58],['sp',68],['will',45],
@@ -69,7 +71,7 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
     E(`{const F=ME(),m=F.m;window.__y0??=year;window.__s0??=showMo;window.__c0??=choiceMo;S.W[S.ch].type='calm';F.moq=[];m.hunt=null;m.pip=null;m.pt=null;m.kids=[];m.bcK={};m.bcP=null;m.bcUsed=0;m.clNo=null;m.bcS={nj:false,sk:false,pt:false,kd:0,old:false};S.y=0;
       showMo=o=>{window.__seq.push([/Nothing new is due/.test(o.line)?'none':'other',Math.round(window.__owed),m.age]);return Promise.resolve()};
       {const c=choiceMo;choiceMo=o=>{if(/owed and not claimed|could have had/.test(o.line))window.__seq.push(['claim',Math.round(window.__owed),m.age]);return c(o)}}
-      const y=${stub||'window.__y0'};year=(f,...a)=>{const r=y(f,...a);if(f===F)window.__owed=Object.values(m.owedY||{}).reduce((s,v)=>s+v,0);return r};endChapter=async()=>{};askFree=()=>false;/* v72.39: an invitation waits for a tap nobody makes here */onYear=()=>null;nmYear=()=>null;hfYear=()=>null;enYear=jrYear=()=>null;${prep}}`);
+      const y=${stub||'window.__y0'};year=(f,...a)=>{const r=y(f,...a);if(f===F)window.__owed=Object.values(m.owedY||{}).reduce((s,v)=>s+v,0);return r};endChapter=async()=>{};askFree=()=>false;/* v72.39: an invitation waits for a tap nobody makes here */onYear=()=>null;nmYear=()=>null;hfYear=()=>null;enYear=jrYear=ncYear=()=>null;${prep}}`);
     await E('liveYears(false)');E('year=window.__y0;showMo=window.__s0');w.__pick=null;return w.__seq.filter(x=>x[0]!=='other')};
   const show=q=>q.map(x=>`${x[0]} (owed ${x[1]}, age ${x[2]})`).join(', ')||'nothing shown',stale=q=>q.some((x,i)=>x[0]==='none'&&(x[1]>1||(q[i+1]||[])[0]==='claim'&&q[i+1][2]===x[2]));
   await check('sick pay, then sickness pay: Mira never says nothing is due beside a claim',async()=>{const q=await lived(`m.age=40;m.lvl=1;m.cash=60000;m.track=Object.keys(TRACKS).find(t=>secOf(m,t)==='pub'&&(m.track=t,secOf(m)==='pub'));if(secOf(m)!=='pub')throw Error('no public-service job found');m.claim={};m.esaOK=true;m.sickNJ=2;m.sickY2=0;m.forced=false;F.ins.ip=false`);return q.some(x=>x[0]==='claim'&&x[1]===7587)&&!stale(q)||show(q)});
