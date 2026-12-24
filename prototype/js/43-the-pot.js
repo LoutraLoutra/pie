@@ -142,7 +142,8 @@ function ptDue(F){const m=F.m,a=m.age,G=F.pot,A=act();if(A>2||m.alive===false||m
   const id=(()=>{
    /* a purse this kind of trouble reaches: never somebody with a big Safety jar. It needs a life after this one to come back to */
    if(!G||!G.a)return A<Math.min(2,S.gens-1)&&onWork(F,m)&&(onGet(m,'trip')||a>=26)&&a>=22&&a<=44&&(m.cash<8*ptU()||a>=25&&m.cash<120*ptU())?'pot':null;
-   if(A===G.act)return!G.d.msg&&a-G.a0>=2&&a-G.a0<=9&&!onDue(F)?'msg':null;
+   /* v72.60: a crowded life used to miss it (1 bot game in 18). It lets the once-only invitations go first for five years, then takes the next free year */
+   if(A===G.act)return!G.d.msg&&a-G.a0>=2&&a-G.a0<=20&&(a-G.a0>5||!onDue(F))?'msg':null;
    if(A!==G.act+1||G.d.next||!(m.anc||[])[0]||!hlC(m)||a<20||a>40||m.study>0)return null;
    if(!onGet(m,'trip')&&a<24)return null;const g=ptGap(F,m);return g>=8&&g<=47?'next':null})();
   return id}
