@@ -219,6 +219,10 @@ jobs:
       - name: The baby's name and the coats-on supper (three lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Names and coats" node tools/names-coats-check.js
+      # The tattoo, the harbour wall and the half-built boat (41-handed-on.js): every answer in all three, through three lives, and which life gets which.
+      - name: The tattoo, the wall and the boat (three lives, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Handed on" node tools/handed-on-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5
