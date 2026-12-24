@@ -44,6 +44,7 @@ const RULESRC={
  cor:'https://www.coram.org.uk/wp-content/uploads/2026/03/Childcare-Survey-2026.pdf',
  corH:'https://www.coramfamilyandchildcare.org.uk/research/holiday-childcare-survey-2026/',
  which:'https://www.which.co.uk/reviews/washing-machines/article/which-washing-machine-should-you-buy-aafjl7E6UgGx',
+ mo:'https://www.halifax.co.uk/mortgages/existing-customers/early-repayment-charges.html',
  lnd:'https://www.laundryheap.com/blog/how-much-does-laundry-cost-at-laundromat-uk/'};
 
 /* v = the figure exactly as published; p = how it is published ('w' a week, 'm' a month, otherwise a year or a plain figure or rate);
@@ -99,6 +100,8 @@ add('corH',{ccH:['Holiday club, a week',190.77,'w',{est:1,c:'2026-12-23'}]});
 /* the neighbours' savings pot (43-the-pot.js). Prices only: no official figure exists. The launderette is the lowest London price; the source says elsewhere is 15 to 20% less, and a drying is extra */
 add('which',{wmac:['A good ordinary washing machine (Which? found several of the best between 250 and 400)',400,'',{est:1,c:'2026-12-24'}]});
 add('lnd',{wash:['One wash at a launderette',5,'',{est:1,c:'2026-12-24'}]});
+/* overpaying a fixed-rate mortgage (45-overpay.js). Lenders set these, not the law: Halifax, Santander and Nationwide all allow 10% a year, and Halifax's own example charge is 5% with 5 years left, 3% with 3 and 1% with 1 */
+add('mo',{moFree:['Share of a fixed-rate mortgage that can be overpaid each year with no charge',.1,'',{est:1,c:'2026-12-24'}],moErcY:['Early repayment charge for each year the fixed rate still has to run',.01,'',{est:1,c:'2026-12-24'}],moErcM:['Early repayment charge, the most',.05,'',{est:1,c:'2026-12-24'}]});
 return R})();
 
 /* UK.x = the yearly figure the sums use; UKP.x = the figure as published (a weekly benefit stays weekly); ukn('x') = the yearly figure for the words, with a comma; ukw('x') = the published figure for the words;
@@ -116,6 +119,8 @@ const RULELAW={
 
 /* where the game knowingly differs from the UK rule, so nobody "fixes" it by accident */
 const RULEGAPS=[
+ ['The 10% free overpayment is counted from what is owed as each year begins (as Halifax does); Nationwide counts it from the first loan. Some fixed deals charge more or less than 1% a year.','moFree'],
+ ['Selling or moving home during a fixed rate never brings an early repayment charge: the game treats every mortgage as one that moves with you. Borrowing more to release money does not either.','moErcY'],
  ['Full Hearth Pension is 12,500 a year, the UK figure (12,548) rounded; the drift settings lower it from there.','sp'],
  ['The Hearth Pension starts at 68 from the first generation; in the UK it is 66, rising to 67 by 2028, with 68 planned later.','sp'],
  ['Pension pots open at 58; in the UK it is 55, and 57 from 6 April 2028.','lsa'],
