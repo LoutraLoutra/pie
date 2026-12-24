@@ -133,3 +133,7 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 ## Money names check
 
 `node tools/names-check.js` (a few seconds) checks the Hearthmere names that spell UK acronyms (ISA, NI, UC and the rest). It fails when a retired name is back in the game's text, an old nickname is used outside the places people speak, the first use on a screen comes without its letters, a later one repeats them, or a tooltip doesn't give the real UK name.
+
+## The first-time reader (on trial)
+
+`SCREENS=1 node tools/journey.js 1` also saves every screen of the game whole, with what was tapped, and `node tools/readers.js <game>-screens.json <folder>` cuts it to the scenes and big moments (about 11,000 words), stopping at each trap. A fresh AI reader then says what it thinks is going on and what it wished it could do. Brief and trial results: `tools/READERS.md`.

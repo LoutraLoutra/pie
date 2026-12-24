@@ -9,6 +9,7 @@
 //   PERSONA=new|explorer|mix  (default mix: game 1 "new player", then alternating)
 //   DEVICE=desktop|iphone|mix (default mix: alternates desktop and iPhone 13)
 //   FAMILY=1 or 2: every persona asks for that many babies in each life (the story player always asks for two), so a release run covers families with children
+//   SCREENS=1: also write OUT/<game>-screens.json, every screen whole and what was tapped (for tools/readers.js)
 //   GENS=3 (default; 1 for one life)   SEED=1   OUT=/tmp/journeys   HTML=/path/to/index.html
 //
 // It prints one summary line per game and "journeys N / N finished, issues K".
@@ -23,7 +24,7 @@ const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you coul
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 // Moments that keep their own pop-up however often they come. Only Loutra adds to this list (docs/loops/ignored-warnings.md).
 const KEEP=['A dream come true','A yes','Noes, then a yes','What next?'];
-const STORY=process.env.STORY!=='0';
+const STORY=process.env.STORY!=='0',SCREENS=process.env.SCREENS==='1';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
 
@@ -232,7 +233,7 @@ async function playGame(g,browser){
   await p.addInitScript(()=>{window.__taps=[];for(const t of['pointerdown','pointerup','click'])window.addEventListener(t,e=>{const e0=e.target;__taps.push(`${t} ${e0.tagName||'page'}.${e0.getAttribute&&e0.getAttribute('class')||''} ${Math.round(e.clientX)},${Math.round(e.clientY)}`);if(__taps.length>9)__taps.shift()},true)});
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
-  const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(process.env.RELOAD==='0'?[]:[1,8]);
+  const t0=Date.now();let screens=[],story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(process.env.RELOAD==='0'?[]:[1,8]);
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
     const checked=checkNext;try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
@@ -291,6 +292,8 @@ async function playGame(g,browser){
           if(st.phase==='plan'){const x=await p.evaluate(lifeState).catch(()=>null);if(x){const sl=`[state] ${x.job}, ${x.owns?'owns a home':'rents'}, ◕${x.liquid} to hand${x.partnerEver?', has had a partner':''}`;if(sl!==storyState){story.push(sl);storyState=sl}}}}
         for(const l of L){if(storySeen.has(l))continue;storySeen.add(l);story.push(l)}}}
     if(process.env.TRAIL&&fp!==last)console.log('TRAIL',st.phase,'gen',Math.floor((st.ch||0)/14)+1,'age',st.age,st.name,st.dlg?'['+st.dlg.replace(/\b(mo|out)\b/g,'').trim()+'] '+st.dtitle:'', '| btns:',st.btns.slice(0,5).map(b=>b.lab).join(' ; ').slice(0,200));
+    // SCREENS=1: the same game screen by screen, whole (nothing left out as already seen) and with what was tapped, for the readers (READERS.md).
+    if(SCREENS&&(st.dlg||!/^(plan|living|setup)$/.test(st.phase))){const l=await p.evaluate(storyLines).catch(()=>[]),r=screens.at(-1);if(l.length&&!(r&&!r.tap&&r.lines.join()===l.join()))screens.push({gen:Math.floor((st.ch||0)/14)+1,name:st.name||'',age:st.age||'',phase:st.phase,dlg:st.dlg,title:st.dtitle,lines:l,opts:st.btns.map(b=>b.lab)})}
     // Tooltips, telling and emotional peaks: read each new screen once (screen-scan.js).
     if(fp!==last&&st.phase!=='setup'&&(st.phase!=='living'||st.dlg)){const x=await p.evaluate(SCAN.page,SCAN.WORDS).catch(e=>{if(process.env.DEBUG)console.log('SCAN',e.message);return null});if(x)SCAN.add(log,x)}
     if(fp===last)same++;else{same=0;last=fp;checkNext=true}
@@ -352,6 +355,7 @@ async function playGame(g,browser){
       await issue(`button ${why}`,`${pick.lab} in ${st.phase}${st.dlg?' ['+st.dlg+']':''}: ${e.message.replace(/\x1b\[\d+m/g,'').split('\n').filter(l=>/intercepts|outside|waiting|not/.test(l)).slice(-2).join(' / ').slice(0,200)}`,st);
       try{await p.evaluate(i=>{const e=document.querySelector(`[data-jb="${i}"]`);e&&e.click()},pick.i)}catch(e2){}}
     stat.clicks++;if(st.dtitle&&CLAIMRX.test(st.dtitle))stat.claim.taps++;
+    if(SCREENS&&screens.length&&(st.dlg||!/^(plan|living|setup)$/.test(st.phase)))screens.at(-1).tap=pick.lab;
     await p.waitForTimeout(st.phase==='living'?150:60);
   }
   // Design warnings: too much text, the same pop-up again and again, small text, faint text.
@@ -369,6 +373,7 @@ async function playGame(g,browser){
   if(!done&&!Object.keys(issues).some(k=>k.startsWith('stuck')||k.startsWith('took')))await issue('did not reach the end',`stopped at ${st&&st.phase} age ${st&&st.age}`,st);
   const end=done?await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human);return{gens:S.gens,chapters:S.ch+1,score:F?Math.round(__pie.famScore(F)):null,lives:F?F.gens.map(g=>g.age):[],gensRaw:F?F.gens.map(g=>({name:g.name,age:g.age,end:g.end,score:Math.round(g.score||0)})):[]}}):null;
   try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
+  if(SCREENS)fs.writeFileSync(path.join(OUT,`${tag}-screens.json`),JSON.stringify(screens));
   if(STORY)fs.writeFileSync(path.join(OUT,`${tag}-story.md`),`# Story transcript: ${tag}\n\nWho: ${P.who}. Each heading is a new screen; lines shown earlier are not repeated.\n`+story.join('\n')+'\n');
   await ctx.close();
   return{tag,persona,device,done,end,log,secs:Math.round((Date.now()-t0)/1000),issues,stat};
