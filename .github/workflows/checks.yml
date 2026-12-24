@@ -52,6 +52,8 @@ jobs:
         run: tools/ci-check.sh "Gifts to an heir" node tools/gift-check.js
       - name: Rule book (every UK figure has a source; none typed elsewhere)
         run: tools/ci-check.sh "Rule book" node tools/rulebook-check.js
+      - name: Money names (each spells its UK acronym, shown at first use, explained on tap)
+        run: tools/ci-check.sh "Money names" node tools/names-check.js
       - name: Playtest tools (export, Mira switch)
         run: tools/ci-check.sh "Playtest tools" node tools/playtest-tools.js
       - name: Names match faces

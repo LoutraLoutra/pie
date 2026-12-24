@@ -67,7 +67,7 @@ const SLINK={'#f2a93b':'#8a5a00','#d08a1c':'#8a5a00','#2e9e5b':'#1d7a43','#ef7d3
 /* w and pi are no longer slices: they stay as names and colours for net worth and the engine gauge */
 const SLN={s:'Security',h:'Health',r:'Relationships',p:'Purpose',c:'Freedom',f:'Fun',w:'Wealth',pi:'Passive income engine'},SLC={s:'#f2a93b',h:'#2e9e5b',r:'#ef7d3c',p:'#5b5bd6',c:'#b8409f',f:'#19a7c9',w:'#f2a93b',pi:'#b8285a'};
 /* progressive unlocks, kept on this device across games */
-const UNL={gift:['Passing money on','Gift to your heirs while alive, tax-free, help with deposits, pay into grandchildren\'s Walled Gardens (tax-free accounts), or set aside seed money before they are born.','Unlocked by playing from a hard start, or when a family first loses ◕50,000 or more to the Table Tithe.'],
+const UNL={gift:['Passing money on','Gift to your heirs while alive, tax-free, help with deposits, pay into grandchildren\'s Junior Island Seed Accounts (tax-free accounts), or set aside seed money before they are born.','Unlocked by playing from a hard start, or when a family first loses ◕50,000 or more to the Inherited Hearth Tithe.'],
 shel:['Pension pot top-ups','Put extra into your pension pot: tax-free growth plus 25% tax relief, locked until 58.','Unlocked after paying ◕3,000 or more of tax on growth in five years.'],
 fortune:['Investing a fortune','Rental property: a new way to put big money to work.','Unlocked when an heir starts life already financially free.'],
 ins:['Insurance','Disaster shield and gadget cover.','Unlocked the first time a disaster or breakage hits with no cover.'],
