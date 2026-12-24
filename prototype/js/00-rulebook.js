@@ -42,7 +42,9 @@ const RULESRC={
  tfc:'https://www.gov.uk/tax-free-childcare',
  ucc:'https://www.gov.uk/guidance/universal-credit-childcare-costs',
  cor:'https://www.coram.org.uk/wp-content/uploads/2026/03/Childcare-Survey-2026.pdf',
- corH:'https://www.coramfamilyandchildcare.org.uk/research/holiday-childcare-survey-2026/'};
+ corH:'https://www.coramfamilyandchildcare.org.uk/research/holiday-childcare-survey-2026/',
+ which:'https://www.which.co.uk/reviews/washing-machines/article/which-washing-machine-should-you-buy-aafjl7E6UgGx',
+ lnd:'https://www.laundryheap.com/blog/how-much-does-laundry-cost-at-laundromat-uk/'};
 
 /* v = the figure exactly as published; p = how it is published ('w' a week, 'm' a month, otherwise a year or a plain figure or rate);
    s = source above; y = tax year; c = date checked; next = a change already published {v, from, st:'announced'|'proposed'}; g = the rounded yearly figure the game uses, when it is not simply v x 52 or v x 12 */
@@ -94,6 +96,9 @@ add('tfc',{tfcR:['Tax-Free Childcare: the share of the bill the government adds 
 add('ucc',{uccR:['Universal Credit: the share of childcare it pays',.85,'',{c:'2026-12-23'}],uccM1:['Universal Credit: most childcare counted a month, one child',1071.09,'m',{c:'2026-12-23'}],uccM2:['Universal Credit: most childcare counted a month, two or more children',1836.16,'m',{c:'2026-12-23'}]});
 add('cor',{ccU2:['Nursery, 50 hours a week, under 2',372.06,'w',{est:1,c:'2026-12-23'}],ccT2:['Nursery, 50 hours a week, age 2',351.81,'w',{est:1,c:'2026-12-23'}],ccP:['Nursery, 50 hours a week, age 3 to 4',331.79,'w',{est:1,c:'2026-12-23'}],ccA:['After-school club, five days',69.38,'w',{est:1,c:'2026-12-23'}]});
 add('corH',{ccH:['Holiday club, a week',190.77,'w',{est:1,c:'2026-12-23'}]});
+/* the neighbours' savings pot (43-the-pot.js). Prices only: no official figure exists. The launderette is the lowest London price; the source says elsewhere is 15 to 20% less, and a drying is extra */
+add('which',{wmac:['A good ordinary washing machine (Which? found several of the best between 250 and 400)',400,'',{est:1,c:'2026-12-24'}]});
+add('lnd',{wash:['One wash at a launderette',5,'',{est:1,c:'2026-12-24'}]});
 return R})();
 
 /* UK.x = the yearly figure the sums use; UKP.x = the figure as published (a weekly benefit stays weekly); ukn('x') = the yearly figure for the words, with a comma; ukw('x') = the published figure for the words;
