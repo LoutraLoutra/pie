@@ -34,4 +34,4 @@ let errs=0;const bad=(k,x)=>{errs++;if(errs<=30)console.log(`ERR ${k} | ${x??''}
   if(L.filter(x=>/Pay: /.test(x.t)).length!==2)bad('the card on screen should show two pay cuts',JSON.stringify(L));L.filter(x=>!x.ok).forEach(x=>bad('an answer does not fit the screen',x.t));
   if(process.env.SHOT){await p.locator('.opt').last().scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.SHOT,`pay-${process.env.WIDE?'wide':'phone'}.png`)})}
   if(process.env.SAY)console.log(r.seen,L);
-  await b.close();console.log(`${r.n} answers looked at, ${Object.keys(r.seen).length} kinds cut pay by a tenth or more, ${errs} errors`);process.exit(errs?1:0)})();
+  await b.close();console.log(`${r.n} answers looked at, ${Object.keys(r.seen).length} kinds cut pay by a tenth or more\ngames ${r.n} / ${r.n} errors ${errs}`);process.exit(errs?1:0)})();
