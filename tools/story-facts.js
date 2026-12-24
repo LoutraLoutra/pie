@@ -8,6 +8,8 @@
 //  - someone with a partner, a child or a parent at home is said to eat alone;
 //  - a partner of five years or more (or with a shared child) is never mentioned again after a break-up, or comes to a funeral after dying;
 //  - a pet that died never comes up again (or does twice in a life), or the pie drawn at big school never turns up again, names the wrong slice, or is brought by a friend who has died;
+//  - a death card puts the children in the room (the next life may say "I was at work"), the funeral tea is held twice, a teacher is
+//    also a boy in the class, or the same thing breaks after the trip in two lives of one family (three readers, 24 Dec);
 //  - last words don't say they are for the player (a reader took "You didn't give up on me" as said to the heir).
 // Usage (repo root): node tools/story-facts.js   (HTML= for another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -71,5 +73,11 @@ T('the pie from big school',`window.__audit=0;const L0=S.lived,M0=S.mode;m.anc=[
   if(!t.includes("I'd drawn "+SLN[k]+' the biggest'))no('the school pie names the wrong slice',t);if(big===k?!/It still is/.test(t):!t.includes("Now it's "+SLN[big]))no('the pie now names the wrong slice',t);
   if(/loft/.test(t)!==!!fr)no(fr?'the friend never brings it':'a friend who has gone brings it',t);if(/gap|seventh|missing|empty/i.test(t+A[0].sub.replace(/<svg.*?<\\/svg>/g,'')))no('the school pie explains the pie',t)}
  m.pieBk=null;m.age=60;F.moq=[];familyNews(F);if(!m.pieBk)no('the start of a turn never brings the school pie back','');S.lived=L0;S.mode=M0`);
+// v72.62: four slips found by reading one whole game (tools/READERS.md). Each is a pair of scenes in different lives, so no single screen looks wrong.
+T('the bedside',`for(const kids of [1,2])for(const pt of [0,1]){Object.assign(m,{age:70,dAge:70,end:'',eol:null,doom:false,home:0,hist:{h:[50],r:[50],p:[50],f:[50]},pt:pt?{name:'Ulrich',fs:5,on:1,off:0,since:30,w:0}:null,kids:[...Array(kids)].map((_,i)=>({name:['Ada','Ben'][i],fs:8+i,born:28,tie:60}))});
+ const s=txt(JSON.stringify(selfDeathMo(m)));if(!/Ada/.test(s))no('the children are not mentioned at a death',s);if(/Ada[^.]*\\b(was|were) there\\b|turns to sit/.test(s))no('the children are in the room, and may be at work in the next life',s)}`);
+T('what broke after the trip',`window.__audit=0;const c0=S.ch,seen=[];for(const a of [0,1,2]){S.ch=a*14;if(act()!==a)no('the check cannot change lives',act());m.age=20;m.cash=9000;m.once=null;const q=ONS.trip(F,m),b=q.o.find(x=>x.tag==='yes').go(),t=b[b.length-1].p.join(' ');if(/undefined|NaN/.test(t))no('a broken line',t);seen.push(t.split('.')[0],t.split('. ').pop())}S.ch=c0;if(new Set(seen).size!==seen.length)no('the same thing breaks in two lives',seen.join(' / '))`);
+T('results in a later life',`window.__audit=0;m.age=40;m.kids=[{name:'Ada',fs:8,born:24,tie:60}];const say=ag=>{m.nm={ln:{k:'Ada',set:0,l0:6,h:4,need:0,q:[],mv:[],L:[4],buy:1,in:1,ag}};return txt(LNS.res(F,m).p.join(' '))};if(/at his dad/.test(say(1)))no('the teacher is also a boy in the class',say(1));if(!/at his dad/.test(say(0)))no('the first life lost its line',say(0))`);
+T('one funeral tea',`const s=String(HDSC.spoon);if(/funeral/.test(s))no('the hall holds a second funeral tea','');if(!/birthday/.test(s))no('the hall tea has no reason','')`);
 for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);
 console.log('games',done,'/',N,'errors',errs);process.exitCode=done===N&&!errs&&!bad.size?0:1;
