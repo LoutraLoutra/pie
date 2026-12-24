@@ -1,4 +1,4 @@
-// Legs check (v72.57). Loutra, 24 Dec: "Fix Billy walkies animation." His legs swung about a point far above his
+// Legs check (v72.58). Loutra, 24 Dec: "Fix Billy walkies animation." His legs swung about a point far above his
 // back, so they slid out from under him. The scene check runs in jsdom, which plays no animation, so nobody saw it.
 // Steps every moving pet through its stride in Chromium and fails if
 //  1. a leg's top leaves the body, or a dog's paw comes off its leg;
