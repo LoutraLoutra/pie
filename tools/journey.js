@@ -24,6 +24,9 @@ const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you coul
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 // Moments that keep their own pop-up however often they come. Only Loutra adds to this list (docs/loops/ignored-warnings.md).
 const KEEP=['A dream come true','A yes','Noes, then a yes','What next?'];
+// A bill the Safety jar can't cover asks how to pay every time, so it can't fold. Loutra, 24 Dec: the same kind of bill may come up to six times a game.
+const BILLRX=/in the Safety jar\. How will /,BILLS=6;
+const repeats=(titles,bills)=>Object.entries(titles).filter(([k,v])=>(bills.has(k)?v>BILLS:v>=REPEAT)&&!KEEP.includes(k)).sort((a,b)=>b[1]-a[1]);
 const STORY=process.env.STORY!=='0',SCREENS=process.env.SCREENS==='1';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
@@ -82,7 +85,7 @@ function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)retu
 const CARD_RULES=[
   {card:/laid off|work dried up|made redundant|off sick|sick pay/i,needs:'has lived some of this life (no job to lose or be off sick from on day one)',ok:x=>x.lived>0},
   {card:/landlord sold|landlord selling|landlord put the rent|rent rise|rent went up/i,needs:'rents, and has lived some of this life',ok:x=>x.rents&&x.lived>0},
-  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',ok:x=>x.owns||x.ownedEver||x.flat>20000},
+  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',skip:/^behind the boiler$/i/* a dead pet's tennis ball (17-extras.js): renters have boilers too */,ok:x=>x.owns||x.ownedEver||x.flat>20000},
   {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
   {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,skip:/^not this time/i,needs:'has lived some of this life (nothing can repeat on day one; later job-hunt rounds at 18 are fine)',ok:x=>x.lived>0},
   {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver},
@@ -221,7 +224,7 @@ async function playGame(g,browser){
   await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
   const tag=`g${g+1}-${persona}-${device}`;
-  const issues={},stat={small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],pull:{hand:{},recaps:0,saved:0,said:0,asked:0,answered:0,pays:0,q:null,list:[]},will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
+  const issues={},stat={bills:new Set(),small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],pull:{hand:{},recaps:0,saved:0,said:0,asked:0,answered:0,pays:0,q:null,list:[]},will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
   let shots=0;const log=SCAN.make();
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
@@ -308,7 +311,7 @@ async function playGame(g,browser){
     if(!st.dlg)stat.lastT='';
     if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
       /* a Mira chat asks several questions under one title: count it once per chat (title + turn) *//* v72.41: so does a childhood scene before the game starts: five or six cards, one title, one visit *//* v72.50: a drawn scene the player steps back and forth in (the school map) is one scene, and a bill's news and the question of how to pay it are one bill */const twice=/\bchoose\b/.test(st.dlg)&&stat.prevT===st.dtitle+'@'+st.name+'/'+st.age;stat.prevT=st.dtitle+'@'+st.name+'/'+st.age;const chatK=twice||/\badv\b|\bfmmo\b/.test(st.dlg)||st.phase==='setup'?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!twice&&(!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK));if(chatK)stat.chats.add(chatK);
-      /* the ticker's settings sheet (tkset) is opened by the player's own tap, not pushed by the game, so it is no repeat */if(k!=='tutcard'&&k!=='intro'&&k!=='tkset'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
+      /* the ticker's settings sheet (tkset) is opened by the player's own tap, not pushed by the game, so it is no repeat */if(BILLRX.test(st.dbody||''))stat.bills.add(st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50));if(k!=='tutcard'&&k!=='intro'&&k!=='tkset'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
@@ -359,7 +362,7 @@ async function playGame(g,browser){
     await p.waitForTimeout(st.phase==='living'?150:60);
   }
   // Design warnings: too much text, the same pop-up again and again, small text, faint text.
-  const rep=Object.entries(stat.titles).filter(([k,v])=>v>=REPEAT&&!KEEP.includes(k)).sort((a,b)=>b[1]-a[1]);
+  const rep=repeats(stat.titles,stat.bills);
   const D={wordy:[...stat.wordy].map(([t,n])=>`${t} (${n} words)`),repeats:rep.map(([t,n])=>`${t} x${n}`),small:[...stat.small.values()],faint:[...stat.faint.values()]};
   stat.design={wordy:D.wordy.length,repeats:D.repeats.length,small:D.small.length,faint:D.faint.length,ex:D};
   if(D.wordy.length)issues['too much text in pop-ups']={n:D.wordy.length,ex:D.wordy.slice(0,4).join('; '),at:''};
@@ -369,7 +372,7 @@ async function playGame(g,browser){
   const gaps=[...log.gaps.values()].sort((a,b)=>b.n-a.n);stat.tips=gaps;
   if(gaps.length)issues['hard word with no tooltip']={n:gaps.length,ex:gaps.map(g=>`${g.word} (${g.why}) x${g.n}: "${g.ctx.slice(0,60)}"`).join('; '),at:gaps[0].at};
   for(const[k,x]of log.bad)issues[k]={n:x.n,ex:x.ex.join('; '),at:''};
-  delete stat.small;delete stat.faint;stat.wordy=D.wordy;
+  delete stat.small;delete stat.faint;stat.bills=[...stat.bills];stat.wordy=D.wordy;
   if(!done&&!Object.keys(issues).some(k=>k.startsWith('stuck')||k.startsWith('took')))await issue('did not reach the end',`stopped at ${st&&st.phase} age ${st&&st.age}`,st);
   const end=done?await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human);return{gens:S.gens,chapters:S.ch+1,score:F?Math.round(__pie.famScore(F)):null,lives:F?F.gens.map(g=>g.age):[],gensRaw:F?F.gens.map(g=>({name:g.name,age:g.age,end:g.end,score:Math.round(g.score||0)})):[]}}):null;
   try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
