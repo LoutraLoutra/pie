@@ -1,0 +1,57 @@
+// "Enough?" (prototype/js/39-enough.js): the number on the lid, the day the jar goes past it, what came of the answer, and who comes round at seventy. Plays every job, wish and answer in three generations on a phone. Fails when:
+//  - a card is taller than the phone, over 120 words, or has a broken word or picture;
+//  - the scene comes before the jar is really past the number, with debts to pay, out of work, or to somebody already on shorter weeks;
+//  - the card doesn't show whether the work is still alive for them, or shows the wrong one;
+//  - a shorter week, the course or the new pay is not what the button said, or carrying on moves money;
+//  - one fixed answer does as well as noticing whether they still talk about their day;
+//  - the visit remembers something that didn't happen, the lid is not remembered, or the number has the wrong mark;
+//  - two scenes come in a year, a scene comes twice, or a save from before this build breaks.
+// Usage (repo root): node tools/enough-check.js   (HTML=... for another build; SHOTS=folder saves a picture of each card)
+const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
+let errs=0,n=0;const seen=new Set(),bad=(k,x)=>{errs++;const s=`ERR ${k} | ${x??''}`;if(!seen.has(s)){seen.add(s);console.log(s)}};
+async function gen(b,A){const c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',A+' '+e.message));let sn=0;
+  await p.exposeFunction('snap',async h=>{if(SH)await p.screenshot({path:path.join(SH,`g${A+1}-${String(sn++).padStart(2,'0')}-${h.replace(/\W+/g,'_').slice(0,24)}.png`)})});
+  await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto(HTML);await p.waitForTimeout(500);
+  const r=await p.evaluate(async([A,SH])=>{const out=[],no=(k,x)=>out.push([k,`generation ${A+1}: ${x}`]);let n=0;const shot=new Set();
+    await startFromSeed('Stream · Pancake · Roll · Seal · Lotus · Pillow · 11');document.querySelector('#go').click();const F=S.fam.find(f=>f.human),base=JSON.stringify(F.m),L='Bartholomew';S.phase='living';S.lived=A?0:1;
+    /* o: lit, w, kid (age), rich, love */
+    const set=(age,o={})=>{S.ch=A*CPA;S.y=1;const m=F.m=JSON.parse(base);Object.assign(m,{hunt:null,noJob:0,noPay:0,study:0,once:null,onP:null,onN:null,nmN:null,hf:{y:[],chip:1},en:null,onLast:0,forced:false,pend:[],pt:null,friend:null,age,xp:o.xp??25000,wageX:1,love:o.love??'cook',dread:'num',retr:0,sch2:'local'});setJob(m,'retail',1);for(const[k]of POTS)m[k]=0;for(const k in m.d)m.d[k]=0;m.cash=8000;m.idx=o.rich??90000;
+      m.lv={h:55,r:o.r??55,p:o.lit?65:25,f:50};m.kids=o.kid?[{name:L,fs:90211,born:age-o.kid,tie:60,mem:[]}]:[];m.anc=A?[{name:'Clementine',fs:4243,age:92,at:o.elder===0?30:62}]:[];F.work='steady';F.pips={h:1,r:1,f:1,l:1};F.lid=A?{L:[[50000,'x'],[130000,'v']],who:'Clementine',act:A-1}:null;F.cs=newCS(m);F.moq=[];onPals(m);m.friend=onPals(m)[0].n;
+      if(o.w)m.en={n:50000,w:o.w,hob:enHob(m),by:m.friend,L:[[50000,'']],past:age-(o.ago??0)};return m};
+    const tick=ms=>new Promise(z=>setTimeout(z,ms));
+    const look=async w=>{const M=[...document.querySelectorAll('.fmmo')].at(-1),c=M.querySelector('.mocard'),t=c.innerText,H=c.querySelector('h2').textContent;n++;if(c.getBoundingClientRect().height>innerHeight||c.scrollHeight>c.clientHeight+1)no('taller than the phone',w+': '+H);if(t.split(/\s+/).length>120)no('over 120 words',w+': '+H);if(/undefined|NaN|null|\[object/.test(c.innerHTML))no('something broken on a card',w+': '+H);if(!c.querySelector('svg'))no('no picture',w+': '+H);c.querySelectorAll('button').forEach(b=>{if(b.scrollWidth>b.clientWidth+1)no('words run out of a button',b.innerText)});
+      const k=H+t.slice(0,90)+M.querySelectorAll('[data-so]').length;if(SH&&!shot.has(k)){shot.add(k);await tick(320);await snap(H)}return{M,t}};
+    const RX={own:/more time for/,all:/nobody goes without/,fri:/have Fridays/,more:/carry on|bigger number/,less:/Fridays off/,new:/Start again/};
+    const play=async(id,m,tag,w)=>{const q=ENS[id](F,m);if(!q){no('a scene that is not there',w);return''}let done=0,txt='';nmPlay(F,q,()=>{}).then(()=>done=1);
+      for(let i=0;i<12&&!done;i++){const{M,t}=await look(w);txt+=t+'\n';const O=[...M.querySelectorAll('[data-so]')],b=O.length>1?O.find(x=>RX[tag].test(x.textContent)):O[0];if(!b){no('an answer that is not there',w);O[0].click()}else b.click();await tick(done?0:9)}
+      if(!done)no('a scene that never ends',w);for(const k in m.lv)m.lv[k]=clamp(m.lv[k],0,100);if(!Object.values(m.lv).every(Number.isFinite)||!Number.isFinite(nw(m)))no('a scene breaks a number',w);return txt};
+    const num=s=>+s.replace(/,/g,'');
+    /* the lid: every wish, with something and nothing in the jar */
+    for(const w of['own','all','fri'])for(const rich of[0,9000,140000]){const m=set(25,{rich});if(!rich)m.cash=0;const w0=nw(m),t=await play('lid',m,w,`lid ${w} ${rich}`);if(m.en.w!==w)no('the wish is not remembered',w);if(m.en.n<liquid(m)*1.5||m.en.n<2*costs(m)-1||m.en.n%1e4)no('an odd number for the lid',`${m.en.n} with ${liquid(m)} put by`);if(Math.abs(nw(m)-w0)>1)no('the lid moves money',w);if(/Mum's lid/.test(t)!==!!A)no('the last life\'s lid is not remembered',A)}
+    /* forty: every job, wish and answer; then what came of it, and who comes round */
+    for(const lit of[1,0])for(const ans of['more','less','new'])for(const w of['own','all','fri'])for(const kid of[8,0])for(const love of w==='own'?['cook','org']:['cook']){const T=`${lit?'alive':'dead'} ${ans} ${w} ${kid?'child':'friend'} ${love}`,o={lit,w,kid,love,ago:w==='all'?3:0,elder:kid?1:0,r:w==='fri'?70:55};let m=set(41,o);
+      if(!enReady(F))no('nobody asks',T);if(!!enLit(F)!==!!lit)no('the work is read wrongly',T);const w0=nw(m),y0=wage(m),pm=payMe(m),t=await play('forty',m,ans,T),e=m.en;if(e.ans!==ans||onGet(m,'enough').ans!==ans)no('the answer is not remembered',T);
+      if(/couldn't have told you one thing/.test(t)===!!lit)no('the clue is wrong',T);if(e.L.length!==(ans==='more'&&!lit?2:1)||e.L.at(-1)[1]!==(ans==='more'&&!lit?'':'v'))no('the wrong mark on the lid',T+JSON.stringify(e.L));
+      if(ans==='more'&&(Math.abs(nw(m)-w0)>1||wage(m)!==y0||F.work!=='steady'))no('carrying on changes something',T);
+      if(ans==='less'){const s=/about ◕([\d,]+) a month less/.exec(t);if(F.work!=='easy'||!s||Math.abs(num(s[1])-(pm-payMe(m))/12)>6)no('a shorter week costs something else',`${T}: ${s&&s[1]} against ${Math.round((pm-payMe(m))/12)}`)}
+      if(ans==='new'){const s=/About ◕([\d,]+) a year, not ◕([\d,]+)\. First a course, ◕([\d,]+)/.exec(t);if(!s||Math.abs(num(s[1])-payAvg(m))>20||Math.abs(num(s[3])-(w0-nw(m)))>1||m.noPay!==1||!m.retr||jlOf(m,m.track)<=0)no('starting again is not what the button said',`${T}: ${s&&s.slice(1)} against ${Math.round(payAvg(m))}, ${Math.round(w0-nw(m))}`)}
+      e.k=kid?L:'';e.fr=ans==='less'?9:0;const F0=F.work,j=JSON.stringify(m);if(w!=='all'){m.age=44;m.noJob=0;const v0=nw(m);await play('after',m,'',T+' after');if(Math.abs(nw(m)-v0)>1)no('what came of it moves money',T)}
+      for(const x of ans==='more'&&!lit?['','late']:ans==='less'?['','back']:['']){m=F.m=JSON.parse(j);F.work=F0;m.age=kid?74:75;if(x==='late'){m.en.late=51;m.en.L.at(-1)[1]='v'}if(x==='back')m.en.fr=2;const N=m.en.L.length,t2=await play('visit',m,'',`${T} visit ${x}`);
+        if(/too late/i.test(t2)!==(x==='late'))no('the visit gets the ending wrong',T+x);if(/Why did you stop/.test(t2)!==(x==='back'))no('Fridays that never were',T+x);if(!kid&&/On ours|remembers the beans|with the egg/.test(t2))no('a stranger remembers childhood',T);if(m.en.L.length!==N+(ans==='new'&&!lit?1:0))no('the wrong number of numbers',T);if(!F.lid||F.lid.L.length!==m.en.L.length)no('the lid is not kept for the next life',T);if(/@|◕0\b/.test(t2))no('an odd number',T)}}
+    /* nothing to learn: two answers, not a broken third */
+    {const m=set(41,{w:'own',kid:8});m.love='out';const r0=TRACKS;const L2=LOVES.out.tr;LOVES.out.tr=[];const t=await play('forty',m,'less','nothing to learn');LOVES.out.tr=L2;if(/Start again/.test(t))no('starting again as nothing','')}
+    /* when it comes */
+    {const D=(f,o={})=>{const m=set(41,{w:'all',kid:8,...o});f&&f(m);n++;return enDue(F)};if(D()!=='forty')no('never due','');for(const[k,f]of[['the jar is not there yet',m=>{m.idx=1000;m.en.past=0}],['the money has gone again',m=>{m.idx=1000}],['card debt',m=>{m.d.card=3000}],['out of work',m=>{m.noJob=1}],['already on shorter weeks',()=>{F.work='easy'}],['stopped work',()=>{F.work='stop'}],['two big scenes lately',m=>{m.onN=[38,40]}],['too young',m=>{m.age=36}]])if(D(f)==='forty')no('asked when it should wait',k);
+      const m=set(41,{w:'all',kid:8});if(onDue(F)==='kind')no('an invitation takes its place','');m.en.at=30;if(!onDue(F))no('nothing else is due once it has been',''); }
+    /* whole lives by answer. Each scene starts from the middle, so the sum is what the answers did */
+    const res={},real=nmPlay;for(const ans of['more','less','new','notice','wrong']){let sum=0;for(const lit of[1,0]){const m=set(24,{lit,rich:12000});F.lid=null;const got=[];nmPlay=async(F,q)=>{for(let i=0;q&&i<12;i++){if(!q.o){q=q.next();continue}const a=ans==='notice'?(lit?'more':'less'):ans==='wrong'?(lit?'less':'more'):ans;q=(q.o.find(o=>o.tag===a)||q.o[0]).go()}};
+        for(let a=24;a<=84;a++){m.age=a;S.y=(a-24)%5;if(a===33)m.kids=[{name:'Wren',fs:90211,born:33,tie:60,mem:[]}];if(a===40)m.idx=2e5;if(a>=66)F.work='stop';m.noJob=0;m.lv={h:55,r:55,p:lit?65:25,f:50};const l0={...m.lv},st=()=>{const e=m.en||{};return{lid:e.w||0,forty:e.at||0,after:e.aft||0,visit:e.vis||0}},s0=st();enYear(F);await 0;const s1=st(),ch=Object.keys(s1).filter(k=>s1[k]!==s0[k]);if(ch.length>1)no('two scenes in a year',a);got.push(...ch);for(const k in m.lv)sum+=clamp(m.lv[k],0,100)-l0[k]}
+        if(got.join(' ')!==(A===1?'lid forty visit':'lid forty after visit'))no('scenes that never come, or come twice',`${ans} ${lit}: ${got.join(' ')}`);if(enLetter(m).length)no('the letter repeats the visit','')}
+      res[ans]=Math.round(sum/2*10)/10;n++}
+    nmPlay=real;for(const a of['more','less','new'])if(res.notice<res[a]+2)no('a fixed answer does as well as noticing',JSON.stringify(res));if(res.wrong>res.notice-6)no('the wrong answer costs nothing',JSON.stringify(res));
+    /* the letter, an older save, and a computer family */
+    {const m=set(70,{w:'fri'});if(enLetter(m).length!==1)no('no line in the letter','');m.en=null;if(enLetter(m).length)no('a letter about no lid','');const o=set(50);delete o.en;delete F.lid;enYear(F);if(o.en)no('an older save is asked too late','');const B=S.fam.find(f=>f.id==='cass');if(B){F.m=set(41,{w:'all',kid:8});B.m=JSON.parse(JSON.stringify(F.m));B.work='steady';B.cs=newCS(B.m);S.y=1;enYear(B);n++;if(!B.m.en.at||B.m.en.ans!=='more')no('the careful family out of character',JSON.stringify(B.m.en))}}
+    return{out,n,res}},[A,!!SH]);
+  r.out.forEach(x=>bad(...x));n+=r.n;console.log(`generation ${A+1}`,Object.entries(r.res).map(([k,v])=>`${k} ${v}`).join(' | '));await c.close()}
+(async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch();await Promise.all([0,1,2].map(A=>gen(b,A)));await b.close();console.log('games',n,'/',n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

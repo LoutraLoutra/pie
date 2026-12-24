@@ -43,6 +43,7 @@ talk:'<path d="M6 12h52v32H30L18 56V44H6z" fill="#fff" stroke="#8a7a92" stroke-w
 happy:'<circle cx="32" cy="32" r="24" fill="#f2a93b"/><path d="M20 36q12 14 24 0" stroke="#2b1620" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="24" cy="26" r="3"/><circle cx="40" cy="26" r="3"/>',
 smile:'<circle cx="32" cy="32" r="24" fill="#f2a93b"/><path d="M20 38h24" stroke="#2b1620" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="26" r="3"/><circle cx="40" cy="26" r="3"/>',
 card:'<rect x="6" y="16" width="52" height="34" rx="5" fill="#5b5bd6"/><path d="M6 24h52v8H6z" fill="#2b2440"/><path d="M12 41h16" stroke="#fff" stroke-width="4"/>',
+pen:'<path d="M10 54l5-16L44 9l11 11-29 29z" fill="#5b5bd6"/><path d="M10 54l5-16 11 11z" fill="#f4e3c3"/><path d="M6 60h34" stroke="#b8285a" stroke-width="4" stroke-linecap="round"/>',
 kid:'<rect x="6" y="10" width="52" height="40" fill="#b8285a"/><path d="M6 10h12q0 26-12 40zM58 10H46q0 26 12 40z" fill="#8a1c44"/><path d="M32 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#f2c14e"/>'};
 const onIc=k=>k==='jar'?`<g transform="translate(5 0) scale(.88)">${fmJar(0,0,1,.75)}</g>`:ONIC[k]||FMIC[k];
 const onSea=n=>`<rect width="390" height="330" fill="${n?'#2b3766':'#f9c98b'}"/><circle cx="318" cy="${n?84:110}" r="${n?17:28}" fill="${n?'#fdf1c8':'#fff0b8'}"/>${n?onStars:''}<path d="M0 178q60-46 120-18t110-22 160 26v40H0z" fill="${n?'#1f2a50':'#d98d62'}"/><rect y="196" width="390" height="134" fill="${n?'#223c66':'#5f9fb5'}"/><path d="M20 214h60M130 224h70M270 212h80" stroke="#fff" opacity=".35" stroke-width="3"/>`;
@@ -135,7 +136,7 @@ function onDue(F){const m=F.m,a=m.age,O=id=>onGet(m,id),t=O('trip'),e=O('elder')
   if(e&&!e.gone&&(e.c==='Gran'?a>e.a:!onElder(m)))return'gone';
   if(t&&!m.onOut&&m.onOff&&a-m.onOff<=2&&a>=28&&a<62&&onMate(m))return'out';
   if([...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length>=2)return null;/* what's normal, the big school and the habit count too */
-  if(hfReady(F))return null;/* the friend's impression goes first: these can come a year or two later */
+  if(hfReady(F)||enReady(F))return null;/* so does the number on the lid (39-enough.js) *//* the friend's impression goes first: these can come a year or two later */
   if(!t&&a>=20&&a<=26&&(availW(m)>=850*onG()||a>=22)&&!(hOn(m)&&a<24))return'trip';
   if(!e&&onWork(F,m)&&a>=22){const E=onElder(m);if(E&&(E.gran?a>=27&&a<=40:E.left<=3))return'elder'}
   if(t&&!O('hollow')&&act()%3!==1&&a>=t.a+2&&a>=24&&a<=32)return'hollow';

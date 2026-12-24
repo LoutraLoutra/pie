@@ -32,9 +32,9 @@
 
 | Idea | Picked / rejected / parked | Why (Loutra or Max) |
 | --- | --- | --- |
-| The chipped jar | Picked, built as v72.48 | Loutra: "I like this idea. Implement it". Ticks or smiles instead of scratches, "since most uses are about the jar fulfilling its intended function" |
+| The chipped jar | Picked, built as v72.49 | Loutra: "I like this idea. Implement it". Ticks or smiles instead of scratches, "since most uses are about the jar fulfilling its intended function" |
 | The signed last line in a biscuit | Waiting | Loutra: fortune cookies feel "a little odd" in this world, so what carries the line has to be settled first |
-| Cut lines that explain the windowsill slice | Picked, done in v72.48 | Loutra: "agreed. I like this a lot." The farewell's Long Table line no longer says what it was for |
+| Cut lines that explain the windowsill slice | Picked, done in v72.49 | Loutra: "agreed. I like this a lot." The farewell's Long Table line no longer says what it was for |
 | Cuts to the world bible | Picked, done in the bible | Loutra: "agree with these bible cuts". The cut parts are kept in a drawer file. The Wardens' Question stays for now |
 | What they were no good at; the spare cardigan; the bible as cards | Liked, added to the bible | Loutra: "like this"; "good idea", and parts of the bible still "feel abstract and distant" |
 | The baby's name and the coats-on supper | Mock-up made, waiting | From Loutra's own idea of hand-me-downs, names and family traditions |

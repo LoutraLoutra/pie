@@ -66,7 +66,7 @@ function jrDue(F){const m=F.m,a=m.age,J=jrOf(m),G=F.jr??={};if(m.alive===false||
   if(S.y<YPC-1&&m.sch2==null&&lnKid(m,10,10)&&lnDue(F))return null;
   if([...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length>=2)return null;
   if(J.got==null)return J.from&&a>J.from.at?'come':null;
-  if(hfReady(F))return null;const t=J.t.at(-1);if(!t||t.s||a-t.a>3)return null;
+  if(hfReady(F)||enReady(F))return null;const t=J.t.at(-1);if(!t||t.s||a-t.a>3)return null;
   if(!J.from&&!G.lid)return'lid';
   return !G.smile&&(G.lid||J.from)&&jrKid(m)?'smile':null}
 const jrKid=m=>m.kids.find(k=>!k.dead&&kidAge(m,k)>=4&&kidAge(m,k)<=8);
