@@ -46,6 +46,8 @@ let errs=0,n=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
     /* the stake fits the life, and nobody shares a neighbour's name */
     {const L=new Set();for(const o of[{},{cash:10},{cash:5000},{kids:[{name:'Wren',fs:9,born:24,tie:60,mem:[]}]}]){const m=set(28,o);L.add(ptStake(m,50))}if(L.size<4)no('every life has the same thing at stake',[...L].join(' | '));
      const m=set(28,{name:'Theo'});await play('called Theo','pot',['Go on','March','put his in']);if(F.pot.nm.theo==='Theo')no('two people called Theo','');for(const w of Object.values(PTWHO))if(w[1]!==w[0]&&(NAMES.includes(w[1])||Object.values(REGN).some(r=>(r.g||[]).includes(w[1]))))no('a spare name a meeple can have',w[1])}
+    /* the stranger's message (v72.60: it showed in 1 bot game in 18): it waits for an invitation at first, never after five years, and not for ever */
+    {const m=set(28);await play('before the message','pot',['Go on','March','put his in']);const od=onDue,at=g=>{fit(m,28+g,{cash:900});return ptDue(F)};for(const[g,busy,w]of[[1,0,null],[2,0,'msg'],[4,1,null],[6,1,'msg'],[20,1,'msg'],[21,0,null]]){onDue=()=>busy?'wed':null;const d=at(g);if(d!==w)no('the message comes at the wrong time',`${g} years on, ${busy?'an invitation due':'nothing else due'}: ${d}`)}onDue=od}
     {const q=w=>{if(ptDue(F))no('a scene out of nowhere',w)};set(28,{cash:20000});q('rich');set(19);q('nineteen');set(28).noJob=1;q('no job');set(28);S.gens=1;q('nobody comes after');S.gens=3;const m=set(28);m.onLast=28;q('a second scene in a year');
      window.__audit=1;set(28);if(ptYear(F))no('the audits are asked','');window.__audit=0;const B=S.fam.find(f=>!f.human);if(B&&ptYear(B))no('a computer family is asked','')}
     return{out,n}},!!SH);
