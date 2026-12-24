@@ -12,6 +12,7 @@ When the same kind of complaint comes back from playtest notes (for example "too
 3. **A recap closes one thing and opens one.** It is always saved, so stopping there costs nothing, and it says "Saved" on a player's first two recaps only. It answers last turn's question, and ends on one question that is truly open in this life. Never two, never a tease the game already knows the answer to, and never anything that costs the player for stopping. Celebration (the ✦ card and its chime) belongs to a decision from an earlier turn that paid off, not to luck or to finishing a turn. `tools/pull-check.js` and `tools/journey.js` check this on every pull request. (From Loutra's 21 Dec go-ahead on the ethical engagement research.)
 
 4. **A money choice says its limit and its effect.** If a rule caps it, the last button is that cap and says so ("Most allowed: ◕20k"). If it moves money between now and later, one line under it says what it costs this year and what it could become, worked out by the plan's own budget. (From Loutra's notes of 19, 20 and 24 Dec.) `tools/plan-words-check.js` checks the ISA and the salary swap.
+5. **Choices that differ only in the amount share one card.** One title, one chip for each amount, one line of words. (Loutra and Max, 24 Dec.) `tools/plan-words-check.js` fails when two buttons on the plan read the same but for the number.
 
 ## Entry format
 
