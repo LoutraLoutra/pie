@@ -119,7 +119,7 @@ function soCaseArt(so){const P=soDrPool(),g=SOGOOD[so.good][0],lv=SOLOVE[so.love
  ${it('dream',530,262,`<g transform="scale(.62)">${[so.d1,so.d2].map((i,j)=>{const c=SLC[DR[P[i]].s]||'#888';return`<g transform="translate(${-18+j*36} ${j*6-4}) rotate(${j?5:-5})"><rect x="-22" y="-28" width="44" height="52" fill="#fffaf0" stroke="#d9cbb0"/><rect x="-17" y="-23" width="34" height="30" fill="${c}" opacity=".25"/><g transform="translate(0 -8) scale(1.1)" fill="${c}">${PICO[DR[P[i]].s]||''}</g></g>`}).join('')}</g>`,'Two dreams')}
  ${it('baby',215,378,`<g transform="translate(-24 -38) scale(1)">${face(soFace(so,so.look),'',{age:18,h:70,joy:80,w:0}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`,NAMES[so.name])}
  ${it('home',320,378,`<path d="M-22 12h44v-24l-22 -16l-22 16z" fill="#e2a85a"/><rect x="-6" y="0" width="12" height="12" fill="#8a5a3a"/>`,{easy:'A comfortable home',normal:'An ordinary home',hard:'A hard start'}[SODIFF[so.diff]]||'Home')}
- ${it('jar',425,378,fmJar(-24,-34,.78,0),'Mum\'s jar')}
+ ${it('jar',425,378,fmJar(-24,-34,.78,0,1),'Mum\'s jar')}
  </svg>`}
 /* The moments, in order; each returns after setting its part of so */
 async function soMomTown(so){so.reg=SOREG.indexOf(await soScene({age:0,title:'Where is the cradle?',line:'Seven regions, seven kinds of life. Where your meeple grows up shapes the jobs nearby, the pay and the price of a home.',svg:soIsleArt()+(soN()?soTowns():''),foot:soN()?'':SOREG.map(k=>`<b>${VOICE[k]}</b>: ${SOREGL[k].split('. ').slice(-1)[0].replace(/\.$/,'')}`).join(' · ')}))}

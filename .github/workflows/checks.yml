@@ -205,6 +205,10 @@ jobs:
       - name: Your habit gets a face (every habit and answer, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Your habit" node tools/habit-check.js
+      # The chipped jar (38-jar.js): which bills and lean years leave a tick, and the jar handed down through three lives, on a phone
+      - name: The chipped jar (ticks, and three lives of handing it down, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The chipped jar" node tools/jar-check.js
       # "Enough?" (39-enough.js): the number on the lid, the day the jar passes it, every answer in three generations, what each costs, and that no fixed answer wins.
       - name: Enough? (every job, wish and answer, on a phone)
         timeout-minutes: 3
