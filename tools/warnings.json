@@ -6,7 +6,7 @@
     ],
     "verdict": "fix",
     "by": "v72.20",
-    "why": "Hard to read, above all on a phone in daylight. Greens, reds, mood labels and missed dreams were darkened; greyed-out buttons no longer count, because they are meant to look off. One figure inside a blue-grey pay bar was still 4.46:1 in v72.18; fixed in v72.20 (tools/window-check.js checks every bar colour)."
+    "why": "Hard to read, above all on a phone in daylight. Greens, reds, mood labels and missed dreams were darkened; greyed-out buttons no longer count, because they are meant to look off. One figure inside a blue-grey pay bar was still 4.46:1 in v72.18; fixed in v72.20 (tools/window-check.js checks every bar colour). v72.55: the word Health, at 4.45:1 on the pink strips of the recap on one phone game; its ink is now darker (5.2:1)."
   },
   "text overlaps": {
     "seen": [

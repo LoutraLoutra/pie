@@ -63,7 +63,7 @@ const docHab=m=>{const A=(typeof FofM==='function'&&(FofM(m)||{}).acts)||{};retu
 const lodgeAlone=m=>!(m.pt&&m.pt.on)&&!m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<18});
 const okR=m=>!!(m.pt&&m.pt.on)&&(m.age>=60||(typeof FofM==='function'&&(FofM(m)||{}).work==='stop'));
 /* v71.17 (journey bots: slice names were 2:1 to 3.4:1 on white): text in a slice's colour uses a darker ink in light mode, keeping the bright colour for fills and borders */
-const SLINK={'#f2a93b':'#8a5a00','#d08a1c':'#8a5a00','#2e9e5b':'#1d7a43','#ef7d3c':'#a8470f','#19a7c9':'#0b6f88','#e08a00':'#8a5a00','#9b4fc9':'#8238b0','#3f7fd9':'#2a5fae','#13846a':'#0f6e58'},slInk=c=>SLINK[c]?`light-dark(${SLINK[c]},${c})`:c;
+const SLINK={'#f2a93b':'#8a5a00','#d08a1c':'#8a5a00','#2e9e5b':'#1a6e3c','#ef7d3c':'#a8470f','#19a7c9':'#0b6f88','#e08a00':'#8a5a00','#9b4fc9':'#8238b0','#3f7fd9':'#2a5fae','#13846a':'#0f6e58'},slInk=c=>SLINK[c]?`light-dark(${SLINK[c]},${c})`:c;
 /* w and pi are no longer slices: they stay as names and colours for net worth and the engine gauge */
 const SLN={s:'Security',h:'Health',r:'Relationships',p:'Purpose',c:'Freedom',f:'Fun',w:'Wealth',pi:'Passive income engine'},SLC={s:'#f2a93b',h:'#2e9e5b',r:'#ef7d3c',p:'#5b5bd6',c:'#b8409f',f:'#19a7c9',w:'#f2a93b',pi:'#b8285a'};
 /* progressive unlocks, kept on this device across games */

@@ -228,6 +228,8 @@ async function playGame(g,browser){
   p.on('pageerror',e=>{(stat.err??=[]).push('page error: '+e.message.split('\n')[0].slice(0,160))});
   p.on('console',m=>{if(m.type()==='error'){const t=m.text();if(/favicon|net::ERR|Failed to load resource/.test(t))return;(stat.err??=[]).push('console error: '+t.split('\n')[0].slice(0,160))}});
   p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
+  // v72.55: a phone game stuck once on a card whose button works, and nothing said why. The page now keeps its last taps for the report.
+  await p.addInitScript(()=>{window.__taps=[];for(const t of['pointerdown','pointerup','click'])window.addEventListener(t,e=>{const e0=e.target;__taps.push(`${t} ${e0.tagName||'page'}.${e0.getAttribute&&e0.getAttribute('class')||''} ${Math.round(e.clientX)},${Math.round(e.clientY)}`);if(__taps.length>9)__taps.shift()},true)});
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
   const t0=Date.now();let story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(process.env.RELOAD==='0'?[]:[1,8]);
@@ -292,7 +294,7 @@ async function playGame(g,browser){
     // Tooltips, telling and emotional peaks: read each new screen once (screen-scan.js).
     if(fp!==last&&st.phase!=='setup'&&(st.phase!=='living'||st.dlg)){const x=await p.evaluate(SCAN.page,SCAN.WORDS).catch(e=>{if(process.env.DEBUG)console.log('SCAN',e.message);return null});if(x)SCAN.add(log,x)}
     if(fp===last)same++;else{same=0;last=fp;checkNext=true}
-    if(same>40){await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
+    if(same>40){const why=await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human),b=document.querySelector('[data-c]'),r=b&&b.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return JSON.stringify({phase:S.phase,card:F&&F.card,cur:S.cur,wired:b&&!!b.onclick,top:r&&Math.round(r.top),high:r&&Math.round(r.height),under:h&&h.tagName+'.'+h.getAttribute('class')+'#'+h.id,taps:window.__taps})}).catch(e=>e.message);console.log('  stuck, state: '+why);(stat.stuck??=[]).push(why);await issue('stuck: clicking does nothing',`${st.phase} ${st.dlg} "${st.dtitle}" buttons: ${st.btns.slice(0,6).map(b=>b.lab).join(', ')}`,st);break}
     if(!st.btns.length){empty++;if(empty>60){await issue('stuck: nothing to click',`${st.phase} ${st.dlg} "${st.dtitle}"`,st);break}await p.waitForTimeout(250);continue}
     empty=0;
     if(st.dlg&&same===0&&st.dtitle!==stat.lastT&&!/intro|tutcard/.test(st.dlg)&&st.phase!=='setup'){const hit=/\badv\b/.test(st.dlg)?[]:CARD_RULES.filter(r=>!(r.skip&&r.skip.test(st.dtitle))&&r.card.test(r.body?st.dtitle+' '+st.dbody:st.dtitle));
@@ -339,6 +341,8 @@ async function playGame(g,browser){
       if(n){await jumpCheck(p,'[data-jt="1"]',`activity "${n}"`,'#plan label.act',n,st,issue);stat.clicks++;continue}}
     // Click it the way a person would: it must be visible, on screen (after scrolling) and not covered.
     if(planTap){try{await p.evaluate(i=>{const e=document.querySelector(`[data-jb="${i}"]`);if(e)e.setAttribute('data-jt','1')},pick.i);await jumpCheck(p,'[data-jt="1"]',`"${pick.lab.slice(0,40)}"`,'#plan button,#plan .chip,#plan [data-c]',null,st,issue);stat.clicks++;await p.waitForTimeout(60);continue}catch(e){}}
+    /* v72.55: a button half under the news ticker is brought clear of it first, as a person would; the bot's tap on the very edge landed on the ticker, for ever */
+    await p.evaluate(i=>{const e=document.querySelector(`[data-jb="${i}"]`),t=document.querySelector('#tkbar:not([hidden])');if(!e||!t||t.contains(e))return;const r=e.getBoundingClientRect(),k=t.getBoundingClientRect().top;if(r.top<k&&r.bottom>k)e.scrollIntoView({block:'center',behavior:'instant'})},pick.i).catch(()=>{});
     try{await p.click(`[data-jb="${pick.i}"]`,{timeout:2500})}
     catch(e){
       // A dialog that opened just now (Mira, a moment) covers the screen: that's the game's turn, not a bug.
