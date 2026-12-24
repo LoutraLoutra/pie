@@ -6,6 +6,7 @@
 const RULESRC={
  it:'https://www.gov.uk/income-tax-rates',
  ni:'https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions',
+ vat:'https://www.gov.uk/vat-rates',
  cgt:'https://www.gov.uk/capital-gains-tax/rates',
  cga:'https://www.gov.uk/capital-gains-tax/allowances',
  iht:'https://www.gov.uk/inheritance-tax',
@@ -48,6 +49,7 @@ const RULESRC={
 const RULEBOOK=(()=>{const Y='2026/27',C='2026-12-21',R={},add=(s,o)=>{for(const k in o){const e=o[k];R[k]={n:e[0],v:e[1],p:e[2]||'',s,y:Y,c:C,...(e[3]||{})}}},nx=(v,st='proposed')=>({next:{v,from:'2027-04',st}});
 add('it',{pa:['Tax-free allowance',12570],basic:['Income taxed at the basic rate',37700],hi:['Higher rate starts',50270],taper:['Allowance starts to shrink',100000],add:['Additional rate starts',125140],rb:['Basic rate',.2],rh:['Higher rate',.4],ra:['Additional rate',.45]});
 add('ni',{niR:['National Insurance rate',.08],niU:['National Insurance rate above the higher line',.02],lel:['Lower earnings limit: pay that earns a qualifying year',129,'w',nx(133)],ni3:['Filling a missing year (Class 3)',18.40,'w',nx(19.05)]});
+add('vat',{vat:['Value Added Tax, standard rate',.2]});
 add('cgt',{cgB:['Capital gains tax, basic rate',.18],cgH:['Capital gains tax, higher rate',.24]});
 add('cga',{cga:['Gains free of tax each year',3000]});
 add('iht',{nrb:['Estate passed on free of tax',325000],ihR:['Inheritance tax',.4],ihC:['Inheritance tax when a tenth goes to charity',.36]});

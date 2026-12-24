@@ -125,3 +125,7 @@ When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES
 ## Gifts to an heir check
 
 `node tools/gift-check.js` (a few seconds) gives money to an heir at different ages in a steady 5% market, lives the giver's years and then the heir's, and works out what should be there. It fails when a gift arrives already grown (before v72.25 the same years counted twice), when the monthly "Gifts for my heirs" jar or a promise to a child never arrives, when tax on late gifts is lost, when a grandchild's Walled Garden grows twice, or when an old save keeps the wrong figures.
+
+## Money names check
+
+`node tools/names-check.js` (a few seconds) checks the Hearthmere names that spell UK acronyms (ISA, NI, UC and the rest). It fails when a retired name is back in the game's text, an old nickname is used outside the places people speak, the first use on a screen comes without its letters, a later one repeats them, or a tooltip doesn't give the real UK name.
