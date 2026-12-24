@@ -39,6 +39,8 @@ const fromText=(name,txt)=>{const L=[];if(/\.html?$/.test(name)){let last=0;cons
     const body=txt.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g,x=>x.replace(/[^\n]/g,' ')).replace(/<!--[\s\S]*?-->/g,x=>x.replace(/[^\n]/g,' '));body.split('\n').forEach((t,i)=>L.push({line:i+1,text:t}))}else L.push(...strings(txt));
   return L.map(o=>({file:path.basename(name),line:o.line,text:prose(o.text)})).filter(o=>o.text)};
 const now=()=>fs.readdirSync(path.join(ROOT,JS)).filter(f=>f.endsWith('.js')).flatMap(f=>fromText(f,fs.readFileSync(path.join(ROOT,JS,f),'utf8'))).concat(fromText('index.html',fs.readFileSync(path.join(ROOT,'prototype/index.html'),'utf8')));
+// After a squash merge the marked commit is only on GitHub, so fetch it when a fresh clone lacks it.
+const have=ref=>{try{git('cat-file','-e',ref+'^{commit}')}catch{git('fetch','-q','origin',ref)}return ref};
 const then=ref=>new Set(git('ls-tree','--name-only',ref,JS+'/','prototype/index.html').trim().split('\n').filter(f=>/\.(js|html)$/.test(f)).flatMap(f=>fromText(f,git('show',`${ref}:${f}`))).map(o=>o.text));
 const fresh=(L,old)=>L.filter(o=>!old.has(o.text));
 const list=L=>{let h='',s='';for(const o of L){const k=`${o.file}:${o.line}`;if(k!==h)s+=`\n## ${h=k}\n`;s+=`- ${spoken(o.text)?'[said] ':''}${o.text}\n`}return s};
@@ -51,7 +53,7 @@ if(require.main===module){const a=process.argv.slice(2),led=()=>JSON.parse(fs.re
   const rel=a[0]==='--release';if(rel)a.shift();
   const files=a.filter(f=>/\.(html?|js)$/.test(f)&&fs.existsSync(f));let L,what;
   if(files.length){L=files.flatMap(f=>fromText(f,fs.readFileSync(f,'utf8')));what=files.map(f=>path.basename(f)).join(', ')}
-  else{L=now();if(process.env.ALL)what='the whole game';else{const ref=process.env.SINCE||led().commit;L=fresh(L,then(ref));what=process.env.SINCE?`new since ${ref}`:`unread since ${led().version}`}if(a.length){L=L.filter(o=>a.some(x=>o.file.startsWith(x)));what+=` (${a.join(', ')})`}}
+  else{L=now();if(process.env.ALL)what='the whole game';else{const ref=process.env.SINCE||led().commit;L=fresh(L,then(have(ref)));what=process.env.SINCE?`new since ${ref}`:`unread since ${led().version}`}if(a.length){L=L.filter(o=>a.some(x=>o.file.startsWith(x)));what+=` (${a.join(', ')})`}}
   if(process.env.SPOKEN)L=L.filter(o=>spoken(o.text));
   console.log(`# Lines to read aloud: ${what}\n\n${L.length} lines, ${L.filter(o=>spoken(o.text)).length} of them said by somebody. Brief: tools/NATURAL-LINES.md\n${list(L)}`);
   if(rel&&L.length){console.error(`${L.length} lines nobody has read aloud. Read them (tools/NATURAL-LINES.md), settle the flags, then run --read.`);process.exit(1)}}
