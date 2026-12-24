@@ -196,3 +196,5 @@ const CMTFX={foster:['r','A foster child at the table',4],book:['p','Writing, ea
 
 /* v71.52: what a dream asks for, shown as a small icon on the dream strip: coins, time, career or place */
 const drPr=D0=>D0&&!D0.mg?(D0.c?'c':D0.pr||null):null;
+/* v72.64 (Loutra): "the kind of parent they still call every week" waits for a child who has grown up and could have stopped calling */
+const grownK=m=>m.kids.find(k=>!k.dead&&kidAge(m,k)>=18);

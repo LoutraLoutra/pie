@@ -67,3 +67,10 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - New audit rule: `tools/cc-check.js` plans and plays the same year for eight households, claimed and not claimed, and compares each kind of help.
 - Proof: fails on v72.42 (7 mismatches in Relief), passes on v72.43.
 - Still rough: the forecast repeats this year five times, so a family whose savings will soon fall low enough for Relief sees a shortfall a little too large.
+
+### 2026-12-24: the plan ignored "Swap pay for pension" (up to v72.63)
+- Seen by: Loutra asked what ticking the box does to the money now and in future. Claude found the bug while working out the answer.
+- What went wrong: the year took the swapped pay out of take-home and put it in the pension, but the plan's budget, its pay chart and its student loan payment did not. In Loutra's own game the plan promised about 13,500 a year more than would arrive.
+- Why the audit missed it: the audit checks the years that were played, and those were right. `tools/cc-check.js` compares the plan with the year for benefits and childcare only.
+- New audit rule: `tools/plan-words-check.js` plans and plays the same year with and without the tick, for sixteen households, and compares take-home, the amount swapped, the student loan and the words under the tick. The plan's list of figures now reads the budget instead of doing its own sums.
+- Proof: fails on v72.63, passes on v72.64.
