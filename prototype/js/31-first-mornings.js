@@ -59,6 +59,15 @@ async function soMomBig(so){const fs=fmFs(so),t=fmTook(so),K=FMKID.map(k=>({...k
     return{age:11,h:'First day at big school',svg:fmArt(fmBoard(fmPie(24,60,100,mine)+fmPie(136,60,100,K[0].v)+miss()+me(74,318,2.55)+kid(K[0],186))),p:[`“But which one's right?” says ${K[0].nm}.`,'“None of them,” says Miss Adair. “It only has to be yours.”',`Then the bell went. ${K[0].nm} sat with me at lunch.`],b:[{k:'go',go:1,l:'Go home'}]}},
     (k,s)=>{if(k==='go')return++s.n>3;if(k[0]==='k')s.kid=+k[1];else s.g=k})}
 
+/* v72.56: the pie drawn at eleven turns up once more, at about sixty, beside the one the meeple has now. At eleven the friend asked which pie was right; now the meeple asks, and the friend remembers what Miss Adair said.
+   If the friend has died or drifted off, the meeple finds it alone. Only for a player who lived the childhood. It reads the slices and changes nothing. The two pies are drawn as they always are, with no words about what's missing from them. Check: tools/story-facts.js */
+const fmDrew=()=>{const t=S.secret?'':Object.keys(SLMODE).find(k=>SLMODE[k]===S.mode)||'',v={s:46,h:46,r:46,p:46,c:46,f:46};if(v[t])v[t]=92;return{t:v[t]?t:'',v}};
+function pieBack(F,m){if(!F.human||!S.lived||act()!==0||(m.anc||[])[0]||m.pieBk||m.alive===false||m.eol||m.age<58||m.age>74)return;
+const{t,v}=fmDrew(),now=slicePts(m),top=SL.map(([k])=>k).sort((a,b)=>now[b]-now[a])[0],f=onMate(m),J=f&&f.n===fmMate(m)?f.n:'';m.pieBk=m.age;
+const was=!t?`I'd drawn every slice the same. Now ${SLN[top]} is the biggest.`:top===t?`I'd drawn ${SLN[t]} the biggest. It still is.`:`I'd drawn ${SLN[t]} the biggest. Now it's ${SLN[top]}.`;
+addMo(m,{k:'mon',pics:[moFace(m.fs,m.age),f&&J?moFace(f.fs,m.age):''],title:'First day at big school',line:J?`${J} was clearing out the loft, and found the pie I drew when we were eleven. ${was} “Which one's right?” I said. “None of them,” said ${J}, in Miss Adair's voice.`:`I was looking for the scissors, and I found the pie I drew when I was eleven. ${was} Miss Adair said it only had to be mine. I've put it on the fridge.`,
+sub:`<div class="fmtwo"><figure>${fmPie(0,0,120,v)}<figcaption>11</figcaption></figure><figure>${fmPie(0,0,120,now)}<figcaption>${m.age}</figcaption></figure></div>`});log(F,`The pie from the first day at big school turned up${J?` in ${J}'s loft`:' in a drawer'}.`)}
+
 /* That winter: what the jar is for, seen before anyone asks about it */
 async function soMomWinter(so){const fs=fmFs(so),rg=fmRg(so),mum=fmMum(fs);
   await fmScene(s=>({age:11,h:'That winter',svg:s.n===1?ncFour(fs,11,rg,1,{cold:1,snow:1}):fmArt(fmKitchen(rg,`<rect width="390" height="330" fill="#5d83b5" opacity="${s.n?.12:.42}"/>${fmFig(mum,41,236,262,3.8,{flip:1,col:'#5b5bd6',name:'Mum',mood:s.n?'content':'worried'})}${fmFig(fs,11,84,268,3.1,{mood:s.n?'content':'worried'})}<rect y="272" width="390" height="58" fill="#8a4f2e"/><rect y="266" width="390" height="14" fill="#c97d4b"/>${s.n===2?fmJar(328,46,.72,0,1)+[0,1,2,3,4,5].map(i=>`<ellipse cx="${132+i*13}" cy="${272-(i%2)*4}" rx="9" ry="4" fill="#f2b81c" stroke="#b8860b"/>`).join(''):fmJar(130,204,1,.8,1)}`),270,46),

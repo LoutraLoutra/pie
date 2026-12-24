@@ -7,6 +7,7 @@
 //  - Mira's giving chat doesn't say which cause is the meeple's dream;
 //  - someone with a partner, a child or a parent at home is said to eat alone;
 //  - a partner of five years or more (or with a shared child) is never mentioned again after a break-up, or comes to a funeral after dying;
+//  - a pet that died never comes up again (or does twice in a life), or the pie drawn at big school never turns up again, names the wrong slice, or is brought by a friend who has died;
 //  - last words don't say they are for the player (a reader took "You didn't give up on me" as said to the heir).
 // Usage (repo root): node tools/story-facts.js   (HTML= for another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
@@ -57,5 +58,18 @@ T('a partner after a break-up',`const P=(name,fs,met,off)=>({name,fs,met,off,on:
  base();m.age=30;m.pt=P('Ulrich',5,28,0);ptEnd(F,'divorce');if(/Ulrich/.test(fun(70)))no('a two-year relationship is at the funeral','');
  base();m.age=50;m.pt=P('Ulrich',5,20,0);ptEnd(F,'death');if(/Ulrich (came|died first)/.test(fun(70)))no('a partner who died is treated as one who left','');
  base();m.age=60;m.pt={...P('Ulrich',5,20,0),on:0,end:'divorce',endAge:50};if(!/together for 30 years and apart for 10/.test(fun(60)))no('an old save forgets the former partner',fun(60))`);
+// v72.56: a pet that died comes back once a life, by name, and the next life with the same kind hears a different story. The school pie turns up once.
+T('a pet that died',`window.__audit=0;const seen=new Set();for(const k of Object.keys(PETBK)){F.petBk={};const two=[];for(const life of [0,1]){Object.assign(m,{petBk:null,pet:null,alive:true,eol:null,pg:[{k,name:'Zebedee',age:40}]});const all=[];
+ for(m.age=40;m.age<=80;m.age+=5){F.moq=[];const b=JSON.stringify([m.lv,m.cash,m.rs]);petBack(F,m);if(b!==JSON.stringify([m.lv,m.cash,m.rs]))no('a dead pet moves a score, money or luck',k);F.moq.forEach(o=>all.push([m.age,o]))}
+ if(all.length!==1)no(all.length?'a dead pet comes back twice':'a dead pet is never mentioned again',k+' '+all.length);else{const[a,o]=all[0],t=txt(o.line);if(a<44||a>54)no('a dead pet comes back at the wrong time',k+' '+a);if(!(t+S.log[0].t).includes('Zebedee'))no('nobody says which pet',t);if(/undefined|null|NaN/.test(o.title+t))no('a broken pet line',t);two.push(t)}}
+ if(two[0]===two[1])no('two lives hear the same pet story',k)}
+ F.moq=[];Object.assign(m,{age:50,petBk:null,pet:null,pg:[{k:'dog',name:'Zebedee',age:42}]});familyNews(F);if(!m.petBk)no('the start of a turn never brings a pet back','');
+ for(const k of Object.keys(PETN))if(!PETBK[k])no('a kind of pet that can never come back',k)`);
+T('the pie from big school',`window.__audit=0;const L0=S.lived,M0=S.mode;m.anc=[];Object.assign(m,{alive:true,eol:null,onP:null,friend:null});const go=(mode,top,friend)=>{S.mode=mode;m.pieBk=null;m.onP=null;onPals(m);if(!friend)m.friend=null;for(const k of ['h','r','p','f'])m.lv[k]=k===top?90:20;const all=[];for(m.age=50;m.age<=88;m.age+=5){F.moq=[];const b=JSON.stringify([m.lv,m.cash,m.rs]);pieBack(F,m);if(b!==JSON.stringify([m.lv,m.cash,m.rs]))no('the school pie moves a score, money or luck','');if(F.moq.length){const v=slicePts(m);F.moq[0].big=SL.map(s=>s[0]).sort((a,b)=>v[b]-v[a])[0]}all.push(...F.moq)}return all};
+ S.lived=0;if(go(SLMODE.f,'f',1).length)no('a school pie nobody drew','');S.lived=1;S.secret=0;
+ for(const k of ['h','r','p','f'])for(const top of ['h','r','p','f'])for(const fr of [1,0]){const A=go(SLMODE[k],top,fr);if(A.length!==1){no('the school pie turns up '+A.length+' times',k);continue}const t=txt(A[0].line),big=A[0].big;
+  if(!t.includes("I'd drawn "+SLN[k]+' the biggest'))no('the school pie names the wrong slice',t);if(big===k?!/It still is/.test(t):!t.includes("Now it's "+SLN[big]))no('the pie now names the wrong slice',t);
+  if(/loft/.test(t)!==!!fr)no(fr?'the friend never brings it':'a friend who has gone brings it',t);if(/gap|seventh|missing|empty/i.test(t+A[0].sub.replace(/<svg.*?<\\/svg>/g,'')))no('the school pie explains the pie',t)}
+ m.pieBk=null;m.age=60;F.moq=[];familyNews(F);if(!m.pieBk)no('the start of a turn never brings the school pie back','');S.lived=L0;S.mode=M0`);
 for(const[k,b]of bad)console.log(`${b.n} x ${k} | e.g. ${b.ex}`);
 console.log('games',done,'/',N,'errors',errs);process.exitCode=done===N&&!errs&&!bad.size?0:1;
