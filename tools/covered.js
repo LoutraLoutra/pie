@@ -8,6 +8,6 @@ module.exports=function covered(){
     if(e.disabled||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;const f=float(e);if(!f||f.matches('.mo,#tutov,.filmo'))continue;
     const r=e.getBoundingClientRect(),R=f.getBoundingClientRect();if(!r.width||!r.height)continue;const by=new Map;let n=0;
     for(const x of[.15,.5,.85])for(const y of[.2,.5,.8]){const px=r.x+r.width*x,py=r.y+r.height*y;if(f.scrollHeight>f.clientHeight+1&&(py<R.top||py>R.bottom))continue;/* scrolled out of its own sheet */const h=document.elementFromPoint(px,py);if(!h||e.contains(h)||h.contains(e))continue;const g=float(h);
-      if(!g||g===f||g.matches('.mo,[role=dialog],#tutov,.filmo,.notestoast'))continue;/* a pop-up on top is on purpose */n++;by.set(g,1)}
+      if(!g||g===f||g.matches('.mo,.sts,[role=dialog],#tutov,.filmo,.notestoast'))continue;/* a pop-up on top is on purpose */n++;by.set(g,1)}
     if(n)out.push(`"${name(e)}" is under "${[...by.keys()].map(name).join('", "')}" (${n} of 9 points)`)}
   return out};

@@ -6,7 +6,7 @@
 //  - a scene is on screen with somebody who has died, or the audits or a computer family are asked;
 //  - a card is taller than the phone, over 90 words, broken, or uses the word tradition.
 // Usage (repo root): node tools/handed-on-check.js   (HTML=... for another build, SHOTS=folder to keep pictures, ONLY=tat|wall|boat)
-const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS,ONLY=process.env.ONLY||'';
 let errs=0,n=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
 (async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',e.message));let sn=0;

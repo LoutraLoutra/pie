@@ -8,7 +8,7 @@
 //  - more than one scene comes in a year or more than two in a turn, or a scene comes twice in a life;
 //  - an invitation lands on top of two other big scenes, or in the year a child of ten needs a school, or goes ahead of the friend's impression when that is ready (v72.47).
 // Usage (repo root): node tools/once-check.js   (HTML=... for another build)
-const {chromium,devices}=require('playwright'),path=require('path');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
 let errs=0,n=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
 async function gen(b,A){const c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',A+' '+e.message));await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto(HTML);await p.waitForTimeout(500);

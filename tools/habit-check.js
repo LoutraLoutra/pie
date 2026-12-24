@@ -7,7 +7,7 @@
 //  - one fixed answer does as well as listening first;
 //  - more than one scene comes in a year, a scene comes twice, or a save from before this build breaks.
 // Usage (repo root): node tools/habit-check.js   (HTML=... for another build; SHOTS=folder saves a picture of each card)
-const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
 let errs=0,n=0;const seen=new Set(),bad=(k,x)=>{errs++;const s=`ERR ${k} | ${x??''}`;if(!seen.has(s)){seen.add(s);console.log(s)}};
 async function gen(b,A){const c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',A+' '+e.message));let sn=0;

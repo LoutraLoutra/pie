@@ -28,8 +28,8 @@ function fmPie3(x,y,k){let o=`<g transform="translate(${x} ${y}) scale(1 .42)"><
 /* A scene of several beats in one card: only the first beat fades in, later ones change in place.
    f(s) gives {age,h,svg,p:[lines],b:[{k,l,go,on}],row}; pick(k,s) moves s on and returns true when the scene is over. */
 function fmScene(f,pick){return new Promise(res=>{const s={n:0},ov=document.createElement('div');ov.className='mo choose somo fmmo';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.innerHTML='<div class="mocard soc" aria-live="polite"></div>';const card=ov.firstChild;
-  const draw=()=>{const v=f(s);card.innerHTML=`<div class="soage">Age ${v.age}</div><h2>${v.h}</h2><div class="soscn">${v.svg}</div><div class="fmp">${v.p.map(x=>`<p>${x}</p>`).join('')}</div><div class="fmb${v.row?' fmrow':''}">${v.b.map(x=>x.t?`<p class="fmhr">${x.t}</p>`:`<button ${x.off?'disabled ':''}class="${x.go?'go':'alt'}${x.on?' on':''}${x.cl?' '+x.cl:''}" data-so="${x.k}"${x.on!=null?` aria-pressed="${!!x.on}"`:''}>${x.l}</button>`).join('')}</div>`;
-    card.scrollTop=0;card.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{if(ov.classList.contains('swap'))return;if(pick(b.dataset.so,s))moShut(ov,()=>res(s));else draw()});const q=card.querySelector('.go')||card.querySelector('[data-so]');if(q)q.focus({preventScroll:true})};
+  const draw=()=>{const v=f(s);card.innerHTML=`<div class="soage">Age ${v.age}</div><h2>${v.h}</h2><div class="soscn">${v.svg}</div><div class="fmp">${v.p.map(x=>`<p>${x}</p>`).join('')}</div><div class="fmb${v.row?' fmrow':''}">${v.b.map(x=>x.t?`<p class="fmhr">${x.t}</p>`:`<button ${x.off?'disabled ':''}class="${x.go?'go':'alt'}${x.on?' on':''}${x.cl?' '+x.cl:''}" data-so="${x.k}"${x.on!=null?` aria-pressed="${!!x.on}"`:''}>${x.l}</button>`).join('')}</div>${v.st?stHTML(S.fam.find(q=>q.human),v):''}`;
+    card.scrollTop=0;{const t=card.querySelector('.stl');if(t)t.onclick=()=>stSheet(S.fam.find(q=>q.human),ov,t)}card.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{if(ov.classList.contains('swap'))return;if(pick(b.dataset.so,s))moShut(ov,()=>res(s));else draw()});const q=card.querySelector('.go')||card.querySelector('[data-so]');if(q)q.focus({preventScroll:true})};
   moNext(ov);draw();document.body.appendChild(ov);const q=card.querySelector('[data-so]');if(q)q.focus({preventScroll:true})})}
 const fmSl=()=>SL.map(([k,n,c])=>({k,l:`<svg viewBox="-12 -12 24 24" width="20" height="20" fill="${c}" aria-hidden="true">${PICO[k]}</svg> ${n}`}));
 /* what the birthday child took, as the setup words for "what counts as a good life" */
@@ -149,21 +149,21 @@ function fmPips(F){const n=F.m.fmy.n,w={h:0,r:0,f:0,l:0};let tot=0;for(const e o
   let left=keep;P.forEach(p=>{F.pips[p[0]]=Math.floor(p[1]);left-=F.pips[p[0]]});P.sort((a,b)=>b[1]%1-a[1]%1).slice(0,Math.max(0,left)).forEach(p=>F.pips[p[0]]++);trimPips(F)}
 /* one dilemma: {q, o:[{ic,t,d,say,f}]}. f changes the life through the same doors as any other card */
 function fmDil(F){const m=F.m,mate=fmMate(m),D=m.fmy.d,app=/^Apprentice/.test(m.job||''),free=!m.home&&!(m.pt&&m.pt.on),mv=fmMv(m,'kiln'),cls=m.fmy.n.class||0;
-  const L=[free&&m.fmHome==='own'&&{k:'flat',mate:1,q:`${mate} turns up with two bags and a radio. “My room's gone damp. You've got a big cupboard, haven't you?”`,o:[
+  const L=[free&&m.fmHome==='own'&&{k:'flat',mate:1,st:'m',q:`${mate} turns up with two bags and a radio. “My room's gone damp. You've got a big cupboard, haven't you?”`,o:[
     {ic:'share',t:'Share the flat',d:`Split the rent: about ${C(3000)} a year less. Lose the quiet.`,say:`It is a very big cupboard. The radio lives in the kitchen now, and so does ${mate}.`,f:()=>{m.cost-=3000;m.fmHome='share';fx(F,`Sharing with ${mate}`,{r:4,f:1})}},
     {ic:'own',t:'Keep it to myself',d:'My own front door, and all of the rent.',say:`I helped ${mate} carry the bags to a cousin's. Then I had toast in complete silence, which I'd been looking forward to.`,f:()=>fx(F,'A door of my own',{h:1,r:-2})}]},
    m.fmHome==='share'&&!D.includes('flat')&&{k:'wash',q:'The washing-up has grown something green. Somebody has to say it. Everybody is looking at the ceiling.',o:[
     {ic:'hand',t:'Say it',d:'Kindly, but out loud.',say:'There was a silence. Then there was a rota. The rota has stickers.',f:()=>fx(F,'The kitchen rota',{r:2,h:1})},
     {ic:'bowl',t:'Just wash it',d:'Quicker than talking.',say:'I washed it. I have now washed it every day since.',f:()=>fx(F,'Everyone\'s washing-up',{h:1,f:-2})},
     {ic:'bed',t:'Look at the ceiling',d:'It\'s a nice ceiling.',say:'We named it Gerald. Gerald had to be carried out by two of us.',f:()=>fx(F,'Gerald',{f:2,h:-1})}]},
-   app?{k:'exam',q:'College exam on Friday. The site is short of people on Thursday night, and it\'s double pay.',o:[
+   app?{k:'exam',st:'m',q:'College exam on Friday. The site is short of people on Thursday night, and it\'s double pay.',o:[
     {ic:'study',t:'Go home and revise',d:'It counts towards better work later.',say:'I dreamed about question six. I passed. It was question six.',f:()=>{m.xp+=1500;fx(F,'Passed the college exam',{p:2})}},
     {ic:'clock',t:'Take the shift',d:`About ${C(fmNight(m))} for one night.`,say:'I passed by one mark. The examiner wrote “hm”.',f:()=>{addA(m,'cash',fmNight(m));fx(F,'A night shift before the exam',{p:-1})}},
     {ic:'hand',t:'Do both',d:`${C(fmNight(m))}, and very little sleep.`,say:'I did both. I don\'t remember Saturday. I\'m told it was sunny.',f:()=>{addA(m,'cash',fmNight(m));m.xp+=750;fx(F,'No sleep before the exam',{h:-3,p:1})}}]}
    :{k:'step',q:'There\'s a step up going at work. The notice says “experience or a certificate”.',o:[
     {ic:'hand',t:'Go for it',d:`${hWord(fmStepP(m))}. Pay goes up about 6% on a yes.${cls?' All those evenings in the library might help.':' Evenings in the library would have helped.'}`,f:()=>{const y=rn(m)<fmStepP(m);if(y){m.wageX*=1.06;fx(F,'A step up at work',{p:3});F.cs.ev.push(`${m.name} got the step up at work.`)}else fx(F,'Turned down for the step up',{p:-2});return y?'They read my form twice, and then they gave me the keys. I\'ve never had work keys.':'“Not this time,” they said. They were nice about it. That was worse.'}},
     {ic:'bed',t:'Not this year',d:'I\'ve only just learned where everything is.',say:'Someone else got it. They look tired.',f:()=>fx(F,'An easier year at work',{h:1,f:1})}]},
-   free&&regOf(m)!=='kiln'&&mv.w>=500&&{k:'move',mate:1,q:`${mate} has found work in ${VOICE.kiln}, the capital. “They're desperate for people like you. Come?”`,o:[
+   free&&regOf(m)!=='kiln'&&mv.w>=500&&{k:'move',mate:1,st:'m',q:`${mate} has found work in ${VOICE.kiln}, the capital. “They're desperate for people like you. Come?”`,o:[
     {ic:'map',t:`Move to ${VOICE.kiln}`,d:`Pay about ${C(mv.w)} a year higher. Rent about ${C(mv.r)} higher. The van costs ${C(2500)}.`,say:'Everyone here walks as if they\'re late. By the second week, so did I.',f:()=>{moveTo(F,'kiln');fx(F,'The big city',{f:2})}},
     {ic:'own',t:`Stay in ${VOICE[regOf(m)]}`,d:'The people I know, and the bus times I know.',say:'I waved from the platform until the train was the size of a sweet.',f:()=>fx(F,'Staying near everyone',{r:2})}]}];
   return L.find(d=>d&&!D.includes(d.k))}
@@ -173,7 +173,7 @@ const fmNight=m=>Math.round(8*2*NMW(m.age)*(1-UK.rb-UK.niR)/10)*10,fmStepP=m=>cl
 const fmRoomAt=(m,mate)=>fmRoom(m.reg||'bright',`${onRoomBits(m)}${mate?fmFig(FMKID[0].fs,m.age,322,302,3.6,{flip:1,name:fmMate(m),mood:'thriving',col:'#3f8f8a'}):''}${fmFig(m.fs,m.age,mate?214:250,302,3.6,{name:m.name})}`,clamp((m.cash||0)/Math.max(1,costs(m)*.5),0,1));
 const fmBig=(o,i)=>({k:'o'+i,cl:'fmdl',l:`<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">${FMIC[o.ic]}</svg><span>${o.t}<small>${o.d}</small></span>`});
 async function fmDilemma(F,d){const m=F.m;m.fmy.d.push(d.k);await fmScene(s=>s.say?{age:m.age,h:s.t,svg:fmArt(fmRoomAt(m,d.mate),230,70),p:[s.say],b:[{k:'go',go:1,l:'Go on'}]}
-  :{age:m.age,h:d.mate?`A knock from ${fmMate(m)}`:({exam:'Thursday night',step:'A notice on the wall',wash:'The kitchen'})[d.k],svg:fmArt(fmRoomAt(m,d.mate),190,90),p:[d.q],b:d.o.map(fmBig)},
+  :{age:m.age,h:d.mate?`A knock from ${fmMate(m)}`:({exam:'Thursday night',step:'A notice on the wall',wash:'The kitchen'})[d.k],svg:fmArt(fmRoomAt(m,d.mate),190,90),p:[d.q],b:d.o.map(fmBig),st:d.st},
   (k,s)=>{if(k==='go')return true;const o=d.o[+k.slice(1)];s.t=o.t;s.say=o.f()||o.say;for(const q in m.lv)m.lv[q]=clamp(m.lv[q],0,100);return false})}
 async function fmEvenings(F){const m=F.m,Y=m.fmy,L=FMEV.filter(e=>!e.ok||e.ok(m)),paid=!(m.study>0),SP=[[50,'Enjoy most of it'],[25,'A bit of both'],[8,'Save most of it']];let two=[],sp=SP.find(x=>x[0]===F.plan.fun)?F.plan.fun:25,say=null;
   const tag=e=>e.s.length?e.s.map(k=>SLN[k]).join(', '):`+${C(fmShift(m))} a year`;
