@@ -49,8 +49,10 @@ E('if(typeof foldHTML==="undefined")foldHTML=()=>""');/* so an older build fails
   await check('a round of noes within 120 words at its longest',worst('hRoll=()=>false',letters));
   await check('four yeses within 120 words at their longest',worst('hRoll=()=>true;window.__pick=()=>"down"',letters));w.__pick=null;
   /* v72.50: with four openings ticked, as it is sent: the ticks took it two words over in a bot game (122) */
-  await check('the openings board, four ticked, within 120 words',worst('hBoardMo=hBoardMo0','void hBoardMo(ME());for(let i=0;i<4;i++)document.querySelectorAll("[data-hbo]")[i]?.click()'));
-  await check('the openings board within 120 words at its longest',worst('hBoardMo=hBoardMo0','void hBoardMo(ME())'));
+  /* v72.52: one CI run drew 121. So every opening now says "about", has the longest feeling and headline, and one is a guaranteed interview */
+  E(`LOVES.__all={tr:Object.keys(TRACKS)};LOVES.__none={tr:[]};window.__pay0=hPayS;window.__news0=hNewsHTML;const __nl=HNEWS.map((x,i)=>i).sort((a,b)=>HNEWS[b][0].split(' ').length-HNEWS[a][0].split(' ').length)[0];hNewsHTML=()=>__news0(__nl);hPayS=(...a)=>__pay0(...a).replace(/^Starts (?!about)/,'Starts about ')`);
+  await check('the openings board, four ticked, within 120 words',worst('hBoardMo=hBoardMo0;m.love="__all";m.dread="__none";H.sw=(hBoard(m)[0]||{}).tr','void hBoardMo(ME());for(let i=0;i<4;i++)document.querySelectorAll("[data-hbo]")[i]?.click()'));
+  await check('the openings board within 120 words at its longest',worst('hBoardMo=hBoardMo0;m.love="__all";m.dread="__none"','void hBoardMo(ME())'));E('delete LOVES.__all;delete LOVES.__none;hPayS=__pay0;hNewsHTML=__news0');
 
   // every Mira chat: open it, answer each question, measure each card as it shows
   for(const worst of[0,1])for(const[kind,age,first]of[['acct',18],['acct',22],['job',24],['inv',25],['give',30],['give',45],['inh',30],['inh',45],['lisa',60],['step',40],['home',33],['refix',38],['sl',26],['stop',62],['retire',58],['sp',68],['will',45],
