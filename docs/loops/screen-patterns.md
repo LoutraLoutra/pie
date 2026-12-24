@@ -46,3 +46,10 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Screen rule: 4
 - Why it came back: the first fixes added the missing number (the pay it works from, a ◕20k button) but not what the number means to the player.
 - Other screens checked: the mortgage tick has the same gap and has its own pull request. Not yet checked: the pension boxes and the student loan slider
+
+### 2026-12-24: I changed my hours, and my budget didn't move
+- Notes: Loutra, 24 Dec, v72.63 (caring for Mum at 35 hours, pay from ◕140k to ◕10,608)
+- What was wrong: the money panel beside the plan was drawn once a turn. Any choice on the plan (caring hours, the salary swap, how they work) moved the plan's own chart and the coming year, but the panel kept the old figures. Cheaper or richer living was the only choice that redrew it.
+- Fix: `meepleSync()` in `16-plan-ui.js` draws the panel again whenever `budget()` gives other figures.
+- Why no check caught it: every check compared the plan's sums with the year's, never with what the panel beside it showed. `tools/plan-words-check.js` now taps the choices and reads the panel.
+- Rule: the same figure in two places on a screen must change together.
