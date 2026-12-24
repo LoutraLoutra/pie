@@ -1,5 +1,5 @@
 // First mornings check (v72.32): the childhood scenes and the first morning in prototype/js/31-first-mornings.js.
-// Plays the three scenes with every slice a birthday child can take, on a phone and a laptop. Fails when:
+// Plays the scenes with every slice a birthday child can take, on a phone and a laptop. Fails when:
 //  - a card is taller than a phone screen, or a word runs out of its button;
 //  - a face or shirt has no colour (a negative seed once drew Mum all black), or a pie has anything but six slices;
 //  - a classmate has the meeple's own name, or the slice taken at seven is not the one the game then uses;
@@ -19,7 +19,7 @@ async function scenes(b,ctx,tag){const c=await b.newContext({...ctx,reducedMotio
         if(/Hold them/.test(h)&&[...m.querySelectorAll('.fmb button')].some(b=>b.innerText.trim()===NAMES[so.name]))out.push(['a classmate has the same name as the meeple',NAMES[so.name]]);return h};
       const drive=async(pr,ch)=>{let on=1;pr.then(()=>on=0);for(let j=0;j<40&&on;j++){await new Promise(z=>setTimeout(z,15));const m=document.querySelector('.fmmo');if(!m)continue;const h=look();const q=ch(h,m)||m.querySelector('.go')||m.querySelector('[data-so]');q.click()}if(on)out.push(['a scene never ends',document.querySelector('.fmmo h2').textContent])};
       await drive(soMomSeven(so),(h,m)=>m.querySelector('.go')||m.querySelector(`[data-so="${k}"]`));if(fmTook(so)!==k)out.push(['the slice taken is not the one kept',k+' '+fmTook(so)]);
-      let kid=0;await drive(soMomBig(so),(h,m)=>/Hold them/.test(h)&&kid<3?m.querySelector(`[data-so="k${kid++}"]`):null);await drive(soMomWinter(so),()=>null);return out},[k,i]);
+      let kid=0;await drive(soMomBig(so),(h,m)=>/Hold them/.test(h)&&kid<3?m.querySelector(`[data-so="k${kid++}"]`):null);await drive(soMomWinter(so),()=>null);await drive(soMomCoat(so),(h,m)=>m.querySelector(`[data-so="o${i%2}"]`));if(so.coat!==1-i%2)out.push(["the answer at twelve is not kept",so.coat]);return out},[k,i]);
     for(const x of r)bad(x[0],`${tag}, ${k}: ${x[1]}`);n++}
   // the first morning, with the longest name and dreams, then a second game on the same settings
   const m=await p.evaluate(async()=>{const o={},P=soDrPool(),L=P.map((d,i)=>[DR[d].t.length,i]).sort((a,b)=>b[0]-a[0]),so={...randomSO({}),d1:L[0][1],d2:L[1][1],name:NAMES.map((x,i)=>[x.length,i]).sort((a,b)=>b[0]-a[0])[0][1]};

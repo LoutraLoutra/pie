@@ -188,7 +188,7 @@ function bone(m,k,title,line){try{if(window.__audit)return;if((m.boneK??={})[k])
 /* v71.16 (Loutra, journey bots: ~18 uncovered-bill pop-ups a game): the first BILLMO uncovered bills of a game get the full moment; later ones fold into one line in the turn recap. A bill that needs a decision still asks, without the card before it */
 const BILLMO=3;
 function billMo(F,o,t,c){if(!F||!F.human||window.__audit)return;if((F.billMoN||0)<BILLMO){F.billMoN=(F.billMoN||0)+1;addMo(F.m,o);return}(F.cs.billF??=[]).push({t:String(t).replace(/<[^>]*>/g,''),c:c||0});if(o.ask)(F.moq??=[]).push({ask:o.ask,askOnly:1})}
-async function drainMo(F){if(!F||!F.moq||!F.moq.length||window.__audit)return;while(F.moq.length){const o=F.moq.shift();if(!o.askOnly)await showMo(o);if(o.ask)try{await runAsk(F,o.ask)}catch(e){console.error(e)}}}
+async function drainMo(F){if(!F||!F.moq||!F.moq.length||window.__audit)return;while(F.moq.length){const o=F.moq.shift();if(o.nm)try{await ncName(F,o)}catch(e){console.error(e)}if(!o.askOnly)await showMo(o);if(o.ask)try{await runAsk(F,o.ask)}catch(e){console.error(e)}}}
 /* v71.93 (Loutra, 21 Dec: "fix both"): news that comes round again is told in full the first few times in a game (all generations), then as one line in the recap.
    o.fold is that line, o.fk the kind, o.fmax how many full cards. Choices that cost something are never folded away here: they fold only into the player's own earlier answer */
 const FOLDMO=2;
