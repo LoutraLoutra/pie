@@ -257,6 +257,10 @@ jobs:
       - name: The table (every foundation and letter, on a phone)
         timeout-minutes: 4
         run: tools/ci-check.sh "The table" node tools/table-check.js
+      # A letter from the family (58-family-letter.js): the founder leaves the room, somebody else waits, and the tin adds up.
+      - name: A letter from the family (every pair of chairs, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "A letter from the family" node tools/family-letter-check.js
       # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
       - name: Around the home (seven regions, thriving to shut)
         timeout-minutes: 3
