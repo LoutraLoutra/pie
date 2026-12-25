@@ -68,5 +68,5 @@ function giftSave(st){if(st.gv)return st;st.gv=1;
   const j=heirJar(m)/N,at=r.inhAge;if(j>=1&&at>h.age){P.push({a:j,age:at,k:'gift',jar:1,from:m.name,dA:DA(m)});h.pend=P;if(R){R.gifts=(R.gifts||0)+j;(R.giftAges??=[]).push(at)}}});
  return st}
 /* saves from v72.15 to v72.21 kept both kinds of seed money in one jar, inside the estate: split them, and give the money set aside a letter */
-function seedSave(st){giftSave(st);(st.fam||[]).forEach(F=>{const m=F.m;if(!m)return;m.basis??={};const old=m.seedW==null&&m.seed>0;POTS.forEach(([k])=>{if(m[k]==null)m[k]=0;if(m.basis[k]==null)m.basis[k]=0});if(F.plan&&F.plan.seed==null)F.plan.seed=0;
+function seedSave(st){giftSave(st);flSave(st);(st.fam||[]).forEach(F=>{const m=F.m;if(!m)return;m.basis??={};const old=m.seedW==null&&m.seed>0;POTS.forEach(([k])=>{if(m[k]==null)m[k]=0;if(m.basis[k]==null)m.basis[k]=0});if(F.plan&&F.plan.seed==null)F.plan.seed=0;
  if(F.cs&&F.cs.j0&&F.cs.j0.seedW==null)F.cs.j0.seedW=0;if(!old)return;const w=m.famTalk?Math.min(m.seed,m.seedRx||0):m.seed;if(w>0){take1(m,'seed',w);addA(m,m.seedRx>0?'seedW':'idx',w)}if(m.seed>=1)m.seedL=[{a:m.seed,ga:m.age}];else m.seed=0});return st}

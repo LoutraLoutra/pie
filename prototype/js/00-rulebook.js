@@ -60,7 +60,7 @@ add('cga',{cga:['Gains free of tax each year',3000]});
 add('iht',{nrb:['Estate passed on free of tax',325000],ihR:['Inheritance tax',.4],ihC:['Inheritance tax when a tenth goes to charity',.36]});
 add('ann',{rnrb:['Extra when a home goes to children',175000,'',nx(175000)],rnrT:['Estate size where the home extra starts to shrink',2000000,'',nx(2000000)]});
 add('gift',{gx:['Gifts free of tax each year',3000]});
-add('sdlt',{sd1:['Stamp duty starts',125000],sd2:['Stamp duty 5% band starts',250000],sd3:['Stamp duty 10% band starts',925000],sd4:['Stamp duty 12% band starts',1500000],sdF:['First-time buyers pay nothing up to',300000],sdX:['First-time buyer help ends above',500000]});
+add('sdlt',{sd1:['Stamp duty starts',125000],sd2:['Stamp duty 5% band starts',250000],sd3:['Stamp duty 10% band starts',925000],sd4:['Stamp duty 12% band starts',1500000],sdF:['First-time buyers pay nothing up to',300000],sdX:['First-time buyer help ends above',500000],sdA:['Stamp duty added when you own another home',.05,'',{c:'2026-12-25'}]});
 add('isa',{isa:['ISA limit',20000]});
 add('lisa',{lisa:['Lifetime ISA limit',4000]});
 add('jisa',{jisa:['Junior ISA limit',9000]});
@@ -124,6 +124,9 @@ const RULELAW={
 
 /* where the game knowingly differs from the UK rule, so nobody "fixes" it by accident */
 const RULEGAPS=[
+ ['Rent is taxed like pay. From April 2027 the UK taxes rent at 22%, 42% and 47%: 2 points more in each band (Budget 2025).',null],
+ ['A landlord gets 20% of the interest on money borrowed to buy a let home back off their tax bill. The game leaves this out, so a flat bought with a loan does a little worse than in the UK.',null],
+ ['Capital gains tax on a flat let out is counted a little each year, not all at once when it is sold.','cgB'],
  ['The 10% free overpayment is counted from what is owed as each year begins (as Halifax does); Nationwide counts it from the first loan. Some fixed deals charge more or less than 1% a year.','moFree'],
  ['Selling or moving home during a fixed rate never brings an early repayment charge: the game treats every mortgage as one that moves with you. Borrowing more to release money does not either.','moErcY'],
  ['Full Hearth Pension is 12,500 a year, the UK figure (12,548) rounded; the drift settings lower it from there.','sp'],

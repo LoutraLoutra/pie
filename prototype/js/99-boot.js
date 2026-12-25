@@ -106,9 +106,6 @@ const CARDS=[...OFFERS.map(offerCard),
 {id:'doctor',ty:'Shock',st:'PSF',t:'Doctor\'s warning',ok:m=>m.age>=35&&(m.lv.h<65||docHab(m)<2),x:m=>docHab(m)>=2?`"Your blood pressure is up a little. Keep doing what you're doing, and do a bit more of it."`:`"Your heart needs looking after."${docHab(m)?' The doctor nods at what you already do. "That helps. It isn\'t quite enough."':''}`,c:[
  {l:'Gym and veg',s:'◕800 a year for 10 years (less if you already exercise and cook); Health up',tag:'smart',f:m=>{m.tmp.push({a:docHab(m)>=2?300:800,y:10});m.lv.h+=docSw(m);return docHab(m)?'More of the same, a bit more often.':'Getting fitter.'},ck:'body'},
  {l:'Ignore it',tag:'fun',f:m=>{m.lv.h-=docSw(m);return docHab(m)>=2?'Habits like yours soften it. Mostly.':'Hmm.'}}]},
-{id:'rental',ty:'Opportunity',st:'PS',t:'Cheap rental flat',x:()=>'A small flat for ◕60,000. Rent would pay about 5% a year.',ok:m=>liquid(m)>=60000,c:[
- {l:'Buy it',s:'◕60,000 from your savings and funds',tag:'smart',f:m=>{take(m,60000,null);addA(m,'flat',60000);return'Landlord! Rent arrives every year.'}},
- {l:'Pass',tag:'safe',f:()=>'Not for you.'}]},
 {id:'sports',ty:'Temptation',st:'P',t:'Midlife sports car',x:()=>'A red sports car. ◕40,000.',c:[
  {l:'Buy it',s:'◕40,000, big fun',tag:'fun',f:(m,F)=>{const h=pay(F,40000);m.fb+=14;return'Paid '+h+'. Wind in your hair.'}},
  {l:'Admire it',tag:'smart',f:()=>'It looked good on someone else.'}]},
@@ -239,7 +236,7 @@ KCARDS.push(
  {l:'Straight to the vet',s:'Pet insurance pays the rest. No walkies for a while.',tag:'family',f:(m,F)=>{m.bPaw={at:m.age};fx(F,'No walkies, and the cone of shame',{f:-3,h:-2});seenF('billy');return'Paid '+pay(F,150)+' for the excess. Stitches, a bandage, and a cone of shame. He bumps it into every doorway.'}}]},
 {id:'bwalk',ty:'Family',st:'LBPSF',max:1,t:'Billy\'s first walk',due:m=>!!(m.pet&&m.pet.billy)&&!!m.bPaw&&!m.bPaw.done&&m.age>m.bPaw.at,pic:m=>coneSnip()+billySvg('happy'),x:m=>`The bandage is off. We cut the cone of shame in half on the back step. Billy has had his lead in his mouth since breakfast.`,c:[
  {l:'Extra-long walkies and a swim for Billy today!',tag:'family',f:(m,F)=>{m.bPaw.done=1;fx(F,'Billy\'s first walk back',{f:3,h:2,p:2});seenF('billy');return'He sniffed every lamp post, then went straight in the pond. We let him.'}}]});
-KCARDS.push(PTCARD,SOLOCARD,GRANCARD,CLIFFCARD);/* v72.38 childcare moments (33-childcare.js) */KCARDS.forEach(c=>{if(c.due&&!c.ok)c.ok=c.due});CARDS.push(...KCARDS);/* later-life care goes first: the choice of where to live must follow the fall in the same turn */CARDS.unshift(...LCARDS,...TRCARDS);
+KCARDS.push(PTCARD,SOLOCARD,GRANCARD,CLIFFCARD,TENCARD,RENTCARD);/* v72.38 childcare moments (33-childcare.js) */KCARDS.forEach(c=>{if(c.due&&!c.ok)c.ok=c.due});CARDS.push(...KCARDS);/* later-life care goes first: the choice of where to live must follow the fall in the same turn */CARDS.unshift(...LCARDS,...TRCARDS);
 /* v70.78: from 75, someone named in your power of attorney is a phone call away when a scam message lands */
 for(const id of['romance']){const c=CARDS.find(x=>x.id===id);if(c&&c.c)c.c.push({l:'Ring the person I named first',ok:m=>m.age>=75&&lpaOK(m)&&!!m.lpaW,tag:'safe',f:(m,F)=>{fx(F,'A call that helped',{r:2});seenF('lpa');return`${m.lpaW.name} listened, then said gently: "That's a scam. Hang up, and we'll ring the bank together." Nothing was lost.`}})}
 /* power of attorney inside "Can't live alone": half of the time the parent never made one */
