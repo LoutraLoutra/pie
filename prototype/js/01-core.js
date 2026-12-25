@@ -60,6 +60,8 @@ const ACTS=[
 /* v70.69 (Loutra): gifts are offered and given in round thousands */
 const g1k=x=>Math.max(1000,Math.round(x/1000)*1000);
 const docHab=m=>{const A=(typeof FofM==='function'&&(FofM(m)||{}).acts)||{};return(A.gym?1:0)+(A.cook?1:0)},docSw=m=>[10,6,3][docHab(m)];
+/* what a lodger's company adds to Relationships for somebody living alone */
+const LODGR=3;
 const lodgeAlone=m=>!(m.pt&&m.pt.on)&&!m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<18});
 const okR=m=>!!(m.pt&&m.pt.on)&&(m.age>=60||(typeof FofM==='function'&&(FofM(m)||{}).work==='stop'));
 /* v71.17 (journey bots: slice names were 2:1 to 3.4:1 on white): text in a slice's colour uses a darker ink in light mode, keeping the bright colour for fills and borders */
