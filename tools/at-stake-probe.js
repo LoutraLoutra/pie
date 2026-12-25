@@ -10,7 +10,7 @@ const OK=[[/^My coat$/,'a step up may or may not follow, and nobody could know t
 // LATER: slices an answer moves years afterwards, in another scene, so nothing shows on the day
 const LATER=[[/^Till Easter$/,'h','the evenings wear on whoever took the key alone: after() in 42-hall.js']];
 // TIN: cards where the price comes out of a foundation's tin (57-the-table.js) or is the school's (60-school-roof.js), not the meeple's own money, so a line about the meeple's jar would mislead. No answer on them may move the meeple's money.
-const TIN=/^(How fast should my foundation|Which letter gets a yes|Do we say yes to another one|What should the school have|The roof or the|What do we leave for whoever|Do we still need the tin)/;
+const TIN=/^(How fast should my foundation|Which letter gets a yes|Do we say yes to another one|What should the school have|The roof or the|What do I vote for|What do we leave for whoever|Do we still need the tin)/;
 const bad=(k,x)=>{errs++;if(errs<=20)console.log(`ERR at stake: ${k} | ${x}`)};
 const inPage=()=>addEventListener('load',()=>{const real=fmScene,hum=()=>S.fam.find(f=>f.human);let open=null;
   const snap=()=>{const F=hum(),m=F.m;return{h:m.lv.h,r:m.lv.r,p:m.lv.p,f:m.lv.f,age:m.age,$:POTS.reduce((s,[k])=>s+(m[k]||0),0)-Object.values(m.d).reduce((s,v)=>s+v,0)-m.tmp.reduce((s,t)=>s+t.a*(t.y||1),0),w:[m.wageX,m.track,m.lvl,F.work].join()}};
