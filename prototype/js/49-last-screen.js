@@ -30,7 +30,7 @@ function lsSeven(r,D){const m=r.m,d=DA(m),est=Math.max(0,r.est),tx=e=>legOf(m,e,
   return out.length?`<b>What seven years are worth.</b> ${out.join(' ')}`:''}
 const lsTip=t=>`<p class="lstip" aria-live="polite">${t}</p>`;
 function lsChart(r,F){const D=lsMoney(r,F),m=r.m,n=esc(m.name),chose=m.kids.length||m.will;
-  if(D.T<1)return`<section class="lsx" id="lsmoney"><h3>There was no money to hand on</h3><p>Nothing is owed either. What ${n} left behind is in the people who came to the hall.</p></section>`;
+  if(D.T<1)return`<section class="lsx" id="lsmoney"><h3>There was no money to hand on</h3><p>${nw(m)<=-1?'Some money was still owed. That ends here: nobody in the family has to pay it.':'Nothing is owed either.'} What ${n} left behind is in the people who came to the hall.</p></section>`;
   const p=Math.round(D.share*100),lab={kid:esc(D.W.l),gk:m.grand&&m.grand.name?esc(m.grand.name)+', '+LSN.gk:'A grandchild, one day',far:LSN.far,tax:LSN.tax,fee:LSN.fee},ks=['far','kid','gk','tax','fee'].filter(k=>D.to(k)>=1),mx=Math.max(D.g,D.l),who=chose?`somebody ${n} chose`:'other people';
   const row=(t,A,v,s)=>v<1?`<div class="lsr"><div><b>${t}</b><span class="mut">nothing</span></div></div>`:`<div class="lsr"><div><b>${t}</b><span class="mut">${C(v)}${s}</span></div><div class="lsb" style="width:${Math.max(4,v/mx*100).toFixed(1)}%">${A.map(x=>`<button type="button" data-lsd="${esc(`<b>${lab[x.k]}: ${C(x.v)}.</b> ${x.d}`)}" aria-label="${lab[x.k]}: ${C(x.v)}" class="ls-${x.k}" style="flex:${x.v.toFixed(0)} 1 0"><span>${x.v/mx>.13?C(x.v):''}</span></button>`).join('')}</div></div>`,tx=(A,z)=>{const t=A.filter(x=>x.k==='tax').reduce((a,x)=>a+x.v,0);return t>=1?`, of which ${C(t)} went in tax`:z};
   const seven=lsSeven(r,D);
