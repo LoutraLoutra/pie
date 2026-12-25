@@ -58,6 +58,8 @@ jobs:
         run: tools/ci-check.sh "Money names" node tools/names-check.js
       - name: Playtest tools (export, Mira switch)
         run: tools/ci-check.sh "Playtest tools" node tools/playtest-tools.js
+      - name: Playtest notebook (Send all wakes Claude, never sends a note twice, says truthfully when they will be read)
+        run: tools/ci-check.sh "Playtest notebook" node tools/notes-check.js
       - name: Names match faces
         run: tools/ci-check.sh "Names match faces" node tools/name-face.js
       - name: University money (student finance, no card debt)
