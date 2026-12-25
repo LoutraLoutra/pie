@@ -43,7 +43,7 @@ function fwWeek(F){const m=F.m,g=Array(21).fill(''),[dk,dn]=fwDays(F);let over=0
  const cg=m.crg&&m.crg.on?[3,6,10,14][m.crg.lvl]:0;put('care',Math.min(cg,wd().length),wd(),0);const cgR=cg-g.filter(x=>x==='care').length;
  /* a home gets more of the week the more of it is spent there: half for somebody home all week, a morning for somebody home half of it, nothing extra for a Friday off */{const o=wd(),h=10-dn-kd-Math.min(cg,10-dn-kd)>=8?Math.floor(o.length/2):Math.floor(o.length/5);for(let j=0;j<h;j++)g[o[2*j+1]]='home'}
  if(!((F.acts||{}).clean))put('home',1,[15]);
- put('kid',fwKidN(m),[5,18,11]);
+ put('kid',fwKidN(m),/* Tuesday evening belongs to the foundation (57, 60) while they go */cmtOn(m).some(c=>c.k==='tb'&&c.t>0)?[18,11]:[5,18,11]);
  if(dk==='work'&&F.work==='hustle')put('work',3,[8,11,2,5,15]);
  if(dk==='study'&&m.uni&&m.uni.hrs>0)put('work',Math.min(3,Math.round(m.uni.hrs/FWH)),[16,14,8]);
  if(m.fwSh&&m.age<m.fwSh.to)put('work',m.fwSh.n,[14,16,17]);

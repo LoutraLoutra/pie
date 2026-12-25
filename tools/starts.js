@@ -127,6 +127,10 @@ module.exports=[
   {gen:1,age:[48,58][i],turns:4,want:['TBS.start','FTS.kin','FTS.after'],set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(400000,3500000)}},
   {gen:2,age:[28,43][i],turns:2,want:['FTS.ask'],answers:['write to them'],set(F,m,H){H.only(0,'tb');H.need(F.fnd,'the first life left no foundation');F.fnd.len='ever';if(tbPot(F.fnd).pot<40000)tbAdd(F.fnd,60000);m.pt=null;H.noKids();H.money(0);m.d.card=9000}},
   {gen:2,age:[38,53][i],turns:3,want:['FTS.back'],set(F,m,H){H.only(1,'tb');H.need(m.ft&&m.ft.a>0,'nothing was asked for, so there is nothing to put back');H.money(90000,60000)}}]})),
+/* ---- 60 the empty chair: the second life is offered a seat at the tin, takes it or doesn't, and hears what came of it ---- */
+...[['taken','take the'],['somebody-else','somebody else'],['no-thank-you','no, thank']].map(([id,a],i)=>({id:'chair-'+id,legs:[
+  {gen:1,age:[48,53,58][i],turns:4,want:['TBS.start','TBS.let'],set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(400000,3500000)}},
+  {gen:2,age:[38,43,33][i],turns:i?3:4,want:i?['ECS.ask','ECS.pass']:['ECS.ask','ECS.vote','ECS.five'],answers:[a],set(F,m,H){H.only(0,'tb');H.need(F.fnd,'the first life left no foundation');H.parentDied(1);F.fnd.len='ever';F.fnd.reg=regOf(m);if(tbPot(F.fnd).pot<60000)tbAdd(F.fnd,90000);m.pt=null;H.noKids();H.kid(8);H.money(9000,20000)}}]})),
 /* ---- 56 the card that remembers: the first life is told or not told, and the next two know what they were left ---- */
 ...[['Put in','What happened','Put in','Ask'],['Say no','present','Put in','Practise'],['Put in','What happened','fails','Tell her'],['Put in','present','Say no','Save up']].map((a,i)=>({id:'start-up-'+(i+1),legs:[
   {gen:1,age:28,turns:4,want:['SUS.ask','SUS.five'],answers:[a[0]],set(F,m,H){H.only(0,'su');H.noKids();H.money(9000)}},
