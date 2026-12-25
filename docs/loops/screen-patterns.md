@@ -25,6 +25,12 @@ When the same kind of complaint comes back from playtest notes (for example "too
 
 ## Entries
 
+### 2026-12-25: lines that forget who the meeple is
+- Notes: Loutra, 24 and 25 Dec: a day off years after retiring; "meant to ring" the spouse in the same house; a goal offered after it was met; a dog thanked like an heir. The same kind was reported in the story check of v71.15
+- Screen rule: 2. Every diary line now goes through one door, `rdFit()`, which knows whether the meeple works and who lives with them. A new line that needs a job or a distance is added to its two word lists
+- Why the checks missed it: they looked for facts on the card, not for lines that need a life the meeple no longer has
+- Other screens checked: Mira's goals (never offered once their time is over), the farewell letter and the will (a pet is looked after, never written to). `tools/plan-words-check.js` reads every retired diary pool and every letter
+
 ### 2026-12-19: dense, under-used screens
 - Notes: Odile playtest and Loutra's notes, 19 Dec
 - Screen rule: 1
