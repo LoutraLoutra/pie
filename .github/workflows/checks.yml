@@ -233,6 +233,10 @@ jobs:
       - name: The savings pot (every answer, two lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "The savings pot" node tools/pot-check.js
+      # The evening after (50-evening-after.js): a parent tricked by "the bank". Every answer and every way it turns out, and no line where a real bank asks for a passcode.
+      - name: The evening after (every answer and ending, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The evening after" node tools/evening-after-check.js
       # The tattoo, the harbour wall and the half-built boat (41-handed-on.js): every answer in all three, through three lives, and which life gets which.
       - name: The tattoo, the wall and the boat (three lives, on a phone)
         timeout-minutes: 3
