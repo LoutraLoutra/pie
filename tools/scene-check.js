@@ -31,9 +31,11 @@ for(const[who,pet]of pets)for(const age of[24,82]){
 }
 check('Pony ride: the rider has a body',()=>{clear();const m=me();m.age=30;m.pet={k:'pony',name:'Clover',born:20,life:9999};E('petRide(petM())');return sceneRule('.pwpark')});
 check('Dog runs across the screen: no floating head',()=>{clear();const m=me();m.pet={k:'dog',name:'Rex',born:20,life:9999};E('petCross()');const c=D.querySelector('.pcross');return!c||!c.querySelector('.mof')||'a bare portrait runs across the screen'});
-// v72.64: the pie on the windowsill is drawn like the film's, so its scores live only in what you read when you point at a slice.
-check('Windowsill pie: every slice says its own score',()=>{const m=me();m.age=30;const v={s:61,h:72,r:43,p:34,c:25,f:86},N={s:'Security',h:'Health',r:'Relationships',p:'Purpose',c:'Freedom',f:'Fun'};
-  for(const flat of[true,false]){const d=D.createElement('div');d.innerHTML=w.PIEHome.render(w.PIEHome.sceneState(m,{slices:v,flat}));const got=[...d.querySelectorAll('.ph-sill .ph-sl title')].map(t=>t.textContent).join(', '),want=Object.keys(v).map(k=>N[k]+': '+v[k]).join(', ');if(got!==want)return`${flat?'rented room':'house'}: "${got}", not "${want}"`}return true});
+// v72.69 (Loutra, 25 Dec: "too big ... its size needs to be realistic"): the pie on the windowsill is an ordinary pie, no wider than 26 of
+// the scene's units (a meeple's head is about 22), and it carries no scores: the big pie does that. The drawing is about 95 wide.
+check('Windowsill pie: the size of a real pie, with no scores on it',()=>{const m=me();m.age=30;const v={s:61,h:72,r:43,p:34,c:25,f:86};
+  for(const flat of[true,false]){const d=D.createElement('div');d.innerHTML=w.PIEHome.render(w.PIEHome.sceneState(m,{slices:v,flat}));const g=d.querySelector('.ph-sill'),at=flat?'rented room':'house';if(!g)return at+': no pie';
+    const wide=95*+(/scale\(([\d.]+)\)/.exec(g.getAttribute('transform'))||[])[1];if(!(wide>=14&&wide<=26))return`${at}: ${wide} wide`;if(/\d/.test(g.textContent))return`${at}: says "${g.textContent}"`}return true});
 clear();
 for(const b of bad)console.log('1 x '+b);
 console.log(`games 1 / 1 errors ${errs}`);

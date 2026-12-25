@@ -521,15 +521,15 @@ function render(s,opt={}){
   if(s.day>.8){o+=`<rect width="${W}" height="${H}" fill="#191736" opacity="${((s.day-.8)*1.7).toFixed(2)}" style="pointer-events:none"/>`;
     if(hs.rooms.dine)o+=`<circle cx="${hs.rooms.dine.x+hs.rooms.dine.w-22}" cy="${hs.rooms.dine.y+24}" r="52" fill="url(#${id}l)" style="pointer-events:none"/>`}
   if(s.dead&&hs.rooms.dine)o+=`<g><title>The lamp is lit. The chair is empty.</title><circle cx="${hs.rooms.dine.x+hs.rooms.dine.w/2}" cy="${hs.rooms.dine.y+hs.rooms.dine.h/2}" r="60" fill="url(#${id}l)"/></g>`;
-  // the household's pie (v0.23, Loutra): cooling on the kitchen windowsill, drawn like the pie in the opening film (v0.33); point at a slice for its score
-  if(s.slices){const K=[['s','Security'],['h','Health'],['r','Relationships'],['p','Purpose'],['c','Freedom'],['f','Fun']],D=hs.rooms.dine,W=hs.win;
+  // the household's pie (v0.23, Loutra): cooling on the kitchen windowsill, drawn like the pie in the opening film (v0.33). v0.34, Loutra: just an ordinary pie at a pie's real size, about as wide as a head; the big pie tells the scores
+  if(s.slices){const D=hs.rooms.dine,W=hs.win;
     let cx,cy,o2='';
     if(D){const ww=58,wh=34,wx=D.x+D.w-ww-10,wy=D.y+8;cx=wx+ww/2;cy=wy+wh-2;
       o2=`<g><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="${s.day>.75?'#3a3f6a':'#bfe0f2'}" stroke="#f4ecd8" stroke-width="3"/><line x1="${wx+ww/2}" y1="${wy}" x2="${wx+ww/2}" y2="${wy+wh}" stroke="#f4ecd8" stroke-width="2"/><rect x="${wx-5}" y="${wy+wh}" width="${ww+10}" height="4" rx="1" fill="#f1ebe2"/></g>`}
     else if(W){cx=W.x+39;/* clear of the jar at the left end of the sill */cy=W.y+W.h-1}
     else{cx=hs.hx+hs.hw-30;cy=hs.top+40}
-    const sc=W&&!D?.43:.5;
-    o+=o2+`<g class="ph-sill" transform="translate(${cx} ${cy-24*sc}) scale(${sc})"><title>The household’s pie, cooling on the windowsill. Point at a slice for its score.</title>${sillPie(K.map(([k,n])=>`${n}: ${Math.round(cl((s.slices[k]??50)/100)*100)}`))}</g>`}
+    const sc=W&&!D?.26:.23;
+    o+=o2+`<g class="ph-sill" transform="translate(${cx} ${(cy+2-27*sc).toFixed(2)}) scale(${sc})">${sillPie()}</g>`}
   // v72.39: what an invitation left behind stays in the home: on the hall wall and floor, or on the sill of a rented room
   if(s.things&&s.things.length&&!s.bankrupt){const R=hs.rooms.hall,W=hs.win,at=t=>R?t.k==='boots'?[R.x+R.w-66,R.y+R.h-17,.42]:t.k==='pebble'?[R.x+R.w-58,R.y+34,.4]:t.k==='jar'?[R.x+R.w-26,R.y+11,.34]:[R.x+R.w-66,R.y+13,.42]:t.k==='boots'?[W.x-44,W.y+W.h-15,.5]:t.k==='pebble'?[W.x+W.w-54,W.y+W.h-10,.44]:t.k==='jar'?[W.x-1,W.y+W.h-26,.4]:[W.x+W.w-38,W.y+W.h-24,.46];
     if(R||W){if(R&&s.things.some(t=>t.k==='jar'))o+=`<rect x="${R.x+R.w-28}" y="${R.y+33}" width="24" height="3" fill="#7a5233"/>`;if(R&&s.things.some(t=>t.k!=='boots'&&t.k!=='jar'))o+=`<rect x="${R.x+R.w-70}" y="${R.y+(s.things.some(t=>t.k==='pebble')?43:34)}" width="34" height="3" fill="#7a5233"/>`;s.things.forEach(t=>{const[x,y,z]=at(t);o+=`<g><title>${esc(t.t)}</title><g transform="translate(${x} ${y}) scale(${z})">${t.svg}</g></g>`})}}
@@ -641,8 +641,8 @@ p:'<path d="M0-11l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L0 5.5l-6.5 3.4 1.3-7.2-5.3-5.1 7
 f:'<ellipse cx="0" cy="-4" rx="7" ry="8"/><path d="M-2 6h4l-2-2z"/><path d="M0 6q3 3 0 6" fill="none"/>'};
 /* the pie on the windowsill, redrawn from the opening film's (design/intro-film/pies.json, 'gap'): golden crust, berry seams, teal dish.
    Seven equal places, as on every pie in the game: six slices clockwise, and the seventh place (upper left) always left empty.
-   tips: one line per slice. The foot of the dish is at y=27; it is about 95 wide. */
-function sillPie(tips){const W=2*Math.PI/7,A0=-1.9,RX=43,RY=18,DOME=7,f=n=>n.toFixed(1),
+   The foot of the dish is at y=27; it is about 95 wide. */
+function sillPie(){const W=2*Math.PI/7,A0=-1.9,RX=43,RY=18,DOME=7,f=n=>n.toFixed(1),
   P=(t,a,up=1)=>`${f(Math.cos(a)*RX*t)} ${f(Math.sin(a)*RY*t-DOME*(1-t*t)*up)}`,               // a point on the domed top (up=0: on the floor of the dish)
   ray=a=>[.25,.5,.75,1].map(t=>'L'+P(t,a)).join(''),yar=a=>[.75,.5,.25,0].map(t=>'L'+P(t,a)).join(''),
   rim=(a,b,n)=>[...Array(n+1)].map((_,i)=>'L'+P(1,a+(b-a)*i/n)).join('');
@@ -658,7 +658,7 @@ function sillPie(tips){const W=2*Math.PI/7,A0=-1.9,RX=43,RY=18,DOME=7,f=n=>n.toF
   for(let i=1;i<6;i++){const a=A0+i*W;o+=`<path d="M${P(0,0)}${ray(a)}" fill="none" stroke="#8d1c30" stroke-width="2" stroke-linejoin="round"/>`}
   o+=`<ellipse cx="0" cy="${-DOME}" rx="3.4" ry="2.5" fill="#8d1c30"/><circle cx="-.9" cy="${-DOME-.7}" r="1" fill="#f08a94"/>`;
   o+=balls.filter(b=>b.y>=0).map(b=>b.s).join('');
-  return o+tips.map((tip,i)=>{const a=A0+i*W;return`<path class="ph-sl" d="M${P(0,0)}${ray(a)}${rim(a,a+W,6)}${yar(a+W)}Z" fill="transparent"><title>${tip}</title></path>`}).join('')}
+  return o}
 /* seven equal places, as on the game's own pie: six slices clockwise from the top, and the seventh place (just left of the top) always left empty */
 function pieSVG(v,hi,th,spk){th=th||(k=>TH0[k]||[]);const C=100,R=88,r0=8,W=2*Math.PI/7,P=(r,a)=>`${(C+Math.cos(a)*r).toFixed(1)} ${(C+Math.sin(a)*r).toFixed(1)}`;
   let o=`<circle cx="${C}" cy="${C}" r="${R+8}" fill="#e9c27a" stroke="#b97a3a" stroke-width="5"/>`;
@@ -732,5 +732,5 @@ async function lifeReel(el,frames,opt={}){
 }
 /* v0.25 the whole meeple, dressed as in the home scene, for small scenes elsewhere (the dog walk) */
 const figure=(m,o={})=>{const h=hsh(m.name||m.fs||'me');return meeple(o.x||0,o.y||0,o.sc||1,{face:o.face||'',fit:o.fit||'casual',cs:CASUAL[h%8],h,col:o.col,grey:o.grey,stick:o.stick})};
-root.PIEHome={sceneState,render,bind,diff,play,lifeReel,CSS,fitOf,figure,emptying,version:'0.33'};
+root.PIEHome={sceneState,render,bind,diff,play,lifeReel,CSS,fitOf,figure,emptying,version:'0.34'};
 })();
