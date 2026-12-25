@@ -43,7 +43,7 @@ function sceneState(m,ctx={}){
   const inv=['idx','star','stock','hype','inh','fam'].reduce((a,k)=>a+(m[k]||0),0)+(m.flat||0);
   s.cashV=m.cash||0;s.barrel=lg(s.cashV,300,1.5e5);s.bondV=m.bond||0;s.bondT=lg(s.bondV,1000,5e5);
   s.pensV=m.shel||0;s.oak=lg(s.pensV,1500,1.5e6);s.dbp=m.dbp||0;s.pensLock=age<58;
-  s.name=m.name||'';s.ins=ctx.ins||[];s.fnd=ctx.fnd||null;s.late=ctx.late||null;s.trips=Math.min(8,ctx.trips||0);s.post=ctx.post||'';
+  s.name=m.name||'';s.ins=ctx.ins||[];s.fnd=ctx.fnd||null;s.late=ctx.late||null;s.lit1=ctx.lit1?1:0;s.trips=Math.min(8,ctx.trips||0);s.post=ctx.post||'';
   // v0.28 (Loutra): gifts to the next generations. A named sapling per child gifted to (grows with the value), a tiny walled bed for a grandchild's Walled Garden, a loaf on the gatepost for gifts to strangers
   {const G=ctx.gifts||{};s.sap=(G.kids||[]).slice(0,3).map(n=>({n,v:(G.heir||0)/Math.max(1,(G.kids||[]).length)})).filter(x=>x.v>500);s.sapT=lg(G.heir||0,1000,5e5);s.gkV=G.gk||0;s.gkN=G.gkName||'';s.given=G.given||0;s.loaf=lg(s.given,500,1e6)}
   s.invest=inv;s.tree=lg(inv,1500,1.2e6);
@@ -528,6 +528,8 @@ function render(s,opt={}){
   if(s.day>.8){o+=`<rect x="${X}" width="${WW}" height="${H}" fill="#191736" opacity="${((s.day-.8)*1.7).toFixed(2)}" style="pointer-events:none"/>`;
     if(hs.rooms.dine)o+=`<circle cx="${hs.rooms.dine.x+hs.rooms.dine.w-22}" cy="${hs.rooms.dine.y+24}" r="52" fill="url(#${id}l)" style="pointer-events:none"/>`}
   if(PT&&s.day>.8)o+=PT.glow(s,id);
+  // a light somebody always leaves on (js/64-stairs-rhyme.js): in the hall, or in the window of a rented room. It never says why
+  if(s.lit1&&!s.sold){const R=hs.rooms.hall,W=hs.win,x=R?R.x+R.w*.56:W?W.x+14:0,y=R?R.y:W?W.y+10:0;if(x)o+=`<g data-lit1><title>A light left on</title><circle cx="${x}" cy="${y+14}" r="${R?34:26}" fill="url(#${id}l)"/>${R?`<path d="M${x} ${y}v7" stroke="#5a4a3a" stroke-width="1.2"/><path d="M${x-7} ${y+14}l3 -7h8l3 7Z" fill="#ffd88a" stroke="#8a6a3a" stroke-width=".8"/><ellipse cx="${x}" cy="${y+14.500}" rx="4" ry="1.6" fill="#fffbe6"/>`:''}</g>`}
   if(s.dead&&hs.rooms.dine)o+=`<g><title>The lamp is lit. The chair is empty.</title><circle cx="${hs.rooms.dine.x+hs.rooms.dine.w/2}" cy="${hs.rooms.dine.y+hs.rooms.dine.h/2}" r="60" fill="url(#${id}l)"/></g>`;
   // the household's pie (v0.23, Loutra): cooling on the kitchen windowsill, drawn like the pie in the opening film (v0.33). v0.34, Loutra: just an ordinary pie at a pie's real size, about as wide as a head; the big pie tells the scores
   if(s.slices){const D=hs.rooms.dine,W=hs.win;

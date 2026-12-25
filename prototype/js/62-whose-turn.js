@@ -64,7 +64,7 @@ function wtCast(F,m){const K=wtKids(m),small=K.find(k=>k.age<=16),big=K.find(k=>
 /* those who used to say it, in photographs */
 const wtPics=(F,m)=>{const A=(m.anc||[]).filter(a=>a.at<=m.age&&a.fs!=null).map(a=>[a.fs,70]);if(act()===0?ncOf(F).gone:ncOf(F).el)A.push([act()===0?ncGranFs(m.fs):ncOf(F).el.g.fs,68]);return A};
 /* he sings with the wrong words, and later that's the way the family sings it */
-const wtSong=(F,m,w)=>w.un?'He sang. He still doesn\'t know the words.':`${ncZ(w.fs).S} sang Uncle ${wtUn(F,m)}'s song, with all the wrong words. It's the only way any of us know it.`;
+const wtSong=(F,m,w)=>rhLit(F)?/* that family's misheard words are on the stairs (64), and once is enough */`${ncZ(w.fs).S} sang the whole time, and used every pan we've got as a drum.`:w.un?'He sang. He still doesn\'t know the words.':`${ncZ(w.fs).S} sang Uncle ${wtUn(F,m)}'s song, with all the wrong words. It's the only way any of us know it.`;
 
 /* ---- what they tried ---- for each: what happened, for somebody who may have forgotten; the picture; and what a grandchild is told.
    y = how many years ago, me = it was the teller's own, w = whose it was if not, z = their pronouns */
@@ -106,7 +106,7 @@ gone(F,m){const t=wtTried(F)[0],X=WTT[t.k],{W,T,kid}=wtCast(F,m),I=wtMe(m),wn=es
 /* the one who asks */
 ask(F,m){const g=m.grand,G={n:g.name,fs:g.fs,age:m.age-g.born,c:WTME[(act()+2)%3]},n=esc(g.name),k=m.kids[0],R={n:k.name,fs:k.fs,age:kidAge(m,k),c:WTME[(act()+1)%3]},r=esc(k.name),rz=ncZ(k.fs),I=wtMe(m),P=wtPt(m),pics=wtPics(F,m),two=mood=>wtSupper([[G,{mood}],[I]],{pics}),A=m.anc||[];
   const rel=d=>d===1?{w:hlC(m)}:{w:fem(A[1])?'Gran':'Grandad'},T=wtTried(F).filter(t=>act()===t.act||A[act()-t.act-1]&&hlC(m)).slice(0,2);
-  const end=[{h:`${n} dried`,svg:wtSink(R,G,{mood:'thriving',mood2:'thriving'}),p:[`${r} sang. ${n} joined in on the second go.`,'I haven\'t told them those aren\'t the words.']}],
+  const end=[{h:`${n} dried`,svg:wtSink(R,G,{mood:'thriving',mood2:'thriving'}),p:[`${r} sang. ${n} joined in on the second go.`,rhLit(F)?'Neither of them stopped for the pans.':'I haven\'t told them those aren\'t the words.']}],
     tell=(ic,t,d,h,p,mood)=>({ic,t,d,go:()=>[{h,svg:two(mood),p},...end]});
   return{before:[{h:'It\'s me who says it now',svg:wtSupper([[R],[G],[I,{st:1,up:1}],...(P?[[P]]:[])],{pics}),p:['Every Midwinter, when the plates are empty, I stand up with my cup. It takes me a minute, so nobody can say they weren\'t warned.','“To the ones who tried,” I say.'],b:'Hold up my cup'},
    {h:'They all know the next bit',svg:wtSupper([[R],[G],[I],...(P?[[P]]:[])],{pics,up:1,mood:'thriving'}),p:['“Whose turn is it?”',`Then everybody looked at ${r}, because it's ${rz.p} turn to wash up. It's been ${rz.p} turn for years.`],b:`${rz.S}'s going`},
