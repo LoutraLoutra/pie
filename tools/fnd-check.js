@@ -1,4 +1,4 @@
-// Giving and foundations check (v71.51). Fails when:
+// Giving and foundations check (v71.51). The foundation somebody starts and runs is checked by table-check.js. Fails when:
 //  - Giver's Lift (Gift Aid) relief or the will gift's 36% rate don't match the GOV.UK rules on worked examples;
 //  - Mira's giving chat doesn't come, or its answers don't set the cause, the share and Giver's Lift;
 //  - the plan doesn't show the giving slider once giving is on;

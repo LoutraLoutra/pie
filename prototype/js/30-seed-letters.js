@@ -28,7 +28,7 @@ function seedEst(E,L){let est=E.own,wl=0;const G=E.g7.slice();L.forEach(l=>{est+
 /* the heir starts with the assumed answers; later answers move the inheritance by the difference */
 function seedStart(h,row){if(!row.slet)return;h.slet=JSON.parse(JSON.stringify(row.slet));const n=seedEst(h.slet.E,h.slet.L);h.slet.now={sh:n.share+n.ref,wl:n.wl,leg:n.leg}}
 function seedFix(F,m){const q=m.slet,n=seedEst(q.E,q.L),d=n.share+n.ref-q.now.sh,w=n.wl-q.now.wl,g=n.leg-q.now.leg,P=(m.pend??=[]),A=(m.anc||[])[0],put=(k,x)=>{if(Math.abs(x)<.005)return;let p=P.find(p=>p.k===k&&!p.up&&p.from===q.E.from);if(!p&&x>=1)P.push(p={a:0,age:q.E.inhAge,k,from:q.E.from,dA:q.E.dA});if(p)p.a=Math.max(0,p.a+x);if(p&&k==='seed'&&p.a<1)P.splice(P.indexOf(p),1)};
- put('inh',d);put('seed',w);if(m.recv&&A)m.recv.share=Math.max(0,(m.recv.share||0)+d);if(F&&F.fnd&&Math.abs(g)>1)F.fnd.amt=Math.max(0,F.fnd.amt+g);q.now={sh:n.share+n.ref,wl:n.wl,leg:n.leg};return n}
+ put('inh',d);put('seed',w);if(m.recv&&A)m.recv.share=Math.max(0,(m.recv.share||0)+d);if(F&&F.fnd&&Math.abs(g)>1)tbAdd(F.fnd,Math.max(-tbPot(F.fnd).pot,g));q.now={sh:n.share+n.ref,wl:n.wl,leg:n.leg};return n}
 const seedAmt=l=>l.a*(l.s??1),seedOpen=m=>m.slet&&!m.slet.done&&gpOf(m)?m.slet.L.filter(l=>l.o!=null&&!l.st):[];
 /* each turn, before the plan: which letters have come? The first child brings the next one forward, once; later ones keep their own year */
 function seedPost(m){const q=m.slet;if(!q||q.done||!gpOf(m))return;q.L.forEach(l=>{if(!l.st&&l.o==null&&l.oa<=m.age)l.o=m.age});if(q.bf||!kidsU18(m).length)return;q.bf=1;if(seedOpen(m).length)return;const l=q.L.filter(l=>!l.st&&l.o==null).sort((x,y)=>x.ka-y.ka)[0];if(!l)return;
