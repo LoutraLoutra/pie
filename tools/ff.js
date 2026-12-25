@@ -28,19 +28,19 @@ async function make({gen,age,gens,seed,set,from}){
     job(t,l=1){setJob(m,t,l)},
     // a child of the meeple's own, so many years old now
     // every other story as already told, so the one being tested isn't crowded out. more: this is a later leg, so keep what was answered. keep: the story under test
-    only(more,keep){H.clear();if(!more){onPals(m);m.once=['trip','hollow','hut','walk','late','key'].map(id=>({id,ans:'yes',a:Math.min(m.age,24),who:onPals(m)[0].n,fs:onPals(m)[0].fs}));m.once.push({id:'elder',ans:'yes',gone:1,c:'Gran',who:'Gran',a:24});m.onWd=1;m.hf={y:[],chip:1};
+    only(more,keep){H.clear();if(!more){onPals(m);m.once=['trip','hollow','hut','walk','late','key'].map(id=>({id,ans:'yes',a:Math.min(m.age,24),who:onPals(m)[0].n,fs:onPals(m)[0].fs}));m.once[0].k='train';m.once.push({id:'elder',ans:'yes',gone:1,c:'Gran',who:'Gran',a:24});m.onWd=1;m.hf={y:[],chip:1};
         m.nm={w:'done',b:'done',l:'done'};F.nm??={};F.nm.st=1;m.ltG={k:'no',at:m.age-12,aft:1};m.ltO={k:'stay',at:m.age-12,back:m.age-6};m.sch1='local';m.en=null}
       m.sch2='local';m.nm&&Object.assign(m.nm,m.nm.ln?{}:{l:'done'});m.hf&&!m.hf.face&&(m.hf.y=[]);
       const A=act();if(keep!=='hl'&&keep!=='nc'&&!more){F.nc={...(F.nc||{}),coat:1,gone:1,ring:(F.nc||{}).ring||{k:0,by:''}};if(!F.hl||!F.hl.k)F.hl=undefined}if(keep==='hl')F.nc={...(F.nc||{}),coat:0,gone:1,ring:{k:0,by:''}};
-      F.jr={lid:1,smile:1};if(keep!=='hall')F.hall={k:'hold',A,K:m.age,d:{['spoon'+A]:1,['bo'+A]:1,['eight'+A]:1},y:[],me:{n:m.name,fs:m.fs}};if(keep!=='pot')F.pot={act:9,a:'alone',d:{msg:1,next:1},nm:{}};if(keep!=='ea')F.ea={act:9,d:{}};if(keep!=='kk')F.kk={act:9,d:{},c:{},g:[]};if(keep==='lt'){if(!more){m.ltG=undefined;m.ltO=undefined}F.kk={act:9,d:{},c:{},g:[]}}},
+      F.jr={lid:1,smile:1};if(keep!=='hall')F.hall={k:'hold',A,K:m.age,d:{['spoon'+A]:1,['bo'+A]:1,['eight'+A]:1},y:[],me:{n:m.name,fs:m.fs}};if(keep!=='pot')F.pot={act:9,a:'alone',d:{msg:1,next:1},nm:{}};if(keep!=='ea')F.ea={act:9,d:{}};if(keep!=='kk')F.kk={act:9,d:{},c:{},g:[]};if(keep!=='su')F.su={act:9,d:{},nm:{}};if(keep==='lt'){if(!more){m.ltG=undefined;m.ltO=undefined}F.kk={act:9,d:{},c:{},g:[]}}},
     calmMarkets(){for(const w of S.W){w.type='calm';w.yrs.forEach(y=>{y.idx=.05})}},
     kid(a){const b=m.next;m.next=null;newKid(m,m.age-a);m.next=b;const k=m.kids.at(-1);k.tie=70;return k},
     noKids(){m.kids=[];m.next=null;m.tmp=(m.tmp||[]).filter(t=>t.k!=='kid')},
     partner(yrs=5){if(!(m.pt&&m.pt.on))newPartner(F);m.pt.met=m.age-yrs;m.pt.bond=70;return m.pt},
     // the late parent: how many years ago they died (below nought: still alive)
     parentDied(n){const a=(m.anc||[])[0];if(!a)return null;a.at=m.age-n;if(n<0)a.dead=0;return a},
-    did(id,o={}){(m.once??=[]).push({id,a:m.age-10,...o})},pals(){return onPals(m)},
+    did(id,o={}){(m.once??=[]).push({id,a:m.age-10,...id==='trip'?{k:'train'}:{},...o})},pals(){return onPals(m)},
     need(x,why){if(!x)throw new Error('no parent: '+why)}};
   if(set)try{(0,eval)('({'+set+'})').set(F,m,H)}catch(e){return{why:/^no parent/.test(e.message)?e.message:'its set() failed: '+e.message}}
-  try{trimPips(F)}catch(e){}F.cs=newCS(m);F.moq=[];F._ra=null;S.y=0;/* which event cards could come now (their own rule, and their stage of life) */const cards=CARDS.filter(c=>{try{return c.due?c.due(m):c.st.includes(stage(m.age))&&(!c.ok||c.ok(m,F))}catch(e){return false}}).map(c=>c.id);S.cur=S.fam.indexOf(F);S.phase='plan';window.__audit=0;saveK=null;autoSave();
-  return{save:{...localStorage},who:m.name,age:m.age,gen,cards}}
+  try{trimPips(F)}catch(e){}F.cs=newCS(m);F.moq=[];F._ra=null;S.y=0;window.__audit=0;/* which event cards could come now (their own rule, and their stage of life) */const cards=CARDS.filter(c=>{try{return c.due?c.due(m):c.st.includes(stage(m.age))&&(!c.ok||c.ok(m,F))}catch(e){return false}}).map(c=>c.id);S.cur=S.fam.indexOf(F);S.phase='plan';saveK=null;autoSave();
+  localStorage.removeItem('pie-live');/* or the page opens the game by itself, without the start screen */return{save:{...localStorage},who:m.name,age:m.age,gen,cards}}

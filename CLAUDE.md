@@ -50,6 +50,7 @@ Read `INTENT.md` first: it holds PIE's pillars, its never-do list and what "done
   - `tips.js`: tooltips, after the game. Hearthmere's money names spell their UK acronym (Island Seed Account = ISA). Write the full name in game text: the first use on each screen gets its letters by itself, later ones can be just "ISA". Plain tooltips (`data-tip`) need the letters typed in. The old names (Walled Garden, Table Tithe, Tithe Office, relief) are for speech, letters and the Crier only. Check: `tools/names-check.js`.
 - All files share one global scope. Files 00-19 hold only function declarations and plain data (literals, arrow functions), so a function can live in any of them. Anything that runs at load goes in `99-boot.js`, after what it uses.
 - Syntax check: `for f in prototype/js/*.js; do node --check $f; done`.
+- **Every scene needs a start for the bots** (Loutra, 25 Dec). Keep scenes in one table of `(F,m)` functions and add a story to `tools/starts.js` that puts a life where the scene can come; add any new memory the scene keeps to `only()` in `tools/ff.js`. `node tools/reach.js --list` fails in CI while a scene has no start, and CI plays the stories of the files a branch changes. How: `tools/README.md`, "Every feature, reached".
 - After a refactor, prove nothing changed: `G=3 node tools/same-play.js 2` on the old and new build (set `HTML=`) must print the same fingerprints.
 
 ## Workflow for a build

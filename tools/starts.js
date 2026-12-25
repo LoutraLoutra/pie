@@ -55,7 +55,8 @@ module.exports=[
 /* ---- 40 the baby's name and supper with your coats on ---- */
 {id:'names-coats',legs:[
   {gen:1,age:23,turns:3,baby:1,want:['NCS.first','title:Somebody new'],set(F,m,H){H.only();F.nc={};H.noKids();H.partner();m.once=m.once.filter(o=>o.id!=='elder');H.money(9000);}},
-  {gen:1,age:38,turns:3,want:['NCS.ask','NCS.gran'],set(F,m,H){H.only(1);m.once=m.once.filter(o=>o.id!=='elder');F.nc.gone=0;H.noKids();const k=H.kid(6);k.nk={k:'anc',of:'Ida',fs:4242,q:'Q'};F.nc.coat=1;H.money(9000)}},
+  {gen:1,age:38,turns:3,want:['NCS.ask'],set(F,m,H){H.only(1);H.noKids();const k=H.kid(6);k.nk={k:'anc',of:'Ida',fs:4242,q:'Q'};F.nc.coat=1;H.money(9000)}},
+  {gen:1,age:48,turns:2,want:['NCS.gran'],set(F,m,H){H.only(1);m.once=m.once.filter(o=>o.id!=='elder');F.nc={...F.nc,coat:1,gone:0};H.noKids();H.kid(12);H.money(9000)}},
   {gen:1,age:53,turns:3,want:['NCS.ring'],set(F,m,H){H.only(1);F.nc={...F.nc,coat:1,gone:1};delete F.nc.ring;H.noKids();H.kid(24);H.money(20000,60000)}},
   {gen:2,age:23,turns:3,want:['NCS.rung'],set(F,m,H){H.only();H.need(F.nc.ring,'nobody rang');m.child=true;m.orphan=false;H.parentDied(-20);F.nc.ring.by=m.anc[0].name;F.nc.ring.k=m.age+1;H.money(9000)}}]},
 /* ---- 41 the tattoo, the harbour wall and the boat ---- */
@@ -66,14 +67,14 @@ module.exports=[
   {gen:3,age:18,turns:3,want:['HLS.milo'],set(F,m,H){H.only(0,'hl');H.money(9000)}}]},
 {id:'wall',legs:[
   {gen:1,age:33,turns:1,want:['HLS.job'],set(F,m,H){H.only(0,'hl');m.pt=null;H.partner(6);m.dr=(m.dr||[]).filter(d=>d.id!=='boat');m.reg='bright';H.noKids();H.kid(6);m.onOff=m.age;m.onOffS=0;m.onOut=0;H.money(9000)}},
-  {gen:1,age:53,turns:2,want:['HLS.call'],set(F,m,H){H.only(1,'hl');H.need(F.hl&&F.hl.pt,'no wall');H.need(m.pt&&m.pt.on&&m.pt.fs===F.hl.pt.fs,'they split up');H.noKids();H.kid(24);H.money(20000,60000)}},
-  {gen:1,age:73,turns:1,want:['HLS.alone'],set(F,m,H){H.only(1,'hl');F.hl.pt.fs=(m.pt||{}).fs;H.need(m.pt,'no partner');Object.assign(m.pt,{on:false,end:'death',endAge:m.age-1});H.money(20000,60000)}},
+  {gen:1,age:53,turns:2,want:['HLS.call'],set(F,m,H){H.only(1,'hl');H.need(F.hl&&F.hl.pt,'no wall');H.partner(20);F.hl.pt={n:m.pt.name,fs:m.pt.fs};H.noKids();H.kid(24);H.money(20000,60000)}},
+  {gen:1,age:73,turns:1,want:['HLS.alone'],set(F,m,H){H.only(1,'hl');H.partner(30);F.hl.pt={n:m.pt.name,fs:m.pt.fs};Object.assign(m.pt,{on:false,end:'death',endAge:m.age-1});H.money(20000,60000)}},
   {gen:2,age:28,turns:1,want:['HLS.kit'],set(F,m,H){H.only(0,'hl');m.orphan=false;H.parentDied(-1);m.child=true;H.partner();H.money(9000)}},
   {gen:3,age:28,turns:3,baby:1,want:['HLS.noor'],set(F,m,H){H.only(0,'hl');m.orphan=false;m.child=true;H.noKids();H.partner();H.money(12000)}}]},
 {id:'boat',legs:[
   {gen:1,age:33,turns:1,want:['HLS.shed'],set(F,m,H){H.only(0,'hl');m.reg='salt';m.drDo={};m.dr=(m.dr||[]).filter(d=>d.id!=='boat');H.noKids();H.money(12000)}},
   {gen:1,age:43,turns:1,want:['HLS.pencil'],set(F,m,H){H.only(1,'hl');H.need(F.hl&&F.hl.k==='boat','no boat');H.noKids();H.kid(6);H.money(12000)}},
-  {gen:1,age:53,turns:2,want:['HLS.stop'],set(F,m,H){H.only(1,'hl');H.money(12000,50000)}},
+  {gen:1,age:53,turns:3,want:['HLS.stop'],set(F,m,H){H.only(1,'hl');m.en=null;m.hf={y:[],chip:1};H.noKids();H.money(12000,50000)}},
   {gen:2,age:28,turns:3,want:['HLS.find','HLS.after'],answers:['finish','fix'],set(F,m,H){H.only(0,'hl');m.orphan=false;m.child=true;H.parentDied(0);H.money(12000)}},
   {gen:3,age:23,turns:2,want:['HLS.jonah'],set(F,m,H){H.only(0,'hl');m.orphan=false;m.child=true;H.parentDied(-20);H.money(9000)}}]},
 {id:'baby-story',legs:[
@@ -118,10 +119,15 @@ module.exports=[
   {gen:2+i%2,age:43,turns:3,want:i<2?['LTS.own']:['LTS.own','LTS.back'],/* a new job, or one they have left, is never asked about again */answers:[a],set(F,m,H){H.only(0,'lt');H.parentDied(3);m.recv={share:1300000,inhAge:m.age-3,gifts:0,jisa:0,from:(m.anc[0]||{}).name||'Mum'};H.money(60000,2800000);m.d.mort=0}}]})),
 /* ---- 17 a way back: when one slice is very low, the next card is a way out ---- */
 ...[['h','rs_h',38],['r','rs_r',38],['f','rs_f',38],['p','rs_p',38],['w','rs_w',43]].map(([k,c,age])=>({id:'way-back-'+k,legs:[{gen:1,age,turns:2,want:['card:'+c],set:`set(F,m,H){H.only();m.rsc={};m.lv={h:66,r:66,p:66,f:66};H.money(${k==='w'?200:30000});if('${k}'==='w'){m.d.card=6000}else m.lv.${k}=8}`}]})),
+/* ---- 56 the card that remembers: the first life is told or not told, and the next two know what they were left ---- */
+...[['Put in','What happened','Put in','Ask'],['Say no','present','Put in','Practise'],['Put in','What happened','fails','Tell her'],['Put in','present','Say no','Save up']].map((a,i)=>({id:'start-up-'+(i+1),legs:[
+  {gen:1,age:28,turns:4,want:['SUS.ask','SUS.five'],answers:[a[0]],set(F,m,H){H.only(0,'su');H.noKids();H.money(9000)}},
+  {gen:1,age:43,turns:3,want:['SUS.tell'],answers:[a[1]],set(F,m,H){H.only(1,'su');H.noKids();H.kid(9);H.money(9000)}},
+  {gen:2,age:28,turns:4,want:['SUS.ask2','SUS.five2'],answers:[a[2],'Put in'],set(F,m,H){H.only(0,'su');H.parentDied(-10);H.money(9000)}},
+  {gen:3,age:28,turns:4,want:['SUS.ask3','SUS.mend'],answers:[a[3],'Ask'],set(F,m,H){H.only(0,'su');H.parentDied(-10);H.money(9000)}}]})),
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).
-const nh=(k,mod,want)=>`for(let i=0;i<300&&!(${k});i++)k.fs+=2;`;
 module.exports.LIVES=[
   {n:'young and broke',age:18,set(F,m,H){H.clear();m.age=20;H.noKids();m.pt=null;H.money(300)}},
   {n:'young with savings',age:23,set(F,m,H){H.clear();H.noKids();m.pt=null;H.money(16000)}},
@@ -135,7 +141,7 @@ module.exports.LIVES=[
   {n:'no big school yet',age:43,set(F,m,H){H.clear();H.noKids();H.kid(10);m.sch1='local';m.sch2=null;H.money(20000)}},
   {n:'leaving school',age:48,set(F,m,H){H.clear();H.noKids();H.partner();H.kid(17);H.kid(24);H.money(30000,30000)}},
   {n:'school fees too high',age:43,set(F,m,H){H.clear();H.noKids();H.kid(9);m.sch1='priv';m.tmp.push({a:22000,y:3,k:'school',d:0});H.money(100);m.d.card=9000}},
-  {n:'card debt',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=7000;m.brNo=0;m.brA=0;m.trH=null}},
+  {n:'card debt',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=7000;m.brNo=0;m.brA=0;F.pcs=null;m.trH=null}},
   {n:'home owner',age:43,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.homeAge=m.age-8;m.d.mort=90000;m.mortEnd=m.age+15;H.money(90000,20000);m.flO=[];for(let i=0;i<300&&!flLuck(m,461,60);i++)m.fs+=2}},
   {n:'a tenant of nine years',age:53,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.d.mort=0;m.flat=190000;m.flO=[{age:m.age-9,a:'yes',v:180000}];for(let i=0;i<300&&!flLuck(m,467,50);i++)m.fs+=2;H.money(60000,20000)}},
   {n:'Billy',age:33,set(F,m,H){H.clear();m.pet={k:'dog',name:'Billy',born:m.age-4,life:9999,billy:1};m.bPaw=null;H.money(9000)}},
@@ -147,7 +153,7 @@ module.exports.LIVES=[
   {n:'comfortable at sixty-five',age:63,set(F,m,H){H.clear();m.lv.h=60;m.wish=null;m.care=0;m.home=m.home||300000;H.money(60000,300000)}},
   {n:'after a fall',age:78,set(F,m,H){H.clear();m.care=1;m.careDue=1;F.work='stop';H.money(40000,100000)}},
   {n:'a yellow kitchen',age:33,set(F,m,H){H.clear();m.home=250000;m.homeType='family';m.homeFrom='own';m.trD={kn:['Ida','Tomas'],pet:'Biscuit',mum:'Rosa',hNo:m.hNo||0};H.money(9000)}},
-  {n:'Hilda at number nine',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=7000;m.brNo=0;m.brA=0;m.trH={n:'Rosa',reg:m.reg||'bright',bk:1,fam:'Rosa'}}},
+  {n:'Hilda at number nine',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=7000;m.brNo=0;m.brA=0;F.pcs=null;m.trH={n:'Rosa',reg:m.reg||'bright',bk:1,fam:'Rosa'}}},
   {n:'a partner with a dream',age:43,set(F,m,H){H.clear();H.partner(8);m.pt.drMet=0;m.pt.mrAsk=0;H.money(40000,40000)}},
   {n:'machines at work',age:38,set(F,m,H){H.clear();H.job('office',1);H.money(20000,20000)}},
 ];

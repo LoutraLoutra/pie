@@ -4,7 +4,7 @@
 //   node tools/reach.js pot knocks      only stories whose name starts so (a leg: pot:2)
 //   node tools/reach.js --list          no play, a few seconds: fails while any scene in js/ has no start
 //   node tools/reach.js --changed main  the stories of the files changed since that branch
-//   node tools/reach.js --cards         every event card, shown in a life where it can come (LIFE=1|2|3, default 1), then one turn
+//   node tools/reach.js --cards         every event card (or only those named after it), shown in a life where it can come (LIFE=1|2|3, default 1), then one turn
 //   node tools/reach.js --controls      every button, tick box and slider on the plan, in each of the 32 lives (tools/sweep.js), then one turn; LIFE as above
 //   SEEDS=3 (each story so many times, with a different player and luck)   PART=1/3 (a share of them)   DEVICE=iphone|desktop (default: turns)   OUT=/tmp/reach   HTML=
 // Fails on an error, a stuck screen, broken text, money that doesn't add up, or a scene that should have come and didn't.
@@ -22,9 +22,9 @@ const SAY=s=>JSON.stringify(s,(k,v)=>typeof v==='function'?v.toString():v),ids=w
     let was={};try{const t=path.join(process.env.OUT,'starts-before.js');fs.writeFileSync(t,execSync(`git show ${A[1]||'origin/main'}:tools/starts.js`,{cwd:path.join(__dirname,'..'),stdio:['ignore','pipe','ignore']}));for(const s of require(t))was[s.id]=SAY(s)}catch(e){}
     const base=Object.keys(was).length;list=STARTS.filter(s=>base&&was[s.id]!==SAY(s)||s.legs.some(l=>l.want.some(w=>ids(w).some(i=>mine.has(i.split('.')[0])))));console.log(`changed: ${[...mine].join(', ')||'no scenes'}; stories to play: ${list.map(s=>s.id).join(', ')||'none'}`)}
   else if(A[0]==='--cards'){/* each card goes to a life whose own state lets it come; the least used one, so the lives share the work */
-    const gen=+(process.env.LIFE||1),fits={},S={},used={};const c0=await browser.newPage();await c0.goto('file://'+HTML);await c0.waitForTimeout(400);const all=await c0.evaluate(()=>CARDS.filter(c=>!/^\(\)\s*=>\s*false$/.test(String(c.ok))).map(c=>c.id));await c0.close();
+    const gen=+(process.env.LIFE||1),fits={},S={},used={};const c0=await browser.newPage();await c0.goto('file://'+HTML);await c0.waitForTimeout(400);const all=await c0.evaluate(()=>CARDS.filter(c=>c.id!=='boiler').map(c=>c.id))/* the boiler card is switched off in the game: boilers break by age now (07) */;await c0.close();
     for(const[i,L]of STARTS.LIVES.entries())try{const b=S[L.n]=await build(browser,HTML,{...L,gen,id:L.n},(+(process.env.SEED||1))*1000+i);for(const c of b.cards)(fits[c]??=[]).push(L.n)}catch(e){console.log('ERR no such life | '+e.message.slice(0,200))}
-    list=[];for(const c of new Set(all)){const f=(fits[c]||[]).filter(n=>S[n]).sort((a,b)=>(used[a]||0)-(used[b]||0))[0];if(!f){console.log(`no life found | ${c}, life ${gen}`);continue}used[f]=(used[f]||0)+1;list.push({id:`card-${c}-life${gen}`,legs:[{gen,age:S[f].age,want:['card:'+c],made:S[f],card:c,turns:1}]})}
+    list=[];for(const c of new Set(all.filter(c=>A.length<2||A.slice(1).includes(c)))){const f=(fits[c]||[]).filter(n=>S[n]).sort((a,b)=>(used[a]||0)-(used[b]||0))[0];if(!f){console.log(`no life found | ${c}, life ${gen}`);continue}used[f]=(used[f]||0)+1;list.push({id:`card-${c}-life${gen}`,legs:[{gen,age:S[f].age,want:['card:'+c],made:S[f],card:c,turns:1}]})}
     console.log(`cards with a life: ${list.length} of ${new Set(all).size}`)}
   else if(A[0]==='--controls')list=STARTS.LIVES.map(L=>({id:'controls, '+L.n,legs:[{...L,gen:+(process.env.LIFE||1),want:[],turns:1,sweep:1}]}));
   else if(A.length)list=STARTS.filter(s=>A.some(a=>s.id.startsWith(a.split(':')[0])));
@@ -35,11 +35,11 @@ const SAY=s=>JSON.stringify(s,(k,v)=>typeof v==='function'?v.toString():v),ids=w
       /* a life can end early, or a crowded year put a scene off, so a leg gets a second life before it counts as missed. An error counts the first time */
       for(let t=0;t<(l.made?1:2)&&!good;t++){let b;try{b=l.made||await build(browser,HTML,{...l,id:s.id},S0*10000+h+k*977+t*331,l.from==='new'?null:save)}catch(e){why=`could not start: ${e.message.replace(/^[^:]*: /,'').slice(0,160)}`;continue}
         const un=c=>l.want.filter(w=>/^card:/.test(w)?!c.cards.some(x=>x[0]===w.slice(5)):/^title:/.test(w)?!c.titles.some(z=>new RegExp(w.slice(6),'i').test(z)):!ids(w).some(x=>c.seen.some(y=>y[0]===x)));
-        const persona=WHO[(h+k+i+t)%6],device=process.env.DEVICE||((h+k)%2?'iphone':'desktop'),r=await playGame(0,browser,{save:b.save,tag:`${s.id.replace(/\W+/g,'-')}-${i+1}-${k+1}${t?'b':''}`,persona,device,seed:S0*100+k*7+i+t*50,turns:l.turns||1,answers:l.answers,baby:l.baby,card:l.card,sweep:l.sweep?SWEEP:null,enough:l.card||l.sweep?null:c=>!un(c).length});
+        const persona=WHO[(h+k+i+t)%6],device=process.env.DEVICE||((h+k)%2?'iphone':'desktop'),r=await playGame(0,browser,{save:b.save,tag:`${s.id.replace(/\W+/g,'-')}-${i+1}-${k+1}${t?'b':''}`,persona,device,seed:S0*100+k*7+i+t*50,turns:l.turns||1,answers:l.answers,baby:l.baby,card:l.card,sweep:l.sweep?SWEEP:null,enough:l.card||l.sweep?null:c=>!un(c).length}).catch(e=>({fell:e.message.split('\n')[0].slice(0,160)}));if(r.fell){why='the bot fell over: '+r.fell;continue}
         COV.join(code,r.cov.code);pressed=r.cov.pressed;for(const[x,,a,g]of r.cov.seen)(met[x]??=[]).push(`${s.id}, life ${g} at ${a}`);for(const x of r.cov.cards)(met['card:'+x[0]]??=[]).push(`${s.id}, life ${x[3]} at ${x[2]}`);
-        for(const[x,v]of Object.entries(r.issues))(soft.test(x)?warn:bad).push(`${s.id}:${i+1} ${v.n} x ${x} | ${v.at} | ${String(v.ex).slice(0,300)}${v.shot?' | '+v.shot:''}`);
+        for(const[x,v]of Object.entries(r.issues)){const L=soft.test(x)?warn:bad;L.push(`${s.id}:${i+1} ${v.n} x ${x} | ${v.at} | ${String(v.ex).slice(0,300)}${v.shot?' | '+v.shot:''}`);if(L===bad)console.log('  '+bad.at(-1))}
         const u=un(r.cov);if(!u.length){good=1;save=r.store}else{why=`(${b.who}, life ${l.gen} at ${b.age}, ${persona}, ${device}): ${u.join(', ')}; saw ${r.cov.seen.map(x=>x[0]+'@'+x[2]).join(' ')||'nothing'}`;if(!r.done)break}}
-      notes.push(good?l.sweep?`${(pressed||[]).length} pressed`:'met':'MISSED');if(!good){missed.push(`${s.id}:${i+1} ${why}`);break}}
+      notes.push(good?l.sweep?`${(pressed||[]).length} pressed`:'met':'MISSED');if(!good){missed.push(`${s.id}:${i+1} ${why}`);console.log('  '+missed.at(-1));break}}
     done++;console.log(`${s.id} #${k+1}: ${notes.join(', ')} (${Math.round((Date.now()-t0)/1000)}s)`)}
   await browser.close();const say=(t,L)=>{if(L.length)console.log(`\n${t}`);for(const x of L)console.log('  '+x)};say('Failures',bad);say('Scenes that should have come',missed);say('Warnings',warn);
   fs.writeFileSync(path.join(process.env.OUT,`reach-${pa}.json`),JSON.stringify({met,missed,bad,warn,code}));

@@ -4,7 +4,7 @@
 //   scene  any table of scenes in js/ (const XS={id:(F,m)=>...}); counted when it opens for the player's own family, never for a computer family
 //   card   every event card in CARDS; counted when the player sees it
 //   code   every named function, by file (Chromium's own count)
-// Used by journey.js (COVER=1) and reach.js. Results are kept in tools/reach.json; see tools/README.md, "Every feature, reached".
+// Used by journey.js (COVER=1) and reach.js. See tools/README.md, "Every feature, reached".
 const fs=require('fs'),path=require('path');
 // Tables that look like scenes: constants whose values are all functions of (F,m).
 function tables(html){const dir=path.join(path.dirname(html),'js'),out={};

@@ -137,10 +137,10 @@ function sentenceBreaks(root){(root.querySelectorAll?root:document).querySelecto
 function addTips(root){if(tipBusy)return;tipBusy=true;try{tipTitles(root);/* v71.81: words in a folded or hidden part are counted apart, so an unseen tooltip never uses up the one the player needs */const shows=e=>!e.checkVisibility||e.checkVisibility(),hid=new Map(),book=(e,sc)=>{const b=shows(e)?seen:hid;if(!b.has(sc))b.set(sc,new Set());return b.get(sc)};const seen=new Map(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{for(let e=n.parentNode;e&&e!==root.parentNode;e=e.parentNode){if(TSKIP.has(e.nodeName)||e.namespaceURI==='http://www.w3.org/2000/svg'||(e.classList&&(e.classList.contains('tip')||e.classList.contains('notip')))||e.id==='tipbox')return NodeFilter.FILTER_REJECT}return GRX.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}}),list=[];
  document.querySelectorAll('.tip').forEach(t=>{book(t,tipScope(t)).add(t.dataset.g)});
  while(w.nextNode())list.push(w.currentNode);
- for(const n of list){const got=book(n.parentNode,tipScope(n.parentNode));
+ for(let li=0;li<list.length;li++){const n=list[li],got=book(n.parentNode,tipScope(n.parentNode));
   const rg=new RegExp(GRX.source,'g');let mm,hit=null;while((mm=rg.exec(n.data))){const g=gfind(mm[1]);if(g&&!got.has(g[1])){hit=[mm.index,mm[1],g];break}}
   if(!hit)continue;const[ix,txt,g]=hit;got.add(g[1]);const mid=n.splitText(ix);mid.splitText(txt.length);/* 24 Dec 2026 (Loutra): a Hearthmere name spells its UK acronym, so the first use on a screen shows it: "Island Seed Account (ISA)" */const ac=/ \([A-Z]+\)$/.exec(g[1]);if(ac&&g[1].startsWith(txt+' ('))mid.data+=ac[0];const sp=document.createElement('span');sp.className='tip';sp.dataset.g=g[1];mid.parentNode.insertBefore(sp,mid);sp.appendChild(mid);if(!sp.parentNode.closest('button'))sp.tabIndex=0;{const nx=sp.nextSibling;if(nx&&nx.nodeType===3){const mm=nx.data.match(/^\s*\([^()]{1,40}\)/);if(mm)nx.data=nx.data.slice(mm[0].length)}};
-  if(sp.nextSibling&&sp.nextSibling.nodeType===3&&GRX.test(sp.nextSibling.data))list.push(sp.nextSibling)}
+  if(sp.nextSibling&&sp.nextSibling.nodeType===3&&GRX.test(sp.nextSibling.data))list.splice(li+1,0,sp.nextSibling)/* next in line, so the first use on the screen is the one explained */}
  try{sliceColour(root);sentenceBreaks(root)}catch(e){}
  tipObs&&tipObs.takeRecords();
 }finally{tipBusy=false}}

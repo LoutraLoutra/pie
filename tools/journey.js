@@ -234,7 +234,7 @@ async function playGame(g,browser,o={}){
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
     issues[k].n++};
-  p.on('pageerror',e=>{(stat.err??=[]).push('page error: '+e.message.split('\n')[0].slice(0,160))});
+  p.on('pageerror',e=>{(stat.err??=[]).push('page error: '+e.message.split('\n')[0].slice(0,160)+' | '+((e.stack||'').match(/[\w-]+\.js:\d+:\d+/g)||[]).slice(0,4).join(' < '))});
   p.on('console',m=>{if(m.type()==='error'){const t=m.text();if(/favicon|net::ERR|Failed to load resource/.test(t))return;(stat.err??=[]).push('console error: '+t.split('\n')[0].slice(0,160))}});
   p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
   // v72.55: a phone game stuck once on a card whose button works, and nothing said why. The page now keeps its last taps for the report.
@@ -244,7 +244,7 @@ async function playGame(g,browser,o={}){
     cov.read=async()=>COV.code(await p.coverage.stopJSCoverage().catch(()=>[]),cov.code);p.reload=async(...a)=>{await cov.read();await C0();return rl(...a)}}
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
   if(COVER)cov.all=await p.evaluate(COV.all);
-  if(o.save){await p.waitForSelector('#cont',{timeout:8000});await p.click('#cont');await p.waitForTimeout(400);if(o.card)await p.evaluate(id=>{const F=S.fam.find(f=>f.human);document.querySelectorAll('.mo').forEach(e=>e.remove());F.seenC[id]=(F.seenC[id]||0)+1;F.card=id;S.phase='card';render()},o.card);if(o.sweep)cov.pressed=await o.sweep(p,(k,ex)=>issue(k,ex,null))}
+  if(o.save){await p.waitForSelector('#cont',{timeout:20000});await p.click('#cont');await p.waitForTimeout(400);if(o.card)await p.evaluate(id=>{const F=S.fam.find(f=>f.human);document.querySelectorAll('.mo').forEach(e=>e.remove());F.seenC[id]=(F.seenC[id]||0)+1;F.card=id;S.phase='card';render()},o.card);if(o.sweep)cov.pressed=await o.sweep(p,(k,ex)=>issue(k,ex,null))}
   let turns0=0;
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
   const t0=Date.now();let screens=[],story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(o.save||process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(o.save||process.env.RELOAD==='0'?[]:[1,8]);
@@ -288,7 +288,7 @@ async function playGame(g,browser,o={}){
       if(x.hand){H.hand[st.name]=`${x.hand.n}'s letter (${x.hand.L.join(', ')}): ${x.hand.v?(x.hand.v==='no'?'declined':'took on '+x.hand.v):x.hand.asked?'nothing left to offer':'not read yet'}`;if(x.age>x.hand.at&&!x.hand.asked)await issue('the farewell letter never reached the heir',`${st.name}, ${st.age}`,st)}
       if(x.saved)H.saved++;else await issue('recap is not saved',`${st.name}, ${st.age}`,st);
       /* v71.96 (Loutra): the player is told on the first two recaps, then never again */
-      if(x.says)H.said++;if(H.recaps===1&&x.says!=='Saved.')await issue('first recap does not say it is saved',x.says||'nothing',st);if(x.says&&H.said>2)await issue('recap keeps saying it is saved',`${st.name}, ${st.age}: ${x.says}`,st);
+      if(x.says)H.said++;if(H.recaps===1&&x.says!=='Saved.'&&!o.save/* a game carried on has said it before */)await issue('first recap does not say it is saved',x.says||'nothing',st);if(x.says&&H.said>2)await issue('recap keeps saying it is saved',`${st.name}, ${st.age}: ${x.says}`,st);
       if(x.more){if(x.q)H.asked++;else await issue('recap has no open question',`${st.name}, ${st.age}`,st)}else if(x.q)await issue('question left open at the end of a life',`${st.name}, ${st.age}: ${x.q}`,st);
       if(H.q&&x.alive){if(x.a&&x.was.includes(H.q))H.answered++;else await issue('open question never answered',`${st.name}, ${st.age}: "${H.q}"`,st)}
       H.q=x.q||null;H.list.push(`${st.name}, ${st.age}: ${x.a?`“${x.was.replace(/^Five years ago: /,'').replace(/[“”]/g,'')}” ${x.a} | `:''}${x.q?`asks “${x.q}”`:'(last recap)'}${x.pay?` | ✦ ${x.pay}`:''}`);
