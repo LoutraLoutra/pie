@@ -56,7 +56,7 @@ const nw=m=>POTS.reduce((a,[k])=>k==='heir'||k==='gk'||k==='seed'?a:a+m[k],0)-de
    The job itself pays at least the minimum; skills, a degree and raises come on top, and a pay cut can't go below it. payOf = what a job pays this meeple on day one: every advert reads it, so advert and payslip agree (tools/pay-check.js) */
 const FTY=37.5*52,minPay=(age,tr,l,since)=>{const T=TRACKS[tr];if(!T||T.gig||(T.se||[]).includes(l))return 0;return FTY*(age<18||/^Apprentice/.test(T.t[l])&&(age<19||age-(since??-99)<1)?UK.nmwA:age<21?UK.nmwY:UK.nmw)},
 minOf=(m,a=m.age)=>minPay(a,m.track,m.lvl,m.since),
-wageRaw=(m,a=m.age)=>(Math.max(m.wage*ageP(a)/1.26*regP(m),minOf(m,a))+m.raise*regP(m))*gradP(m)*(m.schW||1)*skillM(m)*Math.min(1.4,m.wageX),
+wageRaw=(m,a=m.age)=>(Math.max(m.wage*ageP(a)/1.26*regP(m),minOf(m,a))+m.raise*regP(m))*gradP(m,a)*(m.schW||1)*skillM(m)*Math.min(1.4,m.wageX),
 wage=(m,a=m.age)=>Math.max(wageRaw(m,a),minOf(m,a)),
 hustMin=m=>{const f=minOf(m);return f>0?Math.max(1,1.2*f/wage(m)):1},/* long hours must earn the minimum for every hour */
 payOf=(m,tr,l,yrs=0)=>{const a=m.age+(m.study>0?m.study:0),o={...m,track:tr,lvl:l,reg:regFor(m,tr),age:a+yrs,since:a,wage:payBase(m,tr,l)};if(m.study>0&&m.uni){o.grad=1;o.gradAt=a}return payAvg(o)},
