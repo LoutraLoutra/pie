@@ -1,4 +1,4 @@
-// The flat a friend offers (prototype/js/46-flat-offer.js), in a real browser on a phone. Fails when:
+// The flat a friend offers (prototype/js/47-flat-offer.js), in a real browser on a phone. Fails when:
 //  - the card's price, stamp duty, fees, rent, costs or tax are not the UK sum worked out here by hand, or not what the year then takes and pays;
 //  - it is offered to somebody who rents, can't pay for it even with a loan on the home, owes on a card, or would be left with less than three months of costs;
 //  - part of it is borrowed and the card's loan, the lender's limits or the mortgage the next year takes disagree;

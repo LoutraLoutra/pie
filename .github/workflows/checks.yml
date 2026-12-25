@@ -247,7 +247,7 @@ jobs:
       - name: Overpaying the mortgage (forecast matches the engine, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Overpaying the mortgage" node tools/overpay-check.js
-      # The flat a friend offers (46-flat-offer.js): the card's sums are what the year then does, and only somebody who can afford it is asked.
+      # The flat a friend offers (47-flat-offer.js): the card's sums are what the year then does, and only somebody who can afford it is asked.
       - name: A flat to let out (the offer matches the engine, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "A flat to let out" node tools/flat-offer-check.js

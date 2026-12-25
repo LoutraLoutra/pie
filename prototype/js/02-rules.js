@@ -51,7 +51,7 @@ const JARS=[
 {k:'shel',n:'Pension pot (extra)',c:'#0f6f8f',g:'eng',adv:'shel',ok:m=>m.age<75,d:'Your pension: an index fund with no tax on growth. HMRC adds 25% to every coin you put in, and higher earners get another 25–31% back as cash. Up to ◕'+ukn('paa')+' a year. Locked until 58 (25% penalty to break in early); then a quarter comes out tax-free and the rest is taxed like pay.'},
 {k:'bond',n:'Bonds',c:'#6b7f99',g:'eng',adv:'mkt',d:'Loans to governments. Small, steady, dull.'},
 {k:'stock',n:'Single stocks',c:'#d0732a',g:'eng',adv:'mkt',d:'One company you pick. Can soar or sink.'},
-/* rental property is not a jar: a friend offers a whole flat now and then (46-flat-offer.js) */
+/* rental property is not a jar: a friend offers a whole flat now and then (47-flat-offer.js) */
 {k:'angel',n:'Angel investing',c:'#c0392b',g:'eng',d:'Stakes in young startups. Half fail, a few soar. Locked up, and riskier than it looks.'},
 {k:'hype',n:'Hype coin',c:'#e0457b',g:'eng',d:'Wild swings. Everyone is talking about it.'},
 {k:'heir',n:'Gifts for my heirs',c:'#c79a1e',g:'fam',adv:'gift',d:'Invested for your children, shared equally when you die. Regular gifts from spare pay are free of the Inherited Hearth Tithe at once.',ok:m=>heirOf(m)&&m.age>=28},
