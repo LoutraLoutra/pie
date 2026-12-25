@@ -243,6 +243,10 @@ jobs:
       - name: Plan words (salary swap, pay chart, ISA limit, attorney, Security, grown children)
         timeout-minutes: 3
         run: tools/ci-check.sh "Plan words" node tools/plan-words-check.js
+      # The mortgage overpayment slider (45-overpay.js): what it promises is what the years then take, and the free 10% on a fixed rate.
+      - name: Overpaying the mortgage (forecast matches the engine, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Overpaying the mortgage" node tools/overpay-check.js
       # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5
