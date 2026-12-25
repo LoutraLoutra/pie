@@ -6,6 +6,7 @@
 //  - a bigger fund doesn't raise the odds of the case, makes it certain, or never brings the trouble that comes with size;
 //  - the scenes come to a life that isn't safe, too soon, in a crowded year, in an audit or to a computer family, or never end;
 //  - an old foundation, a will or a top-up breaks, or a tiny tin gets a building;
+//  - a big gift to a cause gets more Giver's Lift (Gift Aid) than the giver has paid in tax;
 //  - a card says what it is about, is taller than the phone, over 90 words or broken.
 // Usage (repo root): node tools/table-check.js   (HTML=... for another build, SHOTS=folder to keep pictures)
 require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
@@ -63,6 +64,8 @@ let errs=0,n=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
     {let m=set(60);F.fnd={by:'Gran',fdr:'Gran',cf:'Shore',cw:'x',ck:'sea',reg:'bright',amt:1200000,ch:0};const t0=fTier(F.fnd);tbTick(F,{idx:.05,bond:.01});sum('old');if(F.fnd.len!=='ever'||!(F.fnd.last>30000)||fTier(F.fnd)!==t0)no('an old foundation breaks',JSON.stringify(F.fnd));m.cause='sea';giveTo(F,1000,true);sum('old gift');legGo(F,m,5000);sum('old will');
      m=set(60);F.fnd={by:'Billy',fdr:m.name,cf:'Doorstep',cw:'x',ck:'tin',reg:regOf(m),amt:12000,pot:12000,out:0,gr:0,yr:0,last:0,len:'ten',ch:0};if(fTier(F.fnd)||fSize(F.fnd)||fndIn(m))no('a tiny tin gets a building','');const w0=worth(m);F.dec={found:.1};const p0=m.lv.p;applyDec(F);sum('top-up');if(!(F.fnd.amt>1e5)||worth(m)>=w0)no('a top-up goes missing',F.fnd.amt);if(m.lv.p-p0>4)no('a big top-up buys Purpose',m.lv.p-p0);const a1=F.fnd.amt;if(!/Doorstep/.test(legGo(F,m,7000))||F.fnd.amt!==a1+7000)no('a will forgets the tin','');for(let i=0;i<10;i++)tbTick(F,{idx:-.3,bond:0});sum('crash');if(F.fnd.pot>=1)no('not empty after ten bad years',F.fnd.pot);tbAdd(F.fnd,5000);tbTick(F,{idx:0,bond:0});sum('again');if(F.fnd.pot<4000)no('money put in later is gone at once',F.fnd.pot)}
     {for(const[a,b]of[[5000,300000],[8000,2e6]]){const p=[];for(const rich of[a,b]){const m=set(60,{rich:rich*10,cash:0});F.dec={found:.1};const p0=m.lv.p;applyDec(F);if(F.fnd)no('a gift to a cause starts a foundation','');p.push(m.lv.p-p0)}if(Math.abs(p[0]-p[1])>.01)no('a bigger gift buys more Purpose',p.join())}}
+    /* Giver's Lift on a big gift to a cause is never more than the tax the giver has paid (it used to be a quarter of anything) */
+    for(const[work,rich]of[['stop',4e6],['steady',4e6],['steady',30000]]){const m=set(60,{rich,work});F.gaid=true;const tax=incomeTax(giveW(F,m)),w0=worth(m);F.dec={found:.1};applyDec(F);const g=(F.cs.giveGot||0),a=m.cg||0,L=g-a;if(!(a>1000))no('the gift never happened',work);if(L>tax+1||Math.abs(L-Math.min(a*.25,tax))>1)no('the lift on a gift is not what the tax allows',`${work} ${rich}: ${Math.round(L)} on ${a}, tax ${Math.round(tax)}`)}
     kkSafe=safe;return{out,n,txt:txt.join('\n')}},!!SH);
   if(process.env.TXT)fs.writeFileSync(process.env.TXT,r.txt);
   const g={};r.out.forEach(([k,x])=>{(g[k]??=[]).push(x)});for(const k in g){bad(k,`${g[k].length} times, e.g. ${[...new Set(g[k])].slice(0,+process.env.EG||4).join('  //  ')}`)}n+=r.n;await b.close();console.log('games',n,'/',n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
