@@ -98,7 +98,8 @@ if(L&&sac>=100){const left=t=>{const o=F.ssac;F.ssac=t;try{const b=budget(F);ret
 /* v71.51: Giver's Lift moved to the giving row */
 return`<div class="taxt">${out.join('')}</div>`}
 
-function drawCard(F){const m=F.m,st=stage(m.age);{const du=CARDS.find(c=>c.due&&(F.seenC[c.id]||0)<(c.max||1)&&c.due(m));if(du){F.seenC[du.id]=(F.seenC[du.id]||0)+1;return du.id}}const pool=CARDS.filter(c=>c.st.includes(st)&&(!c.ok||c.ok(m))&&(F.seenC[c.id]||0)<(c.max||(c.ty==='Milestone'?1:2)));
+function drawCard(F){const id=drawCard0(F);if(F.human&&(id==='textscam'||id==='romance')){(S.msgMet??={})[id]=1;if(id==='textscam'&&!window.__audit)store.set(SCAMK,1)}return id}
+function drawCard0(F){const m=F.m,st=stage(m.age);{const du=CARDS.find(c=>c.due&&(F.seenC[c.id]||0)<(c.max||1)&&c.due(m));if(du){F.seenC[du.id]=(F.seenC[du.id]||0)+1;return du.id}}const pool=CARDS.filter(c=>c.st.includes(st)&&(!c.ok||c.ok(m))&&(F.seenC[c.id]||0)<(c.max||(c.ty==='Milestone'?1:2)));
 if(!pool.length)return null;const wt=c=>(c.id==='partner'&&soloOf(m)?.5:1)*wt0(c),wt0=c=>c.ty==='Temptation'?(F.auto?.35:1)*(m.windfall?2:1):c.ty==='Opportunity'?(m.network?1.8:1):c.ty==='Disaster'?.4:c.ty==='Milestone'?1.6:c.ty==='Hard choice'?1.8:c.ty==='Family'?1.5:1;
 let u=rn(m)*pool.reduce((a,c)=>a+wt(c),0);for(const c of pool){u-=wt(c);if(u<=0){F.seenC[c.id]=(F.seenC[c.id]||0)+1;return c.id}}return pool[0].id}
 function autoChoose(F,id){const c=CARDS.find(x=>x.id===id),L=BOTS[F.id].likes;let ch=c.c[0];for(const t of L){const f=c.c.find(x=>x.tag===t&&(!x.ok||x.ok(F.m)));if(f){ch=f;break}}ch.f(F.m,F);for(const k in F.m.lv)F.m.lv[k]=clamp(F.m.lv[k],0,100);F.trig=[]}
