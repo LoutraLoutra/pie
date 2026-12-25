@@ -414,7 +414,7 @@ details.fold>.grp,details.fold>.money,details.fold>div{margin:8px 10px 10px}
 .ladg .rung{grid-template-columns:26px 1fr auto auto auto}.ladg .rung.drag{box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:3;border-color:var(--berry)}
 .ladg .rung .grip{align-self:start;margin-top:2px}.fslab .fv.in{top:4px;bottom:auto}/* the white figure rides inside its bar, so it is never white on the page */.esi .ladg{margin-top:14px}
 @media(prefers-reduced-motion:reduce){.fslab{transition:none}}
-@media(max-width:600px){.flow{height:190px}}
+@media(max-width:600px){.flow{height:190px}/* a rung on a phone: its words first, its money on a line below, so long words can't squeeze it */.ladg .rung{grid-template-columns:26px 1fr auto auto}.ladg .rung>.ra{grid-column:2/-1;grid-row:2;text-align:left}.ladg .rung .ra .rleft{display:inline;margin-left:8px}}
 
 /* the road ahead: the money panel (46-road-ahead.js) */
 .io.road{--ra-a:light-dark(#13846a,#1fa384);--ra-b:light-dark(#3f7fd9,#4f8fe8);--ra-c:light-dark(#d98a10,#d28e05);--ra-d:light-dark(#8a55c8,#a57ae0);--ra-e:light-dark(#7fb0ee,#9cc3f5);--ra-f:light-dark(#d0574d,#e8776d);--ra-g:light-dark(#a08f7a,#a5937d);--rok:light-dark(#27740f,#a5dd94);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:14px;line-height:1.35}

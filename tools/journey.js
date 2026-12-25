@@ -210,7 +210,7 @@ function look({chrome,overlap}){
       // A block that stays in sight while its list scrolls under it (position:sticky, with a solid background) hides what is behind it, as the week's calendar does.
       const stk=(e,o)=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(c.position==='sticky'&&!q.contains(o)&&!/^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(c.backgroundColor))return true}return false};if(stk(a.el,b.el)||stk(b.el,a.el))continue;
       const vis2=e=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(+c.opacity<.2)return false;if(/hidden|auto|scroll|clip/.test(c.overflow+c.overflowX+c.overflowY)){const R2=q.getBoundingClientRect();if(x<=R2.left||x>=R2.right||y<=R2.top||y>=R2.bottom)return false}}return true};
-      if(vis2(a.el)&&vis2(b.el))return`"${a.t.slice(0,30)}" overlaps "${b.t.slice(0,30)}"`}
+      if(!a.el.closest(".tspop")!==!b.el.closest(".tspop"))continue;/* the partner's quick look is a solid box over the page */if(vis2(a.el)&&vis2(b.el))return`"${a.t.slice(0,30)}" overlaps "${b.t.slice(0,30)}"`}
     return null}
 }
 

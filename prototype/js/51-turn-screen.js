@@ -11,7 +11,7 @@ function tsBody(){const B=document.body.classList,ph=S.phase,on=TSON.includes(ph
 const tsTrend=m=>{const H=m.hist||{},a=i=>['h','r','p','f'].reduce((x,k)=>{const h=H[k]||[];return x+(h[h.length-1-i]??NaN)},0)/4,d=a(0)-a(1);return d>=2?1:d<=-2?-1:0};
 const tsMood=(mood,t)=>`<span class="moodw" style="background:${MOODC[mood]}">${MOODW[mood]}</span>${t?` <span class="tstr ${t>0?'up':'dn'}" title="Compared with five years ago">${t>0?'▲ better':'▼ worse'}</span>`:''}`;
 const tsBond=b=>b>=75?[5,'Very close']:b>=60?[4,'Close']:b>=45?[3,'A little distant']:b>=30?[2,'Strained']:[1,'Barely talking'];
-const TSWANT={time:'Wants more time together',safe:'Wants a calmer money life',grow:'Wants room to grow',fun:'Wants more fun together',fair:'Wants a fairer share of the say'};
+const TSWANT={time:'Wants more time together',safe:'Wants a calmer money life',grow:'Wants room to grow',fun:'Wants more fun together',fair:'Wants more of a say'};
 /* the one thing most on a partner's mind: something the player did, then work, then a low slice, then what they always need */
 function tsWorry(m,p){const L=(p.gtL||[]).filter(e=>e.age>=m.age-6&&e.v<0).pop(),v=p.lv||{},lo=['h','p','f'].filter(k=>v[k]<35).sort((a,b)=>v[a]-v[b])[0];if(L)return[1,'Unhappy about '+L.t];if(p.noJob&&m.age+(p.off||0)<68)return[1,'Looking for work'];if(lo)return[1,'Low on '+SLN[lo]];return[0,TSWANT[p.nd?p.nd[0]:'time']]}
 const tsJob=(m,F)=>m.forced&&m.age<68&&!wkd(m)?'Unable to work':F.work==='stop'||m.age>=68||m.forced?'Retired':m.study>0?'Student':m.jobTBC||(m.fjFail&&!m.fjDone)?'Looking for work':m.noJob>0?'Between jobs':esc(m.job||'');
