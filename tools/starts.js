@@ -133,6 +133,11 @@ module.exports=[
   {gen:1,age:43,turns:3,want:['SUS.tell'],answers:[a[1]],set(F,m,H){H.only(1,'su');H.noKids();H.kid(9);H.money(9000)}},
   {gen:2,age:28,turns:4,want:['SUS.ask2','SUS.five2'],answers:[a[2],'Put in'],set(F,m,H){H.only(0,'su');H.parentDied(-10);H.money(9000)}},
   {gen:3,age:28,turns:4,want:['SUS.ask3','SUS.mend'],answers:[a[3],'Ask'],set(F,m,H){H.only(0,'su');H.parentDied(-10);H.money(9000)}}]})),
+/* ---- 62 whose turn is it? ---- */
+{id:'midwinter-toast',legs:[
+  {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
+  {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
+  {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).
