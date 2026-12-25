@@ -53,3 +53,10 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Fix: `meepleSync()` in `16-plan-ui.js` draws the panel again whenever `budget()` gives other figures.
 - Why no check caught it: every check compared the plan's sums with the year's, never with what the panel beside it showed. `tools/plan-words-check.js` now taps the choices and reads the panel.
 - Rule: the same figure in two places on a screen must change together.
+
+### 2026-12-25: I'm rich, and the game tells me I'm in the red
+- Notes: Loutra, 25 Dec, v72.63 (Constance, retired with about two million: "In the red: ◕18,066 a year short", and "covers 100%: free!" when it was over twice that)
+- What was wrong: every screen compared this year's income with this year's spending. That is the right test while working, and the wrong one for somebody living on savings.
+- Fix: the money panel, the ladder, the figures and the line at the bottom of events all read one answer, the yearly budget (`46-road-ahead.js`). The share of living costs covered is no longer cut off at 100%, and "free" says what it means.
+- Why no check caught it: the checks proved the sum was right, not that the word beside it was. `tools/panel-money-check.js` now has retired lives that can and can't afford their spending, and fails when either is told the opposite.
+- Rule: a warning word (short, in the red, runs out) needs the life behind it, not only this year's sum.
