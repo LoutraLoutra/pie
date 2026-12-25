@@ -6,6 +6,7 @@
 //   node tools/reach.js --changed main  the stories of the files changed since that branch
 //   node tools/reach.js --cards         every event card (or only those named after it), shown in a life where it can come (LIFE=1|2|3, default 1), then one turn
 //   node tools/reach.js --controls      every button, tick box and slider on the plan, in each of the 32 lives (tools/sweep.js), then one turn; LIFE as above
+//   A missed scene leaves <story>-<leg>-missed.json in OUT: the localStorage at the start and end of that leg
 //   SEEDS=3 (each story so many times, with a different player and luck)   PART=1/3 (a share of them)   DEVICE=iphone|desktop (default: turns)   OUT=/tmp/reach   HTML=
 // Fails on an error, a stuck screen, broken text, money that doesn't add up, or a scene that should have come and didn't.
 process.env.OUT=require('path').resolve(process.env.OUT||'/tmp/reach');require('fs').mkdirSync(process.env.OUT,{recursive:true});
@@ -38,7 +39,7 @@ const SAY=s=>JSON.stringify(s,(k,v)=>typeof v==='function'?v.toString():v),ids=w
         const persona=WHO[(h+k+i+t)%6],device=process.env.DEVICE||((h+k)%2?'iphone':'desktop'),r=await playGame(0,browser,{save:b.save,tag:`${s.id.replace(/\W+/g,'-')}-${i+1}-${k+1}${t?'b':''}`,persona,device,seed:S0*100+k*7+i+t*50,turns:l.turns||1,answers:l.answers,baby:l.baby,card:l.card,sweep:l.sweep?SWEEP:null,enough:l.card||l.sweep?null:c=>!un(c).length}).catch(e=>({fell:e.message.split('\n')[0].slice(0,160)}));if(r.fell){why='the bot fell over: '+r.fell;continue}
         COV.join(code,r.cov.code);pressed=r.cov.pressed;for(const[x,,a,g]of r.cov.seen)(met[x]??=[]).push(`${s.id}, life ${g} at ${a}`);for(const x of r.cov.cards)(met['card:'+x[0]]??=[]).push(`${s.id}, life ${x[3]} at ${x[2]}`);
         for(const[x,v]of Object.entries(r.issues)){const L=soft.test(x)?warn:bad;L.push(`${s.id}:${i+1} ${v.n} x ${x} | ${v.at} | ${String(v.ex).slice(0,300)}${v.shot?' | '+v.shot:''}`);if(L===bad)console.log('  '+bad.at(-1))}
-        const u=un(r.cov);if(!u.length){good=1;save=r.store}else{why=`(${b.who}, life ${l.gen} at ${b.age}, ${persona}, ${device}): ${u.join(', ')}; saw ${r.cov.seen.map(x=>x[0]+'@'+x[2]).join(' ')||'nothing'}`;if(!r.done)break}}
+        const u=un(r.cov);if(!u.length){good=1;save=r.store}else{why=`(${b.who}, life ${l.gen} at ${b.age}, ${persona}, ${device}): ${u.join(', ')}; saw ${r.cov.seen.map(x=>x[0]+'@'+x[2]).join(' ')||'nothing'}`;if(r.store)fs.writeFileSync(path.join(process.env.OUT,`${s.id.replace(/\W+/g,'-')}-${i+1}-missed.json`),JSON.stringify({start:b.save,end:r.store}))/* to look at afterwards */;if(!r.done)break}}
       notes.push(good?l.sweep?`${(pressed||[]).length} pressed`:'met':'MISSED');if(!good){missed.push(`${s.id}:${i+1} ${why}`);console.log('  '+missed.at(-1));break}}
     done++;console.log(`${s.id} #${k+1}: ${notes.join(', ')} (${Math.round((Date.now()-t0)/1000)}s)`)}
   await browser.close();const say=(t,L)=>{if(L.length)console.log(`\n${t}`);for(const x of L)console.log('  '+x)};say('Failures',bad);say('Scenes that should have come',missed);say('Warnings',warn);

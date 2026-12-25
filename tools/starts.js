@@ -104,7 +104,7 @@ module.exports=[
 {id:'markets-fall-retired',legs:[{gen:3,age:68,turns:2,want:['RTS.fall'],set(F,m,H){H.only();F.work='stop';H.money(40000,300000);m.shel=300000;m.d.mort=0;m.rt={look:60,end:64,way:'flex',sp:'same',pv:900000,fall:{age:m.age+1,a:900000}};H.calmMarkets()}}]},
 /* ---- 53 three knocks ---- */
 ...[['lantern','Lantern|supper|lan',''],['damp-street','Peg|street|sin|damp',''],['childs-boat','boat|shed',''],['keep-it','keep|mine|us','']].map(([id,a],i)=>({id:'knocks-'+id,legs:[
-  {gen:1,age:[48,53,58,48][i],turns:3,want:['KKS.knock','KKS.again'],answers:[a],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,2800000);m.home=m.home||300000;m.d.mort=0}},
+  {gen:1,age:[48,53,48,48][i],turns:3,want:['KKS.knock','KKS.again'],answers:[a],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,2800000);m.home=m.home||300000;m.d.mort=0}},
   ...(i<2?[{gen:1,age:78,turns:2,want:['KKS.ward'],set(F,m,H){H.only(1,'kk');H.need(F.kk&&F.kk.who,'nobody knocked');H.money(30000,900000)}},
   {gen:2,age:28,turns:2,want:['KKS.kin'],set(F,m,H){H.only(0,'kk');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}}]:[])]})),
 {id:'knocks-later',legs:[{gen:2,age:58,turns:4,want:['KKS.knock','KKS.late'],answers:['Nobody yet'],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,3500000);m.d.mort=0}}]},
@@ -122,6 +122,11 @@ module.exports=[
 /* ---- 57 the foundation: with a little to spare, a lot, and after work has stopped ---- */
 ...[[48,60000,2800000],[53,400000,3500000],[68,90000,1400000]].map(([age,c,x],i)=>({id:'foundation-'+(i+1),legs:[
   {gen:1,age,turns:4,want:['TBS.start','TBS.let','TBS.five'],set:`set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(${c},${x})}`}]})),
+/* ---- 59 the family asks the tin: a cousin first, then a later life in trouble, who can put it back once safe ---- */
+...[0,1].map(i=>({id:'family-asks-'+(i+1),legs:[
+  {gen:1,age:[48,58][i],turns:4,want:['TBS.start','FTS.kin','FTS.after'],set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(400000,3500000)}},
+  {gen:2,age:[28,43][i],turns:2,want:['FTS.ask'],answers:['write to them'],set(F,m,H){H.only(0,'tb');H.need(F.fnd,'the first life left no foundation');F.fnd.len='ever';if(tbPot(F.fnd).pot<40000)tbAdd(F.fnd,60000);m.pt=null;H.noKids();H.money(0);m.d.card=9000}},
+  {gen:2,age:[38,53][i],turns:3,want:['FTS.back'],set(F,m,H){H.only(1,'tb');H.need(m.ft&&m.ft.a>0,'nothing was asked for, so there is nothing to put back');H.money(90000,60000)}}]})),
 /* ---- 56 the card that remembers: the first life is told or not told, and the next two know what they were left ---- */
 ...[['Put in','What happened','Put in','Ask'],['Say no','present','Put in','Practise'],['Put in','What happened','fails','Tell her'],['Put in','present','Say no','Save up']].map((a,i)=>({id:'start-up-'+(i+1),legs:[
   {gen:1,age:28,turns:4,want:['SUS.ask','SUS.five'],answers:[a[0]],set(F,m,H){H.only(0,'su');H.noKids();H.money(9000)}},
