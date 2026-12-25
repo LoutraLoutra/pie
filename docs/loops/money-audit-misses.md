@@ -68,6 +68,13 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Proof: fails on v72.42 (7 mismatches in Relief), passes on v72.43.
 - Still rough: the forecast repeats this year five times, so a family whose savings will soon fall low enough for Relief sees a shortfall a little too large.
 
+### 2026-12-25: the money panel counted the pension twice, and gave away the luck ahead (up to v72.66)
+- Seen by: Loutra, whose notes on the panel ("too much text", "a quarter") led Claude to check its figures while drawing a mock-up.
+- What went wrong: "Drawn from savings" gave the yearly share of savings plus the pension again (◕3.78m for ◕2.09m), so a draw of up to about 8% could be called "as planned", and a locked pension counted too. "Last year your money earned a quarter of your living costs" showed for anything over a quarter. The usual growth of savings left out an open pension. The average, best and worst years came from the whole game's markets, years to come included. Balances were right; only the words were wrong.
+- Why the audit missed it: the audit checks the years that are played. Nothing compared the panel's sentences with the pots beside them, and nothing asked whether a figure on screen moves when only the future does.
+- New audit rule: `tools/panel-money-check.js` (every pull request) compares each sentence with the pots it speaks of, tests the 4% line just under and just over, and swaps the years to come to see that nothing on the panel moves.
+- Proof: fails on v72.66 (all four), passes with the fix.
+
 ### 2026-12-24: a degree paid for twice (v70.48 to v72.63)
 - Seen by: Loutra, playing: "is the rise in pay too fast?" Constance earned ◕140,000 as a senior developer.
 - What went wrong: the pay table holds what everybody in a job earns in the UK, graduates included, and the engine added up to 30% for the degree on top. The bonus dates from v70.25, when a degree opened no jobs, so it had to stand for the whole graduate advantage. Graduate job offers came in v70.48 and nobody took the bonus down. Doctors' table pay was too low, and the bonus hid it.
@@ -81,3 +88,9 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Why the audit missed it: the audit checks the years that were played, and those were right. `tools/cc-check.js` compares the plan with the year for benefits and childcare only.
 - New audit rule: `tools/plan-words-check.js` plans and plays the same year with and without the tick, for sixteen households, and compares take-home, the amount swapped, the student loan and the words under the tick. The plan's list of figures now reads the budget instead of doing its own sums.
 - Proof: fails on v72.63, passes on v72.67.
+
+### 2026-12-25: giving was three different sums
+- Found while making the activities say their money the same way (Loutra's note, 24 Dec). The menu and Mira's chat took 5% of full pay, even with pay swapped for pension or cut by caring hours; the plan took it before the pension; the year took it from what was left. At ◕140k with the swap: ◕8,104, ◕8,530 and ◕5,104.
+- Fix: `budget()` works it out as `year()` does, and `giveW()` reads `budget()`.
+- Why no audit caught it: the audits check that a year adds up, not that the plan promised the same year.
+- New rule: `tools/plan-words-check.js` compares menu, plan and year for giving, over pay, swap and caring. Fails on v72.67, passes after.
