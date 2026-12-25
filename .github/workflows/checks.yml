@@ -241,6 +241,10 @@ jobs:
       - name: The first Monday (stopping work, every way to be paid, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "The first Monday" node tools/first-monday-check.js
+      # Three knocks (53-three-knocks.js): who gets Thursdays once the money is safe. Every answer, what comes back, and what a later game finds in the town.
+      - name: Three knocks (every answer, the next life and a later game, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Three knocks" node tools/three-knocks-check.js
       # The tattoo, the harbour wall and the half-built boat (41-handed-on.js): every answer in all three, through three lives, and which life gets which.
       - name: The tattoo, the wall and the boat (three lives, on a phone)
         timeout-minutes: 3
