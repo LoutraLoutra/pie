@@ -48,8 +48,9 @@ const FIRSTP=[/^(How .+ lives:|Leaving school|Where .+ lives|Job hunt)/,/^(How .
 /* no pay goes into investments before Mira has asked: that share waits in the bank, so it is not spent either. Everything open, or Mira switched off, puts the usual starting share back */
 function fsHold(F){if(F.fsIdx==null&&miraOn()&&!window.__audit){F.fsIdx=F.plan.idx||0;F.plan.safe=(F.plan.safe||0)+F.fsIdx;F.plan.idx=0}}
 function fsFree(F){if(!F||F.fsIdx==null)return;if(!F.plan.idx&&!(F.m.advLog||[]).some(e=>e.id==='idx'))F.plan.idx=F.fsIdx;F.plan.safe=Math.max(0,(F.plan.safe||0)-F.fsIdx);F.fsIdx=null}
-function firstDress(){showCount();const st=firstStep(),b=document.body,el=$('#plan');
+function firstDress(){showCount();const st=firstStep(),b=document.body,el=$('#plan'),hid=b.classList.contains('fs-first');
   b.classList.toggle('fs-deal',st===0&&S.phase==='deal');b.classList.toggle('fs-first',st===0&&['card','plan','living','free'].includes(S.phase));
+  if(hid&&!b.classList.contains('fs-first')&&S.phase==='plan')flowDraw(ME(),false);/* the pay chart was drawn while it was still hidden, so it could not know its width */
   if(st===2||!el)return;
   if(S.phase==='deal'){if(S.lived)return;el.querySelectorAll('.lookb>*').forEach(x=>{if(x.tagName==='H3'?/dreams$/.test(x.textContent):!/^(Loves|Dreads) /.test((x.querySelector('.lbk')||x).textContent)&&x!==el.querySelector('.lookb p'))x.classList.add('fsx')});return}
   if(S.phase!=='plan'||el.querySelector('.fsall'))return;
