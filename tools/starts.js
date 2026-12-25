@@ -113,7 +113,7 @@ module.exports=[
 ...[['coin-for-coin','coin'],['no-questions','just'],['stay-in-the-job','a month'],['nothing','finish']].map(([id,a],i)=>({id:'payday-'+id,legs:[
   {gen:1,age:48,want:['LTS.give'],answers:[a],set(F,m,H){H.only(0,'lt');H.noKids();H.kid(23);H.money(60000,300000)}},
   ...(i<3?[{gen:2,age:18,turns:3,want:['LTS.got'],answers:['yes please','learn something','take it'],set(F,m,H){H.only(0,'lt');H.clear();H.money(3000)}}]:[]),
-  ...(i<3?[{gen:2,age:28,turns:3,want:['LTS.last'],set(F,m,H){H.only(0,'lt');H.need(m.lt&&m.lt.st!=='end','no was said, so there is nothing to look back on');H.money(5000)}}]:[])]})),
+  ...(i===0||i===2?/* a gift with no questions is over once it's used */[{gen:2,age:28,turns:3,want:['LTS.last'],set(F,m,H){H.only(0,'lt');H.need(m.lt&&m.lt.st!=='end','no was said, so there is nothing to look back on');H.money(5000)}}]:[])]})),
 {id:'payday-last-life',legs:[{gen:3,age:48,turns:3,want:['LTS.give','LTS.after'],set(F,m,H){H.only(0,'lt');H.noKids();H.kid(23);H.money(60000,300000)}}]},
 ...[['start-again','start again'],['stay','stay'],['home','be home'],['hall','cook'],['nothing-yet','nothing']].map(([id,a],i)=>({id:'own-'+id,legs:[
   {gen:2+i%2,age:43,turns:3,want:i<2?['LTS.own']:['LTS.own','LTS.back'],/* a new job, or one they have left, is never asked about again */answers:[a],set(F,m,H){H.only(0,'lt');H.parentDied(3);m.recv={share:1300000,inhAge:m.age-3,gifts:0,jisa:0,from:(m.anc[0]||{}).name||'Mum'};H.money(60000,2800000);m.d.mort=0}}]})),
