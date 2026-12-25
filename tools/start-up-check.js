@@ -1,0 +1,78 @@
+// The card that remembers (prototype/js/56-start-up.js): a friend's start-up, asked in three lives of one family. A real page on a phone; plays every answer and every kind of luck through the real handovers. Fails when:
+//  - the money is anything but the game's own start-up offer: the sum, the odds, what comes back, tax relief above the tax paid, or a stake paid out twice, never, or left behind in "Side bets";
+//  - the next life knows something it was never told, doesn't know what it was, or the family's memory is closed to somebody who wasn't told;
+//  - knowing more changes the odds, or two different pasts lead to the same card;
+//  - the plain card turns up beside the story, or goes missing for computer families and the audits;
+//  - a scene is due at the wrong time, twice, in a crowded five years, in debt, or for a computer family;
+//  - a card is broken, too long, taller than the phone, or explains itself; or the bag isn't in the home.
+// Whole games are left to the journey bots (tools/journey.js), which meet all three asks with ordinary End turns.
+// Usage (repo root): node tools/start-up-check.js   (HTML=... for another build, SHOTS=folder to keep pictures)
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
+let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
+(async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch(),c=await b.newContext(process.env.WIDE?{viewport:{width:1280,height:800},reducedMotion:'reduce'}:{...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',e.message));let sn=0;
+  await p.exposeFunction('snap',async h=>{if(SH)await p.screenshot({path:path.join(SH,`${String(sn++).padStart(3,'0')}-${h.replace(/\W+/g,'_').slice(0,70)}.png`)})});
+  await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto(HTML);await p.waitForTimeout(500);
+  const r=await p.evaluate(async SH=>{const out=[],no=(k,x)=>out.push([k,x??'']),tick=ms=>new Promise(z=>setTimeout(z,ms)),seen=new Set();let n=0;
+    await startFromSeed('Stream · Pancake · Roll · Seal · Lotus · Pillow · 11');document.querySelector('#go').click();const F=S.fam.find(f=>f.human),base=JSON.stringify(F.m);S.phase='living';S.lived=0;
+    const quiet=[{id:'trip',ans:'cant',a:21,who:'X'},{id:'hollow'},{id:'elder',ans:'yes',gone:1,c:'Gran'},{id:'hut'},{id:'wed',ans:'yes'}],kid=(name,fs,born)=>({name,fs,born,tie:60,sch:'state',mem:[]});
+    const calm=(m,age,o={})=>{Object.assign(m,{hunt:null,noJob:0,study:0,onN:[],nmN:[],onLast:0,forced:false,eol:null,sch2:1,hf:null,en:null,age,...o});F.cs=newCS(m);F.moq=[];F.trig=[];S.y=1;return m};
+    const set=(age,o={})=>{const{gen=0,gens=3,cash=9000,lvl=1,track='office',...q}=o;S.gens=gens;S.endless=false;S.ch=gen*CPA;const m=F.m=JSON.parse(base);calm(m,age,{pend:[],onP:null,pt:null,friend:null,home:0,jar:undefined,anc:[],kids:[],mentee:null,sibs:[],orphan:false,mentee0:false,kinRel:'',reg:'bright',once:JSON.parse(JSON.stringify(quiet)),onWd:1,tmp:[],cmt:[],crg:null,cp:null,bets:[],...q});setJob(m,track,lvl);POTS.forEach(([k])=>{m[k]=0;m.basis[k]=0});m.cash=m.basis.cash=cash;for(const k in m.d)m.d[k]=0;m.lv={h:55,r:55,p:55,f:55};F.work='steady';F.nc={coat:0};F.hl=undefined;F.pot={act:9,a:'alone',d:{msg:1,next:1}};F.ea={act:9,d:{}};F.kk=undefined;F.su=undefined;F._ra=null;S.log=[];onPals(m);return m};
+    const own=m=>POTS.reduce((s,[k])=>s+(m[k]||0),0)-Object.values(m.d).reduce((s,v)=>s+v,0),near=(a,b)=>Math.abs(a-b)<1;
+    /* picks: the start of the button to press at each question in turn. Gives back the words and what was offered */
+    const play=async(w,id,picks=[],moved)=>{const m=F.m,d=suDue(F);if(d!==id){no('the wrong scene is due',`${w}: ${d} not ${id}`);return{t:'',q:[]}}
+      const M0=own(m);const pr=suYear(F);let on=1,t='',left=picks.slice();const q=[];pr.then(()=>on=0);
+      for(let i=0;i<200&&on;i++){await tick(SH?60:8);const M=[...document.querySelectorAll('.mo:not(.out):not(.swap)')].at(-1);if(!M||!on)continue;const c=M.querySelector('.mocard'),H=c.querySelector('h2').textContent,L=[...M.querySelectorAll('.fmdl')];n++;t+='## '+H+'\n'+c.innerText+'\n';
+        const words=c.innerText.split(/\s+/).length;if(words>110)no('too many words',`${w}: ${H} ${words}`);if(innerWidth<500&&c.scrollHeight>innerHeight)no('taller than the phone',`${w}: ${H} ${c.scrollHeight}`);M.querySelectorAll('button').forEach(b=>{if(b.getBoundingClientRect().height<44&&!b.classList.contains('stl')||b.scrollWidth>b.clientWidth+1)no('a button too small for its words',w+': '+b.innerText.replace(/\s+/g,' ')+' '+b.scrollWidth+'>'+b.clientWidth+' h'+b.getBoundingClientRect().height)});
+        if(/undefined|NaN|null|\[object|Infinity/.test(c.innerHTML))no('something broken on a card',w+': '+H+' '+(c.innerHTML.match(/[^]{0,60}(undefined|NaN|null|\[object)[^]{0,20}/)||[''])[0]);
+        const said=[...c.querySelectorAll('.fmp p,.fmdl')].map(x=>x.innerText).join(' ');if(/\b(lesson|remembers|memory|legacy|percent|odds)\b/i.test(said))no('a card explains itself',`${w}: ${H}`);if(/\.\.|  |“[^”]*$|\?\.|\bs's\b/.test(said.replace(/“[^”]*”/g,'Q')))no('a slip in the writing',`${w}: ${said.slice(0,90)}`);
+        const key=H+c.innerText.replace(/\d+/g,'');if(SH&&!seen.has(key)){seen.add(key);await tick(420);await snap(w+' '+H)}
+        if(!L.length){M.querySelector('.go').click();continue}const T=L.map(x=>x.querySelector('span').firstChild.textContent);q.push(T);const j=T.findIndex(x=>x.startsWith(left[0]));if(j<0){no('an answer that is not there',`${w}: ${left[0]} in ${T}`);L.at(-1).click();continue}left.shift();L[j].click()}
+      if(on)no('a scene never ends',w);if(left.length)no('a question never came',`${w}: ${left}`);if(moved!=null&&!near(own(m)-M0,moved))no('money moves by something else',`${w}: ${Math.round(own(m)-M0)} not ${moved}`);if(!m.onN.includes(m.age)||m.onLast!==m.age)no('not counted as a big scene',w);
+      const x=m.age;calm(m,x+1);if(suDue(F)===id)no('the same scene twice',w);calm(m,x);return{t,q}};
+    /* faces for each kind of luck, and the odds of the game's own offer over many of them */
+    const face=(k,o,par=0)=>{for(let f=9001+par;;f+=2)if(suLuck({fs:f},k)===o)return f},AMT=[5000,1000,0],X=[.1,1.2,10],BTN={5000:'Put in ◕5,000',1000:'Put in ◕1,000',0:'Say no'};
+    for(const k of[561,562]){const c=[0,0,0];for(let i=0;i<4000;i++)c[suLuck({fs:nHash(i,3)},k)]++;[.55,.37,.08].forEach((q,i)=>{if(Math.abs(c[i]/4000-q)>.03)no('the odds are not the game\'s own',`${k}: ${c}`)})}
+    /* the real handover: the eldest becomes the next meeple */
+    const hand=(age,o={})=>{const m=F.m;m.age=m.dAge=o.dAge||80;const row={F,m,N:1,net:5000,trig:[],g7:0,due:{}},g=act();if(!m.kids.length)m.kids=[kid('Odile',90873,m.age-50)];mkHeir(F,m,row,99);S.ch=(g+1)*CPA;const h=F.m;for(const[k]of POTS)h[k]=0;for(const k in h.d)h.d[k]=0;h.cash=h.basis.cash=o.cash??12000;h.pend=[];h.tmp=[];h.kids=[];h.bets=[];h.once=JSON.parse(JSON.stringify(quiet));setJob(h,'office',1);F.work='steady';calm(h,age);h.onP=null;onPals(h).forEach((p,i)=>p.n=['Wim','Zelda','Quill'][i]||p.n);if(h.anc[0]){h.anc[0].at=o.alive?70:22;h.anc[0].age=o.alive?98:50}return h};
+    const pasts=new Map(),differ=(k,t)=>{for(const[j,u]of pasts)if(u===t&&j!==k)no('two pasts, one card',`${j} / ${k}`);pasts.set(k,t)};
+    let life1={};
+    for(const a of AMT)for(const o of[0,1,2]){const w=`first ${a} ${o}`,m=set(29,{fs:face(561,o),lvl:2});const w0=incomeTax(wage(m)),tax=a?Math.min(a*.3,w0):0;const q=await play(w,'ask',[BTN[a]],tax);if(q.q[0].length!==3)no('three answers, please',q.q[0]);
+      if(F.su.a1!==a||F.su.o1!==o||!near(m.scheme,a))no('the stake is not kept',`${w} ${m.scheme}`);if(suBagAt(m)?.[0]!=='bag0')no('no bag in the home',w);
+      calm(m,33);if(suDue(F))no('the news comes too soon',w);calm(m,35);const f=await play(w+' five','five',[],a*X[o]-a);if(!near(m.scheme,0))no('a stake left behind',`${w} ${m.scheme}`);if(a&&!f.t.includes(C(a*X[o])))no('the news leaves the sum out',w);suPay(F,1);if(m.scheme)no('paid twice',w);
+      for(const told of[1,0,null]){const st=JSON.stringify(F.su),mj=JSON.stringify(m);m.kids=[kid('Juno',face(562,1),30)];calm(m,told===null?36:40);if(told===null){if(suDue(F))no('a child of six asks',w)}else await play(`${w} told ${told}`,'tell',[told?'What happened':'“It was'],0);
+        life1[`${a} ${o} ${told}`]={su:JSON.stringify(F.su),m:JSON.stringify(m)};F.su=JSON.parse(st);Object.assign(m,JSON.parse(mj))}}
+    const load=k=>{S.ch=0;S.gens=3;F.m=JSON.parse(life1[k].m);F.su=JSON.parse(life1[k].su)};
+    /* the second life, from each of those pasts */
+    let life2={};
+    for(const k in life1)for(const alive of[1,0]){load(k);const[a,o,t]=k.split(' '),h=hand(30,{alive});if(t!=='null'&&F.su.tk!==h.fs)no('the child who asked is not the next meeple',k);const st=JSON.stringify(F.su),mj=JSON.stringify(h),way=t==='1'?[['Say no']]:[['Say no'],[alive?'Ring':'Look in the bag','Say no']];
+      for(const[i,p2]of way.entries()){F.su=JSON.parse(st);F.m=JSON.parse(mj);const q=await play(`second after ${k} ${alive?'parent here':'parent gone'} ${i}`,'ask2',p2,0),first=q.q[0].join(),nums=C(+a);
+        if(t==='1'){if(!first.includes('Ask her what'))no('told, and it opens nothing',k);if(!q.t.includes(+a?C(a*X[o]):'said no'))no('told, and the card has forgotten',k);if(alive)differ('told '+k,q.t.split('## Shall')[0])}
+        else{if(first.includes('Ask her what'))no('knows something nobody told them',k);const before=q.t.split('## '+(alive?'I asked':'In the lining'))[0];if(+a&&before.includes(C(a*X[o])))no('knows a sum nobody told them',k);if(i&&!q.q[1].join().includes('Ask her what'))no('ringing home opens nothing',k);if(i&&!q.t.includes(+a?C(a*X[o]):'said no'))no('home has forgotten',k)}}}
+    for(const past of['5000 0 1','1000 1 0','0 2 1'])for(const asked of[1,0])for(const a of AMT)for(const o of[0,1,2]){load(past);let h=hand(30,{alive:1});h.fs=face(562,o,o%2);if(past.endsWith('1'))F.su.tk=h.fs;const w=`second ${past} asked ${asked} ${a} ${o}`,tax=a?Math.min(a*.3,incomeTax(wage(h))):0;
+      const L=(past.endsWith('1')?[]:asked?['Ring']:[]).concat(asked?['Ask her what']:[],[BTN[a]]);await play(w,'ask2',L,tax);if(F.su.o2!==o)no('knowing more changes the luck',w);calm(h,34);if(suDue(F))no('the news comes too soon',w);calm(h,35);const r0=h.lv.r,f=await play(w+' five','five2',[],a*X[o]-a),d=h.lv.r-r0;
+      if(a&&!o&&(asked?d<=0:d>=0)||(!a||o)&&d)no('the friendship goes the wrong way',`${w}: ${d}`);if(!near(h.scheme,0))no('a stake left behind',w);life2[`${past}|${asked} ${a} ${o}`]={su:JSON.stringify(F.su),m:JSON.stringify(h)}}
+    /* the third life */
+    const lasts=new Map();
+    for(const k in life2)for(const alive of[1,0]){const asked=k.split('|')[1][0]==='1',L=asked?['Ask','Tell','Save']:['Ask','Practise,Ask','Practise,Tell','Practise,Save','Save'];
+      for(const x of alive||SH?L.filter((_,i)=>SH||(i+k.length+alive)%2===0||k.includes('5000 0 1|')):L.slice(0,1)){S.ch=CPA;S.gens=3;F.m=JSON.parse(life2[k].m);F.su=JSON.parse(life2[k].su);const h=hand(32,{alive,cash:300});
+        const q=await play(`third ${k} ${x} ${alive}`,'ask3',x.split(','),0);if(!asked&&q.q[0].join().includes('Tell her'))no('knows to tell her, and nobody ever did',k);const mem=q.t.split('## The last time')[1].split('## ')[0];const key=k.split('|')[1];if(alive){const u=lasts.get(key);if(u&&u!==mem&&k.split('|')[0]===k)no('',k);lasts.set(key,mem)}
+        calm(h,F.su.a3==='save'?36:34);const v={ask:700,slow:400,save:900}[F.su.a3],e=await play(`third ${k} ${x} after`,'mend',[],v);if(!e.t.includes(C(v)))no('the bags make money the card leaves out',k);if(suBagAt(h)?.[0]!=='bag3')no('the mended bag is not in the home',k);calm(h,45);if(suDue(F))no('it goes on after it has ended',k)}}
+    for(const[a,b]of[['1 5000 0','0 5000 0'],['0 5000 0','0 0 0'],['0 5000 0','0 5000 1'],['0 5000 1','0 5000 2']])if(lasts.get(a)===lasts.get(b)||!lasts.get(a))no('two pasts, one card in the third life',`${a} / ${b}`);
+    /* a second life that was never asked, a niece or nephew for an heir, and a purse too small for the big sum */
+    load('5000 0 1');hand(30,{alive:1});S.ch=CPA;F.m.kids=[kid('Kit',90874,1)];hand(32,{alive:1});await play('third, second never asked','ask3',['Practise','Tell'],0);
+    load('5000 1 null');F.m.kids=[];F.m.mentee={name:'Wren',fs:90875,born:31,rel:'niece',parD:90};{const h=hand(30,{alive:1});if(hlC(h))await play('a niece','ask2',['Say no'],0)}
+    {load('0 0 1');const h=hand(38,{alive:1,cash:2000});const q=await play('a small purse','ask2',['Put in ◕1,000']);if(q.q[0].join().includes('5,000'))no('asked for more than there is','')}
+    {const m=set(33,{cash:1600});const q=await play('a small purse, first life','ask',['Put in ◕1,000']);if(q.q[0].length!==2)no('offered what the purse does not hold','');if(m.d.card>0)no('a stake on the credit card','')}
+    {set(29,{track:'retail',lvl:0});wage(F.m);F.m.wageX=.2;const t=incomeTax(wage(F.m)),q=await play('low pay','ask',['Put in ◕5,000'],Math.min(1500,t));if(t<1&&/tax relief|off my tax/.test(q.t))no('promises tax back to somebody who pays none','')}
+    /* a life too full for the news still gets its money */
+    {const m=set(29,{fs:face(561,1)});await play('a full life','ask',['Put in ◕5,000']);calm(m,39);m.onN=[38,37,36];const c0=m.cash;suYear(F);if(!near(m.cash-c0,6000)||m.scheme||F.su.d.five!==39)no('a full life never hears, or never gets paid',`${m.cash-c0}`);const c1=m.cash;m.onN=[];calm(m,41);suYear(F);if(m.cash!==c1)no('paid twice','')}
+    /* when, and for whom */
+    {const q=(w,f)=>{f();if(suDue(F))no('asked when it should not be',w+': '+suDue(F))},ok=(w,f,id='ask')=>{f();if(suDue(F)!==id)no('not asked',w)};ok('29',()=>set(29));q('23',()=>set(23));q('46',()=>set(46));q('poor',()=>set(29,{cash:3000}));q('owes on the card',()=>{set(29).d.card=900});q('no job',()=>{set(29).noJob=1});q('a crowded five years',()=>{set(29).onN=[28,27]});q('a scene already this year',()=>{set(29).onLast=29});q('caring',()=>set(29,{crg:{on:1,lvl:1}}));q('last year of a turn',()=>{set(29);S.y=YPC-1});ok('one life only',()=>set(29,{gens:1}));
+     set(29,{gens:1});await play('one life','ask',['Say no']);F.m.kids=[kid('Juno',9,30)];calm(F.m,35);await play('one life, five','five');calm(F.m,40);if(suDue(F))no('a child asks, and nobody comes after','');
+     const card=CARDS.filter(c=>c.id==='startup');if(card.length!==1)no('more than one plain start-up card',card.length);const m=set(29,{cash:20000});if(card[0].ok(m))no('the plain card turns up beside the story','');window.__audit=1;if(suYear(F)||!card[0].ok(m))no('the audits are asked, or lose the plain card','');window.__audit=0;
+     const B=S.fam.find(f=>!f.human);if(B){if(suYear(B))no('a computer family is asked','');B.m.cash=20000;if(!card[0].ok(B.m))no('a computer family loses the plain card','')}S.ch=4*CPA;if(!card[0].ok(m))no('the plain card never comes back in a long game','')}
+    /* the bag on its hook: wide and rented, in each condition */
+    for(const home of[0,220000])for(const k of['bag0','bag1','bag2','bag3']){set(30,{home});F.m.hName='';suStory(F,{a1:0,o1:0});const v=PIEHome.sceneState(F.m,{act:1,things:[{k,t:'A bag',svg:ONTHING[k]}]}),h=PIEHome.render?PIEHome.render(v):'';if(h&&!h.includes('A bag'))no('the bag is not drawn at home',k+' '+home)}
+    return{out,n}},!!SH);
+  r.out.forEach(x=>bad(...x));await b.close();console.log('games',r.n,'/',r.n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
