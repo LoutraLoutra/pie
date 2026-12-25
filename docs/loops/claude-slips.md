@@ -100,3 +100,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: the notebook's Send all (v71.07) wrote notes to the game's store and said "Claude has them", but nothing read the store unless asked, and Copy all handed over 27 notes Claude had read five days earlier (Loutra, 25 Dec).
 - Why: "saved" was treated as "delivered"; nobody checked who is woken when the write lands, and no check covered the send flow.
 - Working rule: none new (rule 3 covers a status that must match what really happened); `tools/notes-check.js` now fails when the button claims Claude was told without a comment going out, or a sent note goes again.
+
+### 2026-12-25: a clean check that turned the pull request red
+- What happened: `tools/leave-them-check.js` found no errors but printed "cards 450 / 450", and `tools/ci-check.sh` only reads lines that start with "games", so the step failed and the later ones never ran.
+- Why: the new check was run by itself, never through the wrapper that the pull request uses.
+- Working rule: none: one-off; `tools/README.md` now says to run a new check through the wrapper before pushing.

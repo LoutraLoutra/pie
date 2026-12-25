@@ -23,7 +23,7 @@ const OUT=path.resolve(process.env.OUT||'/tmp/journeys');
 const CLAIMRX=/help .* could claim|a benefits check|Claim as usual|Help you could claim|turned down|^Still no/i;/* claim cards, counted for taps per claim */
 const WORDS=+(process.env.WORDS||120),REPEAT=+(process.env.REPEAT||5);
 // Moments that keep their own pop-up however often they come. Only Loutra adds to this list (docs/loops/ignored-warnings.md).
-const KEEP=['A dream come true','A yes','Noes, then a yes','What next?'];
+const KEEP=['A dream come true','A yes','# yeses!','Noes, then a yes','What next?'];
 // A bill the Safety jar can't cover asks how to pay every time, so it can't fold. Loutra, 24 Dec: the same kind of bill may come up to six times a game.
 const BILLRX=/in the Safety jar\. How will /,BILLS=6;
 const repeats=(titles,bills)=>Object.entries(titles).filter(([k,v])=>(bills.has(k)?v>BILLS:v>=REPEAT)&&!KEEP.includes(k)).sort((a,b)=>b[1]-a[1]);
@@ -36,7 +36,7 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 
 // Buttons around the game (sound, notes, album...) that a player mostly leaves alone.
 // "New game" and "restart this life" would throw the run away, so the bot never presses them.
-const CHROME=['snd','notesb','devb','album','thm','howto','recx','recexp','fbo','newg','openreg','rsg','nbtn','notesfab'];
+const CHROME=['snd','notesb','devb','album','thm','howto','recx','recexp','fbo','newg','openreg','rsg','nbtn','notesfab','tspt'];/* tspt: a tap on the partner only opens and shuts their pie, so a bot could press it for ever and call itself stuck */
 const FORWARD=['newfam','begin','go','nx','ok','live','hgo'];
 
 // Personas: who is playing. They follow PIE's audiences (Loutra, 20 Dec): new or experienced,
@@ -169,7 +169,7 @@ function look({chrome,overlap}){
   const plan=document.querySelector('#plan');
   const ranges=plan&&!dlg?[...plan.querySelectorAll('input[type=range]')].filter(vis).length:0;
   return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,
-    dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length:0,dbody:dtxt.slice(0,500),
+    dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length-/* v72.85: shop and road signs in a picture of the home are scenery (the emptied home stacks four copies of it) */[...dlg.querySelectorAll('.bkroom svg text,svg[aria-label$="home"] text')].reduce((n,t)=>n+(t.checkVisibility()&&t.textContent.trim()?t.textContent.trim().split(/\s+/).length:0),0):0,dbody:dtxt.slice(0,500),
     btns:bs.map((e,i)=>({i,id:e.id,on:e.getAttribute('aria-pressed')==='true',cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
     wide:document.documentElement.scrollWidth-Math.min(innerWidth,screen.width),/* v72.28: on a phone innerWidth grows with a page that is too wide, so the old sum was always 0 there */
     bad:(txt.match(/\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-/g)||[]).slice(0,5),
@@ -317,7 +317,7 @@ async function playGame(g,browser){
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
-    /* v72.14: a person doesn't tap an option that is already ticked ("✓ Halls" on Starting university); a story bot liked its words and tapped it 40 times */const choose=L=>{if(L.some(b=>!b.on))L=L.filter(b=>!b.on);let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
+    /* v72.14: a person doesn't tap an option that is already ticked ("✓ Halls" on Starting university); a story bot liked its words and tapped it 40 times */const choose=L=>{if(L.some(b=>!b.on))L=L.filter(b=>!b.on);/* v72.85: the line under the answers (stl) opens the meeple's year. One look a card is enough: a story bot liked "I keep meaning to ring people" and opened it 1,480 times */const seen=stat.stl===st.dtitle+st.age;if(seen&&L.some(b=>!/(^|\s)stl(\s|$)/.test(b.cls)))L=L.filter(b=>!/(^|\s)stl(\s|$)/.test(b.cls));let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
       for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
     let pick,fidPick=null;
     // Wills (coordinator, 20 Dec): the spender and the 10-year-old wave Mira's will question away ("Not now"),
@@ -342,6 +342,7 @@ async function playGame(g,browser){
     else if(!fwd.length)pick=choose(B);
     if(!pick)pick=fwd[0]||choose(B);
     if(pick&&/adopt|baby|child|foster|try for|have two/i.test(pick.lab))babyAsk=st.ch;
+    if(pick&&/(^|\s)stl(\s|$)/.test(pick.cls))stat.stl=st.dtitle+st.age;
     // Jumps (Loutra, v71.25: ticking "How Gabe spends their life" threw the screen to the next section): a tap on the plan
     // must leave what was tapped where it was. Sometimes tick an activity instead, as a player does, and measure both.
     const planTap=fidPick&&pick===fidPick&&!FORWARD.includes(pick.id);
