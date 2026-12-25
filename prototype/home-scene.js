@@ -43,7 +43,7 @@ function sceneState(m,ctx={}){
   const inv=['idx','star','stock','hype','inh','fam'].reduce((a,k)=>a+(m[k]||0),0)+(m.flat||0);
   s.cashV=m.cash||0;s.barrel=lg(s.cashV,300,1.5e5);s.bondV=m.bond||0;s.bondT=lg(s.bondV,1000,5e5);
   s.pensV=m.shel||0;s.oak=lg(s.pensV,1500,1.5e6);s.dbp=m.dbp||0;s.pensLock=age<58;
-  s.name=m.name||'';s.ins=ctx.ins||[];s.fnd=ctx.fnd||null;s.trips=Math.min(8,ctx.trips||0);s.post=ctx.post||'';
+  s.name=m.name||'';s.ins=ctx.ins||[];s.fnd=ctx.fnd||null;s.late=ctx.late||null;s.trips=Math.min(8,ctx.trips||0);s.post=ctx.post||'';
   // v0.28 (Loutra): gifts to the next generations. A named sapling per child gifted to (grows with the value), a tiny walled bed for a grandchild's Walled Garden, a loaf on the gatepost for gifts to strangers
   {const G=ctx.gifts||{};s.sap=(G.kids||[]).slice(0,3).map(n=>({n,v:(G.heir||0)/Math.max(1,(G.kids||[]).length)})).filter(x=>x.v>500);s.sapT=lg(G.heir||0,1000,5e5);s.gkV=G.gk||0;s.gkN=G.gkName||'';s.given=G.given||0;s.loaf=lg(s.given,500,1e6)}
   s.invest=inv;s.tree=lg(inv,1500,1.2e6);
@@ -74,7 +74,7 @@ function sceneState(m,ctx={}){
   s.things=ctx.things||[]; // v72.39: what an invitation left behind: a photo, a postcard, a pebble, a pair of boots
   s.give=(m.give||0);s.cards=Math.min(4,Math.floor(s.give/2000));
   s.retired=!!(ctx.retired||m.retired);
-  s.grey=age>=58;s.stick=age>=78;s.sad=s.health<.3||s.partnerGone||s.bram>.6;
+  s.grey=age>=58;s.stick=age>=78;s.sad=s.health<.3||(s.partnerGone&&(!s.late||s.late.near))||s.bram>.6;
   s.neigh=cl(((m.shows||0)/3)*.5+s.drift*.6);
   s.bankrupt=m.bkAge!=null&&age-m.bkAge<4;
   // v71.82 (Loutra): the home stays bare for as long as the going-without years last, not just the turn it happens.
@@ -375,9 +375,11 @@ function dollhouse(s,id){
     o+=`<g>${s.partner?'<title>A shared bed: they live together</title>':''}<rect x="${Bd.x+10}" y="${Bd.y+Bd.h-26}" width="${Math.min(84,Bd.w-24)}" height="20" fill="#e9e1d4"/><rect x="${Bd.x+10}" y="${Bd.y+Bd.h-32}" width="18" height="9" rx="3" fill="#fff"/>${s.partner||s.partnerGone?`<rect x="${Bd.x+30}" y="${Bd.y+Bd.h-32}" width="18" height="9" rx="3" fill="#fff"/>`:''}<rect x="${Bd.x+28}" y="${Bd.y+Bd.h-26}" width="${Math.min(66,Bd.w-42)}" height="20" fill="${s.partner||s.partnerGone?'#2e9e5b':s.col}" opacity=".7"/></g>`;
     if(mark('art'))marks+=gone(`<rect x="${Bd.x+12}" y="${Bd.y+8}" width="24" height="17"`,'A pale patch where a picture hung');
     if(s.stuff>=2&&has('telly')){const art=(x,gold,i)=>`<rect x="${x}" y="${Bd.y+8}" width="24" height="17" fill="${gold?'#e2b13c':'#8a6a48'}"/><rect x="${x+2.5}" y="${Bd.y+10.5}" width="19" height="12" fill="${['#f4e3c1','#cfe6f2'][i]}"/><path d="M${x+3} ${Bd.y+22} l6 -6 l4 3 l4 -5 l5 8Z" fill="${['#2e9e5b','#b8285a'][i]}" opacity=".8"/><circle cx="${x+17}" cy="${Bd.y+14}" r="2" fill="#f2a93b"/>`;
-      o+=`<g><title>${s.stuff>=4?'Art on the walls':'A painting'}: ${stuffWhy(s)}</title>${art(Bd.x+12,false,0)}${s.stuff>=4?art(Bd.x+42,true,1):''}</g>`}
+      o+=`<g><title>${s.stuff>=4?'Art on the walls':'A painting'}: ${stuffWhy(s)}</title>${s.late&&Bd.w<108?'':art(Bd.x+12,false,0)}${s.stuff>=4&&!s.late?art(Bd.x+42,true,1):''}</g>`}
     o+=`<g><title>${s.health<.35?'Curtains drawn: not well':'The window'}</title><rect x="${Bd.x+Bd.w-38}" y="${Bd.y+8}" width="28" height="24" fill="${s.day>.82?'#2c2d58':'#cfe6f2'}" stroke="#fff" stroke-width="2"/>${s.health<.35?`<rect x="${Bd.x+Bd.w-38}" y="${Bd.y+8}" width="28" height="24" fill="#8a6a8a" opacity=".8"/>`:''}</g>`;
   }
+  // v72.69 (Loutra's Gabe note 14): a partner who has died stays on the bedroom wall, also after somebody new moves in. A home with no bedroom keeps the photo in the hall
+  if(s.late&&!s.sold){const Lr=Bd||rooms.hall;if(Lr){/* in a narrow room it takes the painting's place, clear of the window */const px=Bd?Bd.x+(Bd.w<108?12:42):Lr.x+Lr.w/2-6,py=Lr.y+(Bd?4:20);o+=`<g data-late><title>A photo of ${esc(s.late.name)}, who has died. It stays where it is.</title><rect x="${px}" y="${py}" width="24" height="25" rx="1.5" fill="#7a5233"/><rect x="${px+2}" y="${py+2}" width="20" height="21" fill="#f7eedb"/><svg x="${px+2}" y="${py+3}" width="20" height="20" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet">${s.late.face||''}</svg></g>`}}
   // --- kids' room or spare room
   const K=rooms.kid;if(K){
     if(s.kids.length){o+=`<g>${s.kids.map((k,i)=>`<rect x="${K.x+10+i*42}" y="${K.y+K.h-20}" width="34" height="14" fill="#e9e1d4"/><rect x="${K.x+22+i*42}" y="${K.y+K.h-20}" width="22" height="14" fill="${['#f2a93b','#ef7d3c','#19a7c9'][i%3]}" opacity=".75"/>`).join('')}<rect x="${K.x+12}" y="${K.y+8}" width="16" height="12" fill="#fff"/><path d="M${K.x+14} ${K.y+18} l4 -6 l4 4 l4 -6" stroke="#ef7d3c" fill="none"/><rect x="${K.x+34}" y="${K.y+8}" width="14" height="14" fill="#fff"/><circle cx="${K.x+41}" cy="${K.y+15}" r="4" fill="#f2c23b"/></g>`}
@@ -413,6 +415,18 @@ function neighbour(s,x,by){
   if(n>.45)g+=`<g transform="translate(${x+58},${by}) scale(.6)">${car({car:'nice'},0,0).replace(/<title>.*?<\/title>/,'')}</g>`;
   if(n>.65)g+=`<path d="M${x-4} ${by} V${by-128} M${x+100} ${by} V${by-128} M${x-4} ${by-64} H${x+100} M${x-4} ${by-124} H${x+100}" stroke="#d9a23a" stroke-width="2"/>`;
   return g+`</g>`;
+}
+/* v72.69 (Loutra's Gabe note 15): what the family foundation has built, on the hill behind the café. Five sizes, one for each step of money given (fSize in 11-money-moves.js), so it is still growing long after the arch over the gate */
+function fndHall(s,cx,by){
+  const F=s.fnd;if(!F)return'';const n=Math.max(1,Math.min(5,F.size||1)),w=[26,38,54,54,54][n-1],h=[14,20,24,28,30][n-1],x=cx-w/2,lit=s.day>.8?'#ffd98a':'#cfe0ea',wall='#e4cfa6',roof='#9c5a3c';
+  const win=(a,b,k)=>`<rect x="${a.toFixed(1)}" y="${b.toFixed(1)}" width="4" height="${k||6}" fill="${lit}"/>`,row=(a,b,ww,c)=>[...Array(c)].map((_,i)=>win(a+(i+.5)*ww/c-2,b)).join('');
+  let o=`<ellipse cx="${cx}" cy="${by+3}" rx="${w*.5+(n>3?34:16)}" ry="7" fill="#8fbf80"/>`;
+  if(n>=4)o+=`<rect x="${x-24}" y="${by-18}" width="25" height="18" fill="#d8c096"/><path d="M${x-27} ${by-18} L${x-20} ${by-25} H${x+1} V${by-18}Z" fill="#8a4e34"/>${row(x-24,by-13,25,3)}`;
+  if(n>=5){const tx=x+w-2;o+=`<rect x="${tx}" y="${by-48}" width="13" height="48" fill="#d8c096"/><path d="M${tx-2} ${by-48} L${tx+6.5} ${by-61} L${tx+15} ${by-48}Z" fill="${roof}"/><circle cx="${tx+6.5}" cy="${by-40}" r="4.2" fill="#fffaf0" stroke="#6b4a32" stroke-width="1"/><path d="M${tx+6.5} ${by-43} v3 l2 1.5" stroke="#6b4a32" stroke-width=".9" fill="none"/>${win(tx+4.5,by-28)}${win(tx+4.5,by-16)}`}
+  o+=`<rect x="${x}" y="${by-h}" width="${w}" height="${h}" fill="${wall}"/><path d="M${x-3} ${by-h} L${cx} ${by-h-(n>2?13:9)} L${x+w+3} ${by-h}Z" fill="${roof}"/>`;
+  o+=n>=3?row(x,by-h+5,w,5)+`<path d="M${cx-4} ${by} v-9 a4 4 0 0 1 8 0 v9Z" fill="#6b4a32"/>`:`<rect x="${cx-3}" y="${by-9}" width="6" height="9" fill="#6b4a32"/>${win(x+(n>1?5:3),by-h+4)}${win(x+w-(n>1?9:7),by-h+4)}`;
+  const what=['a hut with a kettle and two rooms','a house with a youth club','a hall','a hall and a new wing','a hall, a new wing and a clock tower'][n-1];
+  return`<g data-fnd="${n}"><title>The ${esc(F.by)} ${esc(F.cf)} Foundation: ${what}${F.near?'':`, like the first one in ${esc(F.reg)}`}. ${C(F.amt||0)} given so far${n<5?'; it grows as more is given':''}.</title>${o}</g>`;
 }
 function shop(s,x,by){
   return`<g><title>${s.chain?'The café is a chain now':'Mo’s café, on the corner since Gran’s day'}</title><rect x="${x}" y="${by-64}" width="96" height="64" fill="${s.chain?'#d8dde2':'#e9c89a'}"/><rect x="${x}" y="${by-64}" width="96" height="12" fill="${s.chain?'#2d3748':'#b8285a'}"/>${s.chain?`<text x="${x+48}" y="${by-55}" style="font:600 8px Nunito,sans-serif" text-anchor="middle" fill="#fff" >KWIKCUP</text>`:`<path d="M${x} ${by-52} h96 l-6 10 h-84Z" fill="#f4ecd8"/>`}<rect x="${x+10}" y="${by-36}" width="40" height="24" fill="#cfe6f2"/><rect x="${x+62}" y="${by-38}" width="20" height="38" fill="#6b4a3a"/>${s.tent?`<path d="M${x+100} ${by} l15 -20 l15 20Z" fill="#6a8a5a"><title>Someone sleeping rough</title></path>`:''}</g>`;
@@ -458,6 +472,7 @@ function render(s,opt={}){
   o+=`<rect x="0" y="${GY-6}" width="${W}" height="${H-GY+6}" fill="${s.flood?'#7f9a86':se.g}"/>`;
   o+=`<rect x="0" y="${GY+22}" width="${W}" height="30" fill="#8b8f94"/><rect x="0" y="${GY+22}" width="${W}" height="3" fill="#fff" opacity=".2"/>`+[...Array(12)].map((_,i)=>`<rect x="${20+i*70}" y="${GY+36}" width="30" height="3" fill="#f2f2e6" opacity=".7"/>`).join('');
   o+=neighbour(s,12,GY-6);
+  o+=fndHall(s,728,GY-74);
   o+=shop(s,696,GY-6);
   const hs=dollhouse(s,id);o+=hs.o;
   // garden
@@ -541,7 +556,7 @@ function diff(a,b,extra=[]){
   if(a.mortgage&&!b.mortgage&&b.own)add(['mortgage','mortLeft','mortFree'],'door','The house is theirs. The bank’s sign is gone.','The mortgage is paid off.');
   if(b.partner&&!a.partner)add(['partner','coats','pt','ptFace','ptSad','ptBond','ptTip','ptFit'],'family','Someone moved in.','They moved in together.');
   if(a.partner&&!b.partner&&!b.partnerGone)add(['partner','coats','pt','ptFace','ptSad','ptBond','ptTip','ptFit'],'family','One coat fewer on the hooks.','They separated.');
-  if(b.partnerGone&&!a.partnerGone)add(['partnerGone','partner','coats'],'hall','Their coat stays on its hook.','Their partner died.');
+  if(b.partnerGone&&!a.partnerGone)add(['partnerGone','partner','coats','late'],'hall','Their coat stays on its hook.','Their partner died.');
   if(b.kids.length>a.kids.length)add(['kids','everKids','coats'],'kid',b.kids.length-a.kids.length>1?'New little ones.':'A new little one.','A child joined the family.');
   if(b.kids.length<a.kids.length)add(['kids','coats'],'kid','A child has flown the nest.','A child grew up and left home.');
   if(JSON.stringify(a.pet)!==JSON.stringify(b.pet)||JSON.stringify(a.petGrave)!==JSON.stringify(b.petGrave)){const nw=b.pet&&(!a.pet||a.pet.name!==b.pet.name);add(['pet','petGrave'],'garden',nw?`${b.pet.name||'A new pet'} joins the family.`:b.petGrave&&!a.petGrave?'A little stone under the tree.':'',nw?`They took on ${b.pet.name||'a pet'}.`:`${(b.petGrave&&b.petGrave.name)||'The pet'} died.`)}
@@ -566,8 +581,9 @@ function diff(a,b,extra=[]){
   if((b.bondT||0)-(a.bondT||0)>.05)add(['bondT','bondV'],'garden','The evergreen grew.',`Bonds: ${C(a.bondV||0)} to ${C(b.bondV||0)}.`);
   if(Math.abs((b.barrel||0)-(a.barrel||0))>.12)add(['barrel','cashV'],'house',b.barrel>a.barrel?'The water butt filled up.':'The water butt ran low.',`Cash savings: ${C(a.cashV||0)} to ${C(b.cashV||0)}.`);
   if((b.ins||[]).length&&!(a.ins||[]).length)add(['ins'],'door','An umbrella by the door.','Insurance taken out.');
-  if(b.fnd&&!a.fnd)add(['fnd'],'garden','A brass plaque on the fence.','A foundation was started.');
+  if(b.fnd&&!a.fnd)add(['fnd'],'garden','A brass plaque on the fence, and a hut on the hill.','A foundation was started.');
   else if(b.fnd&&a.fnd&&(b.fnd.tier||1)>(a.fnd.tier||1))add(['fnd'],'garden',b.fnd.tier>=3?'A stone arch over the gate.':'A carved sign for the foundation.','More was given to the family foundation, and it grew.');
+  else if(b.fnd&&a.fnd&&(b.fnd.size||1)>(a.fnd.size||1))add(['fnd'],'street',b.fnd.size>=5?'A clock tower on the hill.':b.fnd.size===4?'A new wing on the hill.':'A bigger building on the hill.','More was given to the family foundation, and it built.');
   if((b.sap||[]).length>(a.sap||[]).length||(b.sapT||0)-(a.sapT||0)>.05)add(['sap','sapT'],'garden','A sapling grew.','A gift to the children, while you are alive to see it help.');
   if((b.gkV||0)>500&&!((a.gkV||0)>500))add(['gkV'],'garden','A tiny walled bed.',`A Junior Island Seed Account for ${b.gkN||'a grandchild'}.`);
   if((b.loaf||0)-(a.loaf||0)>.04)add(['loaf','given'],'garden','A loaf on the gatepost.','Money given to people you will never meet.');

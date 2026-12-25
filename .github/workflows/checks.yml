@@ -251,6 +251,8 @@ jobs:
       - name: Plan words (salary swap, pay chart, ISA limit, attorney, Security, grown children)
         timeout-minutes: 3
         run: tools/ci-check.sh "Plan words" node tools/plan-words-check.js
+      - name: Loutra's Gabe notes (second dream, late partner, foundation, same gifts, just cover the gap)
+        run: tools/ci-check.sh "Gabe notes" node tools/old-notes-check.js
       - name: Pay cuts are shown on the answer (every event card, on a phone)
         timeout-minutes: 5
         run: tools/ci-check.sh "Pay cuts shown" node tools/pay-shown-check.js
