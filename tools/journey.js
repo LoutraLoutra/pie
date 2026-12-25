@@ -15,7 +15,7 @@
 // It prints one summary line per game and "journeys N / N finished, issues K".
 // Every issue gets a screenshot in OUT, and OUT/report.md lists them all.
 const {chromium,devices}=require('playwright');
-const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js'),WARN=require('./warnings.js'),covered=require('./covered.js');
+const fs=require('fs'),path=require('path'),SCAN=require('./screen-scan.js'),WARN=require('./warnings.js'),covered=require('./covered.js'),COV=require('./cover.js');
 
 const GAMES=+process.argv[2]||2,GENS=+(process.env.GENS||3),SEED=+(process.env.SEED||1);
 const HTML=path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
@@ -27,6 +27,7 @@ const KEEP=['A dream come true','A yes','# yeses!','Noes, then a yes','What next
 // A bill the Safety jar can't cover asks how to pay every time, so it can't fold. Loutra, 24 Dec: the same kind of bill may come up to six times a game.
 const BILLRX=/in the Safety jar\. How will /,BILLS=6;
 const repeats=(titles,bills)=>Object.entries(titles).filter(([k,v])=>(bills.has(k)?v>BILLS:v>=REPEAT)&&!KEEP.includes(k)).sort((a,b)=>b[1]-a[1]);
+const COVER=process.env.COVER==='1'||require.main!==module;
 const STORY=process.env.STORY!=='0',SCREENS=process.env.SCREENS==='1';
 const MAX_STEPS=+(process.env.MAX_STEPS||3000),MAX_MIN=+(process.env.MAX_MIN||20);
 fs.mkdirSync(OUT,{recursive:true});
@@ -85,7 +86,7 @@ function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)retu
 const CARD_RULES=[
   {card:/laid off|work dried up|made redundant|off sick|sick pay/i,needs:'has lived some of this life (no job to lose or be off sick from on day one)',ok:x=>x.lived>0},
   {card:/landlord sold|landlord selling|landlord put the rent|rent rise|rent went up/i,needs:'rents, and has lived some of this life',ok:x=>x.rents&&x.lived>0},
-  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',skip:/^behind the boiler$/i/* a dead pet's tennis ball (17-extras.js): renters have boilers too */,ok:x=>x.owns||x.ownedEver||x.flat>20000},
+  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',skip:/^(behind the boiler|the (new )?roof)$/i/* the hall's roof, 55-leave-them.js *//* a dead pet's tennis ball (17-extras.js): renters have boilers too */,ok:x=>x.owns||x.ownedEver||x.flat>20000},
   {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
   {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,skip:/^not this time/i,needs:'has lived some of this life (nothing can repeat on day one; later job-hunt rounds at 18 are fine)',ok:x=>x.lived>0},
   {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver},
@@ -168,7 +169,7 @@ function look({chrome,overlap}){
   const dtxt=dlg?(dlg.innerText||'').trim():'';
   const plan=document.querySelector('#plan');
   const ranges=plan&&!dlg?[...plan.querySelectorAll('input[type=range]')].filter(vis).length:0;
-  return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,
+  return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,card:S&&S.phase==='card'&&F?F.card:null,
     dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length-/* v72.85: shop and road signs in a picture of the home are scenery (the emptied home stacks four copies of it) */[...dlg.querySelectorAll('.bkroom svg text,svg[aria-label$="home"] text')].reduce((n,t)=>n+(t.checkVisibility()&&t.textContent.trim()?t.textContent.trim().split(/\s+/).length:0),0):0,dbody:dtxt.slice(0,500),
     btns:bs.map((e,i)=>({i,id:e.id,on:e.getAttribute('aria-pressed')==='true',cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
     wide:document.documentElement.scrollWidth-Math.min(innerWidth,screen.width),/* v72.28: on a phone innerWidth grows with a page that is too wide, so the old sum was always 0 there */
@@ -214,31 +215,39 @@ function look({chrome,overlap}){
     return null}
 }
 
-async function playGame(g,browser){
-  const R=rng(SEED*1000+g);
+// A whole game from the title screen, or (o.save, made by ff.js) a few turns from a start beside a scene, for reach.js:
+// o = {save, tag, persona, device, seed, turns, answers: [patterns to pick first], enough: cov => true once everything wanted has been seen}
+async function playGame(g,browser,o={}){
+  const R=rng(o.seed??SEED*1000+g);
   const PL=(process.env.PERSONA&&process.env.PERSONA!=='mix'?process.env.PERSONA.split(','):ORDER);
-  const persona=PL[g%PL.length],P=PERSONAS[persona];if(!P)throw new Error('unknown persona '+persona);
-  const wantKids=process.env.FAMILY!=null?+process.env.FAMILY:P.family||0;let babyAt=null;
-  const device=process.env.DEVICE&&process.env.DEVICE!=='mix'?process.env.DEVICE:(g%2===0?'desktop':'iphone');
+  const persona=o.persona||PL[g%PL.length],P=PERSONAS[persona];if(!P)throw new Error('unknown persona '+persona);
+  const wantKids=o.save?o.baby||0:process.env.FAMILY!=null?+process.env.FAMILY:P.family||0;let babyAt=null;
+  const device=o.device||process.env.DEVICE&&process.env.DEVICE!=='mix'?process.env.DEVICE:(g%2===0?'desktop':'iphone');
   const ctx=await browser.newContext({...(device==='iphone'?devices['iPhone 13']:{viewport:{width:1280,height:800}}),reducedMotion:'reduce'});
   // Speed: every timer runs 20 times faster, keeping their order, so pauses and animations don't make a game take an hour.
   // Money checks: __chk turns on the per-year money audit without the bot shortcuts __audit brings.
   await ctx.addInitScript(()=>{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,(+d||0)/20,...a);window.__chk=1;window.__journey=1});
   const p=await ctx.newPage();
-  const tag=`g${g+1}-${persona}-${device}`;
+  const tag=o.tag||`g${g+1}-${persona}-${device}`;if(o.save)await ctx.addInitScript(v=>{if(!sessionStorage.__start){sessionStorage.__start=1;for(const k in v)localStorage.setItem(k,v[k])}},o.save);
   const issues={},stat={bills:new Set(),small:new Map(),faint:new Map(),titles:{},wordy:new Map(),clicks:0,dialogs:{},turns:0,maxWords:{n:0,t:''},reloads:0,heirs:[],pull:{hand:{},recaps:0,saved:0,said:0,asked:0,answered:0,pays:0,q:null,list:[]},will:{asked:0,declined:0,noWill:0},claim:{cards:0,taps:0}};
   let shots=0;const log=SCAN.make();
   const issue=async(kind,ex,st)=>{const k=kind;if(!issues[k]){issues[k]={n:0,ex,at:st?`${st.phase} age ${st.age} gen ${Math.floor((st.ch||0)/14)+1}`:''};
       if(shots<25){shots++;const f=`${tag}-${shots}-${kind.replace(/[^a-z0-9]+/gi,'-').slice(0,40)}.png`;try{await p.screenshot({path:path.join(OUT,f)});issues[k].shot=f}catch(e){}}}
     issues[k].n++};
-  p.on('pageerror',e=>{(stat.err??=[]).push('page error: '+e.message.split('\n')[0].slice(0,160))});
+  p.on('pageerror',e=>{(stat.err??=[]).push('page error: '+e.message.split('\n')[0].slice(0,160)+' | '+((e.stack||'').match(/[\w-]+\.js:\d+:\d+/g)||[]).slice(0,4).join(' < '))});
   p.on('console',m=>{if(m.type()==='error'){const t=m.text();if(/favicon|net::ERR|Failed to load resource/.test(t))return;(stat.err??=[]).push('console error: '+t.split('\n')[0].slice(0,160))}});
   p.on('dialog',d=>{(stat.err??=[]).push('browser dialog: '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
   // v72.55: a phone game stuck once on a card whose button works, and nothing said why. The page now keeps its last taps for the report.
   await p.addInitScript(()=>{window.__taps=[];for(const t of['pointerdown','pointerup','click'])window.addEventListener(t,e=>{const e0=e.target;__taps.push(`${t} ${e0.tagName||'page'}.${e0.getAttribute&&e0.getAttribute('class')||''} ${Math.round(e.clientX)},${Math.round(e.clientY)}`);if(__taps.length>9)__taps.shift()},true)});
+  const cov={seen:[],cards:[],titles:[],all:null,code:{}};
+  if(COVER){await p.exposeFunction('__seen',(id,who,age,gen)=>{cov.seen.push([id,who,age,gen])});await p.addInitScript(COV.watch,Object.keys(COV.tables(HTML)));const C0=()=>p.coverage.startJSCoverage({resetOnNavigation:false}),rl=p.reload.bind(p);/* Chromium forgets the count when a page goes, so it is read before every reload */await C0();
+    cov.read=async()=>COV.code(await p.coverage.stopJSCoverage().catch(()=>[]),cov.code);p.reload=async(...a)=>{await cov.read();await C0();return rl(...a)}}
   await p.goto('file://'+HTML);await p.waitForTimeout(600);
+  if(COVER)cov.all=await p.evaluate(COV.all);
+  if(o.save){await p.waitForSelector('#cont',{timeout:20000});await p.click('#cont');await p.waitForTimeout(400);if(o.card)await p.evaluate(id=>{const F=S.fam.find(f=>f.human);document.querySelectorAll('.mo').forEach(e=>e.remove());F.seenC[id]=(F.seenC[id]||0)+1;F.card=id;S.phase='card';render()},o.card);if(o.sweep)cov.pressed=await o.sweep(p,(k,ex)=>issue(k,ex,null))}
+  let turns0=0;
   // Ask for the chosen number of generations on the setup cards (the new player takes the highlighted option, which is three).
-  const t0=Date.now();let screens=[],story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(process.env.RELOAD==='0'?[]:[1,8]);
+  const t0=Date.now();let screens=[],story=[],recent='',storySeen=new Set(),storyHead='',storyState='',dbgPh=null,dbgN=null,babyAsk=null,hv=null,heirTurns=0,seq=null,kidPrev=null,checkNext=true,st,last='',same=0,empty=0,fiddle=0,lastTurn=null,reloadAt=new Set(o.save||process.env.RELOAD==='0'?[]:(process.env.RELOAD||'3,17').split(',').map(Number)),done=false,setupPicks=0,recapReload=new Set(o.save||process.env.RELOAD==='0'?[]:[1,8]);
   for(let step=0;step<MAX_STEPS;step++){
     if((Date.now()-t0)/60000>MAX_MIN){await issue('took too long',`${MAX_MIN} minutes, ${step} steps`,st);break}
     const checked=checkNext;try{st=await p.evaluate(look,{chrome:CHROME,overlap:checkNext});checkNext=false}catch(e){await p.waitForTimeout(300);continue}
@@ -267,7 +276,8 @@ async function playGame(g,browser){
       if(k&&(!kidPrev||k.name!==kidPrev.name))babyAsk=null;kidPrev=k}
     if(process.env.DEBUG&&(st.phase!==dbgPh||st.name!==dbgN)){dbgPh=st.phase;dbgN=st.name;console.log('DBG',step,await p.evaluate(()=>{const S=__pie.S,F=S.fam.find(f=>f.human),m=F.m;return JSON.stringify({ph:S.phase,ch:S.ch,epi:S.epi,Fepi:F.epi,hd:S.handDone,name:m.name,age:m.age,alive:m.alive,end:m.end,dAge:m.dAge,gens:F.gens.length,work:F.work,forced:m.forced,mj:(document.querySelector("#meeple .mjob")||{}).textContent})}))}
     if(st.phase==='end'){done=true;break}
-    if(st.phase==='plan'&&!st.dlg&&st.age!==lastTurn){lastTurn=st.age;stat.turns++;fiddle=0;if(hv)heirTurns++;
+    /* from a start: stop on the plan after the last turn, or once everything it was for has been seen and the turn has ended */if(o.save&&st.phase==='plan'&&!st.dlg&&(turns0>=o.turns||turns0&&o.enough&&o.enough(cov))){done=true;break}
+    if(st.phase==='plan'&&!st.dlg&&st.age!==lastTurn){if(lastTurn!=null)turns0++;lastTurn=st.age;stat.turns++;fiddle=0;if(hv)heirTurns++;
       // Save and reload, the way a phone drops a tab: the game should come back to the same turn.
       if(reloadAt.has(stat.turns)){reloadAt.delete(stat.turns);const before={ch:st.ch,age:st.age,name:st.name};await p.waitForTimeout(200);if(process.env.SAVES){/* keep the save, for tools/old-saves.js */fs.mkdirSync(process.env.SAVES,{recursive:true});fs.writeFileSync(path.join(process.env.SAVES,`${tag}-${stat.turns}.json`),await p.evaluate(()=>JSON.stringify({...localStorage})))}await p.reload();await p.waitForTimeout(800);stat.reloads++;
         const a=await p.evaluate(look,{chrome:CHROME,overlap:false});if(a.ch!==before.ch||a.age!==before.age||a.name!==before.name)await issue('reload lost the game',`before ${JSON.stringify(before)} after ${JSON.stringify({phase:a.phase,ch:a.ch,age:a.age,name:a.name})}`,a);continue}}
@@ -278,7 +288,7 @@ async function playGame(g,browser){
       if(x.hand){H.hand[st.name]=`${x.hand.n}'s letter (${x.hand.L.join(', ')}): ${x.hand.v?(x.hand.v==='no'?'declined':'took on '+x.hand.v):x.hand.asked?'nothing left to offer':'not read yet'}`;if(x.age>x.hand.at&&!x.hand.asked)await issue('the farewell letter never reached the heir',`${st.name}, ${st.age}`,st)}
       if(x.saved)H.saved++;else await issue('recap is not saved',`${st.name}, ${st.age}`,st);
       /* v71.96 (Loutra): the player is told on the first two recaps, then never again */
-      if(x.says)H.said++;if(H.recaps===1&&x.says!=='Saved.')await issue('first recap does not say it is saved',x.says||'nothing',st);if(x.says&&H.said>2)await issue('recap keeps saying it is saved',`${st.name}, ${st.age}: ${x.says}`,st);
+      if(x.says)H.said++;if(H.recaps===1&&x.says!=='Saved.'&&!o.save/* a game carried on has said it before */)await issue('first recap does not say it is saved',x.says||'nothing',st);if(x.says&&H.said>2)await issue('recap keeps saying it is saved',`${st.name}, ${st.age}: ${x.says}`,st);
       if(x.more){if(x.q)H.asked++;else await issue('recap has no open question',`${st.name}, ${st.age}`,st)}else if(x.q)await issue('question left open at the end of a life',`${st.name}, ${st.age}: ${x.q}`,st);
       if(H.q&&x.alive){if(x.a&&x.was.includes(H.q))H.answered++;else await issue('open question never answered',`${st.name}, ${st.age}: "${H.q}"`,st)}
       H.q=x.q||null;H.list.push(`${st.name}, ${st.age}: ${x.a?`“${x.was.replace(/^Five years ago: /,'').replace(/[“”]/g,'')}” ${x.a} | `:''}${x.q?`asks “${x.q}”`:'(last recap)'}${x.pay?` | ✦ ${x.pay}`:''}`);
@@ -288,6 +298,7 @@ async function playGame(g,browser){
     if(st.phase==='heirMeet'&&!stat.heirs.includes(st.ch)){stat.heirs.push(st.ch);
       /* v72.07: a named grandchild "will play the final act" must be the one who does */const pr=[...story.join('\n').matchAll(/\b([A-Z][\p{L}'-]+) will play the final act/gu)].pop();
       if(pr&&Math.floor((st.ch||0)/14)+1===GENS&&GENS>=3&&st.name!==pr[1])await issue('promised heir never played',`"${pr[0]}", but ${st.name} plays the final act`,st)}
+    if(COVER&&st.card&&st.human&&!st.dlg&&cov.lastCard!==st.card+st.age){cov.lastCard=st.card+st.age;cov.cards.push([st.card,st.name,st.age,Math.floor((st.ch||0)/14)+1])}
     const fp=[st.phase,st.ch,st.age,st.cur,st.dlg,st.dtitle,st.btns.length].join('|');
     // Story transcript: only lines the player hasn't been shown before, under a heading per generation, age and screen.
     /* v71.31: moments that pop up while the years play (births, deaths, pets, dreams) are story too. Before, the transcript skipped the whole living phase, so the story check saw children with no birth */
@@ -311,14 +322,14 @@ async function playGame(g,browser){
       for(const[k,ex]of await p.evaluate(familyScan).catch(()=>[]))if(!(stat.famS||(stat.famS=new Set())).has(ex)){stat.famS.add(ex);await issue(k,ex,st)}}
     /* v72.29: Mira says nothing is due, and the next pop-up at the same age says help went unclaimed */if(st.dlg&&same===0&&st.dbody){if(stat.bcN===st.name+'/'+st.age&&/owed and not claimed|could have had about/.test(st.dbody))await issue('Mira says nothing is due, then help is unclaimed',`${st.name}, ${st.age}: "${st.dbody.slice(0,140)}"`,st);if(/Nothing new is due/.test(st.dbody))stat.bcN=st.name+'/'+st.age}
     if(!st.dlg)stat.lastT='';
-    if(st.dlg&&st.dtitle&&same===0){const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
+    if(st.dlg&&st.dtitle&&same===0){if(cov.titles.at(-1)!==st.dtitle)cov.titles.push(st.dtitle);const k=st.dlg.split(' ').filter(c=>c!=='mo'&&c!=='out')[0]||'dialog';stat.dialogs[k]=(stat.dialogs[k]||0)+1;
       /* a Mira chat asks several questions under one title: count it once per chat (title + turn) *//* v72.41: so does a childhood scene before the game starts: five or six cards, one title, one visit *//* v72.50: a drawn scene the player steps back and forth in (the school map) is one scene, and a bill's news and the question of how to pay it are one bill */const twice=/\bchoose\b/.test(st.dlg)&&stat.prevT===st.dtitle+'@'+st.name+'/'+st.age;stat.prevT=st.dtitle+'@'+st.name+'/'+st.age;const chatK=twice||/\badv\b|\bfmmo\b/.test(st.dlg)||st.phase==='setup'?st.dtitle+'@'+st.name+'/'+st.age:null;const newChat=!twice&&(!chatK||!(stat.chats||(stat.chats=new Set())).has(chatK));if(chatK)stat.chats.add(chatK);
       /* the ticker's settings sheet (tkset) is opened by the player's own tap, not pushed by the game, so it is no repeat */if(BILLRX.test(st.dbody||''))stat.bills.add(st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50));if(k!=='tutcard'&&k!=='intro'&&k!=='tkset'&&st.dtitle!==stat.lastT&&newChat){if(CLAIMRX.test(st.dtitle))stat.claim.cards++;const tt=st.dtitle.replace(/\d[\d,.]*/g,'#').slice(0,50);stat.titles[tt]=(stat.titles[tt]||0)+1;stat.lastT=st.dtitle;if(st.dwords>WORDS&&!stat.wordy.has(tt))stat.wordy.set(tt,st.dwords)}if(st.dwords>stat.maxWords.n)stat.maxWords={n:st.dwords,t:`${k}: ${st.dtitle}`}}
     // Choose what to press.
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
     /* v72.14: a person doesn't tap an option that is already ticked ("✓ Halls" on Starting university); a story bot liked its words and tapped it 40 times */const choose=L=>{if(L.some(b=>!b.on))L=L.filter(b=>!b.on);/* v72.85: the line under the answers (stl) opens the meeple's year. One look a card is enough: a story bot liked "I keep meaning to ring people" and opened it 1,480 times */const seen=stat.stl===st.dtitle+st.age;if(seen&&L.some(b=>!/(^|\s)stl(\s|$)/.test(b.cls)))L=L.filter(b=>!/(^|\s)stl(\s|$)/.test(b.cls));let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
-      for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
+      for(const x of o.answers||[])if(new RegExp(x,'i').test(b.lab))v+=50;for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
     let pick,fidPick=null;
     // Wills (coordinator, 20 Dec): the spender and the 10-year-old wave Mira's will question away ("Not now"),
     // so the no-will path (the sibling inherits first) gets played and seen at the funeral.
@@ -381,11 +392,14 @@ async function playGame(g,browser){
   try{await p.screenshot({path:path.join(OUT,`${tag}-end.png`)})}catch(e){}
   if(SCREENS)fs.writeFileSync(path.join(OUT,`${tag}-screens.json`),JSON.stringify(screens));
   if(STORY)fs.writeFileSync(path.join(OUT,`${tag}-story.md`),`# Story transcript: ${tag}\n\nWho: ${P.who}. Each heading is a new screen; lines shown earlier are not repeated.\n`+story.join('\n')+'\n');
+  const store=o.save?await p.evaluate(()=>({...localStorage})):null;
+  if(COVER){await cov.read();delete cov.lastCard;delete cov.read;fs.writeFileSync(path.join(OUT,`${tag}-cover.json`),JSON.stringify(cov))}
   await ctx.close();
-  return{tag,persona,device,done,end,log,secs:Math.round((Date.now()-t0)/1000),issues,stat};
+  return{tag,persona,device,cov,store,done,end,log,secs:Math.round((Date.now()-t0)/1000),issues,stat};
 }
 
-(async()=>{
+module.exports={playGame,PERSONAS};
+if(require.main===module)(async()=>{
   const browser=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{});
   const ver=(fs.readFileSync(path.join(path.dirname(HTML),'js','04-household.js'),'utf8').match(/PIEV='([^']+)'/)||[])[1]||'?';
   const res=[];
