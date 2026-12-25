@@ -9,9 +9,11 @@
    F.fwp = which square the player chose for what. Only for the picture: it never changes a number.
    F.fwN = {open, free, fix, had} from the last trimPips: open squares are the sofa, and too few free ones wear people down (fwRest, called by slices()).
    The screen and the engine read the same fwWeek(). fwHTML(F) draws the block and fwBind(F) wires it, so it can sit anywhere on the plan. Check: tools/week-check.js. */
-const FWP=.4,FWH=3.5,FWD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],FWPT=['morning','afternoon','evening'];
+const FWP=.4,FWFULL=4,FWH=3.5,FWD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],FWPT=['morning','afternoon','evening'];
 const fwDef=()=>({h:2,r:2,f:2,l:2});
-const fwPh=p=>fwHr((p||0)/FWP)+' a week';
+const fwSq=(F,k)=>(((F.fwN||{}).sq||{})[k])??Math.round(((F.pips||{})[k]||0)/FWP),fwPh=(F,k)=>fwHr(fwSq(F,k))+' a week';
+/* the first four squares of a kind (14 hours) do their full good, the ones after that half: the tenth hour of exercise doesn't do what the first did, and nobody thrives on one thing only */
+const fwEff=n=>Math.min(n,FWFULL)+.5*Math.max(0,n-FWFULL);
 /* 7 -> "7 hours", 1 square -> "3½ hours" */
 const fwHr=n=>{const x=Math.round(n*FWH*2)/2,w=Math.floor(x);return(x%1?(w||'')+'½':w)+' hours'};
 /* the four things anybody can do with an open square. at = the squares they go to first (day x 3 + part) */
@@ -39,7 +41,7 @@ function fwWeek(F){const m=F.m,g=Array(21).fill(''),[dk,dn]=fwDays(F);let over=0
  const wd=()=>[...Array(15).keys()].filter(i=>i%3<2&&!g[i]),put=(k,n,at=[],late=1)=>{for(;n>0;n--){const i=[...at,...(late?[19,16,20,17,18,14,11,8,5,2]:[]),...wd()].find(i=>!g[i]);if(i==null){over+=n;return}g[i]=k}};
  const kd=fwKidDay(F,10-dn);put('kid',kd,wd(),0);
  const cg=m.crg&&m.crg.on?[3,6,10,14][m.crg.lvl]:0;put('care',Math.min(cg,wd().length),wd(),0);const cgR=cg-g.filter(x=>x==='care').length;
- /* a day at home is half home jobs */{const o=wd(),h=Math.floor(o.length/2);for(let j=0;j<h;j++)g[o[2*j+1]]='home'}
+ /* a home gets more of the week the more of it is spent there: half for somebody home all week, a morning for somebody home half of it, nothing extra for a Friday off */{const o=wd(),h=10-dn-kd-Math.min(cg,10-dn-kd)>=8?Math.floor(o.length/2):Math.floor(o.length/5);for(let j=0;j<h;j++)g[o[2*j+1]]='home'}
  if(!((F.acts||{}).clean))put('home',1,[15]);
  put('kid',fwKidN(m),[5,18,11]);
  if(dk==='work'&&F.work==='hustle')put('work',3,[8,11,2,5,15]);
@@ -57,8 +59,8 @@ function trimPips(F){const off=[],K=PIPS.map(([k])=>k);if(!F.wk){/* a save from 
  const free=fwWeek(F).free,sum=()=>K.reduce((a,k)=>a+(F.wk[k]||0),0);let a=free-fwActN(F);
  for(let i=0;sum()>Math.max(0,a)&&i<99;i++){const k=K.reduce((x,y)=>(F.wk[y]||0)>=(F.wk[x]||0)?y:x);F.wk[k]--;if(!off.includes(FWT[k].n))off.push(FWT[k].n)}
  for(const x of fwActs(F).reverse()){if(a>=0)break;F.acts[x.k]=0;a+=x.t;off.push(x.n)}
- F.pips={};K.forEach(k=>F.pips[k]=(F.wk[k]||0)*FWP);fwActs(F).forEach(x=>{if(x.w)F.pips[x.w]+=x.t*FWP});K.forEach(k=>F.pips[k]=Math.round(F.pips[k]*100)/100);
- const W=fwWeek(F);F.fwN={open:Math.max(0,W.free-fwActN(F)-sum()),free:W.free,over:W.over};return off}
+ const sq={};K.forEach(k=>sq[k]=F.wk[k]||0);fwActs(F).forEach(x=>{if(x.w)sq[x.w]+=x.t});F.pips={};K.forEach(k=>F.pips[k]=Math.round(fwEff(sq[k])*FWP*100)/100);
+ const W=fwWeek(F);F.fwN={open:Math.max(0,W.free-fwActN(F)-sum()),free:W.free,over:W.over,sq};return off}
 /* the same, and the player hears about it: the calendar says what had to give */
 function fwTrim(F){const off=trimPips(F);if(off.length&&F.human)F.fwGave=[...new Set([...(F.fwGave||[]),...off])];return off}
 /* shares a week out by weights. Computer families do it in character and use every square, as they used every point before; keep = squares left for the sofa */
@@ -94,7 +96,7 @@ function fwHTML(F){const m=F.m,gave=F.fwGave||[],key=S.ch+'|'+S.cur+'|'+m.age;if
  const ks=[...new Set(W.g.filter(k=>k))],why=k=>k==='cmt'?fwName(F,k)+': '+esc([...new Set(cmtOn(m).filter(c=>c.t>0&&c.why).map(c=>c.why))].join(', ')):esc(fwName(F,k));
  const it=(k,n,s,line,d,on,at)=>`<button type="button" class="fwi${on?' on':''}" ${at}="${k}" ${at==='data-fwa'?`aria-pressed="${!!on}" `:''}data-tip="${esc('**'+n+'**\n'+d)}"><i style="background:${FWC[s]}">${fwSvg(k)}</i><span><b>${n}</b><small>${line}</small></span></button>`;
  const acts=few?[]:ACTS.filter(x=>x.t&&(!x.adv||has(x.adv))&&(!x.ok||x.ok(m))&&(x.k!=='gig'||m.age<75));
- return`<div class="grp fw"><h3 data-tip="${esc('**The week**\nEach square is half a day, about 3½ hours.\nWork, children and caring take theirs first. The rest is yours to give away.\nOpen squares are the sofa: good for you, up to a point.')}">${esc(m.name)}'s week: ${open?`${open} square${open===1?'':'s'} open, about ${fwHr(open)}`:'no squares left'}</h3>${wk}<div class="fwk">${ks.map(k=>`<small><i class="fx-${k}"></i>${why(k)}</small>`).join('')}<small><i class="open"></i>Open: the sofa, for now</small></div><div class="fws"><div class="fwc">${cal}</div><p class="fwm" role="status">${fwMsg||(fwArm>=0?`<b>${FWD[Math.floor(fwArm/3)]} ${FWPT[fwArm%3]}.</b> What goes here?`:'Tap something to put it in the week. Tap it in the week to take it off.')}</p></div><div class="fwl">${PIPS.map(([k])=>{const n=(F.wk||{})[k]||0,T=FWT[k];return it(k,T.n+(n>1?` ×${n}`:''),T.s,`${fwHr(1)} a week${n>1?' each':''} · ${fxText(T.fx)}`,T.d,n,'data-fwt')}).join('')}${acts.map(x=>it(x.k,x.n,x.s,actLine(F,m,x),x.d+(x.dn?x.dn(m):''),F.acts[x.k],'data-fwa')).join('')}</div></div>`}
+ return`<div class="grp fw"><h3 data-tip="${esc('**The week**\nEach square is half a day, about 3½ hours.\nWork, children and caring take theirs first. The rest is yours to give away.\nOpen squares are the sofa: good for you, up to a point.')}">${esc(m.name)}'s week: ${open?`${open} square${open===1?'':'s'} open, about ${fwHr(open)}`:'no squares left'}</h3>${wk}<div class="fwk">${ks.map(k=>`<small><i class="fx-${k}"></i>${why(k)}</small>`).join('')}<small><i class="open"></i>Open: the sofa, for now</small></div><div class="fws"><div class="fwc">${cal}</div><p class="fwm" role="status">${fwMsg||(fwArm>=0?`<b>${FWD[Math.floor(fwArm/3)]} ${FWPT[fwArm%3]}.</b> What goes here?`:'Tap something to put it in the week. Tap it in the week to take it off.')}</p></div><div class="fwl">${PIPS.map(([k])=>{const n=(F.wk||{})[k]||0,T=FWT[k],less=fwSq(F,k)>=FWFULL,nx={};for(const j in T.fx)nx[j]=T.fx[j]*(less?.5:1)-(less?.1:0);return it(k,T.n+(n>1?` ×${n}`:''),T.s,`${fwHr(1)} a week${n>1?' each':''} · ${fxText(nx)}${less?' for one more':''}`,T.d,n,'data-fwt')}).join('')}${acts.map(x=>it(x.k,x.n,x.s,actLine(F,m,x),x.d+(x.dn?x.dn(m):''),F.acts[x.k],'data-fwa')).join('')}</div></div>`}
 /* the line under the work buttons: what this choice means now */
 function fwWorkSay(F){const m=F.m;if(m.forced)return'Health means work is no longer possible.';let s=WM[F.work].d+'.';if(m.age>=68)return s;
  const[dk,dn]=fwDays(F),off=dk==='work'?Math.round(10*Math.min(WM[F.work].inc,F.work==='stop'?0:1))-dn:0;if(off>0)s+=` For now ${off>1?`${off} half-days`:'one half-day'} of that ${off>1?'go':'goes'} to the people who need ${esc(m.name)}, unpaid.`;

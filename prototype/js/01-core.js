@@ -57,7 +57,7 @@ const ACTS=[
 {k:'gran',s:'r',n:'Time with the grandparents',t:2,ok:m=>{const g=gpOf(m);return!!g&&g.age<88&&m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<14})},fx:{r:5,p:2,f:1},d:'Sunday lunches, sleepovers and school runs with the children\'s grandparent. The children get to know where they come from.'},
 {k:'gig',adv:'more',s:'w',n:'Weekend side hustle',t:2,fx:{h:-3,f:-3},d:'Deliveries, odd jobs, a stall. About what the minimum wage leaves after tax, and it takes a good part of the weekend.'},
 /* a cleaner buys time back, which lifts happiness more than buying things does (Whillans et al. 2017). About ◕25 an hour, three hours a week (Checkatrade 2026: about £75 a weekly clean) */
-{k:'clean',s:'f',n:'Pay a cleaner',c:3900,bk:1,fx:{},d:'Three hours a week from somebody who is good at it. Saturday morning is yours again.'},
+{k:'clean',s:'f',n:'Pay a cleaner',c:3900,bk:1,fx:{f:3},d:'Three hours a week from somebody who is good at it. Saturday morning is yours again.'},
 {k:'room',adv:'more',s:'pi',n:'Rent out a spare room',fx:{f:-3},ok:m=>m.home>0,d:'◕3,000 a year of passive income. A lodger in the house.',dn:m=>lodgeAlone(m)?'\nLiving alone, a lodger is also company: Relationships up a little.':''}];
 /* v70.68 (Loutra): for someone living alone, a lodger is a bit of company as well as income */
 /* v70.69 (Loutra): gifts are offered and given in round thousands */
