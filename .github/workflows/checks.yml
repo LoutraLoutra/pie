@@ -243,6 +243,10 @@ jobs:
       - name: What's at stake (400 different years, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "What's at stake" node tools/at-stake-check.js
+      # The week on the fridge (47-week.js): the calendar shows exactly the hours the engine counts, in every kind of life, and fits a phone.
+      - name: The week on the fridge (the calendar is what the engine counts, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The week on the fridge" node tools/week-check.js
       # The mortgage overpayment slider (45-overpay.js): what it promises is what the years then take, and the free 10% on a fixed rate.
       - name: Overpaying the mortgage (forecast matches the engine, on a phone)
         timeout-minutes: 3

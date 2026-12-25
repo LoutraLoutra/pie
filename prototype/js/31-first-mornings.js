@@ -127,7 +127,7 @@ function fmJarQ(F,q){const m=F.m,l=Math.max(0,fmSlipSum(F).left)/12,c=costs(m)/1
 
 /* ---- Part 3 (v72.34): the years to 23 ----
    Once a year in a guided first life: something happens (a dilemma), then two free evenings a week are given away.
-   The evenings chosen over these years become the free-time points the game already scores (F.pips), so the total is the same as in any other life.
+   The evenings chosen over these years become the squares of the week on the fridge (F.wk), so the total is the same as in any other life.
    Extra shifts take an evening away from everything else and pay the minimum wage. m.fmy = {n: evenings by kind, y: years asked, d: dilemmas done} */
 Object.assign(FMIC,{bowl:'<path d="M8 30h48q-2 24-24 24T8 30z" fill="#d0453f"/><ellipse cx="32" cy="30" rx="24" ry="7" fill="#f2b04d"/><path d="M24 18q5-5 0-11M38 18q5-5 0-11" stroke="#a9a0b0" stroke-width="3" fill="none"/>',
 ball:'<circle cx="32" cy="32" r="24" fill="#fff" stroke="#2b2440" stroke-width="3"/><path d="M32 22l10 7-4 12H26l-4-12z" fill="#2b2440"/><path d="M32 22V9M42 29l12-4M38 41l8 10M26 41l-8 10M22 29l-12-4" stroke="#2b2440" stroke-width="3"/>',
@@ -137,16 +137,16 @@ bed:'<rect x="6" y="32" width="52" height="16" rx="4" fill="#d9645a"/><rect x="1
 map:'<path d="M6 14l17-5 18 5 17-5v41l-17 5-18-5-17 5z" fill="#8fae5c"/><path d="M23 9v41M41 14v41" stroke="#fff" stroke-width="2"/><path d="M14 38q12-16 22-8t14-8" stroke="#d0453f" stroke-width="4" fill="none" stroke-dasharray="6 5"/>',
 hand:'<path d="M18 56V34l-6-10q3-4 7 0l5 7V12q4-4 7 0v14l2-17q5-2 7 1l-1 17 4-11q5-1 6 3l-7 24v13z" fill="#c98e62"/>'});
 const fmMate=m=>m.name===FMKID[0].n[0]?FMKID[0].n[1]:FMKID[0].n[0],fmShift=m=>Math.round(4*UK_WEEKS*NMW(m.age)*(1-UK.rb-UK.niR)/50)*50,UK_WEEKS=46;
-/* t = the free-time points an evening counts towards; say = what came of it, a new line each year */
+/* w = the kinds of time an evening counts towards; say = what came of it, a new line each year */
 const FMEV=[{k:'mum',ic:'bowl',t:()=>'Supper at Mum\'s',s:['r'],w:{r:1},ok:m=>!(m.uni&&m.uni.home),say:['Mum sends me home with soup every time. I have eleven of her tubs.','Mum has started labelling the tubs. The labels say “return”.','I cooked, for once. Mum had seconds. I think she meant it.','Mum asked how I make my soup. It\'s her soup.']},
 {k:'ball',ic:'ball',t:m=>`Football with ${fmMate(m)}`,s:['h','r'],w:{h:.5,r:.5},say:['We lost nine to nothing. The goalie sent a card.','We lost four to three. I\'ve never been so happy about losing.','We won. Nobody knew what to do, so we shook hands with a dog.','I\'m the captain now. Nobody else would wear the armband.']},
 {k:'hob',ic:'star',t:m=>soCap1((LOVES[m.love]||{}).hob||'something daft'),s:['f'],w:{f:1},say:['Tuesday evenings are mine. I\'ve told everyone. I\'ve told the kettle.','I\'m getting better at it. Slowly enough that only I would know.','Somebody asked me for tips. I looked behind me first.','I lost track of time and missed supper. It was a very good evening.']},
 {k:'class',ic:'study',t:()=>'Library, till it shuts',s:['p'],w:{l:1},say:['The library has one heater and six of us. I\'ve learned a great deal about both.','I got a certificate. Mum framed the envelope as well.','I helped the new ones with question four. It used to be my enemy.','The librarian saves me the seat by the heater. I\'ve arrived.']},
 {k:'rest',ic:'bed',t:()=>'Nothing at all',s:['h','f'],w:{h:.5,f:.5},say:['I lay on the floor and listened to the pipes. Lovely.','I read a whole book in the bath, and then most of another.','I watched the rain for an hour. Nobody needed me.','I went to bed at eight. I regret nothing.']},
 {k:'shift',ic:'clock',t:()=>'Extra shifts',s:[],w:{},ok:m=>!(m.uni),say:['I know every song the night radio plays.','I fell asleep on the bus and woke up at the marsh. Twice.','They gave me my own mug at work. I\'m not sure it\'s good news.','The night cleaner and I are on first-name terms. Hers is Dot.']}];
-/* the free-time points, shared out the way the evenings were */
-function fmPips(F){const n=F.m.fmy.n,w={h:0,r:0,f:0,l:0};let tot=0;for(const e of FMEV){const c=n[e.k]||0;tot+=c;for(const k in e.w)w[k]+=c*e.w[k]}if(!tot)return;const A=pipsAvail(F),keep=Math.round(A*(1-(n.shift||0)/tot)),P=PIPS.map(([k])=>[k,A*w[k]/tot]);
-  let left=keep;P.forEach(p=>{F.pips[p[0]]=Math.floor(p[1]);left-=F.pips[p[0]]});P.sort((a,b)=>b[1]%1-a[1]%1).slice(0,Math.max(0,left)).forEach(p=>F.pips[p[0]]++);trimPips(F)}
+/* the free squares of the week, shared out the way the evenings were */
+function fmPips(F){const m=F.m,n=m.fmy.n,w={h:0,r:0,f:0,l:0};let tot=0;for(const e of FMEV){const c=n[e.k]||0;tot+=c;for(const k in e.w)w[k]+=c*e.w[k]}if(!tot)return;
+  /* extra shifts are work: one evening of the week, until the plan at 23 */const sh=Math.ceil(2*(n.shift||0)/tot-.25);m.fwSh=sh>0?{n:sh,to:23}:null;if(Object.values(w).some(v=>v))fwBot(F,w);else trimPips(F)}
 /* one dilemma: {q, o:[{ic,t,d,say,f}]}. f changes the life through the same doors as any other card */
 function fmDil(F){const m=F.m,mate=fmMate(m),D=m.fmy.d,app=/^Apprentice/.test(m.job||''),free=!m.home&&!(m.pt&&m.pt.on),mv=fmMv(m,'kiln'),cls=m.fmy.n.class||0;
   const L=[free&&m.fmHome==='own'&&{k:'flat',mate:1,st:'m',q:`${mate} turns up with two bags and a radio. “My room's gone damp. You've got a big cupboard, haven't you?”`,o:[

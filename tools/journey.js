@@ -207,6 +207,8 @@ function look({chrome,overlap}){
       // Only count it if both are really drawn there: the point must not be clipped by a scroll box or covered by something else.
       const x=(Math.max(a.r.left,b.r.left)+Math.min(a.r.right,b.r.right))/2,y=(Math.max(a.r.top,b.r.top)+Math.min(a.r.bottom,b.r.bottom))/2,top=document.elementFromPoint(x,y);
       if(!top||!(a.el.contains(top)||b.el.contains(top)||top.contains(a.el)||top.contains(b.el)))continue;
+      // A block that stays in sight while its list scrolls under it (position:sticky, with a solid background) hides what is behind it, as the week's calendar does.
+      const stk=(e,o)=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(c.position==='sticky'&&!q.contains(o)&&!/^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(c.backgroundColor))return true}return false};if(stk(a.el,b.el)||stk(b.el,a.el))continue;
       const vis2=e=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(+c.opacity<.2)return false;if(/hidden|auto|scroll|clip/.test(c.overflow+c.overflowX+c.overflowY)){const R2=q.getBoundingClientRect();if(x<=R2.left||x>=R2.right||y<=R2.top||y>=R2.bottom)return false}}return true};
       if(vis2(a.el)&&vis2(b.el))return`"${a.t.slice(0,30)}" overlaps "${b.t.slice(0,30)}"`}
     return null}

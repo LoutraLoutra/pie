@@ -92,10 +92,25 @@ input:not([type]),input[type=text]{font:16px Nunito,sans-serif;padding:8px 10px;
 .row small{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.3}
 input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--berry);height:28px}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--berry);vertical-align:-4px}
-.pips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.pip{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:4px 6px 4px 10px;font-weight:800;font-size:15px}
-.pip button{width:40px;padding:0;font-size:20px}
-.pip output{font:600 16px Fredoka,sans-serif;width:1.6em;text-align:center;display:inline-block}
+/* the week on the fridge (js/47-week.js) */
+.fw{container-type:inline-size}
+/* the calendar stays in sight while the list under it is tapped */.fws{position:sticky;top:0;z-index:3;background:var(--panel);padding-bottom:2px}
+.fwc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0 6px;padding:6px;background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.fwc>b{text-align:center;font-size:12px;line-height:1.4;color:var(--mut)}.fwc>b.we{color:var(--berry)}
+.fwq,button.fwq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;width:auto;height:42px;min-height:0;padding:2px;border:0;border-radius:7px;font:700 11px/1.15 Nunito,sans-serif;text-align:center;overflow:hidden;color:#fff;box-shadow:none}
+.fwq svg{width:20px;height:20px;flex:none}.fwq span{display:none}
+div.fwq,.fwk i{background:light-dark(#e9e1e5,#432b37);color:light-dark(#5a4550,#d9c4cd)}
+div.fwq.fx-work,.fwk i.fx-work{background:light-dark(#d9d3dc,#4d3a4a)}
+div.fwq.fx-kid,.fwk i.fx-kid{background:light-dark(#fbdcc2,#5b3a22);color:light-dark(#7a3d0c,#ffd3ad)}
+div.fwq.fx-care,.fwk i.fx-care{background:light-dark(#d5e6f3,#263f52);color:light-dark(#1f4c6e,#bcdcf3)}
+div.fwq.fx-cmt,.fwk i.fx-cmt,div.fwq.fx-prom,.fwk i.fx-prom,div.fwq.fx-ment,.fwk i.fx-ment{background:light-dark(#fbd9e4,#57253a);color:light-dark(#8f1c45,#ffc4d8)}
+button.fwq.open{background:transparent;color:var(--mut);border:2px dashed light-dark(#cbb2bd,#6d4c5b)}button.fwq.open svg{opacity:.45}button.fwq.open.arm{border:2px solid var(--berry);background:var(--panel);color:var(--berry)}button.fwq.open.arm svg{opacity:1}
+.fwk{display:flex;flex-wrap:wrap;gap:2px 12px}.fwk small{display:inline-flex;align-items:center;gap:5px;font-size:12.5px}.fwk i{width:12px;height:12px;border-radius:3px;flex:none}.fwk i.open{background:none;border:1.5px dashed var(--mut)}
+.fwm{margin:0;padding:2px 0 8px;font-size:14px;min-height:1.5em}
+.fwl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:6px}
+button.fwi{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;align-items:center;min-height:52px;width:auto;padding:6px 9px;border:2px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);text-align:left;box-shadow:none;font:inherit;font-size:14px;line-height:1.3}
+.fwi.on{border-color:var(--berry)}.fwi i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#fff}.fwi i svg{width:21px;height:21px}.fwi b,.fwi small{display:block}.fwi small{color:var(--mut);font-size:13px}
+@container (min-width:560px){.fwq,button.fwq{height:54px}.fwq span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btns button{flex:1 1 130px}
 .envl{display:block;margin:12px auto 2px;max-width:320px;padding:10px 14px;text-align:center;background:light-dark(#fbf3df,#3a3122);border:1px solid light-dark(#d9c08a,#6d5a35);border-radius:4px;font:italic 500 18px Georgia,serif;transform:rotate(-1deg)}.envl small{display:block;font:500 12px Fredoka,sans-serif;color:var(--mut);margin-bottom:2px}
@@ -531,6 +546,7 @@ details.fold>.grp,details.fold>.money,details.fold>div{margin:8px 10px 10px}
 <script src="js/43-the-pot.js"></script>
 <script src="js/44-at-stake.js"></script>
 <script src="js/45-overpay.js"></script>
+<script src="js/47-week.js"></script>
 <script src="js/99-boot.js"></script>
 <script src="js/tips.js"></script>
 </body>
