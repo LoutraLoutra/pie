@@ -14,8 +14,8 @@ const flCan=F=>flSrc(F).reduce((a,k)=>a+F.m[k],0)+Math.max(0,F.m.cash-flKeep(F.m
 function flPay(F,need){const m=F.m,cs=F.cs;for(const k of flSrc(F)){if(need<=.01)break;const a=take1(m,k,need);need-=a;(cs.chose??={})[k]=(cs.chose[k]||0)+a}if(need>.01)take1(m,'cash',need)}
 /* the part savings can't pay, borrowed on the meeple's own home: at most 75% of that home and of the flat, within the lender's own limits (lendCap), and only when the pay left over covers it. null = out of reach.
    pay = how much more the mortgage takes a year, the same sum as year() */
-const FLFEE=1000,flMort=m=>m.d.mort>0?m.d.mort*(m.mfix&&m.age<m.mfix.to?m.mfix.r:rNow())+prinOf(m,'mort'):0,flEnd=m=>Math.max(m.mortEnd||0,Math.min(m.age+25,78));
-function flLoan(F){const m=F.m,v=flPrice(m),sh=flAll(v)-flCan(F);if(sh<=0)return{a:0,fee:0,pay:0};if(m.age>=62)return null;
+const FLBOR=1/* 0 = no borrowing: only somebody who can pay for all of it is asked */,FLFEE=1000,flMort=m=>m.d.mort>0?m.d.mort*(m.mfix&&m.age<m.mfix.to?m.mfix.r:rNow())+prinOf(m,'mort'):0,flEnd=m=>Math.max(m.mortEnd||0,Math.min(m.age+25,78));
+function flLoan(F){const m=F.m,v=flPrice(m),sh=flAll(v)-flCan(F);if(sh<=0)return{a:0,fee:0,pay:0};if(!FLBOR||m.age>=62)return null;
   const a=Math.ceil((sh+FLFEE)/1000)*1000;if(a>Math.min(v*.75,m.home*.75-m.d.mort,lendCap(m,F)-m.d.mort))return null;
   const pay=flMort({...m,d:{...m.d,mort:m.d.mort+a},mortEnd:flEnd(m)})-flMort(m),n=flNet(F,v),b=budget(F);return b.In-b.Out+n.rent-n.cost-n.tax-pay<0?null:{a,fee:FLFEE,pay}}
 /* what the rent adds to the year, after costs and the tax on top of everything else that comes in: the same sums as year() */
