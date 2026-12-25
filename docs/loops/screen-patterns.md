@@ -73,3 +73,10 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Fix: the money panel, the ladder, the figures and the line at the bottom of events all read one answer, the yearly budget (`46-road-ahead.js`). The share of living costs covered is no longer cut off at 100%, and "free" says what it means.
 - Why no check caught it: the checks proved the sum was right, not that the word beside it was. `tools/panel-money-check.js` now has retired lives that can and can't afford their spending, and fails when either is told the opposite.
 - Rule: a warning word (short, in the red, runs out) needs the life behind it, not only this year's sum.
+
+### 2026-12-25: the last screen of a life said everything twice
+- Notes: Loutra, 20 Dec, v71.25 (Gabe), notes 24 to 27: a wall of repeated gift text, echoes from other timelines, the money table and everyone's pies at the end of a life. Layout picked from a mock-up on 25 Dec.
+- What was wrong: each release added its own block to the page. The heir's gifts were a sentence of eight equal gifts, the scores stood in two tables, and the money panels of a living meeple stayed on after the funeral. Worse, the pie under the late meeple's name was already the heir's.
+- Fix: `js/49-last-screen.js`. One picture per question: who they were, where the money went, what comes next, what they wanted to say, how the five families did.
+- Why no check caught it: the checks read each block alone. None asked whose pie it was, or whether two blocks said the same thing.
+- New check: `tools/last-screen-check.js`.
