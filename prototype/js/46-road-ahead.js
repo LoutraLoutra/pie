@@ -23,8 +23,8 @@ function raCalm(m){const W=S.W||[],debt=((W[S.ch]||{}).yrs||[{}])[0].debt||0,y={
   Object.defineProperty(O,'_hp',{value:{n:W.length,k,a:Array(n).fill(hpAt(calY(m)))}});Object.defineProperty(O,'_fd',{value:{n:W.length,k,a:Array(n).fill(foodUp(m))}});return O}
 let raWs=null;
 const raWorlds=()=>raWs||(raWs=Array.from({length:RAN},(_,i)=>genWorld(90001+i*7919)));
-/* a stepwise forecast: next() plays one life. ret: also look for the yearly budget */
-function*raPlay(F){const S0=S,m0=F.m,idx=S0.fam.indexOf(F),to=raEnd(m0),ret=raRet(F),WS=raWorlds(),bad=Math.round(.1*(RAN-1)),strip=(k,v)=>k==='W'||k==='rlog'||k==='recap'||k==='ph'||k==='photo'||k[0]==='_'?undefined:v;
+/* a stepwise forecast: next() plays one life. ret: also look for the yearly budget. o: a plan to try out, {at: age, f: what changes in the copy at that age, seen: filled with the help from the Hearth in each year of the first life} (52-first-monday.js) */
+function*raPlay(F,o){const S0=S,m0=F.m,idx=S0.fam.indexOf(F),to=raEnd(m0),ret=raRet(F),WS=raWorlds(),bad=Math.round(.1*(RAN-1)),strip=(k,v)=>k==='W'||k==='rlog'||k==='recap'||k==='ph'||k==='photo'||k[0]==='_'?undefined:v;
   const famJ=JSON.stringify(F,strip),shell=JSON.parse(JSON.stringify({...S0,fam:S0.fam.map(()=>0)},strip));shell.fam=S0.fam.map(f=>f===F?0:JSON.parse(JSON.stringify(f,strip)));shell.W=raCalm(m0);
   let errs=0;
   /* one life with `x` more spent each year: [what is owned each year, the age it runs out for good, the age work can stop] */
@@ -33,7 +33,7 @@ function*raPlay(F){const S0=S,m0=F.m,idx=S0.fam.indexOf(F),to=raEnd(m0),ret=raRe
       /* nobody knows when a parent will die, so the forecast doesn't either */
       (m.pend||[]).forEach(g=>{if(g.k==='inh')g.age=Math.max(m.age+1,g.age+Math.round((rn(rs)-.5)*12))});
       if(x)m.tmp.push({a:x,y:99,k:'live'});
-      p.push(raWealth(m));for(let a=m.age,n=0;a<to;a++,n++){year(G,W[Math.min(W.length-1,off+Math.floor(n/YPC))].yrs[n%YPC],null);p.push(raWealth(m));no.push(m.cutAt===a||raWealth(m)<=1);if(free===999&&m.freeAge)free=m.freeAge}
+      p.push(raWealth(m));for(let a=m.age,n=0;a<to;a++,n++){if(o&&o.at===a)o.f(G);year(G,W[Math.min(W.length-1,off+Math.floor(n/YPC))].yrs[n%YPC],null);p.push(raWealth(m));no.push(m.cutAt===a||raWealth(m)<=1);if(o&&o.seen&&!i){const s=((G.cs||{}).rows||[]).at(-1);if(s&&s.src)(o.seen.help??={})[a]=['esa','dis','hr','ben'].reduce((q,k)=>q+(s.src[k]||0),0)}if(free===999&&m.freeAge)free=m.freeAge}
     }catch(e){errs++;raErr=String(e&&e.message||e);return null}finally{S=S0;window.__audit=a0;window.__chk=c0;Math.random=R0}
     /* it has run out from the first year the household goes without (cutAt) or owes more than it has, if that is how at least two years in five go from then on. One bad year at 30 isn't the end of the money */
     let out=999,k=0;for(let t=no.length-1;t>=0;t--)if(no[t]&&++k>=.4*(no.length-t))out=m0.age+t+1;/* nothing left today: gone now, not next year */if(out===m0.age+1&&p[0]<=1)out=m0.age;return[p,out,free]};

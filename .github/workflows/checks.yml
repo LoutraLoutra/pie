@@ -237,6 +237,10 @@ jobs:
       - name: The evening after (every answer and ending, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "The evening after" node tools/evening-after-check.js
+      # The first Monday (52-first-monday.js): stopping work, told in the turn it happens. Every way a pot can pay against the engine's own year, when each scene comes, and every answer.
+      - name: The first Monday (stopping work, every way to be paid, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The first Monday" node tools/first-monday-check.js
       # The tattoo, the harbour wall and the half-built boat (41-handed-on.js): every answer in all three, through three lives, and which life gets which.
       - name: The tattoo, the wall and the boat (three lives, on a phone)
         timeout-minutes: 3
