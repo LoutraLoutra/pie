@@ -4,7 +4,7 @@
 //  - a drawing holds NaN or undefined, or the page scrolls sideways;
 //  - a sign, boards, graffiti or tumbleweed says something else than the state of the place (busy: whole; thinning: a letter hangs; shut: it has fallen);
 //  - the hall's lit windows are not its real nights (js/42-hall.js);
-//  - words on a sign take the page's text colour instead of their own (v72.82: dark on dark);
+//  - words on a sign take the page's text colour instead of their own (first build: dark on dark);
 //  - the car stands on the road, or a bike rider is drawn from the front (Loutra, 25 Dec);
 //  - the shared places or the welcome sign are outside what a phone shows;
 //  - drawing the town changes the life or the save.
