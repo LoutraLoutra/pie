@@ -59,3 +59,10 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Fix: `meepleSync()` in `16-plan-ui.js` draws the panel again whenever `budget()` gives other figures.
 - Why no check caught it: every check compared the plan's sums with the year's, never with what the panel beside it showed. `tools/plan-words-check.js` now taps the choices and reads the panel.
 - Rule: the same figure in two places on a screen must change together.
+
+### 2026-12-25: things the player was told, but could do nothing about
+- Notes: Loutra, 20 Dec, v71.25 (Gabe). Eight of 27 notes were still true on v72.68.
+- What was wrong: Anya's card showed two dreams and only the first could be helped. The home scene could draw an empty chair and a coat for a partner who died, but the game never told it to. The foundation's building stopped growing at ◕1m given. The plan already covered the gap from the Safety jar and then the investments, but the "Move money" slider never said so.
+- Fix: `ptNextDr()`, `lateOf()`, `fSize()`, `pfKeep()`, and "The same gifts as last time" on the plan.
+- Why no check caught it: checks tested what each screen says, not whether a promise on one screen has a way to be kept on another. The home scene's own tests passed the flag in by hand. `tools/old-notes-check.js` reads the home, the plan and the card from the same life.
+- Process: a batch of notes was worked through once and nobody went back to count. Before a batch of notes is closed, check each note in the player's own save.
