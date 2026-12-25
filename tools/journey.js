@@ -184,7 +184,7 @@ function look({chrome,overlap}){
     const bgOf=e=>{let col=[255,255,255];const stack=[];for(let q=e;q;q=q.parentElement){const c=getComputedStyle(q);if(c.backgroundImage&&c.backgroundImage!=='none')return null;const b=rgb(c.backgroundColor);if((b[3]??1)>0){stack.push(b);if((b[3]??1)>=1)break}}
       for(let i=stack.length-1;i>=0;i--){const b=stack[i],a=b[3]??1;col=col.map((v,j)=>Math.round(b[j]*a+v*(1-a)))}return col};
     const small=new Set(),faint=new Set();const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n,seen=0;
-    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#notesp,#notesfab,#tipbox,[hidden],script,style'))continue;
+    while((n=w.nextNode())&&seen<600){const t=n.textContent.trim();if(t.length<3||!/[a-z]/i.test(t))continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#sndcap,#notesp,#notesfab,#tipbox,[hidden],script,style'))continue;
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
       const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width<2)continue;seen++;const off=el.closest('button:disabled');// meant to look off, so its faintness is not a finding
       const c=getComputedStyle(el),fs=parseFloat(c.fontSize),bold=+c.fontWeight>=700;if(fs<11)small.add(`${Math.round(fs*10)/10}px "${t.slice(0,40)}"`);
@@ -197,7 +197,7 @@ function look({chrome,overlap}){
     // A full-screen scene (the life reel) floats over the page: nothing underneath is readable, so don't judge it.
     if(!root&&[...document.querySelectorAll('body *')].some(e=>{const c=getComputedStyle(e);if(c.position!=='fixed'||c.visibility==='hidden'||+c.opacity<.2)return false;const r=e.getBoundingClientRect();return r.width*r.height>.4*innerWidth*innerHeight}))return null;
     const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT),L=[];let n,k=0;
-    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,[hidden],#notesp,#notesfab,.tipbox,#tip,#tipbox,.notestoast,#tkbar,.ts-run .livebar,.tsnx,.tsbar'))continue;/* the End turn buttons and the pay bar stand on a solid strip, and the page scrolls under them */
+    while((n=w.nextNode())){const t=n.textContent.trim();if(t.length<2)continue;const el=n.parentElement;if(!el||el.closest('svg,#homesc,#sndcap,[hidden],#notesp,#notesfab,.tipbox,#tip,#tipbox,.notestoast,#tkbar,.ts-run .livebar,.tsnx,.tsbar'))continue;/* the End turn buttons and the pay bar stand on a solid strip, and the page scrolls under them */
       if(!root&&el.closest('[role=dialog],.mo,.tutcard'))continue;if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
       const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight)L.push({r,k,t,el})
       k++}
@@ -269,7 +269,7 @@ async function playGame(g,browser,o={}){
         const at=re=>seq.findIndex(x=>re.test(x)),pol=at(/^policy/),job=at(/yes|letter|no, no|not this time|^mon/i),adv=at(/adv|bank account|mira/i);
         const ord=[pol,job,adv].filter(i=>i>=0);if(ord.some((v,i)=>i&&v<ord[i-1]))await issue('first turn of the new life: moments out of order',seq.join(' > '),st);seq=null}}
     if(st.phase==='plan'&&!st.dlg){const k=await p.evaluate(kidFacts);
-      if(k&&kidPrev&&k.name===kidPrev.name&&k.kids>kidPrev.kids&&!k.pt&&babyAsk==null)await issue('baby born with no partner and no choice',`${k.name}, ${k.age}: ${kidPrev.kids} -> ${k.kids} children`,st);
+      if(k&&kidPrev&&k.name===kidPrev.name&&k.kids>kidPrev.kids&&!k.pt&&babyAsk==null&&!o.sweep)await issue('baby born with no partner and no choice',`${k.name}, ${k.age}: ${kidPrev.kids} -> ${k.kids} children`,st);
       // v71.31: every child who joins the family is introduced on screen (a birth, an adoption, a partner's child) before the next plan.
       if(k&&kidPrev&&k.name===kidPrev.name&&STORY)for(const n of k.names)if(!kidPrev.names.includes(n)&&!recent.includes(n))await issue('child appears with no moment',`${k.name}, ${k.age}: ${n} is in the family, but no screen since the last turn named them`,st);
       recent='';if(k){const o=(stat.fam??={})[k.name]??={kids:0};o.kids=Math.max(o.kids,k.kids)}

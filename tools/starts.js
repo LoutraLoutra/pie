@@ -94,7 +94,7 @@ module.exports=[
 {id:'pot-alone',legs:[{gen:2,age:28,turns:3,want:['PTS.pot','PTS.msg'],answers:['my own','alone','bank'],set(F,m,H){H.only(0,'pot');H.money(600)}}]},
 /* ---- 50 the evening after ---- */
 {id:'evening-after-mum',legs:[{gen:1,age:33,turns:2,want:['EAS.after0','EAS.after'],set(F,m,H){H.only(0,'ea');for(let i=0;i<200&&nHash(m.fs,441)%2;i++)m.fs+=2;H.partner();H.money(4000)}}]},
-{id:'evening-after-parent',legs:[{gen:2,age:38,turns:2,want:['EAS.after0','EAS.after'],set(F,m,H){H.only(0,'ea');m.orphan=false;H.parentDied(-13).age=88;H.partner();H.money(4000)}}]},
+{id:'evening-after-parent',legs:[{gen:2,age:38,turns:2,want:['EAS.after0','EAS.after'],set(F,m,H){H.only(0,'ea');m.orphan=false;Object.assign(H.parentDied(-13),{age:88,care:null});H.partner();H.money(4000)}}]},
 /* ---- 52 stopping work ---- */
 {id:'stopping-work',legs:[
   {gen:1,age:58,turns:1,want:['title:.*'],set(F,m,H){H.only();m.rt=null;H.money(20000,250000);m.shel=300000}},
@@ -107,7 +107,7 @@ module.exports=[
   {gen:1,age:[48,53,48,48][i],turns:3,want:['KKS.knock','KKS.again'],answers:[a],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,2800000);m.home=m.home||300000;m.d.mort=0}},
   ...(i<2?[{gen:1,age:78,turns:2,want:['KKS.ward'],set(F,m,H){H.only(1,'kk');H.need(F.kk&&F.kk.who,'nobody knocked');H.money(30000,900000)}},
   {gen:2,age:28,turns:2,want:['KKS.kin'],set(F,m,H){H.only(0,'kk');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}}]:[])]})),
-{id:'knocks-later',legs:[{gen:2,age:58,turns:4,want:['KKS.knock','KKS.late'],answers:['Nobody yet'],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,3500000);m.d.mort=0}}]},
+{id:'knocks-later',legs:[{gen:2,age:58,turns:4,want:['KKS.knock','KKS.late'],answers:['Nobody yet','None of them'],set(F,m,H){H.only(0,'kk');F.work='steady';jrOf(m).got=m.age-1;H.noKids();H.kid(22);H.partner();H.money(60000,3500000);m.d.mort=0}}]},
 {id:'knocks-another-family',legs:[{gen:1,age:23,turns:2,want:['KKS.town'],set(F,m,H){H.only(0,'kk');H.money(6000);store.set('pie-town',[{k:'lan',nm:'Kornstad Row',w:'me',by:'Constance',bn:'',reg:m.reg||'bright',lv:2,g:77,f:'x',sg:'me'}])}}]},
 /* ---- 55 what do you leave them ---- */
 ...[['coin-for-coin','coin'],['no-questions','just'],['stay-in-the-job','a month'],['nothing','finish']].map(([id,a],i)=>({id:'payday-'+id,legs:[
@@ -116,9 +116,9 @@ module.exports=[
   ...(i===0||i===2?/* a gift with no questions is over once it's used */[{gen:2,age:28,turns:3,want:['LTS.last'],set(F,m,H){H.only(0,'lt');H.need(m.lt&&m.lt.st!=='end','no was said, so there is nothing to look back on');H.money(5000)}}]:[])]})),
 {id:'payday-last-life',legs:[{gen:3,age:48,turns:3,want:['LTS.give','LTS.after'],set(F,m,H){H.only(0,'lt');H.noKids();H.kid(23);H.money(60000,300000)}}]},
 ...[['start-again','start again'],['stay','stay'],['home','be home'],['hall','cook'],['nothing-yet','nothing']].map(([id,a],i)=>({id:'own-'+id,legs:[
-  {gen:2+i%2,age:43,turns:3,want:i<2?['LTS.own']:['LTS.own','LTS.back'],/* a new job, or one they have left, is never asked about again */answers:[a],set(F,m,H){H.only(0,'lt');H.parentDied(3);m.recv={share:1300000,inhAge:m.age-3,gifts:0,jisa:0,from:(m.anc[0]||{}).name||'Mum'};H.money(60000,2800000);m.d.mort=0}}]})),
+  {gen:2+i%2,age:i===4?58:43,turns:3,want:i<2?['LTS.own']:['LTS.own','LTS.back'],/* a new job, or one they have left, is never asked about again */answers:[a],set(F,m,H){H.only(0,'lt');jrOf(m).got=m.age-1;H.parentDied(3);m.recv={share:1300000,inhAge:m.age-3,gifts:0,jisa:0,from:(m.anc[0]||{}).name||'Mum'};H.money(60000,2800000);m.d.mort=0}}]})),
 /* ---- 17 a way back: when one slice is very low, the next card is a way out ---- */
-...[['h','rs_h',38],['r','rs_r',38],['f','rs_f',38],['p','rs_p',38],['w','rs_w',43]].map(([k,c,age])=>({id:'way-back-'+k,legs:[{gen:1,age,turns:2,want:['card:'+c],set:`set(F,m,H){H.only();m.rsc={};m.lv={h:66,r:66,p:66,f:66};H.money(${k==='w'?200:30000});if('${k}'==='w'){m.d.card=6000}else m.lv.${k}=8}`}]})),
+...[['h','rs_h',38],['r','rs_r',38],['f','rs_f',38],['p','rs_p',38],['w','rs_w',43]].map(([k,c,age])=>({id:'way-back-'+k,legs:[{gen:1,age,turns:2,want:['card:'+c],set:`set(F,m,H){H.only();m.rsc={};m.lv={h:66,r:66,p:66,f:66};H.money(${k==='w'?200:30000});if('${k}'==='w'){m.shel=0;m.home=0;H.job('retail',0);m.d.card=15000}else m.lv.${k}=8}`}]})),
 /* ---- 57 the foundation: with a little to spare, a lot, and after work has stopped ---- */
 ...[[48,60000,2800000],[53,400000,3500000],[68,90000,1400000]].map(([age,c,x],i)=>({id:'foundation-'+(i+1),legs:[
   {gen:1,age,turns:4,want:['TBS.start','TBS.let','TBS.five'],set:`set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(${c},${x})}`}]})),
@@ -150,7 +150,7 @@ module.exports.LIVES=[
   {n:'leaving school',age:48,set(F,m,H){H.clear();H.noKids();H.partner();H.kid(17);H.kid(24);H.money(30000,30000)}},
   {n:'school fees too high',age:43,set(F,m,H){H.clear();H.noKids();H.kid(9);m.sch1='priv';m.tmp.push({a:22000,y:3,k:'school',d:0});H.money(100);m.d.card=9000}},
   {n:'card debt',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=9000;m.brNo=0;m.brA=0;F.pcs=null;m.trH=null}},
-  {n:'home owner',age:43,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.homeAge=m.age-8;m.d.mort=90000;m.mortEnd=m.age+15;H.money(260000,20000);m.flO=[];for(let i=0;i<300&&!flLuck(m,461,60);i++)m.fs+=2}},
+  {n:'home owner',age:43,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.homeAge=m.age-8;m.d.mort=90000;m.mortEnd=m.age+15;H.money(260000*onG(),20000);m.flO=[];for(let i=0;i<300&&!flLuck(m,461,60);i++)m.fs+=2}},
   {n:'a tenant of nine years',age:53,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.d.mort=0;H.money(60000,20000);m.flat=m.basis.flat=190000;m.flO=[{age:m.age-9,a:'yes',v:180000}];for(let i=0;i<300&&!flLuck(m,467,50);i++)m.fs+=2;}},
   {n:'Billy',age:33,set(F,m,H){H.clear();m.pet={k:'dog',name:'Billy',born:m.age-4,life:9999,billy:1};m.bPaw=null;H.money(9000)}},
   {n:'Billy, better',age:33,set(F,m,H){H.clear();m.pet={k:'dog',name:'Billy',born:m.age-5,life:9999,billy:1};m.bPaw={at:m.age-1};H.money(9000)}},
