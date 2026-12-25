@@ -3,6 +3,7 @@
 //  - it is offered to somebody who rents, can't pay for it even with a loan on the home, owes on a card, or would be left with less than three months of costs;
 //  - part of it is borrowed and the card's loan, the lender's limits or the mortgage the next year takes disagree;
 //  - buying touches a pot marked "Never touch", loses a coin, or puts anything on the card;
+//  - the money panel (46-road-ahead.js) counts the borrowed part of a flat as wealth, or leaves out the rent or the loan;
 //  - it comes more than twice a life, never comes, or saying no costs something; the tenant buys a parent's house as well;
 //  - rental property is still a jar on the plan, or a share an older save set aside for it disappears;
 //  - a card doesn't fit the phone.
@@ -37,6 +38,12 @@ let errs=0;const bad=(k,x)=>{errs++;if(errs<=30)console.log(`ERR ${k} | ${x??''}
       R.c[0].f(m,F);if(!near(M0-own(m),fee)||!near(m.d.mort,mort+L.a))no('coins lost with a loan',`${w}: ${Math.round(M0-own(m))}`);if(m.d.mort>m.home*.75||m.d.card>0||m.cash<costs(m)/4-1)no('borrowed too much',w);
       const yr=buy=>{const m=mk();if(buy){R.c[0].f(m,F);F.cs=newCS(m)}const d0=m.d.mort;m.rs=777;const s=Math.random;Math.random=()=>.5;window.__audit=1;window.__auditLog=[];try{year(F,{...wy,debt:rNow()-RATE.mort})}finally{Math.random=s;window.__audit=0}const B=(window.__auditLog||[]).filter(e=>e.bad.some(t=>!/^fortune/.test(t)));if(B.length)no('the money audit',w+' '+JSON.stringify(B[0]).slice(0,240));return(m.yI.mort||0)+d0-m.d.mort};const a=yr(0),z=yr(1);if(!near(z-a,x[8],120))no('the mortgage takes something else than the card',`${w}: ${Math.round(z-a)} not ${x[8]}`)}
      if(FLBOR?seenL<8:seenL)no('hardly any loans tried',seenL)}
+    /* the money panel: the flat and its loan are both counted, the rent and the repayments are in the year, and the forecast runs */
+    for(const[work,age]of[['steady',45],['stop',58]]){const mk=buy=>{const m=life({age,idx:200000,home:450000});m.d.mort=90000;m.mortEnd=78;F.work=work;F._ra=null;if(buy){const v=flPrice(m);addA(m,'flat',v);take1(m,'idx',v-70000);m.d.mort+=70000;m.flL=70000;m.flM=m.d.mort}return m},w='panel '+work;n++;
+      let m=mk(0);const w0=raWealth(m),b0=budget(F);m=mk(1);const v=m.flat,b1=budget(F);if(!near(raWealth(m),w0))no('borrowing looks like wealth on the panel',`${w}: ${Math.round(raWealth(m)-w0)}`);if(!near(b1.P.oth-b0.P.oth,v*FLY))no('the rent is missing from the yearly budget',w);if(!(b1.P.debt-b0.P.debt>70000*.04))no('the loan is missing from the yearly budget',w);
+      const t=document.createElement('div');t.innerHTML=raTypes(F);if(!/Rental flat/.test(t.textContent)||!t.textContent.includes('Borrowed for the flat−'+raC(70000)))no('the panel leaves out the flat or its loan',t.textContent);if(!inTip(m,b1).includes(C(b1.P.oth)))no('the rent has no line in the tooltip',w);
+      const r=raCalc(F);if(!r||raErr)no('no forecast with a flat',raErr);else if(!near(r.B[0][2],raWealth(m)))no('the chart starts from something else',w);
+      const m0=m.d.mort,s=Math.random;Math.random=()=>.5;try{for(let i=0;i<3;i++)year(F,wy)}finally{Math.random=s}if(!near(flOwe(m)/70000,m.d.mort/m0,.01))no('the flat\'s loan does not shrink with the mortgage',w);m.d.mort=0;if(flOwe(m)!==0)no('the loan outlives the mortgage',w)}
     /* who is never asked */
     for(const[w,o,f]of[['somebody who rents',{home:0}],['not enough money, and the bank says no',{idx:20000}],['too old for a loan',{age:65,idx:100000}],['a home with nothing left to borrow on',{idx:100000,home:200000,d:{...JSON.parse(base).d,mort:150000}}],['card debt',{d:{...JSON.parse(base).d,card:500}}],['no job',{noJob:1}],['too young',{age:25}],['too old',{age:75}],['owns one already',{flat:90000}],['bankrupt',{bkUntil:60}],['too ill to work',{forced:true}],['the money is marked Never touch',{age:65},()=>F.sellNo={idx:1,bond:1}]]){const m=life(o);if(f)f();n++;if(R.due(m))no('offered to somebody who shouldn\'t be asked',w)}
     /* a whole life of being able to afford it: once or twice, at least ten years apart; no costs nothing */
