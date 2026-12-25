@@ -52,6 +52,7 @@ G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | 
 - `node tools/three-knocks-check.js` (about 10 seconds, in a real browser; `SHOTS=folder` keeps pictures, about 3 minutes) plays the free Thursday (`js/53-three-knocks.js`): every caller and answer, eight years on, in hospital, in the next life and in a later game. The money that moves is what the answers said and never moves a slice, the evening is on the week while it lasts, only a secure life is asked, and the town forgets nobody's street name too soon or keeps it for ever.
 - `node tools/start-up-check.js` (about 35 seconds, in a real browser; `SHOTS=folder` keeps pictures, about 3 minutes) plays the card that remembers (`js/56-start-up.js`) through three lives and the real handovers: every answer, every kind of luck, a parent still here or gone. The money is always the game's own start-up offer, the next life knows only what it was told, there is always a way to find out, and the plain card never turns up beside the story.
 - `node tools/table-check.js` (about 35 seconds, in a real browser; `SHOTS=folder` keeps pictures, `TXT=file` keeps every card's words) plays a foundation from start to finish (`js/57-the-table.js`): every size, speed, pair of chairs and letter, what changed five and ten years on, and old foundations. The tin must add up every year, a bigger gift must not move a slice more, and two people against must win.
+- `node tools/family-letter-check.js` (about 20 seconds, in a real browser; `ONLY=kin` or `ask` runs one half, `SHOTS=folder` keeps pictures) plays the family asking the foundation for help (`js/59-family-letter.js`): every pair of chairs, size of tin and answer. The founder must leave the room, what the tin pays must be what comes off the debt and never more than three months, somebody else must always wait, and only a life in real trouble is asked, once.
 - `node tools/leave-them-check.js` (about 10 seconds, in a real browser; `SHOTS=folder` keeps pictures) plays the first payday and the heir's own question (`js/55-leave-them.js`): every gift from the giver's side, through the real handover, and from the child's side with real years after it. Every coin put by is paid, spent or still waiting, the match never pays for saving that didn't happen, the giver isn't told what the player has yet to decide, and nobody is asked twice.
 - `node tools/past-plans-check.js` (just over a minute) plays whole games with random plans and reads back what `js/58-past-plans.js` kept: every turn once, the same as the plan on screen, three lives at most, under 3,000 characters, through a save and a load, and from a save made before it existed.
 - `node tools/handed-on-check.js` plays the tattoo, the harbour wall and the half-built boat (`js/41-handed-on.js`) through three lives on a phone, with every answer: the right one starts for the right life, an answer comes back later and changes what the next life finds, money moves only by what the card says, no slice moves, and nobody who has died is on the phone. `ONLY=tat|wall|boat` runs one story, `SHOTS=folder` keeps pictures. Under a minute.
@@ -99,6 +100,27 @@ Setup: `cd tools && npm install && npx playwright install chromium`.
 The `newbie` bot walks the golden path (`tools/GOLDEN-PATH.md`); re-check that file after every major rebuild.
 
 When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES.md` and add the check that would have caught it.
+
+## Every feature, reached (starts beside each scene)
+
+Whole bot games meet about half the game: six of them on v72.85 met 51 of 83 story scenes and 44 of 93 event cards. `tools/reach.js` doesn't wait for luck. It makes a real saved life at the right age and generation (`tools/ff.js`, a few seconds: the money engine lives the earlier years), opens it with Continue, and lets the journey bot play normal End turns on the real screen until the scene has come. All of `journey.js`'s checks run (money, broken text, stuck screens, people and cards that don't fit the life).
+
+- `node tools/reach.js` plays every story in `tools/starts.js` once; `node tools/reach.js pot jar` plays those two. `SEEDS=3` plays each three times with other players, luck and devices; `PART=1/3` splits the list over three processes (three at once at most).
+- `node tools/reach.js --cards` shows every event card in a life where its own rule lets it come. `LIFE=2` or `3` for the later lives.
+- `node tools/reach.js --controls` presses every button, tick box and slider on the plan in each of those lives (`tools/sweep.js`), then plays a turn.
+- `node tools/reach.js --list` (seconds, in CI) reads the scenes from the game itself and fails while one has no start.
+- `node tools/reach.js --changed origin/main` (in CI) plays the stories of the files a branch changes, and any story it adds.
+- `COVER=1 node tools/journey.js` writes what a whole game met beside its report, to see what ordinary play still misses.
+
+**Adding a start for a new scene.** Keep the scenes in one table of `(F,m)` functions, `const XXS={ask(F,m){...}}`; that is how the bots find them. Then add a story to `tools/starts.js`: which life, what age, what the life needs, and which scenes must then come.
+
+```js
+{id:'pot',legs:[
+  {gen:1,age:28,turns:3,want:['PTS.pot','PTS.msg'],answers:['third','last'],set(F,m,H){H.only(0,'pot');H.money(600)}},
+  {gen:2,age:23,turns:3,want:['PTS.next'],set(F,m,H){H.only(0,'pot');H.money(3000)}}]}
+```
+
+The second leg carries on from the first one's game, so it meets what was really answered. `H.only(0,'pot')` marks every other story as told, so nothing crowds this one out: a new story with its own memory on `F` or `m` should be added to `only()` in `tools/ff.js`. A missed scene gets a second life before it counts. Set up the life honestly, never call the scene: a start that forces a scene proves nothing about when it comes.
 
 ## Natural lines
 
