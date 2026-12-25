@@ -119,6 +119,9 @@ module.exports=[
   {gen:2+i%2,age:43,turns:3,want:i<2?['LTS.own']:['LTS.own','LTS.back'],/* a new job, or one they have left, is never asked about again */answers:[a],set(F,m,H){H.only(0,'lt');H.parentDied(3);m.recv={share:1300000,inhAge:m.age-3,gifts:0,jisa:0,from:(m.anc[0]||{}).name||'Mum'};H.money(60000,2800000);m.d.mort=0}}]})),
 /* ---- 17 a way back: when one slice is very low, the next card is a way out ---- */
 ...[['h','rs_h',38],['r','rs_r',38],['f','rs_f',38],['p','rs_p',38],['w','rs_w',43]].map(([k,c,age])=>({id:'way-back-'+k,legs:[{gen:1,age,turns:2,want:['card:'+c],set:`set(F,m,H){H.only();m.rsc={};m.lv={h:66,r:66,p:66,f:66};H.money(${k==='w'?200:30000});if('${k}'==='w'){m.d.card=6000}else m.lv.${k}=8}`}]})),
+/* ---- 57 the foundation: with a little to spare, a lot, and after work has stopped ---- */
+...[[48,60000,2800000],[53,400000,3500000],[68,90000,1400000]].map(([age,c,x],i)=>({id:'foundation-'+(i+1),legs:[
+  {gen:1,age,turns:4,want:['TBS.start','TBS.let','TBS.five'],set:`set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(${c},${x})}`}]})),
 /* ---- 56 the card that remembers: the first life is told or not told, and the next two know what they were left ---- */
 ...[['Put in','What happened','Put in','Ask'],['Say no','present','Put in','Practise'],['Put in','What happened','fails','Tell her'],['Put in','present','Say no','Save up']].map((a,i)=>({id:'start-up-'+(i+1),legs:[
   {gen:1,age:28,turns:4,want:['SUS.ask','SUS.five'],answers:[a[0]],set(F,m,H){H.only(0,'su');H.noKids();H.money(9000)}},
