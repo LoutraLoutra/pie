@@ -60,7 +60,7 @@ const HLIC={talk:()=>hlIc(ONIC.talk),smile:()=>hlIc(ONIC.smile),chips:()=>hlIc(h
   boat:()=>hlIc(`<path d="M31 38V8l18 30z" fill="#fff8ee" stroke="#b9ab8e"/>${`<g transform="translate(6 42) scale(.165)"><path d="${HLHULL}" fill="#3d8fb0"/></g>`}<path d="M2 58q8-5 15 0t15 0 15 0 15 0" stroke="#5f9fb5" stroke-width="4" fill="none"/>`),hull:()=>hlIc(hlHull(5,6,22,.165)),bike:()=>hlIc(`<g transform="translate(14 44) scale(.54)">${hlBike(0,0,'#b8285a')}</g>`)};
 
 /* ---- the player ---- like ncPlay (40), but an answer can lead to another question: go() gives back [beats] or {before, o} */
-function hlPlay(q){let B=q.before,O=q.o,Q=q,n=0;return fmScene(()=>{const b=B[n],ask=O&&n===B.length-1;return{st:ask?Q.st:'',sx:Q.sx,age:q.age,h:b.h,svg:typeof b.svg==='function'?b.svg():b.svg,p:b.p,b:ask?O.map((o,i)=>({k:'o'+i,cl:'fmdl',l:`${o.ic()}<span>${o.t}<small>${o.d}</small></span>`})):[{k:'go',go:1,l:b.b||'Go on'}]}},
+function hlPlay(q){let B=q.before,O=q.o,Q=q,n=0;return fmScene(()=>{const b=B[n],ask=O&&n===B.length-1;return{st:ask?Q.st:'',sx:Q.sx,age:q.age,h:b.h,svg:typeof b.svg==='function'?b.svg():b.svg,p:b.p,x:b.x,on:b.on,b:ask?O.map((o,i)=>({k:'o'+i,cl:'fmdl',l:`${o.ic()}<span>${o.t}<small>${o.d}</small></span>`})):[{k:'go',go:1,l:b.b||'Go on'}]}},
   k=>{if(k==='go')return++n>=B.length;const r=O[+k.slice(1)].go();B=r.before||r;O=r.o;Q=r;n=0;return false})}
 
 /* ---- who fits what ---- */
