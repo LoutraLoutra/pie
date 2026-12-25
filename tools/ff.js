@@ -32,7 +32,7 @@ async function make({gen,age,gens,seed,set,from}){
         m.nm={w:'done',b:'done',l:'done'};F.nm??={};F.nm.st=1;m.ltG={k:'no',at:m.age-12,aft:1};m.ltO={k:'stay',at:m.age-12,back:m.age-6};m.sch1='local';m.en=null}
       m.sch2='local';m.nm&&Object.assign(m.nm,m.nm.ln?{}:{l:'done'});m.hf&&!m.hf.face&&(m.hf.y=[]);
       const A=act();if(keep!=='hl'&&keep!=='nc'&&!more){F.nc={...(F.nc||{}),coat:1,gone:1,ring:(F.nc||{}).ring||{k:0,by:''}};if(!F.hl||!F.hl.k)F.hl=undefined}if(keep==='hl')F.nc={...(F.nc||{}),coat:0,gone:1,ring:{k:0,by:''}};
-      F.jr={lid:1,smile:1};if(keep!=='hall')F.hall={k:'hold',A,K:m.age,d:{['spoon'+A]:1,['bo'+A]:1,['eight'+A]:1},y:[],me:{n:m.name,fs:m.fs}};if(keep!=='pot')F.pot={act:9,a:'alone',d:{msg:1,next:1},nm:{}};if(keep!=='ea')F.ea={act:9,d:{}};if(keep!=='kk')F.kk={act:9,d:{},c:{},g:[]};if(keep!=='tb'&&!more)F.tbN=9;if(keep!=='su')F.su={act:9,d:{},nm:{}};if(keep==='lt'){if(!more){m.ltG=undefined;m.ltO=undefined}F.kk={act:9,d:{},c:{},g:[]}}},
+      F.jr={lid:1,smile:1};if(keep!=='hall')F.hall={k:'hold',A,K:m.age,d:{['spoon'+A]:1,['bo'+A]:1,['eight'+A]:1},y:[],me:{n:m.name,fs:m.fs}};if(keep!=='pot')F.pot={act:9,a:'alone',d:{msg:1,next:1},nm:{}};if(keep!=='ea')F.ea={act:9,d:{}};if(keep!=='kk')F.kk={act:9,d:{},c:{},g:[]};if(keep!=='tb'&&!more)F.tbN=9;if(keep!=='su')F.su={act:9,d:{},nm:{}};if(keep!=='rf')F.rf={act:9,d:{}};if(keep==='lt'){if(!more){m.ltG=undefined;m.ltO=undefined}F.kk={act:9,d:{},c:{},g:[]}}},
     calmMarkets(){for(const w of S.W){w.type='calm';w.yrs.forEach(y=>{y.idx=.05})}},
     kid(a){const b=m.next;m.next=null;newKid(m,m.age-a);m.next=b;const k=m.kids.at(-1);k.tie=70;return k},
     noKids(){m.kids=[];m.next=null;m.tmp=(m.tmp||[]).filter(t=>t.k!=='kid')},

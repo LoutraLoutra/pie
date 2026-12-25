@@ -127,6 +127,16 @@ module.exports=[
   {gen:1,age:[48,58][i],turns:4,want:['TBS.start','FTS.kin','FTS.after'],set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(400000,3500000)}},
   {gen:2,age:[28,43][i],turns:2,want:['FTS.ask'],answers:['write to them'],set(F,m,H){H.only(0,'tb');H.need(F.fnd,'the first life left no foundation');F.fnd.len='ever';if(tbPot(F.fnd).pot<40000)tbAdd(F.fnd,60000);m.pt=null;H.noKids();H.money(0);m.d.card=9000}},
   {gen:2,age:[38,53][i],turns:3,want:['FTS.back'],set(F,m,H){H.only(1,'tb');H.need(m.ft&&m.ft.a>0,'nothing was asked for, so there is nothing to put back');H.money(90000,60000)}}]})),
+/* ---- 60 the school roof: each way of voting, then what it left, then what came of the last answer; and a game that ends with the vote ---- */
+...[['Keep the','children|Fridays back$'],['Replace','Paint'],['Ring|Look at','tin']].map((a,i)=>({id:'school-roof-'+(i+1),legs:[
+  {gen:1,age:33,turns:2,want:['RFS.open'],set(F,m,H){H.only(0,'rf');H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:2,age:33,turns:3,want:['RFS.vote'],answers:[a[0],'Fridays'],set(F,m,H){H.only(0,'rf');H.need(F.rf&&F.rf.first,'the school never opened');m.reg=F.rf.reg;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:38,turns:3,want:['RFS.bill'],answers:[a[1]],set(F,m,H){H.only(0,'rf');H.need(F.rf&&F.rf.v,'nobody voted');m.reg=F.rf.reg;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:68,turns:3,want:['RFS.end'],set(F,m,H){H.only(1,'rf');H.need(F.rf.last,'nothing was left');H.money(30000,200000)}}]})),
+{id:'school-roof-last-life',legs:[
+  {gen:2,age:38,turns:2,want:['RFS.open'],set(F,m,H){H.only(0,'rf');F.rf=undefined;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:38,turns:3,want:['RFS.vote'],set(F,m,H){H.only(0,'rf');H.need(F.rf&&F.rf.first,'the school never opened');m.reg=F.rf.reg;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:68,turns:3,want:['RFS.old'],set(F,m,H){H.only(1,'rf');H.need(F.rf.v,'nobody voted');H.money(30000,200000)}}]},
 /* ---- 56 the card that remembers: the first life is told or not told, and the next two know what they were left ---- */
 ...[['Put in','What happened','Put in','Ask'],['Say no','present','Put in','Practise'],['Put in','What happened','fails','Tell her'],['Put in','present','Say no','Save up']].map((a,i)=>({id:'start-up-'+(i+1),legs:[
   {gen:1,age:28,turns:4,want:['SUS.ask','SUS.five'],answers:[a[0]],set(F,m,H){H.only(0,'su');H.noKids();H.money(9000)}},
