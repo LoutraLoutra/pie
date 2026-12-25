@@ -90,6 +90,9 @@ jobs:
         run: tools/ci-check.sh "Thinking machines" node tools/ai-check.js
       - name: Dream prices on screen match the game
         run: tools/ci-check.sh "Dream prices" node tools/dream-costs.js
+      - name: Past plans (each turn's plan kept once, small, and old saves still open)
+        timeout-minutes: 5
+        run: tools/ci-check.sh "Past plans" node tools/past-plans-check.js 2
       - name: Free-at forecast (never changes the game)
         run: tools/ci-check.sh "Free-at forecast" node tools/free-check.js 3
 
