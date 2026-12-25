@@ -26,6 +26,6 @@ module.exports=async function sweep(p,issue,max=+(process.env.MAXC||260)){
     if(bad){for(const x of bad.o)await issue('the plan holds an impossible number',`after ${last}: ${x}`);const m=bad.t.match(BAD);if(m)await issue('broken text on screen: '+m[1],`after ${last}: ${m[0].replace(/\s+/g,' ')}`)}}
   // the top bar and the folds below the plan. Never New game, Restart or anything that sends
   for(const id of['album','howto','thm','devb','snd','snd','notesb','tsmore']){const ok=await p.evaluate(i=>{const e=document.getElementById(i)||document.querySelector('.'+i);if(!e||!e.checkVisibility())return 0;(e.matches('details')?e.querySelector('summary'):e).click();return 1},id).catch(()=>0);if(!ok)continue;names.push(id);await p.waitForTimeout(120);
-    const t=await p.evaluate(()=>document.body.innerText).catch(()=>''),m=t.match(BAD);if(m)await issue('broken text on screen: '+m[1],`after ${id}: ${m[0].replace(/\s+/g,' ')}`);
+    const t=await p.evaluate(()=>document.body.innerText).catch(()=>''),m=id!=='devb'&&t.match(BAD);/* the notes there talk about old faults, by name */if(m)await issue('broken text on screen: '+m[1],`after ${id}: ${m[0].replace(/\s+/g,' ')}`);
     await p.keyboard.press('Escape');if(id==='notesb')await p.evaluate(()=>{const n=document.querySelector('#notesp');if(n&&n.checkVisibility())document.getElementById('notesb').click()});await p.waitForTimeout(60);await shut(id)}
   return names};
