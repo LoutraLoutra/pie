@@ -104,7 +104,7 @@ add('which',{wmac:['A good ordinary washing machine (Which? found several of the
 add('lnd',{wash:['One wash at a launderette',5,'',{est:1,c:'2026-12-24'}]});
 /* overpaying a fixed-rate mortgage (45-overpay.js). Lenders set these, not the law: Halifax, Santander and Nationwide all allow 10% a year, and Halifax's own example charge is 5% with 5 years left, 3% with 3 and 1% with 1 */
 add('mo',{moFree:['Share of a fixed-rate mortgage that can be overpaid each year with no charge',.1,'',{est:1,c:'2026-12-24'}],moErcY:['Early repayment charge for each year the fixed rate still has to run',.01,'',{est:1,c:'2026-12-24'}],moErcM:['Early repayment charge, the most',.05,'',{est:1,c:'2026-12-24'}]});
-/* money taken by somebody pretending to be the bank (49-evening-after.js). The Financial Ombudsman sets the rules out: up to 85,000 a scam, and the bank may keep the first 100 unless the customer is vulnerable. Which?: within five working days, except in unusual cases */
+/* money taken by somebody pretending to be the bank (50-evening-after.js). The Financial Ombudsman sets the rules out: up to 85,000 a scam, and the bank may keep the first 100 unless the customer is vulnerable. Which?: within five working days, except in unusual cases */
 add('app',{appC:['Money taken by a bank scam: the most a bank must pay back',85000,'',{est:1,c:'2026-12-25'}],appX:['The same: the first part a bank may keep',100,'',{est:1,c:'2026-12-25'}]});
 add('appW',{appD:['The same: working days the bank has to pay it back',5,'',{est:1,c:'2026-12-25'}]});
 return R})();

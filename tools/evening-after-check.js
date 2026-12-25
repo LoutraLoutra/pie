@@ -1,4 +1,4 @@
-// The evening after (prototype/js/49-evening-after.js): a parent has been tricked by "the bank". A real page on a phone; plays every answer, every way it can go. Fails when:
+// The evening after (prototype/js/50-evening-after.js): a parent has been tricked by "the bank". A real page on a phone; plays every answer, every way it can go. Fails when:
 //  - a line has a genuine bank asking anybody to move money or for a passcode, or the real bank doesn't say it never would;
 //  - this life's money moves, or a refund isn't what the rule book gives;
 //  - an answer only ever goes well or only ever goes badly, two outcomes read the same, or the second half never comes;
