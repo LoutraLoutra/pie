@@ -94,7 +94,7 @@ if(F.work==='stop'&&m.freeAge!=null&&!m.forced&&m.age<66){const r=ratio(m);if(r>
 /* v71.08 (Loutra, Gabe's run): no more baby from nowhere at 28. The grandchild promised in the last life (m.next) arrives only through the usual family choices, and is the first child born or adopted */}
 const youngKids=m=>m.kids.some(k=>kidAge(m,k)<18);
 const canUp=(F,m)=>!m.jobTBC&&m.lvl<TOPL(m)&&m.xp>=XPN[m.lvl+1]&&(!needDeg(m.track,m.lvl+1)||m.grad||m.uni)&&F.work!=='stop'&&m.age<60;
-/* free time, pipsAvail() and trimPips(): 47-week.js */
+/* free time, pipsAvail() and trimPips(): 48-week.js */
 const actC=(x,m)=>(typeof x.c==='function'?x.c(m):(x.c||0))*((x.k==='trips'||x.k==='travel')&&m.lv.r>=65?.65:1);
 function actMoney(F,w){const A=F.acts||{},m=F.m;let c=0,inc=0;ACTS.forEach(x=>{if(A[x.k]&&(!x.ok||x.ok(m))&&x.c)c+=actC(x,m)});if(A.gig)inc+=3000;return{c,inc,give:A.give?(()=>{/* v71.51: the giver chooses the share (Mira's chat or the giving slider); 5% until they do */const r=F.giveR??.05;return w>0?w*r:Math.max(600*r/.05,r*((spA(m)||0)+dbNow(m)))})():0,save:0}}
 /* ---------- families ---------- */

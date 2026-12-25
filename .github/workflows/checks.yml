@@ -233,6 +233,10 @@ jobs:
       - name: The savings pot (every answer, two lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "The savings pot" node tools/pot-check.js
+      # The evening after (50-evening-after.js): a parent tricked by "the bank". Every answer and every way it turns out, and no line where a real bank asks for a passcode.
+      - name: The evening after (every answer and ending, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "The evening after" node tools/evening-after-check.js
       # The tattoo, the harbour wall and the half-built boat (41-handed-on.js): every answer in all three, through three lives, and which life gets which.
       - name: The tattoo, the wall and the boat (three lives, on a phone)
         timeout-minutes: 3
@@ -245,7 +249,7 @@ jobs:
       - name: What's at stake (400 different years, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "What's at stake" node tools/at-stake-check.js
-      # The week on the fridge (47-week.js): the calendar shows exactly the hours the engine counts, in every kind of life, and fits a phone.
+      # The week on the fridge (48-week.js): the calendar shows exactly the hours the engine counts, in every kind of life, and fits a phone.
       - name: The week on the fridge (the calendar is what the engine counts, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "The week on the fridge" node tools/week-check.js
@@ -253,12 +257,19 @@ jobs:
       - name: Overpaying the mortgage (forecast matches the engine, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Overpaying the mortgage" node tools/overpay-check.js
+      # The flat a friend offers (47-flat-offer.js): the card's sums are what the year then does, and only somebody who can afford it is asked.
+      - name: A flat to let out (the offer matches the engine, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "A flat to let out" node tools/flat-offer-check.js
       # Loutra's 24 December notes: what the plan and recap say is what the year does, and the pay chart fits.
       - name: Plan words (salary swap, pay chart, ISA limit, attorney, Security, grown children)
         timeout-minutes: 3
         run: tools/ci-check.sh "Plan words" node tools/plan-words-check.js
       - name: Loutra's Gabe notes (second dream, late partner, foundation, same gifts, just cover the gap)
         run: tools/ci-check.sh "Gabe notes" node tools/old-notes-check.js
+      - name: The last screen of a life (70 endings on a computer and a phone, every figure added up again)
+        timeout-minutes: 5
+        run: tools/ci-check.sh "Last screen" node tools/last-screen-check.js
       - name: Pay cuts are shown on the answer (every event card, on a phone)
         timeout-minutes: 5
         run: tools/ci-check.sh "Pay cuts shown" node tools/pay-shown-check.js

@@ -45,6 +45,8 @@ const RULESRC={
  corH:'https://www.coramfamilyandchildcare.org.uk/research/holiday-childcare-survey-2026/',
  which:'https://www.which.co.uk/reviews/washing-machines/article/which-washing-machine-should-you-buy-aafjl7E6UgGx',
  mo:'https://www.halifax.co.uk/mortgages/existing-customers/early-repayment-charges.html',
+ app:'https://www.financial-ombudsman.org.uk/businesses/complaints-deal/fraud-scams/app-fraud-scams-involving-authorised-payments',
+ appW:'https://www.which.co.uk/news/article/how-scam-refund-rules-are-reducing-fraud-aUDGL7S9eMc3',
  lnd:'https://www.laundryheap.com/blog/how-much-does-laundry-cost-at-laundromat-uk/'};
 
 /* v = the figure exactly as published; p = how it is published ('w' a week, 'm' a month, otherwise a year or a plain figure or rate);
@@ -58,7 +60,7 @@ add('cga',{cga:['Gains free of tax each year',3000]});
 add('iht',{nrb:['Estate passed on free of tax',325000],ihR:['Inheritance tax',.4],ihC:['Inheritance tax when a tenth goes to charity',.36]});
 add('ann',{rnrb:['Extra when a home goes to children',175000,'',nx(175000)],rnrT:['Estate size where the home extra starts to shrink',2000000,'',nx(2000000)]});
 add('gift',{gx:['Gifts free of tax each year',3000]});
-add('sdlt',{sd1:['Stamp duty starts',125000],sd2:['Stamp duty 5% band starts',250000],sd3:['Stamp duty 10% band starts',925000],sd4:['Stamp duty 12% band starts',1500000],sdF:['First-time buyers pay nothing up to',300000],sdX:['First-time buyer help ends above',500000]});
+add('sdlt',{sd1:['Stamp duty starts',125000],sd2:['Stamp duty 5% band starts',250000],sd3:['Stamp duty 10% band starts',925000],sd4:['Stamp duty 12% band starts',1500000],sdF:['First-time buyers pay nothing up to',300000],sdX:['First-time buyer help ends above',500000],sdA:['Stamp duty added when you own another home',.05,'',{c:'2026-12-25'}]});
 add('isa',{isa:['ISA limit',20000]});
 add('lisa',{lisa:['Lifetime ISA limit',4000]});
 add('jisa',{jisa:['Junior ISA limit',9000]});
@@ -102,6 +104,9 @@ add('which',{wmac:['A good ordinary washing machine (Which? found several of the
 add('lnd',{wash:['One wash at a launderette',5,'',{est:1,c:'2026-12-24'}]});
 /* overpaying a fixed-rate mortgage (45-overpay.js). Lenders set these, not the law: Halifax, Santander and Nationwide all allow 10% a year, and Halifax's own example charge is 5% with 5 years left, 3% with 3 and 1% with 1 */
 add('mo',{moFree:['Share of a fixed-rate mortgage that can be overpaid each year with no charge',.1,'',{est:1,c:'2026-12-24'}],moErcY:['Early repayment charge for each year the fixed rate still has to run',.01,'',{est:1,c:'2026-12-24'}],moErcM:['Early repayment charge, the most',.05,'',{est:1,c:'2026-12-24'}]});
+/* money taken by somebody pretending to be the bank (50-evening-after.js). The Financial Ombudsman sets the rules out: up to 85,000 a scam, and the bank may keep the first 100 unless the customer is vulnerable. Which?: within five working days, except in unusual cases */
+add('app',{appC:['Money taken by a bank scam: the most a bank must pay back',85000,'',{est:1,c:'2026-12-25'}],appX:['The same: the first part a bank may keep',100,'',{est:1,c:'2026-12-25'}]});
+add('appW',{appD:['The same: working days the bank has to pay it back',5,'',{est:1,c:'2026-12-25'}]});
 return R})();
 
 /* UK.x = the yearly figure the sums use; UKP.x = the figure as published (a weekly benefit stays weekly); ukn('x') = the yearly figure for the words, with a comma; ukw('x') = the published figure for the words;
@@ -119,6 +124,9 @@ const RULELAW={
 
 /* where the game knowingly differs from the UK rule, so nobody "fixes" it by accident */
 const RULEGAPS=[
+ ['Rent is taxed like pay. From April 2027 the UK taxes rent at 22%, 42% and 47%: 2 points more in each band (Budget 2025).',null],
+ ['A landlord gets 20% of the interest on money borrowed to buy a let home back off their tax bill. The game leaves this out, so a flat bought with a loan does a little worse than in the UK.',null],
+ ['Capital gains tax on a flat let out is counted a little each year, not all at once when it is sold.','cgB'],
  ['The 10% free overpayment is counted from what is owed as each year begins (as Halifax does); Nationwide counts it from the first loan. Some fixed deals charge more or less than 1% a year.','moFree'],
  ['Selling or moving home during a fixed rate never brings an early repayment charge: the game treats every mortgage as one that moves with you. Borrowing more to release money does not either.','moErcY'],
  ['Full Hearth Pension is 12,500 a year, the UK figure (12,548) rounded; the drift settings lower it from there.','sp'],

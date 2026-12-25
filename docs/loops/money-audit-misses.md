@@ -94,3 +94,10 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Fix: `budget()` works it out as `year()` does, and `giveW()` reads `budget()`.
 - Why no audit caught it: the audits check that a year adds up, not that the plan promised the same year.
 - New rule: `tools/plan-words-check.js` compares menu, plan and year for giving, over pay, swap and caring. Fails on v72.67, passes after.
+
+### 2026-12-25: a grandchild's JISA went to the child (found while building the last screen of a life)
+- Seen by: Claude, in Loutra's own Gabe game (v71.25): Gabe paid ◕72,000 into Hattie's Junior Island Seed Account, and Florian got it at 18.
+- What went wrong: in a second life the same pot holds the account a grandparent left for the meeple's child and what the meeple pays in for a grandchild. At the handover the whole pot went to the child, decades before it was paid in, and the grandchild got nothing.
+- Why the audit missed it: every audit adds up the family's money as a whole, and the total was right. `tools/gift-check.js` tried an account that came from one giver only, never two at once.
+- New audit rule: `tools/gift-check.js`, "an heir's own grandchild keeps what was paid in for them".
+- Proof: fails on v72.68, passes with the fix (`gkOwn` in 00-money.js).

@@ -1,4 +1,4 @@
-// The week on the fridge (js/47-week.js): what the calendar shows is what the engine counts, in every kind of life.
+// The week on the fridge (js/48-week.js): what the calendar shows is what the engine counts, in every kind of life.
 // Built worst cases, not random draws: every work choice x children x caring x promises x activities, then taps on the real plan at three widths.
 const path=require('path'),{chromium}=require('playwright');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html'));
@@ -18,11 +18,11 @@ let errs=0,runs=0;const seen={},bad=(k,x)=>{errs++;if((seen[k]=(seen[k]||0)+1)<4
       const open=L.g.filter(k=>!k).length;if(open!==W.free-sum()-fwActN(F)||open!==F.fwN.open)bad('the picture and the engine disagree on open squares',`${tag} ${open} ${F.fwN.open}`);
       for(const k of K)if(L.g.filter(x=>x===k).length!==F.wk[k])bad('time given but not drawn',`${tag} ${k}`);
       fwActs(F).forEach(x=>{if(L.g.filter(y=>y===x.k).length!==x.t)bad('an activity is not on the calendar for its hours',`${tag} ${x.k}`)});
-      const own=k=>(F.wk[k]+fwActs(F).filter(x=>x.w===k).reduce((a,x)=>a+x.t,0))*FWP;for(const k of K)if(Math.abs(F.pips[k]-own(k))>.011)bad('the slices read other hours than the week shows',`${tag} ${k} ${F.pips[k]} ${own(k)}`);
+      const own=k=>{const n=F.wk[k]+fwActs(F).filter(x=>x.w===k).reduce((a,x)=>a+x.t,0);if(fwSq(F,k)!==n)bad('the recap would name other hours',`${tag} ${k} ${fwSq(F,k)} ${n}`);/* the first four count in full, the rest for half */return(n>4?4+(n-4)/2:n)*FWP};for(const k of K)if(Math.abs(F.pips[k]-own(k))>.011)bad('the slices read other hours than the week shows',`${tag} ${k} ${F.pips[k]} ${own(k)}`);
       const h=fwHTML(F);if(/undefined|NaN|\[object/.test(h))bad('broken words',tag+' '+(h.match(/.{40}(undefined|NaN|\[object).{20}/)||[''])[0]);return W};
     /* what ordinary weeks come to */
     const want=(t,o,age,ages,work,free)=>{fresh(o,age,ages);F.work=work;trimPips(F);const W=ok(t);if(W.free!==free)bad('an ordinary week has moved',`${t}: ${W.free} free squares, expected ${free} ${JSON.stringify(W.n)}`)};
-    want('full time',{},30,[],'steady',10);want('easy-going',{},30,[],'easy',11);want('part-time',{},30,[],'part',13);want('long hours',{},30,[],'hustle',7);want('retired',{},70,[],'stop',15);want('course',{study:2},19,[],'steady',10);want('looking for work',{noJob:2},30,[],'steady',10);
+    want('full time',{},30,[],'steady',10);want('easy-going',{},30,[],'easy',12);want('part-time',{},30,[],'part',14);want('long hours',{},30,[],'hustle',7);want('retired',{},70,[],'stop',15);want('course',{study:2},19,[],'steady',10);want('looking for work',{noJob:2},30,[],'steady',10);
     /* each duty takes its hours, and more of it never frees any */
     {const f=(o,a=[],w='steady')=>{fresh(o,40,a);F.work=w;trimPips(F);return ok('duty').free},z=f({});
       if(!(f({},[8])<z&&f({},[2])<f({},[8])))bad('children cost no time',`${z} ${f({},[8])} ${f({},[2])}`);let last=z,lw=-99;for(const l of[0,1,2,3]){const c=f(care(l));/* heavier caring takes the paid hours first, as it does the pay */const W=fwWeek(F).n,o=(W.work||0)*-1+(W.care||0);if(c>last||c>=z||!(o>lw))bad('more caring, no less of a week',`level ${l}: ${c} free after ${last}, ${JSON.stringify(W)}`);last=c;lw=o}

@@ -35,7 +35,7 @@ const MODES={Balanced:[2,2,2,2,2,2],'Treasure Keeper':[4,2,2,2,2,2],'Healthy and
 const RATE={card:.2,car:.08,student:.01,mort:.04},PRIN={card:.03,car:.15,student:.05,mort:.04},DN={card:'card',car:'car loan',student:'student loan',mort:'mortgage'};
 const WM={easy:{inc:.75,n:'Easy-going',d:'Three quarters of the pay, and Fridays off'},part:{inc:.5,n:'Part-time',d:'Half the pay, for half the week'},steady:{inc:1,n:'Steady',d:'Full pay, five days a week'},hustle:{inc:1,n:'Hustle',d:'Long hours: better odds of promotion and faster skills. Extra pay only in hourly, gig or minimum-wage work (up to +20%). Evenings and Saturdays go to work, and it wears down health and people'},stop:{inc:0,n:'Stop work / retire',d:'No pay, and the whole week is yours'}};
 const CPA=14,YPC=5;/* turns per act, years per turn */
-/* where a week's own time goes. ACTS below: t = half-day squares a week (47-week.js), w = the kind of time those hours also count as, bk = squares given back */
+/* where a week's own time goes. ACTS below: t = half-day squares a week (48-week.js), w = the kind of time those hours also count as, bk = squares given back */
 const PIPS=[['h','Health (exercise, sleep)'],['r','Relationships (friends, family)'],['f','Fun (hobbies, play)'],['l','Learn (study, reading)']];
 const ACTS=[
 {k:'gym',w:'h',t:1,s:'h',n:'Gym and classes',c:900,fx:{h:6},d:'Stronger heart, more energy.'},
@@ -74,7 +74,6 @@ const SLN={s:'Security',h:'Health',r:'Relationships',p:'Purpose',c:'Freedom',f:'
 /* progressive unlocks, kept on this device across games */
 const UNL={gift:['Passing money on','Gift to your heirs while alive, tax-free, help with deposits, pay into grandchildren\'s Junior Island Seed Accounts (tax-free accounts), or set aside seed money before they are born.','Unlocked by playing from a hard start, or when a family first loses ◕50,000 or more to the Inherited Hearth Tithe.'],
 shel:['Pension pot top-ups','Put extra into your pension pot: tax-free growth plus 25% tax relief, locked until 58.','Unlocked after paying ◕3,000 or more of tax on growth in five years.'],
-fortune:['Investing a fortune','Rental property: a new way to put big money to work.','Unlocked when an heir starts life already financially free.'],
 ins:['Insurance','Disaster shield and gadget cover.','Unlocked the first time a disaster or breakage hits with no cover.'],
 more:['More ways to spend your time','Volunteering, charity, passion projects, side hustles, lodgers and frugal living.','Unlocked after finishing your first game.'],
 hard:['A hard start','Every timeline starts poorer, with family debts and a tougher childhood.','Unlocked by finishing your first game.'],
