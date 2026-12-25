@@ -16,4 +16,8 @@ When a player misses a money lesson (it happened in their game but they didn't n
 
 ## Entries
 
-(none yet)
+### 2026-12-24: caring for a parent costs pay
+- Who missed it, in what run: Loutra, v72.63, Constance at 48. Expected about 20% less income and got 60% less
+- What hid it: buried in a tooltip. "Move them in and care for them" sets 35 hours a week, which caps pay at the Carer's Allowance limit. The card said only "Wealth ▼", and the 20% belongs to a different answer
+- Design fix: an answer that cuts this year's pay by a tenth or more shows the pay before and after, and Mira's note on the caring years gives the most you can earn (v72.66)
+- Bot check: `tools/pay-shown-check.js` reads the words on every answer of every event card, not its tooltips, and compares them with the plan's own budget
