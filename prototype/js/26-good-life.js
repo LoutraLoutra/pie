@@ -71,11 +71,20 @@ function freeOfL(F){const P=freeParts(F),pull=F.m.lv.h<WEBLO.h?-FRPULL:0;return{
 function cNow(m){const F=FofM(m);return F?freeOfL(F).v:50}
 /* the partner's own Freedom, for their small pie: hours, work and whether they could leave */
 function ptFree(m){const P=m.pt;if(!P||!P.on)return 50;const old=P.retd||m.age+P.off>=68;return clamp((old?85:P.noJob>0?45:55)+(P.ptm&&!old?10:0)-(m.d.card>costs(m)*.25?15:0)-((P.bond??60)<40&&(P.out??1)<.6?20:0)-(P.ill?10:0),0,100)}
+/* a year of mortgage payments */
+const mortY=m=>m.home>0&&m.d.mort>1?mortPay(m.d.mort,Math.max(1,(m.mortEnd||m.age+25)-m.age),RATE.mort):0;
+/* v72.67 (Loutra: "it isn't clear to me why security dropped"): the event behind the figures, in words, before the figures. Only what the snapshot can prove; older saves have no such fields and say nothing */
+function secCause(m,o,v){const L=[];if(o.own==null)return L;const mo=mortY(m);
+ if(!o.own&&m.home>0)L.push(mo>0?`Bought a home. The deposit came out of savings, and the mortgage takes ${C(mo)} a year${o.rent>0?`, where rent took ${C(o.rent)}`:''}`:'Bought a home outright: money in reach became bricks, and there is no rent to pay');
+ else if(o.own&&!(m.home>0))L.push('No longer owns a home, so there is rent to pay');
+ else if(o.mort>0&&mo===0&&m.home>0)L.push('The mortgage is paid off, so the essentials cost less');
+ if(m.kids.length>o.kn)L.push('A new child adds to the essentials');
+ if(v<o.v-1&&v>=60)L.push('Still well protected, but the cushion covers fewer months than it did');return L}
 /* a snapshot kept at the start of a turn, so the recap can say what moved */
-function glSnap(F){try{const s=secOfL(F.m),f=freeOfL(F);return{s:{r:s.r,e:s.e,cs:s.cs.map(c=>({n:c.n,cov:c.cov,mo:c.mo===Infinity?1e6:c.mo}))},c:f.P.map(x=>x[1]),pull:f.pull}}catch(e){return null}}
+function glSnap(F){try{const s=secOfL(F.m),f=freeOfL(F);return{s:{r:s.r,e:s.e,own:F.m.home>0?1:0,rent:rentOf(F.m),mort:mortY(F.m),kn:F.m.kids.length,v:s.v,cs:s.cs.map(c=>({n:c.n,cov:c.cov,mo:c.mo===Infinity?1e6:c.mo}))},c:f.P.map(x=>x[1]),pull:f.pull}}catch(e){return null}}
 /* the reasons behind a change in Security or Freedom, biggest first: [points or text, words] */
 function glWhy(F,k){const m=F.m,o=(F.cs||{}).gl0,D=[];if(!o)return D;
- if(k==='s'){const s=secOfL(m),z=x=>x>=1e6?Infinity:x;const dr=s.r-o.s.r;if(Math.abs(dr)>=100)D.push([(dr>=0?'+':'−')+C(Math.abs(dr)),`Money in easy reach, now ${C(s.r)}`]);
+ if(k==='s'){const s=secOfL(m),z=x=>x>=1e6?Infinity:x;secCause(m,o.s,s.v).forEach(t=>D.push(['',t]));const dr=s.r-o.s.r;if(Math.abs(dr)>=100)D.push([(dr>=0?'+':'−')+C(Math.abs(dr)),`Money in easy reach, now ${C(s.r)}`]);
   const de=s.e-o.s.e;if(Math.abs(de)>=300)D.push([(de>=0?'+':'−')+C(Math.abs(de)),`Essentials now cost ${C(s.e)} a year`]);
   s.cs.forEach(c=>{const q=(o.s.cs||[]).find(x=>x.n===c.n);D.push(['',secSay(s,c)+(q&&moW(z(q.mo))!==moW(c.mo)?` (was ${moW(z(q.mo))})`:'')])});(o.s.cs||[]).filter(x=>!s.cs.some(c=>c.n===x.n)).forEach(x=>D.push(['',x.n==='both'?'One pay packet now, not two':`${x.n}'s pay no longer comes in`]))}
  else{const f=freeOfL(F);f.P.map((x,i)=>[Math.round(x[1]-o.c[i]),`${x[0]}: ${x[2].replace(/^./,q=>q.toLowerCase())}`]).filter(x=>x[0]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).forEach(x=>D.push(x));if(f.pull!==o.pull)D.push([f.pull-o.pull,f.pull?'Poor health closes doors':'Health no longer closes doors'])}

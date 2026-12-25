@@ -25,7 +25,7 @@ Fill in `next` for every published change, marked `proposed` or `announced`. Sen
 ## April patch
 1. Re-read every source. Update `v`, the tax year and the check date, and remove used `next` entries.
 2. Have a second, separate reading of each changed figure that hasn't seen the first answer.
-3. Update the expected figures in `tools/rules.js` and the hourly rates in `tools/pay-check.js` from GOV.UK, not from the rule book.
+3. Update the expected figures in `tools/rules.js` and the hourly rates in `tools/pay-check.js` from GOV.UK, not from the rule book. Update the UK pay figures in `tools/grad-pay-check.js` from the latest ONS pay survey (Table 14.7a).
 4. Move pay, rent, living costs and house prices to the new year in the same patch (ONS), so benefits don't drift against prices. Event-card amounts can wait for a sweep every three years.
 5. Lives already under way keep the figures they started with. **Not built yet:** it needs last year's figures kept beside the new ones and the tax year saved with each game. Build it before the first patch.
 6. Run the money audit, then show Loutra a before-and-after table before release.
