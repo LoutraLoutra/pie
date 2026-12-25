@@ -20,11 +20,11 @@ for(let g=0;g<N;g++){
  try{for(let i=0;i<8000;i++){S=P.S;const ph=S.phase,F=S.fam[S.cur];
   if(ph==='end'){games++;break}
   if(ph==='card'){const b=qa('[data-c]');b[Math.floor(R()*b.length)].click()}
-  else if(ph==='plan'){const bub=(q('#meeple .bub')||{}).textContent||'',st=(q('.mjob')||{}).textContent||'',ep=(q('.engp')||{}).textContent||'',scr=+((ep.match(/covers (\d+)%/)||[])[1]||0),who=`game ${g} ${F.m.name} ${F.m.age}`;bubbles++;
+  else if(ph==='plan'){const bub=(q('#meeple .bub')||{}).textContent||'',st=(q('.mjob')||{}).textContent||'',ep=(q('.rac p')||{}).textContent||'',scr=+((ep.match(/(\d+)%/)||[])[1]||0),who=`game ${g} ${F.m.name} ${F.m.age}`;bubbles++;
    if(bub){if(/Retired/.test(st)&&BUBW.test(bub))bad.push(`bubble about work after retiring | ${who}: ${bub}`);if(/Halfway there/.test(bub)&&ep&&scr<50)bad.push(`bubble says halfway, panel says ${scr}% | ${who}`)}
    for(const k in F.plan)F.plan[k]=Math.floor(R()*5)*10;const o=qa('[data-dk]');for(let j=0;j<3&&o.length;j++){const b=o[Math.floor(R()*o.length)];if(b.isConnected)b.click()}const lv=q('#live');lv&&lv.click()}
   else if(ph==='recap'){const d=q('.rdia p');if(d&&F.human!==false){const m=F.m,txt=d.textContent,who=`game ${g} ${m.name} ${m.age}`,k=who;if(lastKey[k]!==1){lastKey[k]=1;diaries++;
-    const ep=(q('.engp')||{}).textContent||'',scr=(ep.match(/covers (\d+)%/)||[])[1],dm=txt.match(/(?:cover about|earn about|does about|pay for about) (\d+)%/);
+    const ep=(q('.rac p')||{}).textContent||'',scr=(ep.match(/(\d+)%/)||[])[1],dm=txt.match(/(?:cover about|earn about|does about|pay for about) (\d+)%/);
     if(dm&&scr!=null&&Math.abs(+dm[1]-Math.min(100,+scr))>1)bad.push(`diary says ${dm[1]}%, screen says ${scr}% | ${who}`);
     const st=(q('.mjob')||{}).textContent||'';if(/Retired/.test(st)&&WORK.test(txt))bad.push(`work line after retiring | ${who}: ${txt.match(WORK)[0]}`);
     for(const s of txt.split(/(?<=[.!?])\s+/)){const t=s.replace(/\d+%/,'#%');if(t.length<25)continue;seen.set(t,(seen.get(t)||0)+1)}}}
