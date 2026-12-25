@@ -51,8 +51,8 @@ const JARS=[
 {k:'shel',n:'Pension pot (extra)',c:'#0f6f8f',g:'eng',adv:'shel',ok:m=>m.age<75,d:'Your pension: an index fund with no tax on growth. HMRC adds 25% to every coin you put in, and higher earners get another 25–31% back as cash. Up to ◕'+ukn('paa')+' a year. Locked until 58 (25% penalty to break in early); then a quarter comes out tax-free and the rest is taxed like pay.'},
 {k:'bond',n:'Bonds',c:'#6b7f99',g:'eng',adv:'mkt',d:'Loans to governments. Small, steady, dull.'},
 {k:'stock',n:'Single stocks',c:'#d0732a',g:'eng',adv:'mkt',d:'One company you pick. Can soar or sink.'},
-{k:'flat',n:'Rental property',c:'#7b5e3b',g:'eng',adv:'fortune',ok:m=>m.flat>0||(m.age>=21&&wage(m)>0&&!(m.noJob>0)&&liquid(m)+(m.idx||0)>=30000),d:'Homes to let. Rent is about 5% a year, but after the letting agent, repairs, insurance and empty months you keep nearer 3.8%, and it is taxed like pay. Each coin you put in pays stamp duty with the second-home surcharge, plus legal fees: about 7% is gone at once. Prices creep up. Hard to sell in a hurry.'},
-{k:'angel',n:'Angel investing',c:'#c0392b',g:'eng',adv:'fortune',d:'Stakes in young startups. Half fail, a few soar. Locked up, and riskier than it looks.'},
+/* rental property is not a jar: a friend offers a whole flat now and then (47-flat-offer.js) */
+{k:'angel',n:'Angel investing',c:'#c0392b',g:'eng',d:'Stakes in young startups. Half fail, a few soar. Locked up, and riskier than it looks.'},
 {k:'hype',n:'Hype coin',c:'#e0457b',g:'eng',d:'Wild swings. Everyone is talking about it.'},
 {k:'heir',n:'Gifts for my heirs',c:'#c79a1e',g:'fam',adv:'gift',d:'Invested for your children, shared equally when you die. Regular gifts from spare pay are free of the Inherited Hearth Tithe at once.',ok:m=>heirOf(m)&&m.age>=28},
 {k:'gk',n:'Paying into a grandchild\'s JISA',c:'#e0a800',g:'fam',adv:'gift',d:'Their mum or dad opened a Junior Island Seed Account, a tax-free index account, for your grandchild; you pay in. Locked until they are 18. Up to ◕'+ukn('jisa')+' a year can go in; anything over the limit goes to your index fund.',ok:m=>!!m.grand&&S.gens>1},

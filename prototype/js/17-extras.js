@@ -318,7 +318,7 @@ const dRate=(m,k)=>k==='card'?(m.d.card>8000?.3:.2):RATE[k];
 const shR=t=>`hsl(4,68%,${Math.round(78-clamp(t,0,1)*46)}%)`,shG=t=>`hsl(135,42%,${Math.round(74-clamp(t,0,1)*48)}%)`;
 const dblY=r=>r>.002?Math.round(Math.log(2)/Math.log(1+r)):null;
 var TIPH={};
-function potHist(m){const h=(m.ph??={});POTS.forEach(([k])=>{if(k==='home'||k==='heir'||k==='gk'||k==='seed')return;if((m[k]||0)<1&&!h[k])return;(h[k]??=[]);const a=h[k],last=a[a.length-1];if(!last||last[0]!==m.age)a.push([m.age,Math.round(m[k]||0),Math.round((m.basis&&m.basis[k])||0)]);if(a.length>30)a.shift()})}
+function potHist(m){const h=(m.ph??={});if(m.flL>0||h.flL){const L=(h.flL??=[]);if(!L.length||L.at(-1)[0]!==m.age)L.push([m.age,-Math.round(flOwe(m))])}POTS.forEach(([k])=>{if(k==='home'||k==='heir'||k==='gk'||k==='seed')return;if((m[k]||0)<1&&!h[k])return;(h[k]??=[]);const a=h[k],last=a[a.length-1];if(!last||last[0]!==m.age)a.push([m.age,Math.round(m[k]||0),Math.round((m.basis&&m.basis[k])||0)]);if(a.length>30)a.shift()})}
 /* v70.64 (Loutra): pension and Hearth Basket tooltips project forward to 68 at the typical rate, with a bad-decades and good-decades range, so the slow start of compounding is visible */
 function projChart(m,k){const isP=k==='shel',isI=k==='idx';if(!(isP||isI)||m.age>=66)return'';const v0=m[k]||0,h=((m.ph||{})[k]||[]),old=h.find(x=>m.age-x[0]>=YPC)||h[0],c=old&&m.age>old[0]?Math.max(0,((m.basis&&m.basis[k])||0)-old[2])/(m.age-old[0]):0,to=68,n=to-m.age,st=rStat('idx'),r=st.avg,fv=(rr,y)=>fvP(v0,c,y,rr),W=220,H=80;if(n<1||(v0<1&&c<1))return'';
 const pts=[];for(let y=0;y<=n;y++)pts.push([m.age+y,fv(r,y),fv(Math.max(-.01,r-.02),y),fv(r+.02,y),v0+c*y]);const mx=Math.max(1,...pts.map(x=>x[3])),X=a=>6+(a-m.age)/n*(W-12),Y=v=>H-6-v/mx*(H-14);
