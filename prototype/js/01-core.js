@@ -33,28 +33,31 @@ const SL=[['s','Security','#f2a93b'],['h','Health','#2e9e5b'],['r','Relationship
 /* v37: each mode doubles exactly one slice (order s,h,r,p,c,f); score rescales to 100 */
 const MODES={Balanced:[2,2,2,2,2,2],'Treasure Keeper':[4,2,2,2,2,2],'Healthy and Wise':[2,4,2,2,2,2],'Family First':[2,2,4,2,2,2],Legacy:[2,2,2,4,2,2],'Free Spirit':[2,2,2,2,4,2],'Merry Heart':[2,2,2,2,2,4]};
 const RATE={card:.2,car:.08,student:.01,mort:.04},PRIN={card:.03,car:.15,student:.05,mort:.04},DN={card:'card',car:'car loan',student:'student loan',mort:'mortgage'};
-const WM={easy:{inc:.75,pips:6,n:'Easy-going',d:'75% pay, lots of free time'},part:{inc:.5,pips:7,n:'Part-time',d:'Half pay, much more free time'},steady:{inc:1,pips:4,n:'Steady',d:'Full pay, some free time'},hustle:{inc:1,pips:2,n:'Hustle',d:'Long hours: better odds of promotion and faster skills. Extra pay only in hourly, gig or minimum-wage work (up to +20%). Little free time, wears down health and people'},stop:{inc:0,pips:8,n:'Stop work / retire',d:'No pay, all your time is yours'}};
+const WM={easy:{inc:.75,n:'Easy-going',d:'Three quarters of the pay, and Fridays off'},part:{inc:.5,n:'Part-time',d:'Half the pay, for half the week'},steady:{inc:1,n:'Steady',d:'Full pay, five days a week'},hustle:{inc:1,n:'Hustle',d:'Long hours: better odds of promotion and faster skills. Extra pay only in hourly, gig or minimum-wage work (up to +20%). Evenings and Saturdays go to work, and it wears down health and people'},stop:{inc:0,n:'Stop work / retire',d:'No pay, and the whole week is yours'}};
 const CPA=14,YPC=5;/* turns per act, years per turn */
-const PIPS=[['h','Health (exercise, sleep)'],['r','Relationships (friends, family)'],['f','Play (hobbies, rest)'],['l','Learn (study, reading)']];
+/* where a week's own time goes. ACTS below: t = half-day squares a week (48-week.js), w = the kind of time those hours also count as, bk = squares given back */
+const PIPS=[['h','Health (exercise, sleep)'],['r','Relationships (friends, family)'],['f','Fun (hobbies, play)'],['l','Learn (study, reading)']];
 const ACTS=[
-{k:'gym',s:'h',n:'Gym and classes',c:900,fx:{h:6},d:'Stronger heart, more energy.'},
-{k:'cook',s:'h',n:'Cook fresh food',c:400,fx:{h:4,f:1},d:'Less takeaway, more veg.'},
-{k:'host',s:'r',n:'Host friends and family',c:1500,fx:{r:6},d:'Dinners, birthdays, game nights.'},
+{k:'gym',w:'h',t:1,s:'h',n:'Gym and classes',c:900,fx:{h:6},d:'Stronger heart, more energy.'},
+{k:'cook',w:'h',t:1,s:'h',n:'Cook fresh food',c:400,fx:{h:4,f:1},d:'Less takeaway, more veg.'},
+{k:'host',w:'r',t:1,s:'r',n:'Host friends and family',c:1500,fx:{r:6},d:'Dinners, birthdays, game nights.'},
 {k:'trips',s:'r',n:'Holidays with loved ones',dn:m=>m.lv.r>=65?' With so many friends to stay with, it costs about a third less.':'',c:m=>2000+1000*((m.partner?1:0)+m.kids.filter(k=>kidAge(m,k)>=0&&kidAge(m,k)<18).length),fx:{r:5,f:4},d:'A week away together every year: about ◕2,000, plus ◕1,000 for each partner or child who comes too.'},
-{k:'vol',adv:'more',s:'p',n:'Volunteer',t:1,fx:{p:8,r:2},d:'Uses 1 free-time point.'},
-{k:'side',adv:'more',s:'p',n:'Passion project',c:1500,fx:{p:6,f:2},d:'Write, build, make. Grows skills a little.'},
+{k:'vol',adv:'more',s:'p',n:'Volunteer',t:2,fx:{p:8,r:2},d:'A morning at the food bank, an evening with the youth club. It costs hours, not coins.'},
+{k:'side',w:'l',t:2,adv:'more',s:'p',n:'Passion project',c:1500,fx:{p:6,f:2},d:'Write, build, make. Grows skills a little.'},
 {k:'give',s:'p',n:'Give to charity',fx:{p:7},d:'Every year, a share of your pay goes to a cause you love (5% unless you choose another share; once retired, the same share of your pension). Lifts Purpose (more for a bigger share, with less for each extra coin), and every coin counts towards the slice baked for strangers.'},
 {k:'travel',s:'f',n:'Adventure travel',c:4000,fx:{f:8},d:'See the world.'},
-{k:'hobby',s:'f',n:'A hobby',c:900,fx:{f:4,p:2},d:'Music, climbing, gardening.'},
+{k:'hobby',w:'f',t:1,s:'f',n:'A hobby',c:900,fx:{f:4,p:2},d:'Music, climbing, gardening.'},
 /* v70.88 (Loutra): the cryptic crossword: cheap, shareable, and passed down the family. Evidence: puzzle habits go with slower memory decline in later life (Bronx Aging Study; Devanand 2022 trial), so a small Health lift from 60 */
-{k:'xword',s:'f',n:'The cryptic crossword',c:150,fx:{f:3,p:1},d:'A paper, a pencil, and a clue that won\'t give in. Better shared: with a partner over breakfast, or teaching the children. From 60 it helps keep the mind sharp.',dn:m=>m.inhS&&m.inhS.xw?`\n${m.inhS.from} taught you how, so it comes easier: a little more Fun.`:''},
+{k:'xword',w:'f',t:1,s:'f',n:'The cryptic crossword',c:150,fx:{f:3,p:1},d:'A paper, a pencil, and a clue that won\'t give in. Better shared: with a partner over breakfast, or teaching the children. From 60 it helps keep the mind sharp.',dn:m=>m.inhS&&m.inhS.xw?`\n${m.inhS.from} taught you how, so it comes easier: a little more Fun.`:''},
 /* v70.66 (Loutra): things to do together in retirement, turning time and money into fun, health and a closer bond */
 {k:'ptwalk',s:'h',n:'Walking holidays together',c:2400,pt:3,ok:m=>okR(m),fx:{h:4,r:2,f:3},d:'A week or two a year on the coast paths and hills, the two of you. Keeps you both fit, and gives you things to talk about.'},
-{k:'ptclass',s:'f',n:'Learn something together',c:700,pt:2,ok:m=>okR(m),fx:{f:3,p:2,h:1},d:'Dancing, painting or a language: a weekly class for two.'},
+{k:'ptclass',w:'f',t:1,s:'f',n:'Learn something together',c:700,pt:2,ok:m=>okR(m),fx:{f:3,p:2,h:1},d:'Dancing, painting or a language: a weekly class for two.'},
 {k:'ptlong',s:'f',n:'The long trip together',c:9000,pt:4,ok:m=>okR(m)&&m.lv.h>=40&&(m.pt.lv?.h??50)>=35,fx:{f:8,r:3},d:'Months away: the trip you always put off. It costs a lot, and is best done while you are both well.'},
-{k:'grand',s:'r',n:'Help with the grandchildren',t:1,ok:m=>m.age>=50&&!!m.grand,fx:{r:6,p:3,h:-1},d:'School runs and sleepovers. Uses 1 free-time point. It saves your children money and ties the family closer.'},
-{k:'gran',s:'r',n:'Time with the grandparents',t:1,ok:m=>{const g=gpOf(m);return!!g&&g.age<88&&m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<14})},fx:{r:5,p:2,f:1},d:'Sunday lunches, sleepovers and school runs with the children\'s grandparent. Uses 1 free-time point. You get an evening back, and the children get to know where they come from.'},
-{k:'gig',adv:'more',s:'w',n:'Weekend side hustle',t:1,fx:{h:-3,f:-3},d:'◕3,000 a year extra for 1 free-time point.'},
+{k:'grand',s:'r',n:'Help with the grandchildren',t:2,ok:m=>m.age>=50&&!!m.grand,fx:{r:6,p:3,h:-1},d:'School runs and sleepovers. It saves your children money and ties the family closer.'},
+{k:'gran',s:'r',n:'Time with the grandparents',t:2,ok:m=>{const g=gpOf(m);return!!g&&g.age<88&&m.kids.some(k=>{const a=kidAge(m,k);return a>=0&&a<14})},fx:{r:5,p:2,f:1},d:'Sunday lunches, sleepovers and school runs with the children\'s grandparent. The children get to know where they come from.'},
+{k:'gig',adv:'more',s:'w',n:'Weekend side hustle',t:2,fx:{h:-3,f:-3},d:'Deliveries, odd jobs, a stall. About what the minimum wage leaves after tax, and it takes a good part of the weekend.'},
+/* a cleaner buys time back, which lifts happiness more than buying things does (Whillans et al. 2017). About ◕25 an hour, three hours a week (Checkatrade 2026: about £75 a weekly clean) */
+{k:'clean',s:'f',n:'Pay a cleaner',c:3900,bk:1,fx:{f:3},d:'Three hours a week from somebody who is good at it. Saturday morning is yours again.'},
 {k:'room',adv:'more',s:'pi',n:'Rent out a spare room',fx:{f:-3},ok:m=>m.home>0,d:'◕3,000 a year of passive income. A lodger in the house.',dn:m=>lodgeAlone(m)?'\nLiving alone, a lodger is also company: Relationships up a little.':''}];
 /* v70.68 (Loutra): for someone living alone, a lodger is a bit of company as well as income */
 /* v70.69 (Loutra): gifts are offered and given in round thousands */

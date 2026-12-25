@@ -94,12 +94,8 @@ if(F.work==='stop'&&m.freeAge!=null&&!m.forced&&m.age<66){const r=ratio(m);if(r>
 /* v71.08 (Loutra, Gabe's run): no more baby from nowhere at 28. The grandchild promised in the last life (m.next) arrives only through the usual family choices, and is the first child born or adopted */}
 const youngKids=m=>m.kids.some(k=>kidAge(m,k)<18);
 const canUp=(F,m)=>!m.jobTBC&&m.lvl<TOPL(m)&&m.xp>=XPN[m.lvl+1]&&(!needDeg(m.track,m.lvl+1)||m.grad||m.uni)&&F.work!=='stop'&&m.age<60;
-const timeUsed=F=>((F.dec&&F.dec.keep&&(F.m.prom||[]).some(p=>!p.done&&p.id===F.dec.keep&&p.kind==='time'))?1:0)+ACTS.reduce((a,x)=>a+((F.acts||{})[x.k]&&x.t&&(!x.ok||x.ok(F.m))?x.t:0),0)+(youngKids(F.m)&&F.m.age<68?1:0)+cmtT(F.m)+(!F.m.kids.length&&F.m.mentee&&!F.m.mentee.rel&&F.m.age-F.m.mentee.born<18?1:0);
-const pipsAvail=F=>Math.max(0,WM[F.work].pips-timeUsed(F));
-function trimPips(F){const a=pipsAvail(F);let u=PIPS.reduce((s,[k])=>s+(F.pips[k]||0),0);for(const[k]of PIPS.slice().reverse())while(u>a&&F.pips[k]>0){F.pips[k]--;u--}}
-/* v72.69 (Loutra, 24 Dec): free time nobody gave to anything is shared out, always to the slice with the least, so no point is wasted */
-function fillPips(F){let n=pipsAvail(F)-PIPS.reduce((s,[k])=>s+(F.pips[k]||0),0);while(n-->0){const k=PIPS.map(p=>p[0]).sort((a,b)=>(F.pips[a]||0)-(F.pips[b]||0))[0];F.pips[k]=(F.pips[k]||0)+1}}
+/* free time, pipsAvail() and trimPips(): 48-week.js */
 const actC=(x,m)=>(typeof x.c==='function'?x.c(m):(x.c||0))*((x.k==='trips'||x.k==='travel')&&m.lv.r>=65?.65:1);
 function actMoney(F,w){const A=F.acts||{},m=F.m;let c=0,inc=0;ACTS.forEach(x=>{if(A[x.k]&&(!x.ok||x.ok(m))&&x.c)c+=actC(x,m)});if(A.gig)inc+=3000;return{c,inc,give:A.give?(()=>{/* v71.51: the giver chooses the share (Mira's chat or the giving slider); 5% until they do */const r=F.giveR??.05;return w>0?w*r:Math.max(600*r/.05,r*((spA(m)||0)+dbNow(m)))})():0,save:0}}
 /* ---------- families ---------- */
-function family(id,o,human,name,col){const m=deal(Math.floor(rn(o)*2147483000)+1,false);return{id,human,name:human?name:BOTS[id].n,col:human?col:BOTS[id].col,mode:'Balanced',m,gens:[],nw:[{x:0,v:nw(m)}],plan:{...BLANK,safeM:3,fun:25,debt:30,skill:10,idx:15},pips:{h:1,r:1,f:1,l:1},work:'steady',ins:{big:false,gad:false},pen:true,auto:false,cs:null,trig:[],seenC:{},card:null,recap:null,cardMsg:null,acts:{},dec:{}}}
+function family(id,o,human,name,col){const m=deal(Math.floor(rn(o)*2147483000)+1,false);return{id,human,name:human?name:BOTS[id].n,col:human?col:BOTS[id].col,mode:'Balanced',m,gens:[],nw:[{x:0,v:nw(m)}],plan:{...BLANK,safeM:3,fun:25,debt:30,skill:10,idx:15},wk:fwDef(),work:'steady',ins:{big:false,gad:false},pen:true,auto:false,cs:null,trig:[],seenC:{},card:null,recap:null,cardMsg:null,acts:{},dec:{}}}

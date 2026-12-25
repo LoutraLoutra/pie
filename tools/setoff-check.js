@@ -12,7 +12,7 @@ function play(code,rs,botSeed,G){total++;const w=page(rs),P=w.__pie,ev=s=>w.eval
  const txt=[],dealTxt=w.document.querySelector('#plan')?w.document.querySelector('#plan').textContent:w.document.body.textContent;w.document.querySelector('#go').click();const R=mb(botSeed),q=s=>w.document.querySelector(s),qa=s=>[...w.document.querySelectorAll(s)];
  try{for(let i=0;i<6000;i++){const S=P.S,ph=S.phase,F=S.fam[S.cur];if(ph==='end'){games++;break}
   if(ph==='card'){const b=qa('[data-c]');b[Math.floor(R()*b.length)].click()}
-  else if(ph==='plan'){for(const k in F.plan)F.plan[k]=Math.floor(R()*5)*10;if(F.human)F.pips.f=1+Math.floor(R()*3);const o=qa('[data-dk]');for(let j=0;j<3&&o.length;j++){const b=o[Math.floor(R()*o.length)];if(b.isConnected)b.click()}if(F.human)txt.push(w.document.body.textContent);const lv=q('#live');lv&&lv.click()}
+  else if(ph==='plan'){for(const k in F.plan)F.plan[k]=Math.floor(R()*5)*10;if(F.human)F.wk.f=2+Math.floor(R()*3);const o=qa('[data-dk]');for(let j=0;j<3&&o.length;j++){const b=o[Math.floor(R()*o.length)];if(b.isConnected)b.click()}if(F.human)txt.push(w.document.body.textContent);const lv=q('#live');lv&&lv.click()}
   else if(ph==='recap'){if(S.fam[S.cur]&&S.fam[S.cur].human)txt.push(w.document.body.textContent);const b=q('#nx');b&&b.click()}else if(ph==='crash')P.crashChoice(R()<.3);else if(ph==='free')P.freeChoice(R()<.5);else if(ph==='pass')P.afterPass();
   else{const b=q('#nx')||q('#ok');if(b)b.click();else{bad('stuck phase',ph);break}}}}catch(e){errs++;console.log('EXC',e.stack.split('\n').slice(0,3).join(' | '))}
  const H=P.S.fam.find(f=>f.human),m=H.gens&&H.gens[0]?H.gens[0]:null;

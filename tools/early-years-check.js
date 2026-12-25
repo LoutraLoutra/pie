@@ -14,7 +14,7 @@ let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x}`)};
   const r=await p.evaluate(async()=>{const out=[],bad=(k,x)=>out.push([k,String(x)]),seen=new Set();let n=0;
     await startFromSeed('Stream · Pancake · Roll · Seal · Lotus · Pillow · 11');document.querySelector('#go').click();
     const F=S.fam.find(f=>f.human),m0=F.m,base=JSON.stringify(m0),cs0=JSON.stringify(F.cs),plan0=JSON.stringify(F.plan);
-    const fresh=(o={})=>{F.m=JSON.parse(base);F.cs=JSON.parse(cs0);F.plan=JSON.parse(plan0);F.pips={h:1,r:1,f:1,l:1};const m=F.m;m.hunt=null;m.noJob=0;setJob(m,'office',0);m.age=20;m.fsSlip=19;m.cash=4000;m.fmHome='own';m.reg='bright';m.fmy={n:{},y:0,d:[]};S.phase='living';S.y=1;Object.assign(m,o);return m};
+    const fresh=(o={})=>{F.m=JSON.parse(base);F.cs=JSON.parse(cs0);F.plan=JSON.parse(plan0);F.wk=fwDef();const m=F.m;m.hunt=null;m.noJob=0;setJob(m,'office',0);m.age=20;m.fsSlip=19;m.cash=4000;m.fmHome='own';m.reg='bright';m.fmy={n:{},y:0,d:[]};S.phase='living';S.y=1;Object.assign(m,o);return m};
     const snap=m=>JSON.stringify([m.cash,m.cost,m.xp,m.wageX,m.reg,m.d,m.lv]),fin=m=>[m.cash,m.cost,m.xp,m.wageX,nw(m),wage(m),costs(m),...Object.values(m.lv)].every(Number.isFinite)&&Object.values(m.lv).every(v=>v>-6&&v<106);
     /* every dilemma, every answer */
     for(const o of[{},{fmHome:'share'},{job:'Apprentice baker'},{wage:60000},{cash:0}])for(let k=0;k<6;k++){const m=fresh(o);const done=[];for(let i=0;i<k;i++){const d=fmDil(F);if(d)m.fmy.d.push(d.k),done.push(d.k)}const d=fmDil(F);if(!d)continue;seen.add(d.k);const ends=[];
@@ -25,7 +25,7 @@ let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x}`)};
     {const m=fresh({wage:60000}),q=fmMv(m,'kiln'),w=wage(m),c=m.cost;moveTo(F,'kiln');if(Math.abs(wage(m)-w-q.w)>10||Math.abs(m.cost-c-q.r)>10)bad('the move is not what was offered',`${wage(m)-w} ${m.cost-c} against ${q.w} ${q.r}`);
      const z=fresh({wage:1000});z.fmy.d=['flat','step'];const d=fmDil(F);if(d&&d.k==='move')bad('the capital offered with no better pay',fmMv(z,'kiln').w)}
     /* evenings: every pair, the same pair for four years */
-    const K=FMEV.map(e=>e.k),res={};for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const m=fresh();m.fmy.n={[K[i]]:4,[K[j]]:4};fmPips(F);n++;const u=PIPS.reduce((a,[k])=>a+(F.pips[k]||0),0),A=pipsAvail(F),want=Math.round(A*(K[i]==='shift'||K[j]==='shift'?.5:1));if(u!==want||PIPS.some(([k])=>F.pips[k]<0))bad('the evenings do not add up to the free time there is',`${K[i]}+${K[j]} ${JSON.stringify(F.pips)} of ${A}`);(res[JSON.stringify(F.pips)]??=[]).push(K[i]+'+'+K[j])}
+    const K=FMEV.map(e=>e.k),res={};for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const m=fresh();m.fmy.n={[K[i]]:4,[K[j]]:4};fmPips(F);n++;/* the week is shared out the way the evenings were: two squares stay open, and an evening of extra shifts is an evening of work */const u=PIPS.reduce((a,[k])=>a+F.wk[k],0),A=pipsAvail(F),sh=K[i]==='shift'||K[j]==='shift'?1:0;if(u!==A-2||A!==10-sh||(fwWeek(F).n.work||0)!==10+sh||PIPS.some(([k])=>F.wk[k]<0))bad('the evenings do not add up to the free time there is',`${K[i]}+${K[j]} ${JSON.stringify(F.pips)} of ${A}`);(res[JSON.stringify(F.pips)]??=[]).push(K[i]+'+'+K[j])}
     if(Object.keys(res).length<9)bad('different evenings lead to the same life',JSON.stringify(res));
     {const m=fresh(),g=4*46*NMW(m.age),net=g*(1-UK.rb-UK.niR);if(Math.abs(fmShift(m)-net)>25)bad('extra shifts do not pay the minimum wage after tax',`${fmShift(m)} against ${net}`)}
     /* who is asked, clicking through the real cards */
