@@ -97,6 +97,27 @@ The `newbie` bot walks the golden path (`tools/GOLDEN-PATH.md`); re-check that f
 
 When a human playtester finds a glitch the bots missed, log it in `tools/ESCAPES.md` and add the check that would have caught it.
 
+## Every feature, reached (starts beside each scene)
+
+Whole bot games meet about half the game: six of them on v72.85 met 51 of 83 story scenes and 44 of 93 event cards. `tools/reach.js` doesn't wait for luck. It makes a real saved life at the right age and generation (`tools/ff.js`, a few seconds: the money engine lives the earlier years), opens it with Continue, and lets the journey bot play normal End turns on the real screen until the scene has come. All of `journey.js`'s checks run (money, broken text, stuck screens, people and cards that don't fit the life).
+
+- `node tools/reach.js` plays every story in `tools/starts.js` once; `node tools/reach.js pot jar` plays those two. `SEEDS=3` plays each three times with other players, luck and devices; `PART=1/3` splits the list over three processes (three at once at most).
+- `node tools/reach.js --cards` shows every event card in a life where its own rule lets it come. `LIFE=2` or `3` for the later lives.
+- `node tools/reach.js --controls` presses every button, tick box and slider on the plan in each of those lives (`tools/sweep.js`), then plays a turn.
+- `node tools/reach.js --list` (seconds, in CI) reads the scenes from the game itself and fails while one has no start.
+- `node tools/reach.js --changed origin/main` (in CI) plays the stories of the files a branch changes, and any story it adds.
+- `COVER=1 node tools/journey.js` writes what a whole game met beside its report, to see what ordinary play still misses.
+
+**Adding a start for a new scene.** Keep the scenes in one table of `(F,m)` functions, `const XXS={ask(F,m){...}}`; that is how the bots find them. Then add a story to `tools/starts.js`: which life, what age, what the life needs, and which scenes must then come.
+
+```js
+{id:'pot',legs:[
+  {gen:1,age:28,turns:3,want:['PTS.pot','PTS.msg'],answers:['third','last'],set(F,m,H){H.only(0,'pot');H.money(600)}},
+  {gen:2,age:23,turns:3,want:['PTS.next'],set(F,m,H){H.only(0,'pot');H.money(3000)}}]}
+```
+
+The second leg carries on from the first one's game, so it meets what was really answered. `H.only(0,'pot')` marks every other story as told, so nothing crowds this one out: a new story with its own memory on `F` or `m` should be added to `only()` in `tools/ff.js`. A missed scene gets a second life before it counts. Set up the life honestly, never call the scene: a start that forces a scene proves nothing about when it comes.
+
 ## Natural lines
 
 `node tools/lines.js` (a second) lists every sentence a player can read that nobody has read aloud yet, scene by scene, with speech marked. `SINCE=origin/main` lists what a branch adds, a file name reads a mock-up, `SPOKEN=1` keeps speech only, and `--release` fails while new lines are unread. It judges nothing itself: the reader's brief is `tools/NATURAL-LINES.md`. It covers branches the bots never reach, because it reads the source, not a game. Added after a mock-up's punchline felt unnatural to Loutra.
