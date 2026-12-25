@@ -5,7 +5,8 @@
 //  - a pot is counted twice or left out, "living costs covered" is not the engine's own share (past 100% too), or the five-year line is not the five years just lived;
 //  - the panel, the money ladder, "Work can stop at" and the line at the bottom of events disagree about whether the money is all right,
 //    or a retired meeple who can afford their life is told they are short or in the red (Loutra, 25 December 2026);
-//  - what the investments usually grow by leaves out a pot listed beside it.
+//  - what the investments usually grow by leaves out a pot listed beside it;
+//  - somebody with nothing left is told that savings still pay, or that the money runs out next year (v72.74).
 // Usage (repo root): node tools/panel-money-check.js   (HTML=... for another build). Prints the ci-check.sh summary format.
 const {JSDOM}=require('jsdom');const html=require('./page.js')();
 let n=0,errs=0;const bad=(k,x)=>{errs++;if(errs<=30)console.log(`1 x ${k} | ${x??''}`)};
@@ -36,6 +37,8 @@ for(const[tag,o,work]of L)run(tag,()=>{E(`tLife(${JSON.stringify(o)},${JSON.stri
   else{const f=E('tText(freeHTML(tF))'),m=/Work can stop at (\d+)/.exec(f);const out=/runs out at about (\d+)/.exec(f);if(b<=r.to?!out||+out[1]!==b:r.free[1]<999?!m||+m[1]!==r.free[1]:m)bad('"Work can stop at" and the forecast disagree',`${tag}: ${f} / ${r.free}`);if(left<-100&&!/Short by/.test(lad))bad('a real gap has lost its warning',tag)}});
 /* both kinds must have been met, or the checks above prove nothing */
 run('both kinds',()=>{const ok=o=>{E(`tLife(${JSON.stringify(o)})`);E('raCalc(tF)');return E('raBud(tF).ok')};if(!ok(L[0][1])||ok(L[3][1]))bad('the test lives are not one of each')});
+/* nothing left today, only a card: no words about savings that aren't there */
+run('nothing left',()=>{E("tLife({age:88,home:0});tF.m.d.card=35000;raCalc(tF)");const t=E('tText(raHTML(tF)+ladHTML(tF))');if(!/already gone/.test(t)||/runs out at about|savings themselves pay/.test(t)||(t.match(/gone now/g)||[]).length!==3)bad('nothing left, but the panel talks of savings',t.slice(0,300))});
 /* the last five years */
 for(const q of[.01,.3,2.6,-.2])run('five years '+q,()=>{E(`tLife({cash:20000,idx:300000});tF.pcs={fs0:tF.m.fs,age0:tF.m.age-YPC,pg:{idx:${q}*150000,home:99999},rows:Array(YPC).fill({living:150000/YPC})}`);const t=E('tText(raFive(tF))'),e=E(`raC(${Math.abs(q)*150000})`);if(!t.includes((q<0?'lost ':'earned ')+e)||(q>1)!==t.includes('more than the '+E('raC(150000)')))bad('the five-year line is wrong',`${q}: ${t}`)});
 /* usual growth covers every pot listed beside it */
