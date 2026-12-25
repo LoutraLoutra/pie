@@ -70,4 +70,4 @@ let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
     {const q=(w,f)=>{f();if(ltDue(F)==='own')no('it comes when it should not',w)},ok=(w,f)=>{f();if(ltDue(F)!=='own')no('it does not come',w)};ok('44',()=>rich());q('first life',()=>rich(44).recv=undefined);q('before the will',()=>rich().recv.inhAge=60);q('made it themselves',()=>rich().recv.share=70000);q('after the three knocks',()=>{rich();F.kk={act:1,d:{},who:'lan',a1:44}});q('70',()=>rich(70));kkSafe=safe;q('not safe',()=>{rich();F.m.idx=20000});ok('a real million',()=>rich(50))}
     return{out,n,txt:Object.entries(all).map(([k,x])=>`#### ${k}\n${x}`).join('\n')}},!!SH);
   if(SH)fs.writeFileSync(path.join(SH,'words.txt'),r.txt);
-  r.out.forEach(x=>bad(...x));await b.close();console.log('cards',r.n,'/',r.n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
+  r.out.forEach(x=>bad(...x));await b.close();console.log('games',r.n,'/',r.n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

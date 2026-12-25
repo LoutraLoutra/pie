@@ -65,7 +65,7 @@ G=1 node tools/audit.js 3; G=3 node tools/audit3.js 3; node tools/auditE.js 1 | 
 ## Automatic checks
 
 Every pull request runs the money audit and a bot smoke test on GitHub (`.github/workflows/checks.yml`).
-`tools/ci-check.sh` wraps each audit command and fails on unfinished games, script errors or any "bad" line. `fortune #m` lines don't count as failures.
+`tools/ci-check.sh` wraps each audit command and fails on unfinished games, script errors or any "bad" line. `fortune #m` lines don't count as failures. Run a new check through it once before pushing: its last line must read `games N / N errors 0`, or the step fails on a clean run.
 
 ## Same-seed replay (for refactors)
 
