@@ -76,7 +76,7 @@ function ccYear(F,m,cs){if(!m.ccMig){m.ccMig=1;m.tmp=m.tmp.filter(t=>!(t.k==='ki
  if(p&&p.on&&p.ptm!=='health'){if(fr.pt<1&&!fr.home){if(p.ptm!=='kids'){p.ptm='kids';p.ptmFrom=a}}else if(p.ptm==='kids'&&!fr.home&&fr.pt>=1){p.ptm=0}}
  if(!fr.home&&fr.me<=.6&&ccMeW(F,m,a)){m.wageX=(m.wageX||1)*.985;if(cs)cs.ccSlow=1}}
 
-/* ---------- the plan: "The care week" (Time section) ---------- */
+/* ---------- the plan: "The care week" (section "Do") ---------- */
 function ccHTML(F){const m=F.m,a=m.age;if(!ccOn(m,a))return'';const w=ccW(m),fr=ccFr(F,m,a),b=ccBill(m,a),cpl=ccCpl(m,a),P=m.pt,kids=ccKids(m,a);
  const nm=kids.map(k=>`${esc(k.name)} (${a-k.born<1?'a baby':a-k.born})`).join(', ');
  if(fr.home){const who=!ccMeW(F,m,a)?m.name:P.name;return`<div class="grp ccg"><h3 data-tip="${esc('**The care week**\nWhile a parent is at home, they look after the children and no childcare is paid for. Every 3 and 4 year old still gets 15 free hours a week in term time.')}">The care week</h3><small class="mut">${esc(who)} is at home with ${nm}, so nothing is paid for childcare.</small></div>`}
