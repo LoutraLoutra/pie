@@ -95,3 +95,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: the gifts check (v72.24) stopped PR 183, which had not touched gifts. The money was right: an heir with a well-paid job pays the higher rate on part of the growth. The check's lower limit was too high.
 - Why: the limit was typed as 4.3% a year because that fitted the lives I had seen, though the comment beside it said "up to 24% tax", which is 3.8%.
 - Working rule: rule 5 covers it (a check on a limit builds the worst case). `tools/gift-check.js` now works the limit out from the rule book and has a case with every gain taxed at the higher rate.
+
+### 2026-12-25: "Send all to Claude" told nobody
+- What happened: the notebook's Send all (v71.07) wrote notes to the game's store and said "Claude has them", but nothing read the store unless asked, and Copy all handed over 27 notes Claude had read five days earlier (Loutra, 25 Dec).
+- Why: "saved" was treated as "delivered"; nobody checked who is woken when the write lands, and no check covered the send flow.
+- Working rule: none new (rule 3 covers a status that must match what really happened); `tools/notes-check.js` now fails when the button claims Claude was told without a comment going out, or a sent note goes again.
