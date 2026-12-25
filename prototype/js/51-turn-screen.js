@@ -68,7 +68,8 @@ const TSGO=[['live','Living costs','live'],['debt','Mortgage and debts','debt'],
 const tsGoC=k=>k==='fun'?'#f2a93b':k==='skill'?'#5b5bd6':FLOWC[TSGO.find(x=>x[0]===k)[2]];
 /* one year's money, from the year's own row: what was earned or paid to them, what had to come out of savings, and where it all went */
 function tsYearRow(r){const{I,O,ti}=rowVals(r),out=(I.drI||0)+(I.drP||0);return{in:ti-out,drawn:out,net:SNK.reduce((a,k)=>a+(I[k]||0),0),live:O.living,debt:O.int+O.rep,fun:O.fun,skill:O.sk,sav:O.sav}}
-function tsState(F){const m=F.m,a0=m.age-S.y;if(!TS||TS.a0!==a0||TS.fs!==m.fs||TS.ch!==S.ch)TS={a0,fs:m.fs,ch:S.ch,v0:{...(F._pv||slicePts(m))},st0:tsStock(m),R:[]};return TS}
+/* a redraw can come at any moment (the ticker's settings, a tooltip switch), also in the middle of a year, when the age has moved on and S.y hasn't */
+function tsState(F){const m=F.m,a0=m.age-S.y;if(!TS||TS.a0!==a0&&TS.a0!==a0-1||TS.fs!==m.fs||TS.ch!==S.ch)TS={a0,fs:m.fs,ch:S.ch,v0:{...(F._pv||slicePts(m))},st0:tsStock(m),R:[]};return TS}
 const tsOn=()=>{const F=ME();return!!(!window.__audit&&F&&F.human&&$('#tst'))};
 const tsQ=s=>document.querySelector('#tst '+s);
 /* v72.70's rule for the speed buttons still holds: they float at the bottom and work straight away, with no redraw in the middle of a year */
@@ -77,7 +78,7 @@ function tsLive(el,F){const m=F.m,T=tsState(F),n=esc(m.name);
 <div class="ts2"><section aria-label="${n}'s PIE"><div class="tspie"><svg id="tspie" viewBox="0 0 200 200" role="img" aria-label="${n}'s PIE"></svg><div class="tssl">${SL.map(([k,l,c])=>`<div data-k="${k}"><span class="h"><span>${l}</span><em></em></span><b><i style="background:${c}"></i><u style="left:${clamp(T.v0[k],0,100)}%"></u></b></div>`).join('')}</div></div><div class="tswhy" id="tswhy" role="status"></div></section>
 <section aria-label="${n}'s money"><p class="tsin"><b id="tsi">${Ck(0)}</b> <span id="tsil">came in this year</span></p><h3 id="tswh">Where it went, so far</h3><div class="tsrow" id="tsgo">${TSGO.map(([k,l])=>`<div data-k="${k}"><span>${l}</span><span class="b"></span><span class="v">${Ck(0)}</span></div>`).join('')}</div><h3>What they've built</h3><div class="tsrow" id="tsown">${TSOWN.map(([k,l,c])=>`<div data-k="${k}"><span>${l}</span><span class="b"><i style="background:${c}"></i></span><span class="v"></span></div>`).join('')}</div><p class="tsgr" id="tsgr"></p></section></div></div><div class="btns livebar"><button class="alt" id="fast">${S.fast?'Normal speed':'Faster'}</button><button class="alt" id="skip">Skip to the end</button></div>`;
  $('#fast').onclick=e=>{S.fast=!S.fast;e.currentTarget.textContent=S.fast?'Normal speed':'Faster'};$('#skip').onclick=e=>{S.skip=true;if(!S.fast)S.skipFast=1;S.fast=true;e.currentTarget.disabled=true;e.currentTarget.textContent='Skipping…'};
- tsPie(T,T.R.length?T.R[T.R.length-1].v:T.v0,0);tsOwn(T,T.R.length?T.R[T.R.length-1].st:T.st0);T.R.forEach((y,i)=>tsGo(T,i,null))}
+ tsPie(T,T.R.length?T.R[T.R.length-1].v:T.v0,0);tsOwn(T,T.R.length?T.R[T.R.length-1].st:T.st0);T.R.forEach((y,i)=>tsGo(T,i,null));if(T.end)tsLast(T,F)}
 function tsPie(T,v,fin){const s=$('#tspie');if(!s)return;drawPie(s,v,true);SL.forEach(([k])=>{const e=tsQ(`.tssl [data-k="${k}"]`),d=Math.round(v[k])-Math.round(T.v0[k]);e.querySelector('i').style.width=clamp(v[k],0,100)+'%';e.querySelector('em').innerHTML=Math.round(v[k])+(d&&fin?` <span class="${d>0?'tsup':'tsdn'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:'')})}
 function tsOwn(T,st){const mx=Math.max(1,...TSOWN.flatMap(([k])=>[T.st0[k],st[k],...T.R.map(y=>y.st[k])]));TSOWN.forEach(([k])=>{const e=tsQ(`#tsown [data-k="${k}"]`);if(!e)return;e.hidden=st[k]<1&&T.st0[k]<1;e.querySelector('i').style.width=Math.max(0,st[k])/mx*100+'%';e.querySelector('.v').textContent=Ck(st[k])})}
 /* year i's coins join the bars. Every bar is drawn to the largest total so far, so the picture is always to one scale */
@@ -96,9 +97,12 @@ async function tsYear(F,fl,anim){/* the stage was set before the year began: by 
  tsPie(T,T.R[i].v,0);{const N=F.cs.ptNews;if(N&&!N.shown){N.shown=1;$('#tswhy').innerHTML=ptNewsHTML(N,m)}}await tsWait(900,calm)}
 /* the end of the five years: the whole pie moves, then the three biggest reasons, then on to the recap when the player is ready */
 function tsWhy(F,v0,v1){const f=(F.recap&&F.recap.d&&F.recap.d.fx)||{};return SL.map(([k,l])=>({k,l,d:Math.round(v1[k])-Math.round(v0[k])})).filter(o=>Math.abs(o.d)>=2).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3).map(o=>{const L=o.k==='s'||o.k==='c'?(glWhy(F,o.k)||[]).map(x=>x[1]):(f[o.k]||[]).filter(x=>Math.sign(x[2])===Math.sign(o.d)).sort((a,b)=>Math.abs(b[2])-Math.abs(a[2])).map(x=>x[1]);return{...o,t:String(L[0]||'').replace(/ ★| ×\d+/g,'')}})}
-async function tsEnd(F,anim){const T=TS,m=F.m;if(!T||!$('#tst'))return;const v1={...slicePts(m)},calm=!anim;
- document.querySelectorAll('#tst .tsyr span').forEach(s=>s.className='dn');$('#tsa').textContent=DA(m)<m.age&&!m.alive?DA(m):m.age;$('#tsi').textContent=Ck(T.R.reduce((a,y)=>a+(y?y.go.in:0),0));$('#tsil').textContent='came in over the five years';$('#tsgr').textContent='';$('#tswh').textContent='Where it went';
- tsPie(T,v1,1);const lb=document.querySelector('.livebar');await tsWait(700,calm);const W=tsWhy(F,T.v0,v1),box=$('#tswhy');box.innerHTML=W.length?W.map(o=>`<p><b class="${o.d>0?'tsup':'tsdn'}">${o.l} ${o.d>0?'+':'−'}${Math.abs(o.d)}</b> ${esc(o.t)}</p>`).join(''):'<p class="in">A steady five years. No slice moved much.</p>';
- for(const e of box.children){await tsWait(450,calm);e.classList.add('in')}
+async function tsEnd(F,anim){const T=TS,m=F.m;if(!T||!$('#tst'))return;const calm=!anim;T.end={v:{...slicePts(m)}};tsLast(T,F);await tsWait(700,calm);const W=tsWhy(F,T.v0,T.end.v);
+ T.end.why=W.length?W.map(o=>`<p><b class="${o.d>0?'tsup':'tsdn'}">${o.l} ${o.d>0?'+':'−'}${Math.abs(o.d)}</b> ${esc(o.t)}</p>`):['<p>A steady five years. No slice moved much.</p>'];T.end.n=0;tsLast(T,F);
+ while(T.end.n<T.end.why.length){await tsWait(450,calm);T.end.n++;const e=$('#tswhy');if(e&&e.children[T.end.n-1])e.children[T.end.n-1].classList.add('in')}
  if(anim&&!m.spk&&m.age>=24&&Math.random()<=.35){m.spk=1;flkLed('pie');flicker($('#tspie'))}
- if(lb){lb.className='btns tsnx';lb.innerHTML='<button class="go" id="tsn">See how it went</button>';await new Promise(r=>$('#tsn').onclick=r);lb.innerHTML=''}TS=null}
+ await new Promise(r=>{T.end.go=r;tsLast(T,F)});const lb=document.querySelector('.livebar,.tsnx');if(lb)lb.innerHTML='';TS=null}
+/* the stage once the five years are over. Drawn from what TS holds, so a redraw while the player reads keeps the reasons and the button */
+function tsLast(T,F){const m=F.m,E=T.end;if(!$('#tst'))return;document.querySelectorAll('#tst .tsyr span').forEach(s=>s.className='dn');$('#tsa').textContent=DA(m)<m.age&&!m.alive?DA(m):m.age;$('#tsi').textContent=Ck(T.R.reduce((a,y)=>a+(y?y.go.in:0),0));$('#tsil').textContent='came in over the five years';$('#tsgr').textContent='';$('#tswh').textContent='Where it went';tsPie(T,E.v,1);
+ const w=$('#tswhy');if(E.why&&w.children.length!==E.why.length){w.innerHTML=E.why.join('');[...w.children].forEach((e,i)=>e.classList.toggle('in',i<E.n))}
+ if(E.go){const lb=document.querySelector('.livebar,.tsnx');lb.className='btns tsnx';lb.innerHTML='<button class="go" id="tsn">See how it went</button>';$('#tsn').onclick=E.go}}
