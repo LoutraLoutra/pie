@@ -4,7 +4,7 @@
    Ten free squares for a full-time worker is 35 hours a week, as the ONS finds (33.6; Leisure time in the UK, 2015); parents of under-fives have about 29, retired people 51.
 
    F.wk  = squares given to exercise (h), people (r), fun (f) and learning (l). This is what the player sets.
-   F.pips = the same time as the slices read it (a square is .4, so ten squares weigh what four free-time points did), plus the squares of activities of the same kind.
+   F.pips = the same time as the slices read it (a square is .4, so ten squares weigh what four free-time points did; past four of a kind it is half that, fwEff), plus the squares of activities of the same kind.
             Only trimPips() writes it. Never set F.pips by hand: set F.wk and call trimPips(F).
    F.fwp = which square the player chose for what. Only for the picture: it never changes a number.
    F.fwN = {open, free, fix, had} from the last trimPips: open squares are the sofa, and too few free ones wear people down (fwRest, called by slices()).
