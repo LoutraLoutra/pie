@@ -42,6 +42,8 @@ jobs:
         run: tools/ci-check.sh "Benefit rules" node tools/rules.js
       - name: Pay (the advert is what is paid, nobody employed is below the legal minimum)
         run: tools/ci-check.sh "Pay" node tools/pay-check.js
+      - name: Money panel (what is drawn, what was earned, no peek at the years to come)
+        run: tools/ci-check.sh "Money panel" node tools/panel-money-check.js
       - name: Homes near a top school (the card, the tooltip and the engine agree)
         run: tools/ci-check.sh "Homes near a top school" node tools/school-cost-check.js
       - name: Inheritance (an heir who dies before the giver)

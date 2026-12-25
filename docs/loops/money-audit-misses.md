@@ -67,3 +67,10 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - New audit rule: `tools/cc-check.js` plans and plays the same year for eight households, claimed and not claimed, and compares each kind of help.
 - Proof: fails on v72.42 (7 mismatches in Relief), passes on v72.43.
 - Still rough: the forecast repeats this year five times, so a family whose savings will soon fall low enough for Relief sees a shortfall a little too large.
+
+### 2026-12-25: the money panel counted the pension twice, and gave away the luck ahead (up to v72.66)
+- Seen by: Loutra, whose notes on the panel ("too much text", "a quarter") led Claude to check its figures while drawing a mock-up.
+- What went wrong: "Drawn from savings" gave the yearly share of savings plus the pension again (◕3.78m for ◕2.09m), so a draw of up to about 8% could be called "as planned", and a locked pension counted too. "Last year your money earned a quarter of your living costs" showed for anything over a quarter. The usual growth of savings left out an open pension. The average, best and worst years came from the whole game's markets, years to come included. Balances were right; only the words were wrong.
+- Why the audit missed it: the audit checks the years that are played. Nothing compared the panel's sentences with the pots beside them, and nothing asked whether a figure on screen moves when only the future does.
+- New audit rule: `tools/panel-money-check.js` (every pull request) compares each sentence with the pots it speaks of, tests the 4% line just under and just over, and swaps the years to come to see that nothing on the panel moves.
+- Proof: fails on v72.66 (all four), passes with the fix.
