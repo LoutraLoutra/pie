@@ -61,8 +61,8 @@ function trimPips(F){const off=[],K=PIPS.map(([k])=>k);if(!F.wk){/* a save from 
  const W=fwWeek(F);F.fwN={open:Math.max(0,W.free-fwActN(F)-sum()),free:W.free,over:W.over};return off}
 /* the same, and the player hears about it: the calendar says what had to give */
 function fwTrim(F){const off=trimPips(F);if(off.length&&F.human)F.fwGave=[...new Set([...(F.fwGave||[]),...off])];return off}
-/* computer families share their week out in character, and leave two squares for the sofa */
-function fwBot(F,base){const A=Math.max(0,pipsAvail(F)-2),K=Object.keys(base),t=K.reduce((a,k)=>a+base[k],0)||1;F.wk={};let n=0;K.forEach(k=>{F.wk[k]=Math.floor(A*base[k]/t);n+=F.wk[k]});K.sort((a,b)=>base[b]-base[a]);for(let i=0;n<A;i++,n++)F.wk[K[i%K.length]]++;trimPips(F)}
+/* shares a week out by weights. Computer families do it in character and use every square, as they used every point before; keep = squares left for the sofa */
+function fwBot(F,base,keep=0){const A=Math.max(0,pipsAvail(F)-keep),K=Object.keys(base),t=K.reduce((a,k)=>a+base[k],0)||1;F.wk={};let n=0;K.forEach(k=>{F.wk[k]=Math.floor(A*base[k]/t);n+=F.wk[k]});K.sort((a,b)=>base[b]-base[a]);for(let i=0;n<A;i++,n++)F.wk[K[i%K.length]]++;trimPips(F)}
 /* open squares are the sofa: good up to a point. Under about two free hours a day wears people down, and so do long empty days (Sharif, Mogilner and Hershfield, 2021) */
 function fwRest(F,a){const w=F.fwN;if(!w)return;const s=Math.max(0,4-w.free)+w.over;a('f','Evenings on the sofa',.9*Math.min(4,w.open));a('h','Time to rest',.6*Math.min(3,w.open));
  if(w.open>9){a('f','Long empty days',-3);a('p','Long empty days',-3)}if(s>0){a('h','No time to rest',-2.5*Math.min(4,s));a('f','No time of their own',-1.5*Math.min(4,s))}}

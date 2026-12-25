@@ -146,7 +146,7 @@ const FMEV=[{k:'mum',ic:'bowl',t:()=>'Supper at Mum\'s',s:['r'],w:{r:1},ok:m=>!(
 {k:'shift',ic:'clock',t:()=>'Extra shifts',s:[],w:{},ok:m=>!(m.uni),say:['I know every song the night radio plays.','I fell asleep on the bus and woke up at the marsh. Twice.','They gave me my own mug at work. I\'m not sure it\'s good news.','The night cleaner and I are on first-name terms. Hers is Dot.']}];
 /* the free squares of the week, shared out the way the evenings were */
 function fmPips(F){const m=F.m,n=m.fmy.n,w={h:0,r:0,f:0,l:0};let tot=0;for(const e of FMEV){const c=n[e.k]||0;tot+=c;for(const k in e.w)w[k]+=c*e.w[k]}if(!tot)return;
-  /* extra shifts are work: one evening of the week, until the plan at 23 */const sh=Math.ceil(2*(n.shift||0)/tot-.25);m.fwSh=sh>0?{n:sh,to:23}:null;if(Object.values(w).some(v=>v))fwBot(F,w);else trimPips(F)}
+  /* extra shifts are work: one evening of the week, until the plan at 23 */const sh=Math.ceil(2*(n.shift||0)/tot-.25);m.fwSh=sh>0?{n:sh,to:23}:null;if(Object.values(w).some(v=>v))fwBot(F,w,2);else trimPips(F)}
 /* one dilemma: {q, o:[{ic,t,d,say,f}]}. f changes the life through the same doors as any other card */
 function fmDil(F){const m=F.m,mate=fmMate(m),D=m.fmy.d,app=/^Apprentice/.test(m.job||''),free=!m.home&&!(m.pt&&m.pt.on),mv=fmMv(m,'kiln'),cls=m.fmy.n.class||0;
   const L=[free&&m.fmHome==='own'&&{k:'flat',mate:1,st:'m',q:`${mate} turns up with two bags and a radio. “My room's gone damp. You've got a big cupboard, haven't you?”`,o:[
