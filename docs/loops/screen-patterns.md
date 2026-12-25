@@ -66,3 +66,10 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Fix: `ptNextDr()`, `lateOf()`, `fSize()`, `pfKeep()`, and "The same gifts as last time" on the plan.
 - Why no check caught it: checks tested what each screen says, not whether a promise on one screen has a way to be kept on another. The home scene's own tests passed the flag in by hand. `tools/old-notes-check.js` reads the home, the plan and the card from the same life.
 - Process: a batch of notes was worked through once and nobody went back to count. Before a batch of notes is closed, check each note in the player's own save.
+
+### 2026-12-25: the last screen of a life said everything twice
+- Notes: Loutra, 20 Dec, v71.25 (Gabe), notes 24 to 27: a wall of repeated gift text, echoes from other timelines, the money table and everyone's pies at the end of a life. Layout picked from a mock-up on 25 Dec.
+- What was wrong: each release added its own block to the page. The heir's gifts were a sentence of eight equal gifts, the scores stood in two tables, and the money panels of a living meeple stayed on after the funeral. Worse, the pie under the late meeple's name was already the heir's.
+- Fix: `js/48-last-screen.js`. One picture per question: who they were, where the money went, what comes next, what they wanted to say, how the five families did.
+- Why no check caught it: the checks read each block alone. None asked whose pie it was, or whether two blocks said the same thing.
+- New check: `tools/last-screen-check.js`.

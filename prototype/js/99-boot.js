@@ -362,6 +362,7 @@ CARDS.push(...DCARDS);
  const add=(c,g)=>{const o=c.ok;c.ok=o?(m,F)=>g(m,F||FofM(m))&&o(m,F):(m,F)=>g(m,F||FofM(m))};
  CARDS.forEach(c=>{if(G[c.id])add(c,G[c.id])});BUMPS.forEach(b=>{if(GB[b.id])add(b,GB[b.id])})}
 {const _dc=drawCard;drawCard=function(F){try{const id=rescueFor(F);if(id){F.seenC[id]=(F.seenC[id]||0)+1;return id}}catch(e){if(window.__audit)console.error(e)}return _dc.apply(this,arguments)}}
+['click','mouseover','focusin'].forEach(k=>document.addEventListener(k,lsSay));
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lopen');if(!b)return;const w=b.closest('.willw');if(!w)return;w.querySelector('.lenv').hidden=true;w.querySelector('.lwrap').hidden=false;setTimeout(()=>{try{w.querySelector('.lwrap').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}catch(_){}},60);try{const r=S.hand.rows.find(x=>x.F===S.fam[S.cur]);if(r)r.lOpen=1}catch(_){}try{SND.play&&SND.mode!==2&&SND.play('cookie')}catch(_){}});
 document.addEventListener('click',e=>{const p=e.target.closest&&(e.target.closest('[data-pet],.fam .petf')||homePet(e.target));if(!p)return;const m=petM();if(!m||!m.pet)return;seenF('pets');const r=p.getBoundingClientRect();petHeart(r.left+r.width/2,r.top);p.classList.remove('petted');void p.offsetWidth;p.classList.add('petted');petSound(m.pet.k,(PETX[m.pet.k]||{}).st||'wag')});
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{petTick()}catch(e){}return x}}
