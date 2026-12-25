@@ -1,4 +1,4 @@
-// Graduate pay check (v72.65): a degree is counted once.
+// Graduate pay check (v72.66): a degree is counted once.
 // Loutra, 24 Dec 2026: "is the rise in pay too fast?" A senior developer earned ◕140,000. The pay table already holds what everybody in a job
 // earns, graduates included, and the engine then added up to 30% for the degree on top.
 //  1. In every job where most people have a degree, an average worker in their early forties (graduates and non-graduates in their real shares,
