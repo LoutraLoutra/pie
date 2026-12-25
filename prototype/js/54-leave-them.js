@@ -154,7 +154,7 @@ function ltDue(F){const m=F.m,a=m.age,L=m.lt,G=m.ltG,O=m.ltO;if(m.alive===false|
   const big=[...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length;if(big>=3||m.sch2==null&&lnKid(m,10,10)&&lnDue(F)||ncNine(m)||hfReady(F)||enReady(F))return null;
   if(L&&L.st==='wait'&&(onWork(F,m)||a-L.at>=3))return'got';if(L&&(L.st==='snap'||L.st==='done'))return'last';
   if(G&&!G.aft&&ltLast()&&a-G.at>=5&&a-G.at<=9&&m.kids.some(k=>k.fs===G.kid&&!k.dead&&!k.gone))return'after';
-  const k=ltKid(m);if(k&&!G&&big<(kidAge(m,k)>=26?3:2)&&!m.crg&&!m.cp&&!(m.d.card>0)&&a<=70&&liquid(m)>=5*ltSum().a+costs(m)/2)return'give';
+  const k=ltKid(m);if(k&&!G&&big<(kidAge(m,k)>=24?3:2)&&!m.crg&&!m.cp&&!(m.d.card>0)&&a<=70&&liquid(m)>=5*ltSum().a+costs(m)/2)return'give';
   if(O&&!O.back){const y=a-O.at;if(y<5||big>=(y>7?3:2))return null;if(y>10||O.k==='new'&&(m.track!==O.tr||!onWork(F,m))||O.k==='stay'&&(!onWork(F,m)||m.track!==O.tr)){O.back=a;return null}return'back'}
   return!O&&act()>0&&a>=24&&a<=62&&big<2&&!m.crg&&!m.cp&&!(F.kk&&F.kk.act===act())&&ltLeft(m)&&kkSafe(F)?'own':null}
 /* called once a year from liveYears, before the three knocks: pays this year's coins, then plays what is due */
