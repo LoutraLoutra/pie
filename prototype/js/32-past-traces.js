@@ -86,6 +86,6 @@ const TRCARDS=[
  {l:'Ask what happened to them',s:'She remembers.',stay:1,ok:m=>m.trS===1,f:m=>{m.trS=2;return''}},
  {l:'Thank her, and take it inside',s:'Deal with it alone. The interest carries on.',tag:'risky',ok:m=>!!m.trS,f:m=>`“Course,” said Hilda. “You know where I am.” It went behind the clock, with the others. ${brNo(m)}`}]},
 {id:'clock',ty:'Hard choice',st:'SF',max:6,t:'Behind the clock',due:m=>debtDue(m)&&!(m.trH&&!m.brNo&&!m.brA),ok:m=>debtDue(m)&&!(m.trH&&!m.brNo&&!m.brA),pic:()=>clockSVG(),
- x:m=>`The clock on the shelf has started to lean. That's the red envelopes behind it: ${C(m.d.card)} on the card, and climbing.<br><br>There's a notice up at the library. “Free debt table. ${hdTown().L[1]?'The Proving Room':'Next town'}, Tuesdays. Bring the envelopes. Yes, all of them.”${bkSay(m)}`,c:[
+ x:m=>`The clock on the shelf has started to lean. That's the red envelopes behind it: ${C(m.d.card)} on the card, and climbing.<br><br>There's a notice up at the library. “Free debt table. ${hdTown().L[1]?'Community hall':'Next town'}, Tuesdays. Bring the envelopes. Yes, all of them.”${bkSay(m)}`,c:[
  {l:'Take them on Tuesday',s:'It costs nothing. They help you make a plan.',tip:BRTIP,tag:'smart',f:(m,F)=>`The woman at the debt table opened every one, and made two piles. She said she had seen worse. She says that to everyone. ${brStart(m,F)}`},
  {l:'Straighten the clock',s:'Deal with it alone. The interest carries on.',tag:'risky',f:m=>`${esc(m.name)} moved the clock forward a bit, to make room. ${brNo(m)}`}]}];
