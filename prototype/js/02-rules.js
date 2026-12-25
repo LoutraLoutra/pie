@@ -71,7 +71,7 @@ style:{t:['Junior stylist','Hairdresser','Senior stylist','Salon owner'],p:[2200
 teach:{t:['Teaching assistant','Teacher','Head of department','Head teacher'],p:[22000,38000,52000,73000],fx:{p:2},pen:'db',gq:1},
 civil:{t:['Revenue clerk','Revenue inspector','Senior inspector','Revenue director'],p:[27000,38000,58000,105000],fx:{},pen:'db'},
 law:{t:['Paralegal','Solicitor','Senior associate','Partner'],p:[26000,50000,80000,150000],fx:{f:-2,h:-1},pen:'dc',grad:1,ai:1},
-medic:{t:['Healthcare assistant','Junior doctor','Doctor','Consultant'],p:[24000,53000,72000,120000]/* v72.66: NHS doctors' whole pay, extra shifts included (Nuffield Trust 2025/26, first year £45,900, registrar £80,500, consultant £161,600), plus the 2026/27 rise. It was too low, hidden by the old degree bonus */,fx:{p:3,h:-1},pen:'db',grad:1},
+medic:{t:['Healthcare assistant','Junior doctor','Doctor','Consultant'],p:[24000,53000,72000,120000]/* v72.67: NHS doctors' whole pay, extra shifts included (Nuffield Trust 2025/26, first year £45,900, registrar £80,500, consultant £161,600), plus the 2026/27 rise. It was too low, hidden by the old degree bonus */,fx:{p:3,h:-1},pen:'db',grad:1},
 gig:{t:['Delivery rider','Courier','Courier contractor','Courier firm owner'],p:[21000,26000,32000,48000],fx:{f:1},pen:'none',gig:1,hr:1},
 art:{t:['Street musician','Session musician','Working artist','Touring artist'],p:[12000,22000,32000,70000],fx:{p:4,f:3},pen:'none',gig:1,hr:1},
 build:{t:['Labourer','Bricklayer','Site manager','Building firm owner'],p:[24000,35000,50000,70000],fx:{h:1},pen:'dc',se:[3],hr:1},

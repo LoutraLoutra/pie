@@ -73,4 +73,11 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - What went wrong: the pay table holds what everybody in a job earns in the UK, graduates included, and the engine added up to 30% for the degree on top. The bonus dates from v70.25, when a degree opened no jobs, so it had to stand for the whole graduate advantage. Graduate job offers came in v70.48 and nobody took the bonus down. Doctors' table pay was too low, and the bonus hid it.
 - Why the audit missed it: every pay check compared the game with itself (advert against payslip) or with the legal minimum. Nothing compared a job's final pay with real UK pay for that job.
 - New audit rule: `tools/grad-pay-check.js` (every pull request) compares the final pay in 15 graduate jobs, and doctors at three stages, with ONS and NHS figures, and caps what a degree adds inside one job.
-- Proof: fails on v72.63 (six kinds of failure), passes on v72.66.
+- Proof: fails on v72.63 (six kinds of failure), passes on v72.67.
+
+### 2026-12-24: the plan ignored "Swap pay for pension" (up to v72.63)
+- Seen by: Loutra asked what ticking the box does to the money now and in future. Claude found the bug while working out the answer.
+- What went wrong: the year took the swapped pay out of take-home and put it in the pension, but the plan's budget, its pay chart and its student loan payment did not. In Loutra's own game the plan promised about 13,500 a year more than would arrive.
+- Why the audit missed it: the audit checks the years that were played, and those were right. `tools/cc-check.js` compares the plan with the year for benefits and childcare only.
+- New audit rule: `tools/plan-words-check.js` plans and plays the same year with and without the tick, for sixteen households, and compares take-home, the amount swapped, the student loan and the words under the tick. The plan's list of figures now reads the budget instead of doing its own sums.
+- Proof: fails on v72.63, passes on v72.67.

@@ -11,6 +11,8 @@ When the same kind of complaint comes back from playtest notes (for example "too
 
 3. **A recap closes one thing and opens one.** It is always saved, so stopping there costs nothing, and it says "Saved" on a player's first two recaps only. It answers last turn's question, and ends on one question that is truly open in this life. Never two, never a tease the game already knows the answer to, and never anything that costs the player for stopping. Celebration (the ✦ card and its chime) belongs to a decision from an earlier turn that paid off, not to luck or to finishing a turn. `tools/pull-check.js` and `tools/journey.js` check this on every pull request. (From Loutra's 21 Dec go-ahead on the ethical engagement research.)
 
+4. **A money choice says its limit and its effect.** If a rule caps it, the last button is that cap and says so ("Most allowed: ◕20k"). If it moves money between now and later, one line under it says what it costs this year and what it could become, worked out by the plan's own budget. (From Loutra's notes of 19, 20 and 24 Dec.) `tools/plan-words-check.js` checks the ISA and the salary swap.
+
 ## Entry format
 
 ```
@@ -37,3 +39,9 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Screen rule: 2, now also for moments, dreams and Mira
 - Process change: earlier rounds fixed the lines and left the finding to a reader. `tools/pull-check.js` now fails on the ones a script can see, and the story-check brief asks for the rest every time.
 - Other screens checked: the funeral, the will line on the handover, retirement choices with Mira, the partner news card
+
+### 2026-12-24: what is the most I can put in, and what does this tick do?
+- Notes: Loutra, 19 Dec ("I don't think this makes sense", on the salary swap) and 20 Dec (top the ISA up to the full allowance); Loutra again on both, 24 Dec, v72.63
+- Screen rule: 4
+- Why it came back: the first fixes added the missing number (the pay it works from, a ◕20k button) but not what the number means to the player.
+- Other screens checked: the mortgage tick has the same gap and has its own pull request. Not yet checked: the pension boxes and the student loan slider
