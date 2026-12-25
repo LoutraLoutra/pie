@@ -79,9 +79,6 @@ const CARDS=[...OFFERS.map(offerCard),
  {l:'Go without for a fortnight',tag:'safe',f:m=>{seenF('bnpl');m.lv.h-=2;m.lv.f-=3;return'Beans, toast, walking everywhere. It was a long two weeks, but it was over.'}}]},
 {id:'lend',ty:'Opportunity',max:1,st:'BP',t:'A loan to a friend',x:()=>'An old friend asks to borrow ◕2,000 "until payday". They have asked before.',c:[  {l:'Lend it',s:'Maybe you get it back',tag:'family',f:(m,F)=>{const h=pay(F,2000);if(rn(m)<.5){addA(m,'cash',2000);m.lv.r+=3;return'Paid back in full, with a bottle of wine. '+h+' came back.'}m.lv.r-=2;return'Paid '+h+'. It never came back, and neither did the friend.'}},  {l:'Say no kindly',tag:'safe',f:m=>{m.lv.r-=3;return'They said they understood. They didn\'t call for a while.'}}]},
  {id:'move',ty:'Opportunity',max:1,st:'BP',t:'A job across the island',x:()=>'A job in Gildhaven pays 15% more, but it means leaving your friends and family behind.',ok:m=>m.age<55&&!m.retired,c:[  {l:'Take it',s:'Pay up 15%; Relationships down for a long while',tag:'risky',f:m=>{payUp(m,1.15);m.lv.r-=10;m.lv.p+=3;return'Better pay, a lovely flat, and nobody to call on a Sunday.'}},  {l:'Stay',tag:'family',f:m=>{m.lv.r+=3;return'You stayed. Your mother pretended she wasn\'t relieved.'}}]},
-{id:'startup',ty:'Opportunity',st:'BP',t:'Friend\'s startup',x:()=>'A friend\'s startup wants ◕10,000. "It\'s the next big thing."',ok:m=>liquid(m)>10000,c:[
- {l:'Invest ◕10,000',s:'Most startups fail; a few win big',tag:'risky',f:m=>{take(m,10000,null);addA(m,'biz',10000);return'◕10,000 into the startup.'},ck:'basket'},
- {l:'Pass',tag:'safe',f:m=>{m.lv.r-=4;return'You wish them luck. They went quiet on you for a while, and the next few dinners were awkward.'}}]},
 {id:'platinum',ty:'Temptation',st:'BP',t:'The Platinum Fund',x:()=>'A salesperson wants to move your index fund to their "Platinum" star fund. Fee 1.5% a year instead of 0.2%.',ok:m=>m.idx>3000,c:[
  {l:'Switch it all',s:'Move your index fund into the Star fund',tag:'fun',f:m=>{const v=m.idx;take1(m,'idx',v);addA(m,'star',v);return C(v)+' moved to the Star fund.'},ck:'chef'},
  {l:'Keep the cheap fund',tag:'smart',f:()=>'You kept the 0.2% fund.',ck:'leaks'}]},
@@ -401,6 +398,8 @@ const ro=new ResizeObserver(renderChart);ro.observe($('#chart'));
 if(S.phase==='living')S.phase='plan';
 try{tkInit()}catch(e){console.error(e)}
 try{trailInit()}catch(e){console.error(e)}
+/* the bag made from an old sail, new to mended (56) */
+for(const i of[0,1,2,3])ONTHING['bag'+i]=suThing(i);
 render();
 window.__ew=v=>{EARLYW=v};window.__t={budget,costs,wage,liquid,newPartner,foreWarn,drainMo:typeof drainMo!=='undefined'?drainMo:null,pipsAvail};window.__pie={face,avatar,get S(){return S},set S(v){S=v},newGame,startChapter,chooseCard,donePlan,afterPass,liveYears,crashChoice,freeChoice,recapNext,handNext,famScore,nw,ratio,render,newPartner,ptCand,TRACKS,ptEnd,ptNewsHTML,drHow,graveHTML};
 /* v71.93: claim, from the plan, help that was turned down before */

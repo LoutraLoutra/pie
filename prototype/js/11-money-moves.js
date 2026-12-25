@@ -5,7 +5,7 @@
 /* v70.79 (Loutra): a foundation is named for someone loved and gone (or Billy), not for the founder. Those who care about the seventh slice tend to honour whose shoulders they stand on */
 /* v70.80 (Loutra): a foundation grows with every gift across the generations. Tier 1 a plaque, 2 a carved sign and more help, 3 a stone arch and a hall in its town */
 const fndCk=fd=>fd.ck||Object.keys(CAUSES).find(k=>CAUSES[k].f===fd.cf)||'kids';
-/* v72.86: a tin of under 100k is too small for a building or an advice desk, and one that has given everything away has stopped helping */
+/* v72.87: a tin of under 100k is too small for a building or an advice desk, and one that has given everything away has stopped helping */
 const fTier=fd=>!fd||fd.pot<1||fd.ck==='tin'&&fd.amt<1e5*DRG()?0:fd.amt>=1e6*DRG()?3:fd.amt>=3e5*DRG()?2:1;
 /* v72.69 (Loutra's Gabe note 15): the foundation's building on the hill keeps growing after the arch at 1m: a hut, a house, a hall, a hall with a wing, and the whole thing with a clock */
 const fSize=fd=>{const a=fd?fd.amt/DRG():0;return!fd||fd.ck==='tin'&&a<1e5?0:a>=6e6?5:a>=3e6?4:a>=1e6?3:a>=3e5?2:1};

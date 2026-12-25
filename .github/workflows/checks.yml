@@ -249,6 +249,10 @@ jobs:
       - name: What do you leave them (every gift from both sides, every coin, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "What do you leave them" node tools/leave-them-check.js
+      # The card that remembers (56-start-up.js): three lives, every answer and every kind of luck, through the real handovers.
+      - name: The card that remembers (three lives, each knows only what it was told)
+        timeout-minutes: 4
+        run: tools/ci-check.sh "The card that remembers" node tools/start-up-check.js
       # The table (57-the-table.js): a foundation from start to finish. Every size, speed, pair of chairs and letter, and a tin that adds up.
       - name: The table (every foundation and letter, on a phone)
         timeout-minutes: 4

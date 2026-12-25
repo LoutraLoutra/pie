@@ -6,7 +6,7 @@
    Each letter is one of three kinds: now (helps today), again (has to be paid for again and again), law (goes after the cause, and can fail). A chair adds a line you can't see without it, and has a vote. Both against means theirs is chosen.
    F.fnd = {by: named for, fdr: founder, cf, cw, ck: 'tin' for these (older ones keep their cause), reg, ch, amt: all that ever went in, pot: what is left, out: given away, last: last year's, gr: growth, yr: years since it started, len: 'ten' | 'gen' | 'ever', cm: {s, y}: promised to letters,
      T: {fs: the founder's face, a0, c, u, peg: the cast, ch: ['peg', 'sin', 'lamb'], r: [{k: 'damp' | 'bus', at, z: size, w: kinds paid for, lost: 1 overruled, win: the law came good, sum: what they cost, s: age it was shown}], end}}.
-   Every foundation now spends (tbTick, once a year for every family): 60% shares and 40% bonds, 0.85% a year in charges, then the year's giving. Always amt + gr - out = pot. Foundations from before v72.86 are treated as 'ever'.
+   Every foundation now spends (tbTick, once a year for every family): 60% shares and 40% bonds, 0.85% a year in charges, then the year's giving. Always amt + gr - out = pot. Foundations from before v72.87 are treated as 'ever'.
    Money: a gift is final, tax relief is capped by the tax really paid, and half a year's costs stay in the Safety jar when they can. The prices in TBC are the game's own guesses at UK prices, not rules.
    No score, no praise, and no card says which answer was best. Scenes are for players' families only, never in the audits, and count as big scenes. Functions and plain data only. Check: tools/table-check.js */
 
