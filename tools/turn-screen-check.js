@@ -24,6 +24,9 @@ async function one(b,[tag,o]){n++;const p=await open(b,o);p.on('pageerror',e=>ba
   if(!(r.home<r.gen&&r.gen<r.me&&r.me<=r.pie&&r.money<r.plan&&r.me<r.plan)||r.home==null||r.pie==null)bad('the page is in the wrong order',tag+': '+JSON.stringify(r));
   if(r.esi.join()!=='Earn,Spend,Invest,Do')bad('"What next?" is not Earn, Spend, Invest, Do',tag+': '+r.esi);if(r.over.length)bad('a box is shorter than what is in it',tag+': '+r.over);if(r.x)bad('the page scrolls sideways',tag+': '+r.x);if(r.dup.length)bad('the same box twice',tag+': '+JSON.stringify(r.dup));
   if(Math.abs(r.w[0])>1||r.w[2]-r.w[1]>20)bad('the home is not as wide as the window',tag+': '+r.w);if(tag!=='iphone'&&!r.side)bad('nothing stands on either side of the home',tag);
+  /* a rung of the ladder keeps room for its words, however long its money line is (v72.78: on a phone the ISA rung was a column two words wide) */
+  const nar=await p.evaluate(()=>{const F=ME();F.lad=['card','safe','isa','sl'];F.isaMax=true;F.isaAmt=0;render();return[...document.querySelectorAll('#plan .ladg .rung')].filter(e=>e.checkVisibility()).map(e=>[Math.round(e.querySelector('.rb').clientWidth/e.clientWidth*100),e.querySelector('.rb').innerText.slice(0,30)]).concat([[document.querySelector('#plan [data-isaamt]')?100:0,'no ISA rung']]).filter(x=>x[0]<50)});
+  if(nar.length)bad('a rung is squeezed',tag+': '+JSON.stringify(nar));
   /* a redraw keeps the street */
   if(tag!=='iphone'&&!(await p.evaluate(async()=>{const e=document.querySelector('#homesc');e.dataset.k='';renderHome();await new Promise(r=>setTimeout(r,100));return!!e.querySelector('.tsside')})))bad('the street is gone after a redraw',tag);
   /* the partner's quick look */
