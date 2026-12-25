@@ -256,6 +256,10 @@ jobs:
       - name: The card that remembers (three lives, each knows only what it was told)
         timeout-minutes: 4
         run: tools/ci-check.sh "The card that remembers" node tools/start-up-check.js
+      # The table (57-the-table.js): a foundation from start to finish. Every size, speed, pair of chairs and letter, and a tin that adds up.
+      - name: The table (every foundation and letter, on a phone)
+        timeout-minutes: 4
+        run: tools/ci-check.sh "The table" node tools/table-check.js
       # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
       - name: Around the home (seven regions, thriving to shut)
         timeout-minutes: 3
