@@ -5,7 +5,7 @@
 //  - the plain card turns up beside the story, or goes missing for computer families and the audits;
 //  - a scene is due at the wrong time, twice, in a crowded five years, in debt, or for a computer family;
 //  - a card is broken, too long, taller than the phone, or explains itself; or the bag isn't in the home.
-// Then it lives whole games with ordinary End turns from each of the three starts, to see that the scenes really come.
+// Whole games are left to the journey bots (tools/journey.js), which meet all three asks with ordinary End turns.
 // Usage (repo root): node tools/start-up-check.js   (HTML=... for another build, SHOTS=folder to keep pictures)
 require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
 const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
