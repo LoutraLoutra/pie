@@ -1,4 +1,4 @@
-// The last screen of a life (48-last-screen.js, Loutra's Gabe notes 24 to 27). Builds many different endings and reads the page. Fails when:
+// The last screen of a life (49-last-screen.js, Loutra's Gabe notes 24 to 27). Builds many different endings and reads the page. Fails when:
 //  - the two money bars don't add up to what was given in life and what was left (estate, life cover, the jar), or their tax isn't the tax the game took;
 //  - the headline ("75p in every coin") or the seven-year note says another figure than the game's own tax sums;
 //  - the heir's line shows more or less money than the heir's life starts with and is still due, or labels sit on top of each other;

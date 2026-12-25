@@ -1,4 +1,4 @@
-/* 48-last-screen.js: the last screen of a life, on one page (Loutra's Gabe notes 24 to 27; layout "One page", 25 Dec).
+/* 49-last-screen.js: the last screen of a life, on one page (Loutra's Gabe notes 24 to 27; layout "One page", 25 Dec).
    After the funeral, the grave and the will: the goodbye, where the money went, what the heir gets and when, the letter, and the five families in one ranked table.
    It only reads the handover row (S.hand.rows): no money, slice or score may change here. Who got what is a fact about money, never about how good the life was.
    Check: tools/last-screen-check.js */
