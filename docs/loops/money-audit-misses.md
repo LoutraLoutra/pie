@@ -74,3 +74,9 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Why the audit missed it: the audit checks the years that were played, and those were right. `tools/cc-check.js` compares the plan with the year for benefits and childcare only.
 - New audit rule: `tools/plan-words-check.js` plans and plays the same year with and without the tick, for sixteen households, and compares take-home, the amount swapped, the student loan and the words under the tick. The plan's list of figures now reads the budget instead of doing its own sums.
 - Proof: fails on v72.63, passes on v72.65.
+
+### 2026-12-25: giving was three different sums
+- Found while making the activities say their money the same way (Loutra's note, 24 Dec). The menu and Mira's chat took 5% of full pay, even with pay swapped for pension or cut by caring hours; the plan took it before the pension; the year took it from what was left. At ◕140k with the swap: ◕8,104, ◕8,530 and ◕5,104.
+- Fix: `budget()` works it out as `year()` does, and `giveW()` reads `budget()`.
+- Why no audit caught it: the audits check that a year adds up, not that the plan promised the same year.
+- New rule: `tools/plan-words-check.js` compares menu, plan and year for giving, over pay, swap and caring. Fails on v72.66, passes after.
