@@ -3,6 +3,7 @@
 //  - a region has no welcome sign with its name, or two regions share a line-up of trees or of animals;
 //  - a drawing holds NaN or undefined, or the page scrolls sideways;
 //  - a sign, boards, graffiti or tumbleweed says something else than the state of the place (busy: whole; thinning: a letter hangs; shut: it has fallen);
+//  - a shut place in a town that still turns out (three nights or more at the hall) has graffiti or tumbleweed, or no flower tubs; a thinning library has no volunteers' board;
 //  - the hall's lit windows are not its real nights (js/42-hall.js);
 //  - words on a sign take the page's text colour instead of their own (first build: dark on dark);
 //  - the car stands on the road, or a bike rider is drawn from the front (Loutra, 25 Dec);
@@ -18,14 +19,14 @@ async function one(b,[tag,o]){const c=await b.newContext({...o,reducedMotion:'re
     /* reading the town changes nothing: with the hall's record there and without it */
     for(const h of[undefined,{act:0,L:[0,1,0,1,1],out:{}},{act:-1,L:[1,1,1,1,1],out:{}}]){if(h)S.hall=h;else delete S.hall;const a=JSON.stringify(S);townFor(F);if(JSON.stringify(S)!==a)no('looking at the town changes the save',JSON.stringify(h))}
     delete S.hall;const real=townFor,el=document.querySelector('#homesc'),trees={},beasts={};let n=0;
-    const STATES=[{hall:[1,1,1,1,1],lib:2,yth:2,own:2},{hall:[0,1,0,1,0],lib:1,yth:1,own:1},{hall:[0,0,0,0,0],lib:0,yth:0,own:0}];
+    const STATES=[{hall:[1,1,1,1,1],lib:2,yth:2,own:2},{hall:[0,1,0,1,0],lib:1,yth:1,own:1},{hall:[0,0,0,0,0],lib:0,yth:0,own:0},{hall:[1,1,1,0,0],lib:0,yth:0,own:0}];
     for(const rg of Object.keys(VOICE))for(const[ai,age]of[20,38,60,72,86].entries())for(const[si,t]of STATES.entries()){n++;const at=`${tag}, ${VOICE[rg]}, ${age}, state ${si}`;m.reg=rg;m.age=age;window.townFor=townFor=F=>({...real(F),...t});el.dataset.k='';renderHome();tsWide();
       const v=el.querySelector('svg[data-wide]');if(!v){no('no town around the home',at);continue}
       if(/NaN|undefined/.test(v.outerHTML))no('a broken drawing',at);
       const w=v.querySelector('[data-town]');if(!w||w.dataset.town!==VOICE[rg]||!w.textContent.includes(VOICE[rg]))no('the welcome sign is wrong',at);
       const vb=v.getBoundingClientRect(),inn=e=>{const r=e.getBoundingClientRect();return r.left>=vb.left-2&&r.right<=vb.right+2};
       if(!inn(w))no('the welcome sign is cut off',at);for(const k of['hall','lib','yth']){const e=v.querySelector(`[data-place="${k}"] [data-sign]`);if(!e||!inn(e))no('a shared place is off the screen',at+': '+k)}
-      for(const e of v.querySelectorAll('[data-place]')){const k=e.dataset.place,lv=+e.dataset.lv,want=k==='fnd'?2:2-si;if(lv!==want)no('a place shows the wrong state',`${at}: ${k} ${lv}`);const sg=e.querySelector('[data-sign]');if(sg&&+sg.dataset.sign!==lv||!!e.querySelector('[data-fell]')!==(!!sg&&lv===0))no('a sign says something else',`${at}: ${k}`);if(!!e.querySelector('[data-graffiti]')!==(lv===0&&!!sg))no('graffiti in the wrong place',`${at}: ${k}`)}
+      for(const e of v.querySelectorAll('[data-place]')){const k=e.dataset.place,lv=+e.dataset.lv,want=k==='fnd'?2:si===3?(k==='hall'?1:0):2-si,cared=si===3&&lv===0;if(!!e.querySelector('[data-tubs]')!==cared)no('flower tubs in the wrong place',`${at}: ${k}`);if(k==='lib'&&!!e.querySelector('[data-volunteers]')!==(lv===1))no('the volunteers\' board is wrong',at);if(lv!==want)no('a place shows the wrong state',`${at}: ${k} ${lv}`);const sg=e.querySelector('[data-sign]');if(sg&&+sg.dataset.sign!==lv||!!e.querySelector('[data-fell]')!==(!!sg&&lv===0))no('a sign says something else',`${at}: ${k}`);if(!!e.querySelector('[data-graffiti]')!==(lv===0&&!!sg&&!cared))no('graffiti in the wrong place',`${at}: ${k}`)}
       if(!!v.querySelector('[data-tumbleweed]')!==(si===2))no('tumbleweed in the wrong town',at);
       for(const e of v.querySelectorAll('[data-sign] text,[data-town] text')){const s=getComputedStyle(e),L=(s.fill.match(/\d+/g)||[]).slice(0,3).reduce((a,x)=>a+ +x,0);if(L<560||s.stroke!=='none')no('a sign is hard to read',at+': '+e.textContent)}
       if(si===0){const T=[...new Set([...v.querySelectorAll('[data-tree]')].map(e=>e.dataset.tree))].sort(),A=[...new Set([...v.querySelectorAll('[data-animal]')].map(e=>e.dataset.animal))].sort();if(T.length<2)no('one kind of tree',at);if(!A.length)no('no animals',at);if(ai===1){trees[rg]=T.join();beasts[rg]=A.join()}}
