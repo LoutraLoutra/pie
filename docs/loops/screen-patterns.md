@@ -13,6 +13,7 @@ When the same kind of complaint comes back from playtest notes (for example "too
 
 4. **A money choice says its limit and its effect.** If a rule caps it, the last button is that cap and says so ("Most allowed: ◕20k"). If it moves money between now and later, one line under it says what it costs this year and what it could become, worked out by the plan's own budget. (From Loutra's notes of 19, 20 and 24 Dec.) `tools/plan-words-check.js` checks the ISA and the salary swap.
 5. **Choices that differ only in the amount share one card.** One title, one chip for each amount, one line of words. (Loutra and Max, 24 Dec.) `tools/plan-words-check.js` fails when two buttons on the plan read the same but for the number.
+6. **A story card can be followed the first time.** One plain sentence says who wants what from the meeple. Each answer says the nights, hours or money it takes on, never how it turns out. If it touches somebody else, a line shows it. Doubt sits in a look or half a remark, never in a warning. The picture shows who a person is and what a place is, and the words don't repeat it. Paragraphs stay under 33 words. Keep the odd small details: they are the feel. (Loutra, 25 Dec.) `tools/at-stake-probe.js` fails on a long paragraph or an answer with no line under it, in every story check; the rest needs a read as a first-time player.
 
 ## Entry format
 
@@ -80,3 +81,11 @@ When the same kind of complaint comes back from playtest notes (for example "too
 - Fix: `js/49-last-screen.js`. One picture per question: who they were, where the money went, what comes next, what they wanted to say, how the five families did.
 - Why no check caught it: the checks read each block alone. None asked whose pie it was, or whether two blocks said the same thing.
 - New check: `tools/last-screen-check.js`.
+
+### 2026-12-25: I liked the events, but some were hard to follow
+- Notes: Loutra, 25 Dec, v72.63 (Constance), after "Need to make it clearer to player that they are being asked to help" on the hall, 24 Dec
+- What was wrong: the question was hinted at and never asked, the answers were nice lines that didn't say what they took on, and people from an earlier, optional scene came back without being introduced. The line under the answers (44) was already there. It says how the year stands, not what is being asked.
+- Fix: two events reworked in a before and after mock-up with Loutra, then the same reading of all the others. Words and pictures only: no sum, slice or chance changed.
+- Why no check caught it: checks measured words on a card and what each answer moves, never whether a new player could say what was being asked.
+- New check: long paragraphs and bare answers, in `tools/at-stake-probe.js`. On v72.76 it fails on the house by the good school.
+- Other screens checked: the plain event cards, the evening after, the first Monday and the jar were read and left as they were.

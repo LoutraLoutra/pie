@@ -50,7 +50,7 @@ const ncAns=(fs,age,rg,set,h='A year today')=>[
   {ic:ncIc(ONIC.smile),t:'Tell her she\'s daft',d:'She is, a bit.',go:()=>{set(0);return[{h,svg:ncKit(rg,ncP(fs,age,120,{y:290,col:'#f2a93b'})+ncP(ncGranFs(fs),age+50,250,{y:290,col:'#2e9e5b',n:'Gran'}),{hooks:[0,0,0,NCC.gran],bowls:[120,250]}),p:['“I suppose I am,” said Gran, and she hung it back on the hook.','It was tomato soup. It was nice.']}]}}];
 const ncTea=(fs,age,rg)=>ncKit(rg,ncP(fs,age,110,{col:'#f2a93b'})+ncP(ncGranFs(fs),age+50,282,{on:NCC.gran,n:'Gran'}),{bowls:[110,282]});
 /* twelve, in a new player's childhood (31-first-mornings.js) */
-const soMomCoat=so=>{const fs=fmFs(so),rg=fmRg(so);return ncPlay({age:12,before:[{h:'A year today',svg:ncTea(fs,12,rg),p:['There\'s a new boiler, and it\'s lovely and warm. Gran has sat down to tea in her big green coat.','“A year today,” she says, and picks up her spoon.']}],o:ncAns(fs,12,rg,v=>{so.coat=v})})};
+const soMomCoat=so=>{const fs=fmFs(so),rg=fmRg(so);return ncPlay({age:12,before:[{h:'A year today',svg:ncTea(fs,12,rg),p:['There\'s a new boiler, and it\'s lovely and warm. Gran has sat down to tea in her big green coat.','“A year today since we ate in our coats,” she says, and picks up her spoon.']}],o:ncAns(fs,12,rg,v=>{so.coat=v})})};
 
 /* ---- the name ---- */
 /* who the baby could be named after: up to two people, and somebody new */
