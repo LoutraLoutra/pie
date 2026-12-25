@@ -41,5 +41,15 @@ const add=(t,k=1)=>{for(let i=0;i<k;i++)E(`noteAdd(${JSON.stringify(t)})`);E('no
   const by=Buffer.byteLength(c.text);return by<=4096&&/more in runs\//.test(c.text)&&notes().every(n=>n.sent)||`comment ${by} bytes`});
  await check('One note longer than a comment holds: it is cut, not refused',async()=>{reset();add('é'.repeat(3990));const s=await press('#notesend');const c=CM.sent[0];return c&&Buffer.byteLength(c.text)<=4096||`"${s}"`});
  await check('Store refuses: nothing marked sent, Claude not told about a batch that is not there, retry armed',async()=>{reset();CM.dbFail=true;CM.can='off';add('lost?');const s=await press('#notesend');return notes().every(n=>!n.sent)&&LS.getItem('pie-notes-retry')==='1'&&/try again/.test(s)||`"${s}"`});
+ // right-click (Loutra, 25 Dec): the first version could switch commenting on and never off
+ const L={mode:false,box:false,typed:false,held:0,opens:0};let cb=null;const say=()=>{if(cb){cb.mode(L.mode);cb.composing(L.box)}};
+ comments.openComposer=async()=>{L.opens++;if(L.typed)return{opened:false};L.box=true;say();return{opened:true}};
+ comments.customAnchors=async k=>{cb=k;L.held++;say();k.threads([]);return{domAnchor:(el,e)=>['p',{x:e.clientX,y:e.clientY}],compose:async()=>{if(L.box&&!L.typed)L.box=false;return{opened:false}},exitMode:()=>{if(!L.typed)L.mode=L.box=false},placed(){},release(){cb=null;L.held--}}};
+ const right=async sel=>{let menu=true;const el=$(sel);for(const t of['mousedown','contextmenu']){const e=new w.MouseEvent(t,{button:2,bubbles:true,cancelable:true});el.dispatchEvent(e);if(t==='contextmenu')menu=!e.defaultPrevented}await tick(450);return menu};
+ await check('Right-click switches commenting on, then off, then on again, and gives the pins back each time',async()=>{E('notesClose()');const s=[];for(let i=0;i<3;i++){await right('header');s.push(L.box)}return s.join()==='true,false,true'&&L.held===0||`${s} held ${L.held}`});
+ await check('Right-click also switches off commenting that claude.ai\'s own button turned on',async()=>{L.box=false;L.mode=true;L.opens=0;await right('header');return!L.mode&&!L.opens||`mode ${L.mode} opens ${L.opens}`});
+ await check('Words already typed in the comment box are never lost',async()=>{L.mode=false;L.box=L.typed=true;L.opens=0;await right('header');const r=L.box&&!L.opens;L.typed=L.box=false;return r||'the box closed or moved'});
+ await check('Text boxes and the notebook keep the browser menu, for pasting',async()=>{E('notesOpen()');L.opens=0;const menu=await right('#notesp #notet');return menu&&!L.opens||`menu ${menu} opens ${L.opens}`});
+ await check('Without the comment tool the browser menu stays',async()=>{E('notesClose();NOTE_RC=null');return await right('header')||'the menu was blocked'});
  for(const b of bad)console.log('1 x '+b);console.log(`games 1 / 1 errors ${errs}`);process.exit(0);
 })();
