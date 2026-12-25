@@ -71,6 +71,16 @@ function notesTapInit(){if(!noteTouch())return;const own=e=>e.target.closest&&e.
  document.addEventListener('pointerup',e=>{clearTimeout(lp);if(e.pointerType!=='touch'||own(e)||lpHit)return;const now=Date.now(),near=Math.hypot(e.clientX-last.x,e.clientY-last.y)<30;if(now-last.t<350&&near&&!e.target.closest(IA)){last.t=0;e.preventDefault();notesAt(e.target);return}last={t:now,x:e.clientX,y:e.clientY}},true);
  document.addEventListener('click',e=>{if(lpHit&&!own(e)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();lpHit=0}},true);
  document.addEventListener('contextmenu',e=>{if(lpHit)e.preventDefault()},true)}
+/* v72.78 (Loutra): right-click with a mouse switches claude.ai's commenting on at that spot, and off again. Text boxes and the notebook keep
+   the browser's own menu, and so does everything where commenting isn't offered. To learn whether commenting is on, and to switch it off,
+   the page takes over the pins for a moment and hands them back; that needs "customAnchors": true in the artifact's comments declaration */
+let NOTE_RC=null,NOTE_RG=null;const noteRcSpot=t=>t&&t.closest?t.closest('button,a,label,summary,p,h1,h2,h3,li,svg')||t:document.body;
+async function noteRcOff(el,at){if(!NOTE_RC.customAnchors)return false;let ca=null,mode=false,box=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ try{ca=await NOTE_RC.customAnchors({mode:v=>{mode=v},composing:v=>{box=v},threads:()=>{ca&&ca.placed({})},reveal:()=>{}});await wait(80);const on=mode||box;
+  if(box){const[a,p]=ca.domAnchor(el,at);await ca.compose(a,p).catch(()=>{})}if(mode)ca.exitMode();if(on)await wait(250);return on}catch(e){return false}finally{try{ca&&ca.release()}catch(e){}}}
+function notesRightInit(){noteCm().then(c=>{NOTE_RC=c});const own=e=>!NOTE_RC||e.pointerType==='touch'||!!(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable],#notesp')),go=e=>noteRcOff(noteRcSpot(e.target),{clientX:e.clientX,clientY:e.clientY});
+ addEventListener('mousedown',e=>{if(e.button===2&&!own(e))NOTE_RG=go(e)},true);
+ addEventListener('contextmenu',async e=>{if(own(e))return;e.preventDefault();const g=NOTE_RG||go(e);NOTE_RG=null;if(await g)return;NOTE_RC.openComposer({element:noteRcSpot(e.target)}).catch(()=>{})},true)}
 /* v71.11 (Loutra): speak a note. Uses the artifact's dictation capability (Chrome and the Claude desktop app); where it isn't offered
    (Safari, the Claude phone apps) the button stays hidden and the phone keyboard's own 🎤 does the job */
 let NOTE_D=null,NOTE_DP=null,NOTE_DH=null;function noteDict(){return NOTE_DP??=(async()=>{try{NOTE_D=await window.claude?.use?.('dictation')}catch(e){NOTE_D=null}
