@@ -42,6 +42,8 @@ jobs:
         run: tools/ci-check.sh "Benefit rules" node tools/rules.js
       - name: Pay (the advert is what is paid, nobody employed is below the legal minimum)
         run: tools/ci-check.sh "Pay" node tools/pay-check.js
+      - name: Graduate pay (a degree is counted once, graduate jobs pay what they do in the UK)
+        run: tools/ci-check.sh "Graduate pay" node tools/grad-pay-check.js
       - name: Homes near a top school (the card, the tooltip and the engine agree)
         run: tools/ci-check.sh "Homes near a top school" node tools/school-cost-check.js
       - name: Inheritance (an heir who dies before the giver)
@@ -243,10 +245,14 @@ jobs:
       - name: Overpaying the mortgage (forecast matches the engine, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Overpaying the mortgage" node tools/overpay-check.js
-      # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
+      # Loutra's 24 December notes: what the plan and recap say is what the year does, and the pay chart fits.
+      - name: Plan words (salary swap, pay chart, ISA limit, attorney, Security, grown children)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Plan words" node tools/plan-words-check.js
       - name: Pay cuts are shown on the answer (every event card, on a phone)
         timeout-minutes: 5
         run: tools/ci-check.sh "Pay cuts shown" node tools/pay-shown-check.js
+      # A new player's first life opens step by step (27-first-steps.js): every put-off question still gets asked, once, and the money stays level.
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5
         run: tools/ci-check.sh "First steps" node tools/first-steps-check.js 3
