@@ -91,8 +91,8 @@ pass(F,m){const E=F.fnd.E,P=esc(E.P.n),bus=nHash(m.fs,6003)%2;E.five=m.age;
 function ecDue(F){const m=F.m,a=m.age,fd=F.fnd;if(!fd||m.alive===false||m.eol||m.onLast===a||(m.nmN||[]).at(-1)===a||S.y>=YPC-1||hOn(m)||m.homeless||m.cp||m.crg&&m.crg.on)return null;
   const big=[...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length;if(m.sch2==null&&lnKid(m,10,10)&&lnDue(F)||ncNine(m)||hfReady(F)||enReady(F))return null;const o=ftOld(F);if(!o)return null;
   const E=fd.E;if(E){if(E.fs!==m.fs||E.five||E.off)return null;const y=a-(E.va??E.at),room=n=>big<(y>n?4:3);if(E.a!=='yes')return y>=5&&y<=12&&big<3?'pass':null;return E.v?y>=5&&room(6)?'five':null:y>=1&&room(2)?'vote':null}
-  /* only a tin that will still be there in ten years' time, in the town they live in, and once whoever started it has died */
-  if(a<28||a>66||big>2||m.studying||(regOf(m)!==fd.reg)||fd.pot<6400*onG()||fd.len!=='ever'&&TBLEN[fd.len]-fd.yr<14)return null;const g=m.anc.find(x=>x.fs===fd.T.fs);return g&&a>g.at?'ask':null}
+  /* it can wait for a quieter year, so it's never the third big scene in five. Only a tin that will still be there in ten years' time, in the town they live in, and once whoever started it has died */
+  if(a<28||a>66||big>1||m.studying||(regOf(m)!==fd.reg)||fd.pot<6400*onG()||fd.len!=='ever'&&TBLEN[fd.len]-fd.yr<14)return null;const g=m.anc.find(x=>x.fs===fd.T.fs);return g&&a>g.at?'ask':null}
 /* called once a year from liveYears, after the family's own letters to the tin */
 function ecYear(F){const m=F.m;if(!F.human||m.alive===false||window.__audit)return null;
   /* somebody who has moved away can't come on Tuesdays */if(ecOn(F)&&regOf(m)!==F.fnd.reg){const E=ecMine(F);E.off=m.age;ecOff(F);fwTrim(F);F.cs.ev.push(`${m.name} moved away, and gave up the chair at the foundation. The woman at number thirty has it now.`);return null}
