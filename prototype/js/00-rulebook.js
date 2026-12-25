@@ -46,6 +46,7 @@ const RULESRC={
  which:'https://www.which.co.uk/reviews/washing-machines/article/which-washing-machine-should-you-buy-aafjl7E6UgGx',
  mo:'https://www.halifax.co.uk/mortgages/existing-customers/early-repayment-charges.html',
  app:'https://www.financial-ombudsman.org.uk/businesses/complaints-deal/fraud-scams/app-fraud-scams-involving-authorised-payments',
+ cbs:'https://www.legislation.gov.uk/ukpga/2014/14/section/24',
  appW:'https://www.which.co.uk/news/article/how-scam-refund-rules-are-reducing-fraud-aUDGL7S9eMc3',
  lnd:'https://www.laundryheap.com/blog/how-much-does-laundry-cost-at-laundromat-uk/'};
 
@@ -106,6 +107,8 @@ add('lnd',{wash:['One wash at a launderette',5,'',{est:1,c:'2026-12-24'}]});
 add('mo',{moFree:['Share of a fixed-rate mortgage that can be overpaid each year with no charge',.1,'',{est:1,c:'2026-12-24'}],moErcY:['Early repayment charge for each year the fixed rate still has to run',.01,'',{est:1,c:'2026-12-24'}],moErcM:['Early repayment charge, the most',.05,'',{est:1,c:'2026-12-24'}]});
 /* money taken by somebody pretending to be the bank (50-evening-after.js). The Financial Ombudsman sets the rules out: up to 85,000 a scam, and the bank may keep the first 100 unless the customer is vulnerable. Which?: within five working days, except in unusual cases */
 add('app',{appC:['Money taken by a bank scam: the most a bank must pay back',85000,'',{est:1,c:'2026-12-25'}],appX:['The same: the first part a bank may keep',100,'',{est:1,c:'2026-12-25'}]});
+/* shares in a pub, shop or hall its neighbours own (53-three-knocks.js): the most one member may hold that can be taken back out */
+add('cbs',{shC:['Community shares: the most one member can hold',100000,'',{c:'2026-12-25'}]});
 add('appW',{appD:['The same: working days the bank has to pay it back',5,'',{est:1,c:'2026-12-25'}]});
 return R})();
 

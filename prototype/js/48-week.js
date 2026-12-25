@@ -48,7 +48,7 @@ function fwWeek(F){const m=F.m,g=Array(21).fill(''),[dk,dn]=fwDays(F);let over=0
  if(dk==='study'&&m.uni&&m.uni.hrs>0)put('work',Math.min(3,Math.round(m.uni.hrs/FWH)),[16,14,8]);
  if(m.fwSh&&m.age<m.fwSh.to)put('work',m.fwSh.n,[14,16,17]);
  put('care',cgR,[2,17,19,18,8,16]);
- cmtOn(m).forEach(c=>{if(c.t>0)put('cmt',2*c.t,[16,18,20])});
+ cmtOn(m).forEach(c=>{if(c.t>0)put('cmt',2*c.t,[...(c.at||[]),16,18,20])});
  if(F.dec&&F.dec.keep&&(m.prom||[]).some(p=>!p.done&&p.id===F.dec.keep&&p.kind==='time'))put('prom',2,[19,16]);
  if(!m.kids.length&&m.mentee&&!m.mentee.rel&&m.age-m.mentee.born<18)put('ment',1,[16,19]);
  const n={};g.forEach(k=>{if(k)n[k]=(n[k]||0)+1});return{g,n,free:g.filter(k=>!k).length,over}}
