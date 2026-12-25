@@ -2,7 +2,7 @@
 //  - Giver's Lift (Gift Aid) relief or the will gift's 36% rate don't match the GOV.UK rules on worked examples;
 //  - Mira's giving chat doesn't come, or its answers don't set the cause, the share and Giver's Lift;
 //  - the plan doesn't show the giving slider once giving is on;
-//  - a gen-1 meeple giving a tenth of pay (shocks off) gives a different share, the cause gets less than 125% of it,
+//  - a gen-1 meeple giving a tenth of pay (shocks off) gives a different share, the cause doesn't get a quarter on top (or the year's income tax, if that is less),
 //    the per-year money audit reports anything on the player's meeple, or nobody the giving helped ever appears;
 //  - at death, a will that leaves a tenth doesn't send a tenth to the cause, tax the rest at 36%, and pass on the rest.
 // Prints "games N / N errors E" and "<n> x <problem>" lines, so tools/ci-check.sh can run it.
@@ -30,8 +30,8 @@ for(let g=0;g<N;g++){total++;
   let S=P.S;S.su.gens=1;S.su.depth='full';S.su.diff='normal';P.S=P.newGame(S.su);P.S.phase='deal';P.render();w.document.querySelector('#go').click();
   S=P.S;const F=S.fam.find(f=>f.human),m=F.m;
   E('for(const k in BYR)BYR[k]=()=>0');
-  let chat=0,slider=0,given=0,got=0,pay=0,share=[];
-  const oy=w.year;w.year=function(F2){const live=F2===F&&F.acts&&F.acts.give&&F.giveR===.1,g0=F.cs.give||0,t0=F.cs.giveGot||0,gw0=live?E('giveW')(F,m):0;const r=oy.apply(this,arguments);if(live){const dg=(F.cs.give||0)-g0,dt=(F.cs.giveGot||0)-t0;given+=dg;got+=dt;const w0=E('wage')(m);if(m.age<60&&w0>0&&F.work!=='stop'&&!m.forced&&!(m.noJob>0))share.push([m.age,dg,w0,gw0])}return r};
+  let chat=0,slider=0,given=0,got=0,owed=0,over=0,pay=0,share=[];
+  const oy=w.year;w.year=function(F2){const live=F2===F&&F.acts&&F.acts.give&&F.giveR===.1,g0=F.cs.give||0,t0=F.cs.giveGot||0,gw0=live?E('giveW')(F,m):0;const r=oy.apply(this,arguments);if(live){const dg=(F.cs.give||0)-g0,dt=(F.cs.giveGot||0)-t0;given+=dg;got+=dt;{const tx=E('incomeTax')(F.cs.txb||0);owed+=dg+Math.min(dg*.25,tx);if(dt>dg*1.25+1)over++}const w0=E('wage')(m);if(m.age<60&&w0>0&&F.work!=='stop'&&!m.forced&&!(m.noJob>0))share.push([m.age,dg,w0,gw0])}return r};
   for(let i=0;i<800&&m.alive&&m.age<70&&P.S.phase!=='end';i++){const ph=P.S.phase,q=s=>w.document.querySelector(s);
    if(ph==='card'){const b=q('[data-c]');b&&b.click()}
    else if(ph==='plan'){
@@ -49,7 +49,7 @@ for(let g=0;g<N;g++){total++;
   if(!chat){bad('Mira\'s giving chat never came (by 70)',`age ${m.age}`);games++;w.close();continue}
   {const sg=share.filter(x=>x[3]>1000),G=sg.reduce((a,x)=>a+x[1],0),W=sg.reduce((a,x)=>a+x[3],0);/* pay moves within a turn (age, commission, gig work), so the whole working life is compared */if(W>0&&(G<.085*W||G>.115*W))bad('Giving: far from a tenth of pay over the working years',`gave ${Math.round(G)} of pay ${Math.round(W)} after pension`)}
   if(!(given>1))bad('Giving: nothing was given after choosing a tenth',`age ${m.age}`);
-  else if(got<given*1.25-1)bad('Giver\'s Lift: the cause got less than 125% of what was given',`${Math.round(got)} of ${Math.round(given)}`);
+  else if(got<owed-2||over)bad('Giver\'s Lift: not a quarter on top of what was given, up to the income tax paid that year',`${Math.round(got)} of ${Math.round(given)}, should be ${Math.round(owed)}`);
   if(!F.bnf)bad('Nobody the giving helped ever sent thanks',`helped ${Math.round(F.helpT||0)}`);
   else if(F.bnf.met==null&&P.S.ch-F.bnf.at>=4)bad('The person the giving helped never came back',JSON.stringify(F.bnf));
   const L=(w.__auditLog||[]).filter(e=>e.who==='H'||e.who===F.id);if(L.length)bad('money audit on the player\'s meeple',JSON.stringify(L[0]).slice(0,200));
