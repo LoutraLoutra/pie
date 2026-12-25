@@ -281,6 +281,9 @@ jobs:
       - name: First steps (same life as a new and a returning player, 3 games each)
         timeout-minutes: 5
         run: tools/ci-check.sh "First steps" node tools/first-steps-check.js 3
+      - name: Turn screen and End turn (order, no box twice, the stage adds up)
+        timeout-minutes: 4
+        run: tools/ci-check.sh "Turn screen" node tools/turn-screen-check.js
       - name: Two journeys (new adult on desktop, 10-year-old on iPhone)
         run: PERSONA=newbie,kid OUT=journeys node tools/journey.js 2
       - uses: actions/upload-artifact@v4
