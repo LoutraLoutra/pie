@@ -121,7 +121,7 @@ const GMAP=GLOSS.map(g=>[new RegExp('^(?:'+g[0]+')$'),g[1],g[2]]);
 const gfind=t=>GMAP.find(([r])=>r.test(t));
 const TSKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','OPTION','svg','SVG','TITLE','text','tspan','CANVAS']);
 let tipBusy=false;
-function tipScope(el){/* v71.81: a pop-up is its own place. Before, a word already explained on the page behind it was left unexplained in the pop-up; the page's footer used up others */return el.closest('.mo,.foot,.grp,.card,.sec,.row,.note,#yrflow,#plan,#live,#setup,#log')||document.body}
+function tipScope(el){/* v71.81: a pop-up is its own place. Before, a word already explained on the page behind it was left unexplained in the pop-up; the page's footer used up others */return el.closest('.mo,.foot,.road,.grp,.card,.sec,.row,.note,#yrflow,#plan,#live,#setup,#log')||document.body}
 /* v40 one tooltip system: every title= becomes data-tip and opens the same styled box on hover, tap or keyboard (Loutra 16 Dec: tap and hover, dotted underline, no ⓘ) */
 const TIPIN=new Set(['SPAN','B','SMALL','STRONG','I','EM','TD','TH','Q','LABEL','DT','DD','SUP']);
 function tipTitles(root){(root.querySelectorAll?root:document).querySelectorAll('[title]').forEach(e=>{if(e.namespaceURI==='http://www.w3.org/2000/svg'&&e.tagName.toLowerCase()!=='svg')return;const t=e.getAttribute('title');e.removeAttribute('title');if(!t)return;e.dataset.tip=t;if(TIPIN.has(e.tagName))e.classList.add('tipu');if(!e.matches('button,input,a,select,textarea,[tabindex]'))e.tabIndex=0})}

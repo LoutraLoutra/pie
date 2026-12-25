@@ -114,7 +114,7 @@ function raMore(F){const m=F.m,own=POTS.reduce((a,[k])=>k==='heir'||k==='gk'||k=
 function raInner(F){const a=raNow(F),r=a&&a.r,able=raAble(F),old=able&&(!a||a.k!==raKey(F)),v=r?raSay(F,r):null,help=higLine(F);
   return`${v?`<p class="rav ${v[0]}">${v[1]}</p>`:able&&!window.__audit?'<p class="rav mut">Looking down the road…</p>':''}<div class="raf${old&&r?' old':''}">${able&&(r||!window.__audit)?raLasts(F,r):''}${raTiles(F)}${help?`<div class="rah">${help}</div>`:''}${raCover(F)}${able&&(r||!window.__audit)?'<div class="rag" id="rag"></div>':F.m.alive&&raWait(F)?'<p class="mut">The road ahead shows here once there is steady pay.</p>':''}</div>${raTypes(F)}${raFive(F)}${raMore(F)}`}
 const raHTML=F=>`<div class="io road" id="road">${raInner(F)}</div>`;
-function raPaint(F){const el=document.getElementById('road');if(!el||ME()!==F)return;el.innerHTML=raInner(F);raBind(F)}
+function raPaint(F){const el=document.getElementById('road');if(!el||ME()!==F)return;el.innerHTML=raInner(F);raBind(F);if(typeof addTips==='function')addTips(document.body)}
 function raBind(F){const el=document.getElementById('road');if(!el)return;const d=el.querySelector('.ramore');if(d)d.ontoggle=()=>{raOpen=d.open};const a=raNow(F),g=el.querySelector('#rag');if(g&&a&&a.r)raChart(g,F,a.r);raAsk(F)}
 /* called when the plan has changed: only the panel is redrawn, dimmed, while the new answer is worked out */
 function raSync(F){const el=document.getElementById('road');if(!el||!F||!F.human)return;const a=raNow(F);if(a&&!a.part&&a.k===raKey(F)||raJob&&raJob.F===F&&raJob.k===raKey(F))return;raPaint(F)}
