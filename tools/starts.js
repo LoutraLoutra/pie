@@ -99,7 +99,7 @@ module.exports=[
 {id:'stopping-work',legs:[
   {gen:1,age:58,turns:1,want:['title:.*'],set(F,m,H){H.only();m.rt=null;H.money(20000,250000);m.shel=300000}},
   {gen:1,age:68,turns:3,want:['RTS.calm'],set(F,m,H){H.only(1);F.work='stop';m.crg=null;H.money(30000,600000);m.shel=300000;m.d.mort=0;if(!m.rt||!m.rt.end)m.rt={...(m.rt||{}),look:58,end:66,way:'flex',sp:'same'};H.calmMarkets()}},
-  {gen:1,age:78,turns:2,want:['RTS.young'],set(F,m,H){H.only(1);H.money(30000,500000);m.rt.yng=0;m.rt.old=0}}]},
+  {gen:1,age:78,turns:2,from:'new',want:['RTS.young'],set(F,m,H){H.only();F.work='stop';H.money(30000,500000);m.shel=300000;m.d.mort=0;m.rt={look:58,end:66,way:'flex',sp:'same',yng:0,old:0};H.calmMarkets()}}]},
 {id:'money-runs-low',legs:[{gen:2,age:68,turns:3,want:['RTS.low','RTS.aft'],set(F,m,H){H.only();F.work='stop';H.money(5000,8000);m.shel=0;m.home=0;m.d.mort=0;m.rt={look:60,end:64,way:'flex',sp:'more'};F.ddX=3000}}]},
 {id:'markets-fall-retired',legs:[{gen:3,age:68,turns:2,want:['RTS.fall'],set(F,m,H){H.only();F.work='stop';H.money(40000,300000);m.shel=300000;m.d.mort=0;m.rt={look:60,end:64,way:'flex',sp:'same',pv:900000,fall:{age:m.age+1,a:900000}};H.calmMarkets()}}]},
 /* ---- 53 three knocks ---- */
@@ -112,7 +112,7 @@ module.exports=[
 /* ---- 55 what do you leave them ---- */
 ...[['coin-for-coin','coin'],['no-questions','just'],['stay-in-the-job','a month'],['nothing','finish']].map(([id,a],i)=>({id:'payday-'+id,legs:[
   {gen:1,age:48,want:['LTS.give'],answers:[a],set(F,m,H){H.only(0,'lt');H.noKids();H.kid(23);H.money(60000,300000)}},
-  ...(i<3?[{gen:2,age:18,turns:3,want:['LTS.got'],set(F,m,H){H.only(0,'lt');H.clear();H.money(3000)}}]:[]),
+  ...(i<3?[{gen:2,age:18,turns:3,want:['LTS.got'],answers:['yes please','learn something','take it'],set(F,m,H){H.only(0,'lt');H.clear();H.money(3000)}}]:[]),
   ...(i<3?[{gen:2,age:28,turns:3,want:['LTS.last'],set(F,m,H){H.only(0,'lt');H.need(m.lt&&m.lt.st!=='end','no was said, so there is nothing to look back on');H.money(5000)}}]:[])]})),
 {id:'payday-last-life',legs:[{gen:3,age:48,turns:3,want:['LTS.give','LTS.after'],set(F,m,H){H.only(0,'lt');H.noKids();H.kid(23);H.money(60000,300000)}}]},
 ...[['start-again','start again'],['stay','stay'],['home','be home'],['hall','cook'],['nothing-yet','nothing']].map(([id,a],i)=>({id:'own-'+id,legs:[
@@ -144,19 +144,19 @@ module.exports.LIVES=[
   {n:'no big school yet',age:43,set(F,m,H){H.clear();H.noKids();H.kid(10);m.sch1='local';m.sch2=null;H.money(20000)}},
   {n:'leaving school',age:48,set(F,m,H){H.clear();H.noKids();H.partner();H.kid(17);H.kid(24);H.money(30000,30000)}},
   {n:'school fees too high',age:43,set(F,m,H){H.clear();H.noKids();H.kid(9);m.sch1='priv';m.tmp.push({a:22000,y:3,k:'school',d:0});H.money(100);m.d.card=9000}},
-  {n:'card debt',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=7000;m.brNo=0;m.brA=0;F.pcs=null;m.trH=null}},
-  {n:'home owner',age:43,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.homeAge=m.age-8;m.d.mort=90000;m.mortEnd=m.age+15;H.money(90000,20000);m.flO=[];for(let i=0;i<300&&!flLuck(m,461,60);i++)m.fs+=2}},
-  {n:'a tenant of nine years',age:53,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.d.mort=0;m.flat=190000;m.flO=[{age:m.age-9,a:'yes',v:180000}];for(let i=0;i<300&&!flLuck(m,467,50);i++)m.fs+=2;H.money(60000,20000)}},
+  {n:'card debt',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=9000;m.brNo=0;m.brA=0;F.pcs=null;m.trH=null}},
+  {n:'home owner',age:43,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.homeAge=m.age-8;m.d.mort=90000;m.mortEnd=m.age+15;H.money(260000,20000);m.flO=[];for(let i=0;i<300&&!flLuck(m,461,60);i++)m.fs+=2}},
+  {n:'a tenant of nine years',age:53,set(F,m,H){H.clear();m.home=300000;m.homeType='family';m.homeFrom='own';m.d.mort=0;H.money(60000,20000);m.flat=m.basis.flat=190000;m.flO=[{age:m.age-9,a:'yes',v:180000}];for(let i=0;i<300&&!flLuck(m,467,50);i++)m.fs+=2;}},
   {n:'Billy',age:33,set(F,m,H){H.clear();m.pet={k:'dog',name:'Billy',born:m.age-4,life:9999,billy:1};m.bPaw=null;H.money(9000)}},
   {n:'Billy, better',age:33,set(F,m,H){H.clear();m.pet={k:'dog',name:'Billy',born:m.age-5,life:9999,billy:1};m.bPaw={at:m.age-1};H.money(9000)}},
   {n:'a parent who can\'t live alone',age:53,set(F,m,H){H.clear();m.pcDue=1;F.seenC.mum=0;H.parentDied(-6);H.money(20000,20000)}},
   ...['cliff','work','brk','sib'].map((e,i)=>({n:'caring, '+e,age:53,set:`set(F,m,H){H.clear();m.crg={on:1,who:'Mum',fs:77,lvl:${i?1:2},from:m.age,to:m.age+9,yrs:1,hi:2,ev:{${['','cliff:1',"cliff:1,work:1","cliff:1,work:1,brk:1"][i]}}};if('${e}'==='brk')m.lv.h=30;if('${e}'==='sib'&&!(m.sibs||[]).length)m.sibs=[{name:'Lena',fs:5,born:0}];H.money(9000)}`})),
-  {n:'a brother in trouble',age:38,set(F,m,H){H.clear();m.sibs=[{name:'Lena',fs:5,born:-2,luck:.2}];H.money(30000,10000)}},
-  {n:'pension gaps',age:58,set(F,m,H){H.clear();m.niQ=22;H.money(60000,60000)}},
+  {n:'a brother in trouble',age:38,set(F,m,H){H.clear();m.sibs=[{name:'Lena',fs:5,off:-2,luck:.2}];H.money(30000,10000)}},
+  {n:'pension gaps',age:58,set(F,m,H){H.clear();m.niQ=22;m.niGap=[1,2,3,4].map(i=>m.age-i);H.money(60000,60000)}},
   {n:'comfortable at sixty-five',age:63,set(F,m,H){H.clear();m.lv.h=60;m.wish=null;m.care=0;m.home=m.home||300000;H.money(60000,300000)}},
   {n:'after a fall',age:78,set(F,m,H){H.clear();m.care=1;m.careDue=1;F.work='stop';H.money(40000,100000)}},
   {n:'a yellow kitchen',age:33,set(F,m,H){H.clear();m.home=250000;m.homeType='family';m.homeFrom='own';m.trD={kn:['Ida','Tomas'],pet:'Biscuit',mum:'Rosa',hNo:m.hNo||0};H.money(9000)}},
-  {n:'Hilda at number nine',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=7000;m.brNo=0;m.brA=0;F.pcs=null;m.trH={n:'Rosa',reg:m.reg||'bright',bk:1,fam:'Rosa'}}},
+  {n:'Hilda at number nine',age:33,set(F,m,H){H.clear();H.money(300);m.d.card=9000;m.brNo=0;m.brA=0;F.pcs=null;m.bkUntil=0;m.trH={n:'Rosa',ks:2,she:1,hd:['food','sold'],back:1}}},
   {n:'a partner with a dream',age:43,set(F,m,H){H.clear();H.partner(8);m.pt.drMet=0;m.pt.mrAsk=0;H.money(40000,40000)}},
   {n:'machines at work',age:38,set(F,m,H){H.clear();H.job('office',1);H.money(20000,20000)}},
 ];
