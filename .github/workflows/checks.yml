@@ -245,10 +245,14 @@ jobs:
       - name: Three knocks (every answer, the next life and a later game, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Three knocks" node tools/three-knocks-check.js
-      # What do you leave them? (54-leave-them.js): the first payday from both sides, every coin accounted for, and an heir looking for something of their own.
+      # What do you leave them? (55-leave-them.js): the first payday from both sides, every coin accounted for, and an heir looking for something of their own.
       - name: What do you leave them (every gift from both sides, every coin, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "What do you leave them" node tools/leave-them-check.js
+      # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
+      - name: Around the home (seven regions, thriving to shut)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Around the home" node tools/around-home-check.js
       # The tattoo, the harbour wall and the half-built boat (41-handed-on.js): every answer in all three, through three lives, and which life gets which.
       - name: The tattoo, the wall and the boat (three lives, on a phone)
         timeout-minutes: 3
