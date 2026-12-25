@@ -44,7 +44,7 @@ function payTalk(F){const m=F.m;if(!F.human||!firstOn()||window.__audit||m.jobTB
   if(!miraOn())fsFree(F);const ask=()=>!miraOn()?null:!m.fsPay?advChat(F,'pay1'):!m.fsPay2&&m.fsPay<m.age?advChat(F,'pay2'):null;return first?fmSlip(F).then(ask):ask()}
 
 /* headings that stay on the plan at 18, and at 23. A heading not listed here waits, so a new section never lands on a new player by accident */
-const FIRSTP=[/^(How .+ lives:|Leaving school|Where .+ lives|Job hunt)/,/^(How .+ lives:|Leaving school|Career moves|Where .+ lives|Where .+ pay goes|Job hunt|Family choices|Your money ladder|Spare cash|Pension|Rung|Spend and protect|Feed the engine|Free time|Your debts|Debts|Money on its way)/];
+const FIRSTP=[/^(How .+ lives:|Leaving school|Where .+ lives|Job hunt)/,/^(How .+ lives:|Leaving school|Career moves|Where .+ lives|Where .+ pay goes|Job hunt|Family choices|Your money ladder|Spare cash|Pension|Rung|Spend and protect|Feed the engine|.+'s week:|Your debts|Debts|Money on its way)/];
 /* no pay goes into investments before Mira has asked: that share waits in the bank, so it is not spent either. Everything open, or Mira switched off, puts the usual starting share back */
 function fsHold(F){if(F.fsIdx==null&&miraOn()&&!window.__audit){F.fsIdx=F.plan.idx||0;F.plan.safe=(F.plan.safe||0)+F.fsIdx;F.plan.idx=0}}
 function fsFree(F){if(!F||F.fsIdx==null)return;if(!F.plan.idx&&!(F.m.advLog||[]).some(e=>e.id==='idx'))F.plan.idx=F.fsIdx;F.plan.safe=Math.max(0,(F.plan.safe||0)-F.fsIdx);F.fsIdx=null}

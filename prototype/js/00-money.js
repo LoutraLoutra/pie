@@ -231,7 +231,7 @@ function cgNext(m){const c=m.crg;if(!c||!c.on||!m.alive)return null;const e=c.ev
 /* a move into a care home: the parent's savings pay the fee (◕69,000 a year), so less reaches the family later; with nothing left to inherit, the family helps with a top-up */
 function cgHome(m){const g=(m.pend||[]).filter(x=>x.k==='inh'&&!x.up);if(g.length)g.forEach(x=>x.a=Math.round(x.a*.55));else m.tmp.push({a:4000,y:5,k:'care',fee:1})}
 /* a lasting pay change from caring (carer's leave, the way back) uses the commitments list, which setupFam re-applies each turn (cmtPay), and applies it now for the rest of this turn */
-/* t is free-time points in a commitment (a number), so the label goes in why; a text t showed "Free time: NaN" on the plan (journey bots, v71.70) */
+/* t is free time in a commitment (a number: 1 = two squares of the week), so the label goes in why; a text t showed "Free time: NaN" on the plan (journey bots, v71.70) */
 function cgCmt(m,k,why,pay,a1){(m.cmt??=[]).push({k,t:0,pay,a0:m.age,a1,why});m.chMult*=pay}
 /* v71.78 NI qualifying years (Loutra 21 Dec: "yes, if that is a truer reflection of the rules"). As in the UK new State Pension (GOV.UK 2026/27, £241.30 a week):
    35 qualifying years for the full Hearth Pension, a 35th of it for each year, nothing under 10. A year counts when pay is over the lower earnings limit,

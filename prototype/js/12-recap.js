@@ -71,7 +71,7 @@ function buildRecap(F,d){F.cs.work=F.work;const m=F.m,cs=F.cs,w=S.W[S.ch],why=[]
 add(`<b>${WEV[w.type][0]}.</b> ${WEV[w.type][1]} <i class="mut">The papers called it ${pick(m,NICK[w.type]||['the Quiet Bake'])}.</i>`,'#999');
 add(`You earned ${C(cs.inc)} and living costs took ${C(cs.cost)}.${cs.fun>0?` You spent ${C(cs.fun)} on fun.`:''}`,'#f2a93b');
 if(cs.gain>0)add(`Your money made ${C(cs.gain)} on its own in these five years: ${C(cs.gain/YPC)} a year you didn't work for. On your money table, that's the green on top of each stack.`,'var(--grow)');else if(cs.gain<-100)add(`Investments lost ${C(-cs.gain)} in these five years. Ups and downs are the price of growth.`,'#c2362f');
-const w1=wage(m);if(cs.skill>500||(F.pips.l||0)>0)add(`Skills: you put ${C(cs.skill)}${F.pips.l?` and ${F.pips.l} time point${F.pips.l>1?'s':''}`:''} into yourself. Training now adds ${Math.round((skillM(m)-1)*100)}% to your pay, which is ${C(w1)} a year.`,'#5b5bd6');
+const w1=wage(m);if(cs.skill>500||(F.pips.l||0)>0)add(`Skills: you put ${C(cs.skill)}${F.pips.l?` and ${fwPh(F,'l')}`:''} into yourself. Training now adds ${Math.round((skillM(m)-1)*100)}% to your pay, which is ${C(w1)} a year.`,'#5b5bd6');
 if(cs.int>200)add(`Debt interest cost ${C(cs.int)}. ${m.d.card>0?'The 20% card is the hungriest goblin: feed the Pay off debt jar.':'Every coin of interest is a coin not growing.'}`,'#c2362f');
 if(cs.fees>300)add(`Fees took ${C(cs.fees)}${m.star>0?', mostly the Star fund\'s 1.5%':''}.${m.star>0?` Its manager ${m.ss>0?'beat':'trailed'} the plain index in these years before fees.`:''}`,'#8a5cd6');
 if(cs.tax>300)add(`Tax on growth: ${C(cs.tax)}. ${m.shel>0?'Your pension pot paid none.':'Money in a pension pot would have paid none.'}`,'#0f6f8f');
@@ -112,7 +112,7 @@ if(F.ins.gad&&cs.claim<cs.prem)T.push('sandwich');
 if(m.shel>1000)T.push('wall');
 if(cs.crashSold>100&&m.age>60)T.push('bucket');
 if(F.work==='hustle'&&d.h<0)T.push('candle');
-if((F.pips.h||0)>=2&&d.h>0)T.push('body');
+if((F.pips.h||0)>=1.6&&d.h>0)T.push('body');
 if(m.lv.r>75)T.push('table');
 if(cs.infl>2000)T.push('mattress');
 if(m.star>1000)T.push('chef');
