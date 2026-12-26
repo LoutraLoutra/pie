@@ -321,6 +321,10 @@ jobs:
       - name: All good (every answer and the loan, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "All good" node tools/all-good-check.js
+      # Dream scenes (67-dream-scenes.js): the move to the country costs what the plan says, there and back, and each scene comes once, with no choice and no money in it.
+      - name: Dream scenes (the move to the country, came true and never did, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Dream scenes" node tools/dream-scenes-check.js
       # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
       - name: Around the home (seven regions, thriving to shut)
         timeout-minutes: 3
