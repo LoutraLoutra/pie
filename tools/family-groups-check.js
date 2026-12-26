@@ -13,6 +13,8 @@ const KEYS=[...new Set([...fs.readFileSync(path.join(path.dirname(HTML),'js/16-p
 const KID="{name:'Ada',born:29,fs:9,tie:80,tieN:1,lean:{}}",RICH='m.home=250000;m.rent=0;m.cash=90000;m.idx=260000;';
 const LIVES=[['24','m.age=24'],['38',"m.age=38;newPartner(F);m.kids=["+KID+"];m.boilAge=11;"+RICH],['50',"m.age=50;newPartner(F);m.pt.mar=1;m.kids=["+KID+"];m.will=1;"+RICH],['72',"m.age=72;F.work='stop';m.kids=["+KID+"];"+RICH],['dying',"m.age=33;F.byeW={who:'mum',name:'Rosa'};S.billyAll=1;m.cash=30000"],['asked',"m.age=30;m.ptC=null;ptCand(m)"]];
 async function one(b,[tag,o]){const c=await b.newContext({...o,reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>bad('page error',tag+': '+e.message));await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto('file://'+HTML);await p.waitForTimeout(500);
+  /* the childhood scenes open on a timer, which on a slow machine comes after the plan is up and covers it: this check is about the plan only */
+  await p.addStyleTag({content:'.mo{display:none!important}'});
   await p.evaluate(async()=>{await startFromSeed('Stream · Pancake · Roll · Seal · Lotus · Pillow · 11');document.querySelector('#go').click();document.querySelectorAll('.mo').forEach(e=>e.remove());setMira(false);const F=S.fam.find(f=>f.human);S.lived=1;S.first=null;S.ch=5;S.phase='plan';S.cur=S.fam.indexOf(F);window.B=JSON.stringify(F.m)});
   const miss=await p.evaluate(K=>K.filter(k=>!FCG.some(g=>k in g[2])),KEYS);n++;if(KEYS.length<20)bad('the check no longer finds the choices',KEYS.length);if(miss.length)bad('a family choice has no group',miss);
   for(const[name,js]of LIVES){n++;const at=tag+', '+name;
