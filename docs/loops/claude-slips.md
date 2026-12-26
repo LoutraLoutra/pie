@@ -105,3 +105,8 @@ When Claude gets something wrong (advice, a fact, a build step), log it and turn
 - What happened: `tools/leave-them-check.js` found no errors but printed "cards 450 / 450", and `tools/ci-check.sh` only reads lines that start with "games", so the step failed and the later ones never ran.
 - Why: the new check was run by itself, never through the wrapper that the pull request uses.
 - Working rule: none: one-off; `tools/README.md` now says to run a new check through the wrapper before pushing.
+
+### 2026-12-26: a check that passed here and failed on the pull request
+- What happened: `tools/family-groups-check.js` was clean alone, but on the slower machine a childhood scene opened by a timer came up after the plan and covered the buttons.
+- Why: the check took dialogs away once, at the start, and was only run on a quiet machine.
+- Working rule: none: one-off; the check now hides dialogs throughout. Before pushing a new browser check, run four copies of it at once: that showed the fault every time.

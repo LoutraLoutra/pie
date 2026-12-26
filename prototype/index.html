@@ -411,6 +411,8 @@ details.fold{border:1px solid var(--line);border-radius:12px;margin:8px 0;backgr
 details.fold>summary{cursor:pointer;padding:10px 14px;min-height:44px;font-weight:700;list-style-position:inside}
 details.fold>summary .fh{font-weight:700}details.fold[open]>summary{border-bottom:1px solid var(--line)}
 details.fold>.grp,details.fold>.money,details.fold>div{margin:8px 10px 10px}
+/* family choices in groups (69): closed groups stand side by side, an open one takes the whole row */
+.fcr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}.fcr>.fold{margin:0}.fcr>.fold[open]{grid-column:1/-1}.fcr>.fold>summary{padding:8px 12px}.fcr>.fold>summary small{display:block;font-weight:400;color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px}.fcs{margin-bottom:4px;row-gap:12px}.fcn{display:grid;gap:6px;position:relative}.fcn>span{position:absolute;right:12px;top:-9px;z-index:1;font-size:12.5px;font-weight:800;line-height:1.5;padding:0 9px;border-radius:10px;background:var(--gold);color:#24121b}@media(max-width:900px){.fcr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ladask{border:2px dashed var(--berry);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--panel)}.ladask p{margin:0 0 6px}
 .ladg .rung .grip{border:0;background:none;color:var(--mut);font-size:20px;cursor:grab;touch-action:none;padding:0 4px;min-height:36px;align-self:center}
 .ladg .rung{grid-template-columns:26px 1fr auto auto auto}.ladg .rung.drag{box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;z-index:3;border-color:var(--berry)}
@@ -606,7 +608,7 @@ body.ts{overflow-x:clip}.ts .homesc{width:var(--tsw,100%);max-width:none;margin:
 <script src="js/65-worn-kitchen.js"></script>
 <script src="js/66-all-good.js"></script>
 <script src="js/67-dream-scenes.js"></script>
-<script src="js/68-the-usual.js"></script>
+<script src="js/68-the-usual.js"></script><script src="js/69-family-groups.js"></script>
 <script src="js/99-boot.js"></script>
 <script src="js/tips.js"></script>
 </body>
