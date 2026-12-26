@@ -1,0 +1,64 @@
+// Where the paint's gone (prototype/js/65-worn-kitchen.js): what one mark in a kitchen cost, and who finds out. A real page on a phone, through every route. Fails when:
+//  - the shift or the piano doesn't move exactly the money its card says, through budget() and year() alike, or the shift outlasts its three years, or the year doesn't add up;
+//  - anything else in the story moves money or a slice;
+//  - what the child was told, which mark it is or who is still alive is wrong a life later, or the last question is missing;
+//  - it comes to a family with Sol's hat, a renter, somebody with money put by or living alone, in a crowded year, in an audit or to a computer family;
+//  - the home scene draws the wrong mark;
+//  - a card is over 90 words, taller than the phone or broken, or says what the mark means.
+// Usage (repo root): node tools/worn-kitchen-check.js   (HTML=... for another build, SHOTS=folder to keep pictures, TXT=file for the words)
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
+let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
+(async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',e.message));let sn=0;
+  await p.exposeFunction('snap',async h=>{await p.screenshot({path:path.join(SH,`${String(sn++).padStart(3,'0')}-${h.replace(/\W+/g,'_').slice(0,70)}.png`)})});
+  await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto(HTML);await p.waitForTimeout(500);
+  const r=await p.evaluate(async SH=>{const out=[],no=(k,x)=>out.push([k,x??'']),tick=ms=>new Promise(z=>setTimeout(z,ms)),seen=new Set(),txt=[];let n=0;
+    await startFromSeed('Stream · Pancake · Roll · Seal · Lotus · Pillow · 11');document.querySelector('#go').click();const F=S.fam.find(f=>f.human),base=JSON.stringify(F.m);S.phase='living';S.lived=0;S.gens=3;
+    const FS=[1,2].map(q=>{let f=5000+q;while(hlToss(f)!=='rhyme')f+=2;return f}),HAT=(()=>{let f=5001;while(hlToss(f)!=='hat')f++;return f})();
+    for(const w of S.W){w.type='calm';w.yrs.forEach(y=>Object.assign(y,{debt:0,idx:.045}))}
+    const set=(g,age,o={})=>{S.ch=g*CPA;const m=F.m=JSON.parse(base);Object.assign(m,{hunt:null,noJob:0,noPay:0,halfY:0,sickY:0,study:0,uni:null,onN:[],nmN:[],onLast:0,forced:false,pend:[],inhNew:null,eol:null,sch1:'local',sch2:1,hf:null,en:null,homeless:0,relief:0,tmp:[],age,fs:o.fs??FS[g%2],onP:null,pt:null,friend:null,kids:[],grand:null,mentee:null,mentee0:null,kinRel:null,pet:null,sibs:[],orphan:false,child:true,reg:'bright',crg:null,cp:null,once:[{id:'trip',ans:'cant',a:21,who:'X'},{id:'hollow'}],cmt:[],
+      anc:g?[{fs:o.pf??FS[(g+1)%2],age:o.gone?79:86,name:'Odile',at:o.gone?age-2:age+9}]:[]});m.lv={h:60,r:60,p:60,f:60};setJob(m,'office',2);POTS.forEach(([k])=>{m[k]=0;m.basis[k]=0});m.d={card:0,car:0,student:0,mort:0};
+      if(o.home!==0){m.home=m.basis.home=300000;m.homeType='family';m.homeFrom=o.home||null;m.hNo=1;m.rent=0;if(o.L!==0){m.d.mort=o.L||200000;m.mortEnd=age+22}}m.cash=m.basis.cash=1500;m.mfix=null;m.moX=0;F.nc={gone:1,coat:0};F.hl=undefined;F.wt=undefined;F.work='steady';F.pen=false;F.acts={};F.cs=newCS(m);S.y=1;
+      if(o.pt!==0){newPartner(F);m.pt.on=true;m.pt.met=age-9;m.pt.ann=0}if(o.kid!=null){m.next=null;newKid(m,age-o.kid)}m.next=null;F.moq=[];F.kt=undefined;return m};
+    /* a dearer mortgage next year, with little left over: find the loan that leaves this family short */
+    const pinch=o=>{for(let L=60000;L<900000;L+=20000){const m=set(o.g||0,35,{kid:6,...o,L});S.W[S.ch].yrs[2].debt=.02;const G=ktGap(F);if(G&&G.x>=150)return m}no('no family is ever short enough','');return F.m};
+    const play=async(w,pr,picks=[])=>{let on=1,all='';const left=picks.slice(),q=[];pr.then(()=>on=0);
+      for(let i=0;i<600&&on;i++){await tick(4);const M=[...document.querySelectorAll('.mo:not(.out):not(.swap)')].at(-1);if(!M||!on)continue;const c=M.querySelector('.mocard'),t=c.innerText,H=c.querySelector('h2').textContent,L=[...M.querySelectorAll('.fmdl')];n++;all+='## '+H+'\n'+t+'\n';
+        const words=[...c.querySelectorAll('.fmp p')].map(x=>x.innerText).join(' ').split(/\s+/).length;if(words>90)no('too many words',`${w}: ${H} ${words}`);if(c.scrollHeight>innerHeight)no('taller than the phone',`${w}: ${H} ${c.scrollHeight} of ${innerHeight}`);
+        if(/undefined|NaN|null|\[object/.test(c.innerHTML))no('something broken on a card',w+': '+H+' '+(c.innerHTML.match(/[^]{0,60}(undefined|NaN|null|\[object)[^]{0,20}/)||[''])[0]);if(/sacrific|tradition|lesson|proud of|for us\b|so I could/i.test(t))no('a card explains too much',`${w}: ${H}`);if(/\bthe the\b|\.\.|“”|  \w/.test(t))no('a slip in the words',`${w}: ${H}`);
+        const key=H+t;if(!seen.has(key)){seen.add(key);txt.push('## '+w+' | '+t);if(SH){await tick(420);await snap(w+' '+H)}}
+        if(L.length){const T=L.map(x=>x.querySelector('span').firstChild.textContent),j=T.findIndex(x=>x.includes(left[0]));if(j<0){no('an answer was never offered',`${w}: ${left[0]} in ${T}`);return{t:all,q}}left.shift();q.push(T);L[j].click()}else M.querySelector('.go').click()}
+      if(on)no('a scene never ends',w);if(left.length)no('no question came',`${w}: ${left}`);return{t:all,q}};
+    const money=m=>POTS.reduce((s,[k])=>s+(m[k]||0),0)-Object.values(m.d).reduce((s,v)=>s+v,0),state=()=>JSON.stringify([F.m.lv,POTS.map(([k])=>F.m[k]||0),F.m.d,F.m.tmp,F.m.cost,F.m.fwSh||0]);
+    const run=async(w,id,picks,free)=>{ktTick(F);const d=ktDue(F);if(d!==id){no('the wrong scene is due',`${w}: ${d} not ${id}`);return{t:'',q:[]}}const s=state(),r=await play(w,ktYear(F),picks);if(!free&&state()!==s)no('money or a slice moves',w);if(F.m.onN.length!==1)no('not counted as a big scene',w);F.m.onN=[];F.m.onLast=0;if(ktDue(F)===id)no('due again in the same life',w+' '+id);return r};
+    const num=(t,re)=>+((t.match(re)||[])[1]||'').replace(/,/g,'');
+    /* the money: what the card says against what year() and budget() do */
+    for(const why of['rate','short'])for(const k of['shift','piano']){const w=why+' '+k,m=pinch({});if(why==='short'){S.W[S.ch].yrs[2].debt=0;m.cost+=(budget(F).In-budget(F).Out)+3000;if((ktGap(F)||{}).why!=='short')no('a family that is short is not asked',JSON.stringify(ktGap(F)))}
+      const x=ktGap(F).x,lv=JSON.stringify(m.lv),b0=budget(F),had=money(m),snap0=JSON.stringify(m),q=await run(w,'rise',[k==='shift'?'Clean':'Sell','“I'],1),t=q.t;if(num(t,/another ◕([\d,]+)/)!==x)no('the gap on the card is not the gap',w);if(JSON.stringify(F.m.lv)!==lv)no('a slice moves on the answer',w);
+      if(why==='rate'){const L=JSON.parse(snap0).d.mort;const r=num(t,/goes up ◕([\d,]+) a month/);if(!(Math.abs(r-L*.02/12)<=6))no('the mortgage goes up by something else',`${r} for a loan of ${L}`);if(Math.abs((b0.In-b0.Out)/12-r+x)>11)no('the rise does not leave them that short',`${r} and ${x}`)}
+      if(k==='piano'){const V=num(t,/◕([\d,]+), once/);if(!(V>0)||money(F.m)-had!==V)no('the piano pays something else than the card says',`${V} and ${money(F.m)-had}`);if(F.m.fwSh)no('a shift as well as the piano','')}
+      else{const wk=num(t,/About ◕([\d,]+) a week/),b1=budget(F),d1=(b1.In-b1.Out-b0.In+b0.Out)/52;if(money(F.m)!==had)no('the shift pays before it is worked','');if(Math.abs(d1-wk)>3)no('the plan counts another sum for the shift',`${wk} and ${d1}`);if(Math.abs(F.m.fwSh.p-520*UK.nmw)>1)no('the shift is not at the minimum wage',F.m.fwSh.p);
+        if(!fwWeek(F))no('no week','');const J=JSON.stringify(F.m),yr=on=>{F.m=JSON.parse(J);F.m.noPay=0;/* the birth in set() is not what is being measured */if(!on)F.m.fwSh=null;F.cs=newCS(F.m);S.y=2;window.__auditLog=[];window.__chk=1;const R=[];for(let i=0;i<4;i++){const o=F.cs.inc;year(F,{idx:0,bond:0,infl:0,cash:0,hy:1,debt:0});R.push(F.cs.inc-o)}window.__chk=0;const L=window.__auditLog;if(L.length)no('the year does not add up',JSON.stringify(L[0]).slice(0,300));S.y=1;return R},A=yr(1),B=yr(0),D=A.map((a,i)=>(a-B[i])/52);
+        if(D.slice(0,3).some(v=>Math.abs(v-wk)>6))no('year() pays something else than the card says',`${wk} a week, paid ${D.map(v=>v.toFixed(1))}`);if(Math.abs(D[3])>4)no('the shift goes on after three years',D[3])}}
+    /* every route */
+    const hist={};for(const k of['shift','piano'])for(const t of[0,1]){const w=`${k}, ${t?'told':'not told'}`;pinch({});await run(w,'rise',[k==='shift'?'Clean':'Sell',t?(k==='shift'?'been to work':'playing'):(k==='shift'?'washing up':'Nothing')],1);if(F.kt.k!==k||F.kt.t!==t)no('the answer was not kept',w);
+      const one=JSON.stringify(F.kt),me={fs:F.m.fs},kid=F.kt.kid.fs,back=()=>{F.kt=JSON.parse(one)};
+      const wear=(want,p)=>{ktTick(F);const v=ktWear(F)||{},s=PIEHome.render(PIEHome.sceneState(F.m,{wear:v}),{id:'t'});if((v.k||'')!==want||(v.p||'')!==p||want&&!s.includes(`data-wear="${want}"`))no('the home draws the wrong mark',`${w}: ${v.k} ${v.p}, not ${want} ${p}`)};
+      {const kt=F.kt;ktTick(F);F.m.age+=4;wear(k,'');F.m.age-=4;F.kt=kt}
+      set(0,54,{kid:25});F.m.kids[0].fs=kid;back();{const q=await run(w+' home','home');if(k==='shift'?!/sticky child/.test(q.t):!/drumming/.test(q.t))no('the wrong story is told at supper',w);if(t!==(/forgotten/.test(q.t)?1:0))no('forgets what was never said, or the other way round',w)}
+      for(const pt of[0,1])for(const where of['own','other','moved'])for(const sp of k==='shift'&&!t?[0,1]:[0])for(const g6 of[0,1])for(const end of k==='shift'&&where==='moved'?['']:['keep','over']){const W=`${w} ${where}${pt?', pair':''}${sp?', other parent alive':''}${g6?', small child':''} ${end}`;
+        const life=(age,gone)=>{const m=set(1,age,{fs:kid,pf:me.fs,gone,home:where==='own'&&gone?'parents':0,L:0,pt,kid:g6?6:null});back();if(where==='moved')F.kt.mv=1;F.kt.sp=sp?{n:'Rolf',fs:me.fs+1,off:0,par:1}:null;return m};
+        if(where==='own'&&g6&&end==='keep'&&!sp){life(38,0);const q=await run(W+' cold before','cold');if(k==='shift'?!/Your hands are cold/.test(q.t):!/drumming/.test(q.t))no('the words do not come back',W);if(!/Mum|Dad/.test(q.t))no('the parent does not hear it',W)}
+        const m=life(41,1),looks=pt?['The switch','By the sink',' chair']:[],P=where==='moved'?[]:[...looks,k==='shift'?'The mark':'The edge'],q=await run(W,'find',[...P,...(end?[end==='keep'?(k==='shift'?'Paint round':'Leave it as'):(k==='shift'?'Paint over':'Sand it')]:[])]);
+        if((F.kt.p||'')!==end)no('the last answer was not kept',W);if(t!==(/did tell me/.test(q.t)?1:0))no('the child remembers what was never said, or forgets what was',W);if(k==='shift'&&!t&&where!=='moved'&&sp!==(/who said it\. “Half past four, every morning,”/.test(q.t)?1:0))no('the wrong person tells it',W);
+        if(g6&&!(k==='shift'?/Your hands are cold/:/You're drumming/).test(q.t))no('the small child never says it',W);if(k==='shift'?/piano/.test(q.t):!/piano/.test(q.t))no('two stories mixed',W);
+        wear(where==='own'?k:'',where==='own'?end:'');
+        if(where==='own'&&!g6){m.next=null;newKid(m,m.age-6);m.next=null;F.moq=[];const q=await run(W+' cold after','cold');if(k==='shift'&&/said that\. |put (her|his) cup/.test(q.t))no('somebody who has died is at the table',W)}}}
+    /* who is asked */
+    const q=(w,f)=>{f();if(ktDue(F))no('it comes when it should not',w+': '+ktDue(F))};pinch({});if(ktDue(F)!=='rise')no('the plain case never comes','');
+    q('has the hat',()=>{pinch({});F.hl={k:'hat',d:{}}});q('may still get the hat',()=>{pinch({fs:HAT}).age=33;F.m.kids[0].born=27});q('rents',()=>{pinch({});F.m.home=0});q('money put by',()=>{pinch({}).idx=60000});q('alone',()=>{pinch({}).pt=null});q('crowded',()=>{pinch({}).onN=[33,34]});q('no small child',()=>{pinch({}).kids=[]});q('the last life',()=>{pinch({});S.gens=1});S.gens=3;q('no job',()=>{pinch({});F.work='stop'});
+    q('nobody died yet',()=>{const m=set(1,41,{fs:FS[1],home:0});F.kt={act:0,k:'shift',t:0,kid:{n:'A',fs:m.fs,a:6},nb:'Femi',hNo:1,mv:0,d:{rise:35}}});q('another child of theirs',()=>{const m=set(1,41,{gone:1,home:0});F.kt={act:0,k:'shift',t:0,kid:{n:'A',fs:m.fs+2,a:6},nb:'Femi',hNo:1,mv:0,d:{rise:35}}});
+    window.__audit=1;pinch({});if(ktYear(F))no('the audits are asked','');window.__audit=0;const B=S.fam.find(f=>!f.human);if(B&&ktYear(B))no('a computer family is asked','');
+    return{out,n,txt:txt.join('\n')}},!!SH);
+  if(process.env.TXT)fs.writeFileSync(process.env.TXT,r.txt);
+  const g={};r.out.forEach(([k,x])=>{(g[k]??=[]).push(x)});for(const k in g)bad(k,`${g[k].length} times, e.g. ${[...new Set(g[k])].slice(0,4).join('  //  ')}`);await b.close();console.log('games',r.n,'/',r.n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

@@ -167,6 +167,12 @@ module.exports=[
   {gen:2,age:33,want:['RHS.light'],answers:[l],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');H.parentDied(-15);H.noKids();H.kid(3);H.money(9000)}},
   {gen:2,age:48,want:['RHS.arm'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');Object.assign(H.parentDied(-6),{age:84,care:null});H.money(9000)}},
   {gen:3,age:33,want:['RHS.end'],answers:[i?'Both':'for the goat'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the rhyme got lost on the way');H.noKids();H.kid(3);H.money(9000)}}]})),
+/* ---- 65 where the paint's gone: a mortgage that takes more than comes in, and what filled the gap ---- */
+...[['shift','Clean','been washing'],['piano','Sell','Nothing']].map(([a,k,l])=>({id:'kitchen-'+a,legs:[
+  {gen:1,age:33,want:['KTS.rise'],answers:[k,l],set(F,m,H){H.only(0,'kt');H.partner();H.noKids();H.kid(5);H.job('office',1);H.money(1500);m.homeType='family';m.homeFrom=null;m.home=m.basis.home=300000;m.hNo=1;m.rent=0;m.mfix=null;m.mortEnd=m.age+25;for(m.d.mort=60000;m.d.mort<900000;m.d.mort+=10000){const b=budget(F);if(b.Out-b.In>4500)break}}},
+  {gen:1,age:53,want:['KTS.home'],set(F,m,H){H.only(1);H.need(F.kt&&F.kt.k,'nobody filled the gap');H.money(20000);H.need(m.kids[0]&&m.kids[0].fs===F.kt.kid.fs,'the child is not the eldest');m.home=m.home||300000;F.kt.mv=0;F.kt.hNo=m.hNo||0}},
+  {gen:2,age:38,want:['KTS.find'],answers:['switch','sink','chair','mark','edge','round it','as it is'],set(F,m,H){H.only(1);H.need(F.kt&&F.kt.k&&m.child,'the first life never filled the gap');F.kt.d.find=0;F.kt.d.cold=0;H.parentDied(1);H.noKids();H.money(9000)}},
+  {gen:2,age:48,want:['KTS.cold'],set(F,m,H){H.only(1);H.need(F.kt&&F.kt.d.find,'the first life never filled the gap');F.kt.d.cold=0;H.noKids();H.kid(5);H.money(9000)}}]})),
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).

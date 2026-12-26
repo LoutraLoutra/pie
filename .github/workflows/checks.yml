@@ -313,6 +313,10 @@ jobs:
       - name: Mind your head (every route, three lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Mind your head" node tools/stairs-rhyme-check.js
+      # Where the paint's gone (65-worn-kitchen.js): the shift and the piano pay what the cards say, and every way the child finds out.
+      - name: Where the paint's gone (both ways to fill the gap, two lives, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Where the paint's gone" node tools/worn-kitchen-check.js
       # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
       - name: Around the home (seven regions, thriving to shut)
         timeout-minutes: 3
