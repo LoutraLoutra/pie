@@ -399,7 +399,7 @@ if(S.phase==='living')S.phase='plan';
 try{tkInit()}catch(e){console.error(e)}
 try{trailInit()}catch(e){console.error(e)}
 /* the bag made from an old sail, new to mended (56) */
-for(const i of[0,1,2,3])ONTHING['bag'+i]=suThing(i);
+for(const i of[0,1,2,3])ONTHING['bag'+i]=suThing(i);ONTHING.hat=`<circle cx="24" cy="4" r="3" fill="#5a4028"/><g transform="translate(24 24) scale(1.400)">${htHat(1)}</g>`;
 render();
 window.__ew=v=>{EARLYW=v};window.__t={budget,costs,wage,liquid,newPartner,foreWarn,drainMo:typeof drainMo!=='undefined'?drainMo:null,pipsAvail};window.__pie={face,avatar,get S(){return S},set S(v){S=v},newGame,startChapter,chooseCard,donePlan,afterPass,liveYears,crashChoice,freeChoice,recapNext,handNext,famScore,nw,ratio,render,newPartner,ptCand,TRACKS,ptEnd,ptNewsHTML,drHow,graveHTML};
 /* v71.93: claim, from the plan, help that was turned down before */

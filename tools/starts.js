@@ -152,6 +152,15 @@ module.exports=[
   {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
   {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
   {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
+/* ---- 63 Sol's hat ---- the boat bought or the money given, then what the next two lives do with the hat */
+...[['Buy','Give it'],['Give the money','Take it']].map((a,i)=>({id:i?'sols-hat-gift':'sols-hat',legs:[
+  {gen:1,age:28,turns:2,want:['HTS.buy'],answers:['Just buy'],set(F,m,H){H.only(0,'ht');F.hl=undefined;m.drDo={};H.noKids();H.partner();H.money(9000)}},
+  {gen:1,age:33,turns:1,want:['HTS.leak'],set(F,m,H){H.only(1,'ht');H.need(htG(F),'no hat');H.noKids();H.kid(4);H.money(9000)}},
+  {gen:1,age:38,turns:2,want:['HTS.school'],set(F,m,H){H.only(1,'ht');H.need(htG(F),'no hat');H.noKids();H.kid(10);H.money(9000)}},
+  {gen:1,age:53,turns:2,want:['HTS.again'],answers:[a[0]],set(F,m,H){H.only(1,'ht');H.need(htG(F),'no hat');m.dep=0;m.drDo={};H.noKids();H.kid(24);H.money(70000)}},
+  {gen:2,age:28,turns:2,want:['HTS.bye'],set(F,m,H){H.only(0,'ht');H.need(htG(F),'no hat');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}},
+  {gen:2,age:53,turns:2,want:['HTS.now'],answers:[a[1]],set(F,m,H){H.only(1,'ht');H.need(htG(F)&&F.hl.d.bye,'no farewell');H.noKids();H.kid(24);H.money(9000)}},
+  {gen:3,age:33,turns:2,want:['HTS.wren'],set(F,m,H){H.only(0,'ht');H.need(htG(F)&&F.hl.d.bye,'no farewell');m.orphan=false;m.child=true;H.noKids();H.kid(4);H.money(9000)}}]})),
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).
