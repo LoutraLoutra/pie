@@ -101,3 +101,10 @@ When a money bug reaches a human (Loutra, Max or another playtester), ask why th
 - Why the audit missed it: every audit adds up the family's money as a whole, and the total was right. `tools/gift-check.js` tried an account that came from one giver only, never two at once.
 - New audit rule: `tools/gift-check.js`, "an heir's own grandchild keeps what was paid in for them".
 - Proof: fails on v72.68, passes with the fix (`gkOwn` in 00-money.js).
+
+### 2026-12-26: a run of booms sent house prices to 74 years of a first wage (up to v73.00)
+- Seen by: Max, playing Harsh. A first home cost about 13 years of a first wage for Yolanda and 74 for Kit; the long-run line alone gives about 37.
+- What went wrong: each boom lifted the price for good. Shares are pulled back towards their long-run line every year (v70.24), homes never were. The ceiling (`HPTOP`) added for endless mode on 22 December applied only after the third generation.
+- Why the audit missed it: `tools/endless-check.js` looked at the price only from generation 4, in endless games, and drew hands at random. A hand like Max's comes up about once in a thousand Harsh games.
+- New audit rule: rule 7 in `tools/endless-check.js` deals the worst hands on purpose (nine booms in a row, nine slumps in a row, early and late, one life and three) and fails if prices leave their long-run line by more than half or pass the ceiling.
+- Proof: fails on v72.99 (32 failures), passes on v73.01.
