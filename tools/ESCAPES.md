@@ -62,3 +62,5 @@ Figures in tooltips come from the rule book (`ukn('x')`), so they can't go out o
 ## Review notes
 
 (Fortnightly: patterns seen, and what changed in how checks get made.)
+| 26 Dec | Max | ◕436,000 of fun money took 13 points off Fun: the "last slice" cut was charged on money that had already bought nothing | Every slice check looked at one amount at a time; none compared a small spend with a big one | `tools/more-fun-check.js`: same life, more fun money or one more activity, never a lower slice (112 failures on v72.98) |
+| 26 Dec | Loutra | "Send all to Claude" was greyed out with 69 comments pinned to the game | The check expected the button to be off when the notebook was empty; nobody asked what else a player could have written | `tools/notes-check.js`: the button is never dead, and an empty notebook sends the pinned comments |
