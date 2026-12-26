@@ -7,6 +7,7 @@
 //  - the scenes come to a life that isn't safe, too soon, in a crowded year, in an audit or to a computer family, or never end;
 //  - an old foundation, a will or a top-up breaks, or a tiny tin gets a building;
 //  - a big gift to a cause gets more Giver's Lift (Gift Aid) than the giver has paid in tax;
+//  - "See how the life went" doesn't open the last page for somebody who gave to the family's fund, or the will leaves the fund out;
 //  - a card says what it is about, is taller than the phone, over 90 words or broken.
 // Usage (repo root): node tools/table-check.js   (HTML=... for another build, SHOTS=folder to keep pictures)
 require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
@@ -66,6 +67,12 @@ let errs=0,n=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
     {for(const[a,b]of[[5000,300000],[8000,2e6]]){const p=[];for(const rich of[a,b]){const m=set(60,{rich:rich*10,cash:0});F.dec={found:.1};const p0=m.lv.p;applyDec(F);if(F.fnd)no('a gift to a cause starts a foundation','');p.push(m.lv.p-p0)}if(Math.abs(p[0]-p[1])>.01)no('a bigger gift buys more Purpose',p.join())}}
     /* Giver's Lift on a big gift to a cause is never more than the tax the giver has paid (it used to be a quarter of anything) */
     for(const[work,rich]of[['stop',4e6],['steady',4e6],['steady',30000]]){const m=set(60,{rich,work});F.gaid=true;const tax=incomeTax(giveW(F,m)),w0=worth(m);F.dec={found:.1};applyDec(F);const g=(F.cs.giveGot||0),a=m.cg||0,L=g-a;if(!(a>1000))no('the gift never happened',work);if(L>tax+1||Math.abs(L-Math.min(a*.25,tax))>1)no('the lift on a gift is not what the tax allows',`${work} ${rich}: ${Math.round(L)} on ${a}, tax ${Math.round(tax)}`)}
+    /* v72.96 (Loutra, stuck at "See how the life went"): whoever gave, and to whom, the button opens the end of the life and the will and the last page name the fund */
+    for(const gens of[1,3])for(const[w,o]of[['a founder',{found:1,tinG:12000,cg:12000}],['an heir who gave to the tin',{tinG:9000,cg:9000}],['an heir who gave to the tin and a cause',{tinG:9000,cg:14000,cgK:{kids:5000}}],['a giver whose fund is gone',{tinG:9000,cg:9000,gone:1}],['a giver to an older fund',{cg:5000,cgK:{sea:5000},old:1}]]){n++;const{gone,old,...q}=o,m=set(80,{kids:[{name:'Ottilie',fs:12,born:30}],will:1,...q});F.fnd=gone?null:{by:'Emil',fdr:m.found?m.name:'Emil',cf:old?'Shore':'Doorstep',cw:'x',ck:old?'sea':'tin',reg:regOf(m),amt:12000,pot:9000,out:0,gr:0,yr:0,last:0,len:'gen',ch:0};
+      S.gens=gens;S.epi=0;S.closed=0;S.handDone=null;S.ch=CPA-1;m.alive=false;m.end='peaceful';m.dAge=80;m.dthMo=m.selfMo=m.reelDone=1;S.rq=[S.fam.indexOf(F)];S.cur=S.rq[0];S.phase='recap';F.recap={age0:75,end:'peaceful',story:'',un:[],rd:'',d:{fx:{}}};const t=`${w}, ${gens===1?'last life':'first life'}`;
+      try{render();document.querySelector('#nx').click();for(let i=0;i<60&&S.phase!=='handover';i++)await tick(5)}catch(e){no('the end of a life will not open',`${t}: ${e.message} ${(e.stack.split('\n')[1]||'').trim()}`);continue}
+      const x=document.querySelector('#plan').textContent,b=document.querySelector('#nx');if(S.phase!=='handover'||!b||/See how the life went/.test(b.textContent)){no('the end of a life will not open',t);continue}
+      if(/undefined|NaN|\[object/.test(x))no('something broken on the last page',t);const k=(x.match(new RegExp(`Emil ${old?'Shore':'Doorstep'} Foundation`,'g'))||[]).length;if(gone?!/a small fund of our own/.test(x):k<2)no('the will or the last page leaves out the fund',`${t}: ${k}`)}
     kkSafe=safe;return{out,n,txt:txt.join('\n')}},!!SH);
   if(process.env.TXT)fs.writeFileSync(process.env.TXT,r.txt);
   const g={};r.out.forEach(([k,x])=>{(g[k]??=[]).push(x)});for(const k in g){bad(k,`${g[k].length} times, e.g. ${[...new Set(g[k])].slice(0,+process.env.EG||4).join('  //  ')}`)}n+=r.n;await b.close();console.log('games',n,'/',n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

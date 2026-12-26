@@ -16,6 +16,8 @@ const TBW=[.45,.6,.75],TBLEN={ten:10,gen:20};
 const tbR=v=>{const s=v>=1e5?5000:v>=1e4?1000:v>=2000?500:100;return Math.floor((v+.5)/s)*s};
 const tbMine=F=>{const T=F.fnd&&F.fnd.T;return T&&T.fs===F.m.fs?T:null};
 const tbNm=fd=>`the ${fd.by} ${fd.cf} Foundation`;
+/* who a gift went to, in words. A gift to the tin ('tin') is not one of the four causes, so anything that names gifts must ask here, never CAUSES[k].n */
+const tbTo=(fd,k)=>fd&&fndCk(fd)===k?tbNm(fd):CAUSES[k]?CAUSES[k].n:'a small fund of our own';
 
 /* ---- the money ---- */
 /* old saves and wills: what went in is what's there, and it gives a little for good */
