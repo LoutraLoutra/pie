@@ -58,6 +58,7 @@ function tableHTML(c,who,carer,id,cur,lean,leanL){return`<div class="ftw">${tabl
 
 /* v37: thank-you and what's new, for Max and other playtesters. Bump NEWSV to show it again. */
 const NEWSV=353;function newsBody(){return`<h3>Thank you, Max (and Loutra)</h3><p>What changed in this build (${PIEV}):</p><ul>
+<li>Thanks, Loutra (and Max): there's a bakery on the corner, and the first bun is a very good bun. What happens after that depends on what your everyday spending does as your pay goes up. Simplified: it uses the living costs you already have, so there's nothing new to set.</li>
 <li>Thanks, Loutra (and Max): your family can end up on the board of the village school. It's one school, with one roof, and you see it in three lives. What you leave for the next person is what they'll have to work with. Simplified: the money is the school's, so there's nothing to add to your own plan.</li>
 <li>Thanks, Loutra (and Max): if somebody in your family started a foundation, a later life can be offered the empty chair at the table. It's an evening a week and one vote in three, and none of the money. You can say no. Simplified: there's nothing to manage, just one vote. Peg is also drawn at the right age now.</li>
 <li>Thanks, Loutra (and Max): every Midwinter, when the plates are empty, somebody in your family stands up and says the same two lines, and then somebody has to wash up. It comes back in later years when something your family tried didn't work out. Simplified: it never costs or earns anything, so there's no best answer to look for.</li>

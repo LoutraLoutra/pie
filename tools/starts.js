@@ -152,6 +152,11 @@ module.exports=[
   {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
   {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
   {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
+/* ---- 68 the usual ---- */
+{id:'the-usual',legs:[
+  {gen:1,age:23,turns:2,want:['TUS.first'],set(F,m,H){H.only(0,'us');F.us=undefined;H.noKids();H.job('office',1);m.life=0;H.money(6000)}},
+  {gen:1,age:33,turns:2,want:['TUS.known','TUS.look','TUS.year'],answers:['Put one thing back','The taxi'],set(F,m,H){H.only(1,'us');H.noKids();m.pt=null;H.job('office',3);F.us.w0=Math.min(F.us.w0,wage(m)/2);F.life='grow';m.life=4000;H.money(30000,10000)}}]},
+{id:'still-warm',legs:[{gen:2,age:33,turns:1,want:['TUS.kept'],set(F,m,H){H.only(0,'us');H.noKids();F.life='hold';m.life=0;H.money(20000);F.us={act:1,a0:23,l0:0,w0:wage(m)*.6,lo:{n:'Lorna',fs:37121},d:{first:23}}}}]},
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).

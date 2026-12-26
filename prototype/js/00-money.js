@@ -97,7 +97,7 @@ function netOf(m,g,nyk){const cb=nyk?(CB1+CB2*(nyk-1))*(1-clamp((g-UK.hic)/(UK.h
 const keepRate=(m,g,nyk)=>(netOf(m,g+1000,nyk)-netOf(m,g,nyk))/1000;
 /* Lifestyle extras. Pay: a quarter of household income above ◕45,000 (couples) or ◕30,000, up to ◕30,000 a year. v72.19 (Loutra, evidence: richer households spend about 2 to 5p more a year for each extra ◕1 they own): on "Let it grow" they can also rise to 3% a year of money that can be spent (savings, investments, and the pension once open), with no ceiling, working or not. Hold and Trim are as before. all = where they settle; up = what can pull them higher this year. The plan screen's preview uses the same functions */
 const LIFEW=.03,wealthL=m=>LIFEW*Math.max(0,liquid(m)+(m.age>=60?m.lisa||0:0)+(penOpen(m)?m.shel||0:0));
-function lifeT(F,L,inc,earn){const m=F.m,p=Math.min(30000,.25*Math.max(0,Math.max(inc,.04*means(m))-(m.pt&&m.pt.on?45000:30000))),w=L==='grow'?wealthL(m):0;return{all:Math.max(p,w),up:Math.max(earn?p:0,w)}}
+function lifeT(F,L,inc,earn){const m=F.m,p=Math.min(30000,.25*Math.max(0,Math.max(inc,.04*means(m))-(m.pt&&m.pt.on?45000:30000))),w=L==='grow'?wealthL(m):0;/* a treat put back to once a month stays off both (68-the-usual.js) */const u=tuCut(m);return{all:Math.max(0,Math.max(p,w)-u),up:Math.max(0,Math.max(earn?p:0,w)-u)}}
 /* v70.38 (evidence thread): households with card debt or under a month of cash stop upgrading and drift back down */
 const lifeCut=m=>m.d.card>500||m.cash<costs(m)/12;
 function lifeStep(F,L,l,T){if((F.acts||{}).frugal)l*=.97;if(L==='trim'||lifeCut(F.m))return l*.85;if(L==='grow'&&T.up>l)return l+(T.up-l)*.5;return l>T.all?l-(l-T.all)*.15:l}
