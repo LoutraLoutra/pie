@@ -152,6 +152,9 @@ module.exports=[
   {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
   {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
   {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
+/* ---- 66 dream scenes: a dream that came true, and one that never did ---- */
+{id:'dream-country',legs:[{gen:1,age:33,turns:1,want:['DSS.country'],set(F,m,H){H.only(0);H.money(30000);m.dr=[{id:'country',at:null,gone:0}];m.ctry={at:m.age-1,from:'kiln'};m.reg='hollow'}}]},
+{id:'dream-country-never',legs:[{gen:1,age:73,turns:2,want:['DSS.countryNo'],set(F,m,H){H.only(0);H.money(30000,200000);m.dr=[{id:'country',at:null,gone:1}];m.ctry=null;m.dsS=null;m.rt={look:58,end:66,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop'}}]},
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).
