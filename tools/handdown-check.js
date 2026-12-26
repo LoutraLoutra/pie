@@ -25,7 +25,7 @@ w.__case=ids=>ev(`(()=>{const out=[];const no=(k,x)=>out.push([k,x||'']);const i
  F.m=h=JSON.parse(keep);F.cs={ev:[],cfx:[]};const id=ids[0];askOn(F,'hand',id);const d=h.dr.find(x=>x.id===id);if(!d||!d.hd)no('taking it on does nothing',id);else{
   if(!drStrip(h).includes('for '+m.name))no('the dream strip does not say whose dream it is',id);
   // it comes true
-  const s2=JSON.stringify(h);F.moq=[];h.drDo={[id]:41};h.home=1e5;h.found=1;h.cmt=[{k:'book',a1:40}];h.age=id==='fit'?60:41;h.lv.h=70;checkDreams(F);const mo=(F.moq||[]).find(o=>o.k==='dream'&&/first/.test(o.sub||''));if(!mo||!mo.sub.includes(m.name))no('the moment forgets whose dream it was',id);
+  const s2=JSON.stringify(h);F.moq=[];h.drDo={[id]:41};h.home=1e5;h.found=1;h.cmt=[{k:'book',a1:40}];h.age=id==='fit'?60:41;h.lv.h=70;checkDreams(F);/* a dream with a scene of its own (67-dream-scenes.js) says it there, with no card */let mo=(F.moq||[]).find(o=>o.k==='dream'&&/first/.test(o.sub||''));if(DR[id].sc){if(mo)no('a card as well as a scene',id);h.ctry={at:40,from:'kiln'};mo={sub:DSS[id](F,h).before.map(b=>b.p.join(' ')).join(' ')}}if(!mo||!mo.sub.includes(m.name))no('the moment forgets whose dream it was',id);
   // it never does
   F.m=h=JSON.parse(s2);F.cs={ev:[],cfx:[]};h.age=90;const p0=JSON.stringify(h.lv);checkDreams(F);if(JSON.stringify(h.lv)!==p0||(F.cs.cfx||[]).some(x=>/let go/.test(JSON.stringify(x))))no('failing a handed-on dream costs something',id);
   h.kids=[{name:'Ivo',fs:5,born:30}];if(!txt(letterHTML({m:h},F)).includes("It was "+m.name+"'s dream before it was mine"))no('the next letter forgets it',id)}
