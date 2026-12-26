@@ -127,12 +127,31 @@ module.exports=[
   {gen:1,age:[48,58][i],turns:4,want:['TBS.start','FTS.kin','FTS.after'],set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(400000,3500000)}},
   {gen:2,age:[28,43][i],turns:2,want:['FTS.ask'],answers:['write to them'],set(F,m,H){H.only(0,'tb');H.need(F.fnd,'the first life left no foundation');F.fnd.len='ever';if(tbPot(F.fnd).pot<40000)tbAdd(F.fnd,60000);m.pt=null;H.noKids();H.money(0);m.d.card=9000}},
   {gen:2,age:[38,53][i],turns:3,want:['FTS.back'],set(F,m,H){H.only(1,'tb');H.need(m.ft&&m.ft.a>0,'nothing was asked for, so there is nothing to put back');H.money(90000,60000)}}]})),
+/* ---- 60 the school roof: each way of voting, then what it left, then what came of the last answer; and a game that ends with the vote ---- */
+...[['Keep the','children|Fridays back$'],['Replace','Paint'],['Ring|Look at','tin']].map((a,i)=>({id:'school-roof-'+(i+1),legs:[
+  {gen:1,age:33,turns:2,want:['RFS.open'],set(F,m,H){H.only(0,'rf');H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:2,age:33,turns:3,want:['RFS.vote'],answers:[a[0],'Fridays'],set(F,m,H){H.only(0,'rf');H.need(F.rf&&F.rf.first,'the school never opened');m.reg=F.rf.reg;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:38,turns:3,want:['RFS.bill'],answers:[a[1]],set(F,m,H){H.only(0,'rf');H.need(F.rf&&F.rf.v,'nobody voted');m.reg=F.rf.reg;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:68,turns:3,want:['RFS.end'],set(F,m,H){H.only(1,'rf');H.need(F.rf.last,'nothing was left');H.money(30000,200000)}}]})),
+{id:'school-roof-last-life',legs:[
+  {gen:2,age:38,turns:2,want:['RFS.open'],set(F,m,H){H.only(0,'rf');F.rf=undefined;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:38,turns:3,want:['RFS.vote'],set(F,m,H){H.only(0,'rf');H.need(F.rf&&F.rf.first,'the school never opened');m.reg=F.rf.reg;H.noKids();H.kid(5);m.sch1='local';H.money(9000)}},
+  {gen:3,age:68,turns:3,want:['RFS.old'],set(F,m,H){H.only(1,'rf');H.need(F.rf.v,'nobody voted');H.money(30000,200000)}}]},
+/* ---- 61 the empty chair: the second life is offered a seat at the tin, takes it or doesn't, and hears what came of it ---- */
+...[['taken','take the'],['somebody-else','somebody else'],['no-thank-you','no, thank']].map(([id,a],i)=>({id:'chair-'+id,legs:[
+  {gen:1,age:[48,53,58][i],turns:4,want:['TBS.start','TBS.let'],set(F,m,H){H.only(0,'tb');H.noKids();H.kid(22);H.partner();m.home=m.home||300000;m.d.mort=0;H.money(400000,3500000)}},
+  {gen:2,age:[38,43,33][i],turns:i?3:4,want:i?['ECS.ask','ECS.pass']:['ECS.ask','ECS.vote','ECS.five'],answers:[a],set(F,m,H){H.only(0,'tb');H.need(F.fnd,'the first life left no foundation');H.parentDied(1);F.fnd.len='ever';F.fnd.reg=regOf(m);if(tbPot(F.fnd).pot<60000)tbAdd(F.fnd,90000);m.pt=null;H.noKids();H.kid(8);H.money(9000,20000)}}]})),
 /* ---- 56 the card that remembers: the first life is told or not told, and the next two know what they were left ---- */
 ...[['Put in','What happened','Put in','Ask'],['Say no','present','Put in','Practise'],['Put in','What happened','fails','Tell her'],['Put in','present','Say no','Save up']].map((a,i)=>({id:'start-up-'+(i+1),legs:[
   {gen:1,age:28,turns:4,want:['SUS.ask','SUS.five'],answers:[a[0]],set(F,m,H){H.only(0,'su');H.noKids();H.money(9000)}},
   {gen:1,age:43,turns:3,want:['SUS.tell'],answers:[a[1]],set(F,m,H){H.only(1,'su');H.noKids();H.kid(9);H.money(9000)}},
   {gen:2,age:28,turns:4,want:['SUS.ask2','SUS.five2'],answers:[a[2],'Put in'],set(F,m,H){H.only(0,'su');H.parentDied(-10);H.money(9000)}},
   {gen:3,age:28,turns:4,want:['SUS.ask3','SUS.mend'],answers:[a[3],'Ask'],set(F,m,H){H.only(0,'su');H.parentDied(-10);H.money(9000)}}]})),
+/* ---- 62 whose turn is it? ---- */
+{id:'midwinter-toast',legs:[
+  {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
+  {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
+  {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).

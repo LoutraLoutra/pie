@@ -40,7 +40,7 @@ function kkHere(F,G){const m=F.m;if(G.who==='us')return G.u.k==='pal'||!!(m.pt&&
 /* ---- pictures ---- drawn for y 0 to 300, people standing at 294. In a face number, odd is she and even is he (ncZ): 0 to 6 are a neighbour, the younger woman (Peg's girl, the ward nurse), the man in the next bed, Peg, a man at the Lantern, and the two boys */
 const kkArt=(x,h=240)=>fmArt(x,h,298-h);
 const kkP=(G,p,m,x,o={})=>hlP({n:p.n,fs:p.fs,c:p===G.u?'#b8285a':p===G.c.lan?'#2e7d4f':p===G.c.sin?'#2f6fa8':'#d98a10'},p.age+(m.age-G.a0),x,{y:294,z:3,...o}),kkMe=(m,x,o)=>hlMe(m,x,{y:294,z:3,...o});
-const kkExtra=(i,x,o={})=>fmFig([90211,71281,45118,66109,31868,51118,51126][i],[61,34,47,72,55,21,19][i],x,o.y||294,o.z||2.6,{name:'Guest',col:['#8a5fb0','#e08a1c','#3f8f8a','#7a5a3a','#5b5bd6','#5b5bd6','#e08a1c'][i],mood:o.mood});
+const kkExtra=(i,x,o={})=>fmFig([90211,71281,45118,66109,31868,51118,51126][i],[61,34,47,45,55,21,19][i],x,o.y||294,o.z||2.6,{name:'Guest',col:['#8a5fb0','#e08a1c','#3f8f8a','#7a5a3a','#5b5bd6','#5b5bd6','#e08a1c'][i],mood:o.mood});
 const kkSign=(t,x=10,y=62)=>`<g class="kksg" transform="translate(${x} ${y})"><rect width="${t.length*10+26}" height="36" rx="6" fill="#fff" stroke="#2b1620" stroke-width="4"/>${nmTx((t.length*10+26)/2,25,18,'#2b1620',esc(t))}</g>`;
 const kkSheet=(x,y)=>`<g transform="translate(${x} ${y}) rotate(-3)"><rect width="82" height="56" fill="#fffdf4" stroke="#0003"/>${nmTx(41,23,14,'#b8285a','Thursdays?')}<path d="M12 35h56M12 45h56" stroke="#c9b8a8" stroke-width="3"/></g>`;
 /* o: n night, shut dark windows and a board over the door, flats */

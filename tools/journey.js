@@ -86,7 +86,7 @@ function kidFacts(){const S=__pie.S,F=S.fam.find(f=>f.human),m=F&&F.m;if(!m)retu
 const CARD_RULES=[
   {card:/laid off|work dried up|made redundant|off sick|sick pay/i,needs:'has lived some of this life (no job to lose or be off sick from on day one)',ok:x=>x.lived>0},
   {card:/landlord sold|landlord selling|landlord put the rent|rent rise|rent went up/i,needs:'rents, and has lived some of this life',ok:x=>x.rents&&x.lived>0},
-  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',skip:/^(behind the boiler|the (new )?roof)$/i/* the hall's roof, 55-leave-them.js *//* a dead pet's tennis ball (17-extras.js): renters have boilers too */,ok:x=>x.owns||x.ownedEver||x.flat>20000},
+  {card:/boiler|roof|subsidence|mortgage rate|remortgage/i,needs:'owns a home (or owned one this life), or lets out a flat',skip:/^(behind the boiler|the (new )?roof|the roof or the (library|kitchen)\?|the new roof looks just like the old one|the roof was mended over the summer|the roof men are here( again)?|three people, one roof)$/i/* the hall's roof, 55-leave-them.js, and the school's, 60-school-roof.js *//* a dead pet's tennis ball (17-extras.js): renters have boilers too */,ok:x=>x.owns||x.ownedEver||x.flat>20000},
   {card:/short before payday|◕400 short/i,needs:'little money to hand (under ◕1,500)',ok:x=>x.liquid<1500},
   {body:1,card:/not again|the second time|the third time|umpteenth|, again\b/i,skip:/^not this time/i,needs:'has lived some of this life (nothing can repeat on day one; later job-hunt rounds at 18 are fine)',ok:x=>x.lived>0},
   {card:/divorce|separated from|we split up/i,needs:'had a partner',ok:x=>x.partnerEver},

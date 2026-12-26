@@ -9,8 +9,8 @@ const pw=require('playwright'),launch=pw.chromium.launch.bind(pw.chromium),cards
 const OK=[[/^My coat$/,'a step up may or may not follow, and nobody could know that yet'],[/^By the kettle$/,'the same: the step up is drawn months later']];
 // LATER: slices an answer moves years afterwards, in another scene, so nothing shows on the day
 const LATER=[[/^Till Easter$/,'h','the evenings wear on whoever took the key alone: after() in 42-hall.js']];
-// TIN: cards where the price comes out of a foundation's tin (57-the-table.js), not the meeple's own money, so a line about the meeple's jar would mislead. No answer on them may move the meeple's money.
-const TIN=/^(How fast should my foundation|Which letter gets a yes|Do we say yes to another one)/;
+// TIN: cards where the price comes out of a foundation's tin (57-the-table.js) or is the school's (60-school-roof.js), not the meeple's own money, so a line about the meeple's jar would mislead. No answer on them may move the meeple's money.
+const TIN=/^(How fast should my foundation|Which letter gets a yes|Do we say yes to another one|What should the school have|The roof or the|What do I vote for|What do we leave for whoever|Do we still need the tin)/;
 const bad=(k,x)=>{errs++;if(errs<=20)console.log(`ERR at stake: ${k} | ${x}`)};
 const inPage=()=>addEventListener('load',()=>{const real=fmScene,hum=()=>S.fam.find(f=>f.human);let open=null;
   const snap=()=>{const F=hum(),m=F.m;return{h:m.lv.h,r:m.lv.r,p:m.lv.p,f:m.lv.f,age:m.age,$:POTS.reduce((s,[k])=>s+(m[k]||0),0)-Object.values(m.d).reduce((s,v)=>s+v,0)-m.tmp.reduce((s,t)=>s+t.a*(t.y||1),0),w:[m.wageX,m.track,m.lvl,F.work].join()}};
@@ -22,7 +22,7 @@ const inPage=()=>addEventListener('load',()=>{const real=fmScene,hum=()=>S.fam.f
     const end=pick(k,s);if(end)close();return end})}});
 const watch=p=>{p.on('console',m=>{const t=m.text();if(t.startsWith('PLAIN')){bad('hard to follow',t.slice(5));return}if(!t.startsWith('STAKE'))return;const c=JSON.parse(t.slice(5)),h=c.h.replace(/^\S+(?= (reads|has|on the|at the)\b)/,'…'),w=`${h}: ${c.line||'no line'}`,mon=/[ml]/.test(c.st);seen++;
     const g=cards.get(h+c.st)||{h,st:c.st,mv:'',price:0,line:c.line};cards.set(h+c.st,g);g.mv+=c.mv;g.price|=c.price;
-    if(TIN.test(c.h)){if(c.mv.includes('$'))bad('the foundation pays, and yet the meeple\'s money moves',w)}else if((c.price||c.mv.includes('$')&&!OK.some(([r])=>r.test(c.h)))&&!mon)bad(c.price?'a price, and no line about the money':'an answer moves money, and the line doesn\'t mention it',w);
+    if(TIN.test(c.h)){if(c.mv.includes('$'))bad('somebody else pays, and yet the meeple\'s money moves',w)}else if((c.price||c.mv.includes('$')&&!OK.some(([r])=>r.test(c.h)))&&!mon)bad(c.price?'a price, and no line about the money':'an answer moves money, and the line doesn\'t mention it',w);
     if(c.st&&c.age>=18&&!c.line)bad('the line is missing',w);
     if(mon&&c.line){const N=[...c.line.matchAll(/◕([\d,]+)/g)].map(x=>+x[1].replace(/,/g,'')),a=Math.abs(c.left),r=a/(a>=1000?50:10),n=Math.round(r)*(a>=1000?50:10);
       if(n>=10?N.at(-1)!==n:!/nothing left over/i.test(c.line))bad('the line says something else is left over than the budget does',`${w} (${Math.round(c.left)})`);if(c.left<-5!==/a month short/.test(c.line)&&n>=10)bad('short, or left over?',`${w} (${Math.round(c.left)})`);
