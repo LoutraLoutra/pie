@@ -85,7 +85,7 @@ look(F,m){const U=F.us,n=U.n,L=U.lo.n,at='At '+U.a0,y0={age:U.a0,glow:1,mood:'th
 year(F,m){const U=F.us,k=m.us.p,L=U.lo.n,w=tuWages(m.us.s/tuWeek(F,m)),o={mood:'thriving'};return{before:[{h:`${C(m.us.s)} in a year`,svg:tuArt({bun:()=>tuShop(m,{...o,none:1}),taxi:()=>tuTaxi(m,{...o,dry:1}),food:()=>tuCurry(F,{...o,glow:1})}[k]()),
   p:[`That's just from going back to one ${{bun:'bun',taxi:'taxi home',food:'curry'}[k]} a month.${w?` It's about ${w}.`:''}`,{bun:'“The usual?” she said this morning. “Friday,” I said. “I\'m having it on Friday.”',taxi:'It\'s payday tomorrow. I keep checking to see if it\'ll rain.',food:`It's curry on Friday. ${L}'s bringing a bigger bag for the naan.`}[k]]}]}}};
 
-/* which scene is due. It waits for every other story, and only one of these has a question, so only that one counts as a big scene */
+/* which scene is due. Only one of these has a question, so only that one counts as a big scene */
 function tuDue(F){const m=F.m,a=m.age,U=F.us;if(act()>2||m.alive===false||m.eol||S.y>=YPC-1||m.onLast===a||(m.nmN||[]).at(-1)===a||m.homeless||m.lv.h<20||m.d.card>500||!onWork(F,m))return null;
   const D=U&&U.d,mine=U&&U.act===act(),l=m.life||0,grow=wage(m)>=1.15*(U?U.w0:0);
   if(!U||!mine&&!D.look&&!D.kept)return a>=22&&a<=30&&l<TUMIN/2&&!lifeCut(m)?'first':null;if(!mine)return null;
@@ -93,8 +93,8 @@ function tuDue(F){const m=F.m,a=m.age,U=F.us;if(act()>2||m.alive===false||m.eol|
   if(lifeCut(m)||!grow||a>56)return null;
   if(!D.known)return l>=TUMIN/2&&a>=U.a0+3?'known':!D.kept&&l<TUMIN/5&&lifeDef(F)!=='grow'&&a>=U.a0+9&&a<=48?'kept':null;
   return l>=TUMIN&&a>=D.known+2&&m.cash>=TUMACH*2&&[...(m.nmN||[]),...(m.onN||[])].filter(x=>x>a-YPC).length<2&&!hfReady(F)&&!enReady(F)?'look':null}
-/* called once a year from liveYears, after all the other scenes */
-function tuYear(F){const m=F.m;if(!F.human||m.alive===false||window.__audit)return null;const id=tuDue(F);if(!id)return null;
+/* called twice a year from liveYears: the big one before the invitations, which would otherwise fill every year, and the small ones after everything else */
+function tuYear(F,only){const m=F.m;if(!F.human||m.alive===false||window.__audit)return null;const id=tuDue(F);if(!id||only&&id!==only)return null;
   if(id==='first')F.us={act:act(),a0:m.age,l0:m.life||0,w0:wage(m),lo:{n:tuHer(F,m),fs:tuOdd(m,6805,1)},d:{}};if(id==='look'){F.us.n=tuOf(m);(m.onN??=[]).push(m.age)}
   const q=TUS[id](F,m);F.us.d[id]=m.age;m.onLast=m.age;if(id!=='look')fx(F,{first:'A few firsts',known:'“The usual?”',kept:'A bun on payday',year:'Something to look forward to'}[id],{f:id==='first'?2:1});seenF('usual');return hlPlay({age:m.age,...q})}
 /* the farewell letter: one line, for a life that put something back */

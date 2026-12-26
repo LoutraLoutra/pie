@@ -155,7 +155,7 @@ module.exports=[
 /* ---- 68 the usual ---- */
 {id:'the-usual',legs:[
   {gen:1,age:23,turns:2,want:['TUS.first'],set(F,m,H){H.only(0,'us');F.us=undefined;H.noKids();H.job('office',1);m.life=0;H.money(6000)}},
-  {gen:1,age:33,turns:2,want:['TUS.known','TUS.look','TUS.year'],answers:['Put one thing back','The taxi'],set(F,m,H){H.only(1,'us');H.noKids();m.pt=null;H.job('office',3);F.us.w0=Math.min(F.us.w0,wage(m)/2);F.life='grow';m.life=4000;H.money(30000,10000)}}]},
+  {gen:1,age:33,turns:3,want:['TUS.known','TUS.look','TUS.year'],answers:['Put one thing back','The taxi'],set(F,m,H){H.only(1,'us');H.noKids();m.pt=null;H.job('office',3);F.us.w0=Math.min(F.us.w0,wage(m)/2);F.life='grow';m.life=4000;H.money(30000,10000)}}]},
 {id:'still-warm',legs:[{gen:2,age:33,turns:1,want:['TUS.kept'],set(F,m,H){H.only(0,'us');H.noKids();F.life='hold';m.life=0;H.money(20000);F.us={act:1,a0:23,l0:0,w0:wage(m)*.6,lo:{n:'Lorna',fs:37121},d:{first:23}}}}]},
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
