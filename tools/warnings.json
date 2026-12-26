@@ -63,8 +63,11 @@
   },
   "card doesn't fit": {
     "seen": [
-      "v72.42"
+      "v72.42",
+      "v72.95"
     ],
-    "verdict": null
+    "verdict": "fix",
+    "by": "v72.95",
+    "why": "A real fault. A letter-writer the parent's giving had helped came to say thank you under the title \"Elodie, again\", to an heir of 18 who had never met them. The card is now \"Elodie at the door\", and its quote no longer has two pairs of quotation marks."
   }
 }

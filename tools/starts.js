@@ -152,6 +152,10 @@ module.exports=[
   {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
   {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
   {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
+/* ---- 66 all good ---- the letters or the loan, then the meeple's own bill years later, covered up or said out loud */
+...[['Empty','Give me'],['Lend','do this one']].map(([a,b],i)=>({id:i?'all-good-lend':'all-good',legs:[
+  {gen:1,age:28,turns:3,want:['AGS.fri','AGS.sea','AGS.oven'],answers:[a],set(F,m,H){H.only(0,'ag');F.ag=undefined;H.noKids();/* enough coming in that the bot isn't in debt before the friend is */H.job('office',2);H.money(6000)}},
+  {gen:1,age:43,turns:2,want:['AGS.mine'],answers:[b],set(F,m,H){H.only(1,'ag');H.need(F.ag&&F.ag.o,'the oven never opened');m.brA=m.brNo=0;m.en=null;m.hf={y:[],chip:1};/* one modest wage, so the card can't simply be cleared */H.job('care',1);m.pt=null;H.noKids();H.money(150);m.d.card=7500}}]})),
 /* ---- 63 Sol's hat ---- the boat bought or the money given, then what the next two lives do with the hat */
 ...[['Buy','Give it'],['Give the money','Take it']].map((a,i)=>({id:i?'sols-hat-gift':'sols-hat',legs:[
   {gen:1,age:28,turns:2,want:['HTS.buy'],answers:['Just buy'],set(F,m,H){H.only(0,'ht');F.hl=undefined;m.drDo={};H.noKids();H.partner();H.money(9000)}},
@@ -167,6 +171,20 @@ module.exports=[
   {gen:2,age:33,want:['RHS.light'],answers:[l],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');H.parentDied(-15);H.noKids();H.kid(3);H.money(9000)}},
   {gen:2,age:48,want:['RHS.arm'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');Object.assign(H.parentDied(-6),{age:84,care:null});H.money(9000)}},
   {gen:3,age:33,want:['RHS.end'],answers:[i?'Both':'for the goat'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the rhyme got lost on the way');H.noKids();H.kid(3);H.money(9000)}}]})),
+/* ---- 65 where the paint's gone: a mortgage that takes more than comes in, and what filled the gap ---- */
+...[['shift','Clean','been washing'],['piano','Sell','Nothing']].map(([a,k,l])=>({id:'kitchen-'+a,legs:[
+  {gen:1,age:33,want:['KTS.rise'],answers:[k,l],set(F,m,H){H.only(0,'kt');H.partner();H.noKids();H.kid(5);H.job('office',1);H.money(1500);m.homeType='family';m.homeFrom=null;m.home=m.basis.home=300000;m.hNo=1;m.rent=0;m.mfix=null;m.mortEnd=m.age+25;for(m.d.mort=60000;m.d.mort<900000;m.d.mort+=10000){const b=budget(F);if(b.Out-b.In>4500)break}}},
+  {gen:1,age:53,want:['KTS.home'],set(F,m,H){H.only(1);H.need(F.kt&&F.kt.k,'nobody filled the gap');H.money(20000);H.need(m.kids[0]&&m.kids[0].fs===F.kt.kid.fs,'the child is not the eldest');m.home=m.home||300000;F.kt.mv=0;F.kt.hNo=m.hNo||0}},
+  {gen:2,age:38,want:['KTS.find'],answers:['switch','sink','chair','mark','edge','round it','as it is'],set(F,m,H){H.only(1);H.need(F.kt&&F.kt.k&&m.child,'the first life never filled the gap');F.kt.d.find=0;F.kt.d.cold=0;H.parentDied(1);H.noKids();H.money(9000)}},
+  {gen:2,age:48,want:['KTS.cold'],set(F,m,H){H.only(1);H.need(F.kt&&F.kt.d.find,'the first life never filled the gap');F.kt.d.cold=0;H.noKids();H.kid(5);H.money(9000)}}]})),
+/* ---- 67 dream scenes: a dream that came true, and one that never did ---- */
+{id:'dream-country',legs:[{gen:1,age:33,turns:1,want:['DSS.country'],set(F,m,H){H.only(0);H.money(30000);m.dr=[{id:'country',at:null,gone:0}];m.ctry={at:m.age-1,from:'kiln'};m.reg='hollow'}}]},
+{id:'dream-country-never',legs:[{gen:1,age:73,turns:2,want:['DSS.countryNo'],set(F,m,H){H.only(0);H.money(30000,200000);m.dr=[{id:'country',at:null,gone:1}];m.ctry=null;m.dsS=null;m.rt={look:58,end:66,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop'}}]},
+/* ---- 68 the usual ---- */
+{id:'the-usual',legs:[
+  {gen:1,age:23,turns:2,want:['TUS.first'],set(F,m,H){H.only(0,'us');F.us=undefined;H.noKids();H.job('office',1);m.life=0;H.money(6000)}},
+  {gen:1,age:33,turns:3,want:['TUS.known','TUS.look','TUS.year'],answers:['Put one thing back','The taxi'],set(F,m,H){H.only(1,'us');H.noKids();m.pt=null;H.job('office',3);F.us.w0=Math.min(F.us.w0,wage(m)/2);F.life='grow';m.life=4000;H.money(30000,10000)}}]},
+{id:'still-warm',legs:[{gen:2,age:33,turns:1,want:['TUS.kept'],set(F,m,H){H.only(0,'us');H.noKids();F.life='hold';m.life=0;H.money(20000);F.us={act:1,a0:23,l0:0,w0:wage(m)*.6,lo:{n:'Lorna',fs:37121},d:{first:23}}}}]},
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).
