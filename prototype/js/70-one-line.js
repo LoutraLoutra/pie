@@ -20,6 +20,6 @@ const olActsSay=(F,L)=>{const on=L.filter(x=>F.acts[x.k]);return on.length?'✓ 
 const olYear=(F,L)=>{const on=L.filter(x=>F.acts[x.k]);return on.length?on.map(x=>x.k==='give'?`${x.n}, ${((F.giveR??.05)*100).toFixed(1).replace(/\.0$/,'')}%`:x.n).join(' · '):'none of these yet'};
 /* two groups that were already folded now say their answer too: what goes into the pension from pay, and which cover is on */
 function olPen(F){const m=F.m;if(m.age>=68||F.work==='stop'||m.forced||m.noJob>0||!['dc','self'].includes(penT(m)))return'';if(!F.pen)return'not paying in';const[y,e]=penR(F,m);return`you ${pct(y)}${penT(m)==='dc'?`, employer ${pct(e)}`:''}`}
-function olIns(F){if(!has('ins'))return'';const m=F.m,L=[F.ins.big&&'disaster shield',F.ins.life&&S.gens>1&&m.age<68&&'life insurance',F.ins.ip&&m.age<66&&!m.forced&&'income protection'].filter(Boolean);return L.length?L.join(', '):'no cover yet'}
+function olIns(F){if(!has('ins'))return'';const m=F.m,L=[F.ins.big&&'disasters',F.ins.life&&S.gens>1&&m.age<68&&'life insurance',F.ins.ip&&m.age<66&&!m.forced&&'income protection'].filter(Boolean);return L.length?L.join(', '):'no cover yet'}
 /* opens the line a link points at ("Cut back a commitment" goes to how they live) */
 function olGo(el,id){const d=el.querySelector(`details[data-fold="ol-${id}"]`);if(!d)return;d.open=true;d.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
