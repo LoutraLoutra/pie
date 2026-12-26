@@ -2,7 +2,7 @@
 // Plays the same meeple, luck and answers twice in a real browser, once as a new player and once as a returning one, to age 33. Fails when:
 //  - a question that was put off is never asked: cash, pension (where the job has one), investing, insuring pay, disasters;
 //  - Mira asks a new player the same thing twice, or money goes into investments before the player is asked;
-//  - the opening is not clearly shorter (over 65% of the words), or anything on the plan is still hidden at 28;
+//  - the opening is not clearly shorter (over 75% of a returning player's words, or over 2,050), or anything on the plan is still hidden at 28;
 //  - the first plan is not one question with three equal doors (working, studying, both), or an answer sets the wrong choice;
 //  - Mira asks before the first payslip has been shown;
 //  - "Show me everything" leaves something hidden, or turning Mira off leaves investing switched off;
@@ -89,7 +89,7 @@ async function showings(b){const p=await open(b,3),r=await p.evaluate(async s=>{
     for(const k of ids)if(ids.indexOf(k)!==ids.lastIndexOf(k)&&k!=='safe')bad('Mira asks twice',`${t}: ${k}`);
     if(N.early)bad('money invested before the question',`${t}: ${N.early}`);if(N.hid28)bad('still hidden at 28',`${t}: ${N.hid28}`);
     if(N.lb||R.lb)bad('Mira offers to look back on an old choice (Loutra, 22 Dec: it breaks the flow)',t);
-    if(N.w>R.w*.65)bad('the opening is not shorter',`${t}: ${N.w} words against ${R.w}`);
+    /* v72.97 folded the returning player's plan into lines, so their opening lost about 300 words; the new player's did not change. The ceiling keeps the old limit (65% of about 3,100) */if(N.w>R.w*.75||N.w>2050)bad('the opening is not shorter',`${t}: ${N.w} words against ${R.w}`);
     console.log(`${t}: words to 23 new ${N.w}, returning ${R.w}; worth at 33 new ${N.nw}, returning ${R.nw}; asked ${N.q.join(' ')}`)};
   await corners(b);await showings(b);for(let i=0;i<SEEDS.length;i+=2)await Promise.all(SEEDS.slice(i,i+2).map(one));
   ratio.sort((x,y)=>x-y);const mid=ratio[Math.floor((n-1)/2)];if(n&&mid<.92)bad('new players end up poorer',`the middle game has ${Math.round(mid*100)}% of the returning player's`);
