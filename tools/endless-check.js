@@ -6,6 +6,7 @@
 //  4. The Crier names the right generation.
 //  5. Food costs the same through generation 3, then only rises, faster in spells with storms, never past its ceiling, and never redraws the past.
 //  6. The food line in the budget is what the meeple is charged: rent, pets and the budget lines add up to costs().
+//  7. In every game, one life to endless, a run of booms never carries homes far from their long-run line, or past HPTOP (Max, 26 Dec: 74 years of a first wage).
 // Usage: node tools/endless-check.js [worlds]   (HTML=/path/to/index.html to check another build)
 const {JSDOM}=require('jsdom');const html=require('./page.js')();const N=+process.argv[2]||40;
 const w=new JSDOM(html,{runScripts:'dangerously',beforeParse(w){w.__audit=1;w.matchMedia=()=>({matches:true});w.scrollTo=()=>{};w.ResizeObserver=class{observe(){}};w.Element.prototype.animate=()=>({});w.setTimeout=()=>0;w.onerror=e=>{errs++;console.log('ERR',e)}}}).window;
@@ -23,6 +24,10 @@ for(let i=0;i<N;i++){const pl=['gentle','real','harsh'][i%3];
     /* the sum on the bill and the lines on screen, in generation 7 */P.S.ch=6*14+5;P.S.gens=9;for(const l of[-1,0,1,2]){const r=E(`(()=>{const m=S.fam[0].m,o=m.bud;m.bud={food:${l},bills:0,move:1,small:-1};const lines=BUD.reduce((a,[k,,p])=>a+budP(m,k,p)*(1+BUDM[m.bud[k]+1]),0),want=lines+rentOf(m)+petC(m),rest=(m.home>0?Math.round(m.home*.006):0)+(m.life||0)+m.tmp.reduce((a,t)=>a+(t.d>0?0:t.a),0)+Math.round((m.hd||0)*150),raw=m.cost+coreUp(m)-rentOf(m)-petC(m);const x=raw>=3000?costs(m)-rest-want:0,u=foodUp(m);m.bud=o;return[x,u]})()`);if(Math.abs(r[0])>1)fail('the food line is not what is charged',`${pl} off by ${r[0].toFixed(0)}`);if(!(r[1]>1))fail('a generation 7 meeple pays the old food price',pl)}P.S.ch=0}
   for(const g of [1,4,8]){const t=E(`crierHTML(${g-1}).match(/today · (\\S+) generation/)[1]`);const want={1:'First',4:'Fourth',8:'Eighth'}[g];if(t!==want)fail('Crier names the wrong generation',`gen ${g}: ${t}`)}
   done++}
+/* 7: the worst hands that can be dealt, not only random ones: every boom in one stretch, and the slumps in another */
+for(const pl of ['gentle','real','harsh'])for(const gens of [1,3])for(const from of [0,gens*14-14])for(const [hot,cold] of [['boom','slump'],['slump','boom']]){Object.assign(P.S.su,{gens,endless:false,pull:pl});P.S.gens=gens;const n=gens*14;P.S.W=Array.from({length:n},(_,c)=>({type:c>=from&&c<from+9?hot:cold,cy:0,yrs:[]}));
+  const a=E('hpArr().slice()'),t=E('pull().hpy[0]'),T=E("typeof HPTOP==='number'?HPTOP:4.5");if(Math.max(...a)>T*1.0001)fail('house prices pass their ceiling in a set game',`${pl}, ${gens} lives: ${Math.max(...a).toFixed(1)}x`);
+  const off=a.map((v,j)=>v/Math.min(T,Math.pow(1+t,j)));if(Math.max(...off)>1.5||Math.min(...off)<.6)fail('booms or slumps pile up in house prices',`${pl}, ${gens} lives: ${Math.min(...off).toFixed(2)} to ${Math.max(...off).toFixed(2)} of the long-run line`)}
 const src=E('kidWorry.toString()')+html;if(/DRX\((?:pull\(\)|D0)\.hp,/.test(src))fail('a price on screen is not the engine\'s own','reads DRIFT.hp');
 console.log(`games ${done} / ${N} errors ${errs}`);for(const k in bad)console.log(`${bad[k].n} x ${k} (e.g. ${bad[k].x})`);
 process.exit(errs||done<N||Object.keys(bad).length?1:0);
