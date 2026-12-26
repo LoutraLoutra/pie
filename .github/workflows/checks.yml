@@ -331,6 +331,8 @@ jobs:
         run: tools/ci-check.sh "The usual" node tools/usual-check.js
       - name: Spending more never bakes less
         run: tools/ci-check.sh "More fun money" node tools/more-fun-check.js
+      - name: Light and dark stay as the player set them
+        run: tools/ci-check.sh "Light and dark" node tools/theme-check.js
       # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
       - name: Around the home (seven regions, thriving to shut)
         timeout-minutes: 3
