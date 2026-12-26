@@ -317,6 +317,10 @@ jobs:
       - name: Where the paint's gone (both ways to fill the gap, two lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Where the paint's gone" node tools/worn-kitchen-check.js
+      # All good (66-all-good.js): a friend hiding debt. Every answer in three lives, the loan followed through the real years, and the same free debt table at the end.
+      - name: All good (every answer and the loan, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "All good" node tools/all-good-check.js
       # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
       - name: Around the home (seven regions, thriving to shut)
         timeout-minutes: 3

@@ -12,7 +12,7 @@ const DEBTLINE=8000;/* above this the card charges its highest rate */
 const brCut=m=>m.brS?1-UK.bsD/365:1;
 /* the card has started to climb: over the line, and more than five years ago */
 function owing(m){const F=FofM(m),p=F&&F.pcs,was=p&&p.fs0===m.fs?p.card0||0:0;return m.d.card>=DEBTLINE&&m.d.card>was&&m.age>=20&&!(m.bkUntil>m.age)}
-const debtDue=m=>owing(m)&&!(m.brA&&m.age-m.brA<10)&&!(m.brNo&&m.age-m.brNo<10);
+const debtDue=m=>owing(m)&&!agNear(m)/* a friend's debt has only just come out (66-all-good.js) */&&!(m.brA&&m.age-m.brA<10)&&!(m.brNo&&m.age-m.brNo<10);
 /* the plan the adviser helps with: whatever is spare goes to the card first. The player can change it on the plan screen */
 function brStart(m,F){m.brS=1;m.brA=m.age;if(F.lad){F.cardR=true;F.lad=['card',...F.lad.filter(x=>x!=='card')]}return`Still owed: ${C(m.d.card)}. No interest is added for ${UK.bsD} days, while they work out a plan.${F.lad?' Spare money goes to the card first now.':''}`}
 const brNo=m=>{m.brNo=m.age;return`Still owed: ${C(m.d.card)}. The interest carries on.`};

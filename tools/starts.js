@@ -152,6 +152,10 @@ module.exports=[
   {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
   {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
   {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
+/* ---- 65 all good ---- the letters or the loan, then the meeple's own bill years later, covered up or said out loud */
+...[['Empty','Give me'],['Lend','do this one']].map(([a,b],i)=>({id:i?'all-good-lend':'all-good',legs:[
+  {gen:1,age:28,turns:3,want:['AGS.fri','AGS.sea','AGS.oven'],answers:[a],set(F,m,H){H.only(0,'ag');F.ag=undefined;H.noKids();/* enough coming in that the bot isn't in debt before the friend is */H.job('office',2);H.money(6000)}},
+  {gen:1,age:43,turns:2,want:['AGS.mine'],answers:[b],set(F,m,H){H.only(1,'ag');H.need(F.ag&&F.ag.o,'the oven never opened');m.brA=m.brNo=0;m.en=null;m.hf={y:[],chip:1};/* one modest wage, so the card can't simply be cleared */H.job('care',1);m.pt=null;H.noKids();H.money(150);m.d.card=7500}}]})),
 /* ---- 63 Sol's hat ---- the boat bought or the money given, then what the next two lives do with the hat */
 ...[['Buy','Give it'],['Give the money','Take it']].map((a,i)=>({id:i?'sols-hat-gift':'sols-hat',legs:[
   {gen:1,age:28,turns:2,want:['HTS.buy'],answers:['Just buy'],set(F,m,H){H.only(0,'ht');F.hl=undefined;m.drDo={};H.noKids();H.partner();H.money(9000)}},
