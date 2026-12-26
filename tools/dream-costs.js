@@ -22,6 +22,7 @@ for(const id of ids)for(const ans of['room','half','no'])for(const kids of[0,1])
       const P=newPartner(F);P.dr=['${id}','isles'];P.drMet=0;P.mrAsk=0;P.met=m.age-5;P.noJob=0;P.retd=0;P.ptm=0;P.lvl=0;P.owe=0;P.track=P.track||'office';
       if(!(MR['${id}'].ok?MR['${id}'].ok(m):true))return JSON.stringify({skip:1});
       if(mrDue(m)!=='${id}')return JSON.stringify({err:'card not due: '+mrDue(m)});
+      { const P=m.pt; P.dying={n:2}; if(mrDue(m))return JSON.stringify({err:'offered with months to live: '+mrDue(m)}); delete P.dying; }
       const O=mrOpt(m,'${ans}'),s=O?String(mrTxt(O.s,m)):'',bz0=m.biz||0,t0=cmtT(m),ch0=m.chMult,pw0=P.w,pj0=P.noJob||0,rg0=regOf(m),nw0=nw(m),tmp0=m.tmp.length,owe0=P.owe||0;
       mrApply(F,m,'${ans}');
       const tmpNew=m.tmp.slice(tmp0).some(t=>t.a>0);
