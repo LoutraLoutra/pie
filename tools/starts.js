@@ -180,6 +180,11 @@ module.exports=[
 /* ---- 67 dream scenes: a dream that came true, and one that never did ---- */
 {id:'dream-country',legs:[{gen:1,age:33,turns:1,want:['DSS.country'],set(F,m,H){H.only(0);H.money(30000);m.dr=[{id:'country',at:null,gone:0}];m.ctry={at:m.age-1,from:'kiln'};m.reg='hollow'}}]},
 {id:'dream-country-never',legs:[{gen:1,age:73,turns:2,want:['DSS.countryNo'],set(F,m,H){H.only(0);H.money(30000,200000);m.dr=[{id:'country',at:null,gone:1}];m.ctry=null;m.dsS=null;m.rt={look:58,end:66,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop'}}]},
+/* ---- 68 the usual ---- */
+{id:'the-usual',legs:[
+  {gen:1,age:23,turns:2,want:['TUS.first'],set(F,m,H){H.only(0,'us');F.us=undefined;H.noKids();H.job('office',1);m.life=0;H.money(6000)}},
+  {gen:1,age:33,turns:3,want:['TUS.known','TUS.look','TUS.year'],answers:['Put one thing back','The taxi'],set(F,m,H){H.only(1,'us');H.noKids();m.pt=null;H.job('office',3);F.us.w0=Math.min(F.us.w0,wage(m)/2);F.life='grow';m.life=4000;H.money(30000,10000)}}]},
+{id:'still-warm',legs:[{gen:2,age:33,turns:1,want:['TUS.kept'],set(F,m,H){H.only(0,'us');H.noKids();F.life='hold';m.life=0;H.money(20000);F.us={act:1,a0:23,l0:0,w0:wage(m)*.6,lo:{n:'Lorna',fs:37121},d:{first:23}}}}]},
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).
