@@ -112,7 +112,7 @@ const ptSt=k=>{if(window.__audit)(window.__ptStat??={})[k]=(window.__ptStat[k]||
 function ptSlump(){const w=typeof S!=='undefined'&&S.W&&S.W[S.ch];return!!(w&&['slump','crash'].includes(w.type))}
 function ptAn(j){return/^[AEIOU]/.test(j)?'an':'a'}
 function ptCareer(F,pa){const m=F.m,p=m.pt,T=TRACKS[p.track];if(!T)return false;if(p.lvl==null)p.lvl=Math.max(0,T.t.indexOf(p.job));const ev=F.cs.ev,sl=ptSlump(),yrs=pa-ptSince(p,pa);
-if(p.retd||pa>=68)return false;
+if(p.retd||pa>=68||p.dying)return false;
 /* back to full time: when the youngest is at school, or health has recovered */
 if(p.ptm&&!(p.noJob>0)&&!(p.ptmFrom>m.age)){const yk=m.kids.filter(k=>kidAge(m,k)>=0).map(k=>kidAge(m,k)),yg=yk.length?Math.min(...yk):99,back=p.ptm==='kids'?(m.ccw?0:yg<5?0:yg<11?.2:.5)/* v72.38: with a care week, the player sets the partner's days */:((p.lv?.h??60)>=50?.25:0);if(rn(m)<back){ptSt('back');p.ptm=0;ev.push(pick(m,[`${p.name} went back to full-time work. The first week, they kept checking their phone at 3 o'clock.`,`${p.name} went back to full time. The pay went up, and so did the laundry pile.`]))}}
 if(p.noJob>0)return false;
