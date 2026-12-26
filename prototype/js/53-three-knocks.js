@@ -21,7 +21,7 @@ const KKST={lan:'Harbour Row',sin:'Cob Row',bat:'Bath Road'},KKY=1.045;
 const kkR=v=>v>=1e5?Math.floor(v/1e4)*1e4:v>=2e4?Math.floor(v/5e3)*5e3:Math.max(0,Math.floor(v/1e3)*1e3);
 /* the money lasts to the end with poor luck, even if work stopped now: the money panel's own answer (46), or a plain sum when it hasn't been asked yet */
 function kkSafe(F){const m=F.m,a=raGet(F),r=a&&a.r;if(liquid(m)<6e4*onG()||m.d.card>0)return false;return r?r.ret?r.out[0]>r.to:r.free[2]<=m.age+1:engPay(m)>=1.25*costs(m)}
-const kkKid=(F,m)=>F.hl&&F.hl.k==='boat'?null:m.kids.find(k=>!k.dead&&!k.gone&&!k.fost&&kidAge(m,k)>=17&&kidAge(m,k)<=35)||null;
+/* a child's boat would be one boat too many beside the family's own story */const kkKid=(F,m)=>F.hl&&['boat','hat','rhyme'].includes(F.hl.k)?null:m.kids.find(k=>!k.dead&&!k.gone&&!k.fost&&kidAge(m,k)>=17&&kidAge(m,k)<=35)||null;
 const kkUs=m=>{if(m.pt&&m.pt.on)return{n:m.pt.name,fs:m.pt.fs,age:m.age+(m.pt.off||0),k:'pt'};const p=onPals(m)[0];return{n:p.n,fs:p.fs,age:m.age,k:'pal'}};
 function kkCast(F,m){const P=onPals(m),me=m.mentee,k=kkKid(F,m),B=F.bnf,u=kkUs(m);
   const lan=me&&me.rel&&m.age-me.born>=18&&m.age-me.born<=50?{n:me.name,fs:me.fs,age:m.age-me.born,k:me.rel}:{n:P[1].n,fs:P[1].fs,age:m.age,k:'pal'};

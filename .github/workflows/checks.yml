@@ -305,6 +305,14 @@ jobs:
       - name: Whose turn is it (every supper and answer, three lives, on a phone)
         timeout-minutes: 3
         run: tools/ci-check.sh "Whose turn is it" node tools/whose-turn-check.js
+      # Sol's hat (63-sols-hat.js): every answer in all three lives. The boat and the gift must cost exactly what the plan's own buttons cost, and the money must reach the child.
+      - name: Sol's hat (every answer, three lives, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Sol's hat" node tools/sols-hat-check.js
+      # Mind your head (64-stairs-rhyme.js): the rhyme on the stairs through three lives. Both words must reach the third life by every route.
+      - name: Mind your head (every route, three lives, on a phone)
+        timeout-minutes: 3
+        run: tools/ci-check.sh "Mind your head" node tools/stairs-rhyme-check.js
       # What stands around the home (54-around-home.js): all seven regions, every state of the shared places, on a phone and a computer.
       - name: Around the home (seven regions, thriving to shut)
         timeout-minutes: 3
