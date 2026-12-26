@@ -102,11 +102,11 @@ module.exports=[
   {gen:1,age:78,turns:2,from:'new',want:['RTS.young'],set(F,m,H){H.only();F.work='stop';H.money(30000,500000);m.shel=300000;m.d.mort=0;m.rt={look:58,end:66,way:'flex',sp:'same',yng:0,old:0};H.calmMarkets()}}]},
 {id:'money-runs-low',legs:[{gen:2,age:68,turns:3,want:['RTS.low','RTS.aft'],set(F,m,H){H.only();F.work='stop';H.money(5000,8000);m.shel=0;m.home=0;m.d.mort=0;m.rt={look:60,end:64,way:'flex',sp:'more'};F.ddX=3000}}]},
 {id:'markets-fall-retired',legs:[{gen:3,age:68,turns:2,want:['RTS.fall'],set(F,m,H){H.only();F.work='stop';H.money(40000,300000);m.shel=300000;m.d.mort=0;m.rt={look:60,end:64,way:'flex',sp:'same',pv:900000,fall:{age:m.age+1,a:900000}};H.calmMarkets()}}]},
-/* ---- 53 three knocks ---- */
-...[['lantern','Lantern|supper|lan',''],['damp-street','Peg|street|sin|damp',''],['childs-boat','boat|shed',''],['keep-it','keep|mine|us','']].map(([id,a],i)=>({id:'knocks-'+id,legs:[
-  {gen:1,age:[48,53,48,48][i],turns:3,want:['KKS.knock','KKS.again'],answers:[a],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,2800000);m.home=m.home||300000;m.d.mort=0}},
+/* ---- 53 three knocks: the answers go by their small print, because the big print is only a name. Plenty put by, or a poor start on the markets means the money isn't safe and nobody knocks ---- */
+...[['lantern','full:accounts at the Lantern'],['damp-street','full:Thursday evening, helping'],['childs-boat','full:holding the other end'],['keep-it','full:None of them|for as long as I']].map(([id,a],i)=>({id:'knocks-'+id,legs:[
+  {gen:1,age:[48,53,48,48][i],turns:4,want:['KKS.knock','KKS.again'],answers:[a],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,4500000);m.home=m.home||300000;m.d.mort=0}},
   ...(i<2?[{gen:1,age:78,turns:2,want:['KKS.ward'],set(F,m,H){H.only(1,'kk');H.need(F.kk&&F.kk.who,'nobody knocked');H.money(30000,900000)}},
-  {gen:2,age:28,turns:2,want:['KKS.kin'],set(F,m,H){H.only(0,'kk');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}}]:[])]})),
+  {gen:2,age:28,turns:3,want:['KKS.kin'],set(F,m,H){H.only(0,'kk');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}}]:[])]})),
 {id:'knocks-later',legs:[{gen:2,age:58,turns:4,want:['KKS.knock','KKS.late'],answers:['Nobody yet','None of them'],set(F,m,H){H.only(0,'kk');F.work='steady';jrOf(m).got=m.age-1;H.noKids();H.kid(22);H.partner();H.money(60000,3500000);m.d.mort=0}}]},
 {id:'knocks-another-family',legs:[{gen:1,age:23,turns:2,want:['KKS.town'],set(F,m,H){H.only(0,'kk');H.money(6000);store.set('pie-town',[{k:'lan',nm:'Kornstad Row',w:'me',by:'Constance',bn:'',reg:m.reg||'bright',lv:2,g:77,f:'x',sg:'me'}])}}]},
 /* ---- 55 what do you leave them ---- */
@@ -152,6 +152,21 @@ module.exports=[
   {gen:1,age:48,turns:2,want:['WTS.gone'],set(F,m,H){H.only(0,'wt');F.wt=undefined;F.pot={act:0,a0:m.age-1,a:'stop',w:'mar',u:50,d:{pot:m.age-1,msg:1},nm:{vi:'Vi',theo:'Theo',rosa:'Rosa',lin:'Lin',dev:'Dev',kath:'Kath',ok:'Mr Okoro'}};H.partner();H.noKids();H.kid(14);H.money(20000,20000)}},
   {gen:2,age:38,turns:2,want:['WTS.here'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');Object.assign(H.parentDied(-13),{care:null});F.hall={k:'take',A:1,K:m.age-6,y:[],me:{n:m.name,fs:m.fs},d:{eight1:1,after1:m.age-1}};H.partner();H.money(20000,20000)}},
   {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
+/* ---- 63 Sol's hat ---- the boat bought or the money given, then what the next two lives do with the hat */
+...[['Buy','Give it'],['Give the money','Take it']].map((a,i)=>({id:i?'sols-hat-gift':'sols-hat',legs:[
+  {gen:1,age:28,turns:2,want:['HTS.buy'],answers:['Just buy'],set(F,m,H){H.only(0,'ht');F.hl=undefined;m.drDo={};H.noKids();H.partner();H.money(9000)}},
+  {gen:1,age:33,turns:1,want:['HTS.leak'],set(F,m,H){H.only(1,'ht');H.need(htG(F),'no hat');H.noKids();H.kid(4);H.money(9000)}},
+  {gen:1,age:38,turns:2,want:['HTS.school'],set(F,m,H){H.only(1,'ht');H.need(htG(F),'no hat');H.noKids();H.kid(10);H.money(9000)}},
+  {gen:1,age:53,turns:2,want:['HTS.again'],answers:[a[0]],set(F,m,H){H.only(1,'ht');H.need(htG(F),'no hat');m.dep=0;m.drDo={};H.noKids();H.kid(24);H.money(70000)}},
+  {gen:2,age:28,turns:2,want:['HTS.bye'],set(F,m,H){H.only(0,'ht');H.need(htG(F),'no hat');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}},
+  {gen:2,age:53,turns:2,want:['HTS.now'],answers:[a[1]],set(F,m,H){H.only(1,'ht');H.need(htG(F)&&F.hl.d.bye,'no farewell');H.noKids();H.kid(24);H.money(9000)}},
+  {gen:3,age:33,turns:2,want:['HTS.wren'],set(F,m,H){H.only(0,'ht');H.need(htG(F)&&F.hl.d.bye,'no farewell');m.orphan=false;m.child=true;H.noKids();H.kid(4);H.money(9000)}}]})),
+/* ---- 64 mind your head: the goat, then the boat; the second family's first life has no small child, so the second hears it wrong ---- */
+...[['goat','off'],['boat','on']].map(([a,l],i)=>({id:'stairs-'+a,legs:[
+  {gen:1,age:33,want:['RHS.mis'],answers:[a==='goat'?'The goat':'boat, love'],set(F,m,H){H.only(0,'rh');hlStart(F,'rhyme',{});H.noKids();H.kid(3);H.money(9000)}},
+  {gen:2,age:33,want:['RHS.light'],answers:[l],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');H.parentDied(-15);H.noKids();H.kid(3);H.money(9000)}},
+  {gen:2,age:48,want:['RHS.arm'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');Object.assign(H.parentDied(-6),{age:84,care:null});H.money(9000)}},
+  {gen:3,age:33,want:['RHS.end'],answers:[i?'Both':'for the goat'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the rhyme got lost on the way');H.noKids();H.kid(3);H.money(9000)}}]})),
 /* ---- 68 the usual ---- */
 {id:'the-usual',legs:[
   {gen:1,age:23,turns:2,want:['TUS.first'],set(F,m,H){H.only(0,'us');F.us=undefined;H.noKids();H.job('office',1);m.life=0;H.money(6000)}},

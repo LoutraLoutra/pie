@@ -70,6 +70,9 @@ const hlYoung=m=>!(m.pt&&m.pt.on)&&!m.kids.length&&m.lv.f>=55;
 const hlKid=(m,a,b)=>{const k=m.kids[0];return k&&!k.dead&&!k.gone&&kidAge(m,k)>=a&&kidAge(m,k)<=b?k:null};
 const hlPt=(G,m)=>G.pt&&m.pt&&m.pt.on&&m.pt.fs===G.pt.fs?m.pt:null;
 const hlMate=(G,m)=>{const p=onMate(m);return p&&G.fr&&p.fs===G.fr.fs?p:null};
+/* Sol's hat (63-sols-hat.js) and the rhyme on the stairs both turn on a boat, so a family gets one or the other: half and half, from the first meeple's face (a number, so the childhood can ask before there is a family).
+   Whichever starts first takes the family's one place (F.hl.k: 'hat' or 'rhyme'), like the tattoo, the wall and the half-built boat; a place already taken always beats the toss. Each runs from its own file, and may sit beside the coats-on supper. */
+const hlToss=fs=>nHash(fs,4101)%2?'hat':'rhyme',hlApart=G=>G.k==='hat'||G.k==='rhyme';
 function hlStart(F,k,o){const G=hlOf(F),m=F.m;Object.assign(G,{k,me:{n:m.name,fs:m.fs},a0:m.age,...o})}
 
 /* ---- the scenes ---- each gives {before: [beats], o: [answers]} */
@@ -165,7 +168,7 @@ function hlTell(m){const k=m.kids.find(k=>!k.dead&&!k.gone&&kidAge(m,k)>=5&&kidA
 /* which scene is due. Two of these can't wait: the day a parent dies and the week the job goes. They may be the third big scene in five years; the rest wait their turn like every other invitation */
 const hlJob=m=>m.onOff&&m.age-m.onOff<=1&&!m.onOffS&&!m.onOut&&m.age<64;
 const HLNOW=['kit','job'];
-function hlDue(F){const m=F.m,a=m.age,G=hlOf(F),c=ncCoat(F),A=act(),did=id=>hlDid(G,id);if(A>2||c===1&&!G.k||m.alive===false||m.eol||m.onLast===a||(m.nmN||[]).at(-1)===a||S.y>=YPC-1)return null;
+function hlDue(F){const m=F.m,a=m.age,G=hlOf(F),c=ncCoat(F),A=act(),did=id=>hlDid(G,id);if(A>2||hlApart(G)||c===1&&!G.k||m.alive===false||m.eol||m.onLast===a||(m.nmN||[]).at(-1)===a||S.y>=YPC-1)return null;
   const id=(()=>{
    if(A===0&&!(m.anc||[])[0]){
     if(!G.k){if(c==null&&a<=30||hOn(m))return null;/* the supper hasn't been asked about yet */const B=hlBoaty(F,m),near=onMate(m)&&!onOpen(m).some(o=>o.fs===onMate(m).fs);
