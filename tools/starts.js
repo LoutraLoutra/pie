@@ -102,11 +102,11 @@ module.exports=[
   {gen:1,age:78,turns:2,from:'new',want:['RTS.young'],set(F,m,H){H.only();F.work='stop';H.money(30000,500000);m.shel=300000;m.d.mort=0;m.rt={look:58,end:66,way:'flex',sp:'same',yng:0,old:0};H.calmMarkets()}}]},
 {id:'money-runs-low',legs:[{gen:2,age:68,turns:3,want:['RTS.low','RTS.aft'],set(F,m,H){H.only();F.work='stop';H.money(5000,8000);m.shel=0;m.home=0;m.d.mort=0;m.rt={look:60,end:64,way:'flex',sp:'more'};F.ddX=3000}}]},
 {id:'markets-fall-retired',legs:[{gen:3,age:68,turns:2,want:['RTS.fall'],set(F,m,H){H.only();F.work='stop';H.money(40000,300000);m.shel=300000;m.d.mort=0;m.rt={look:60,end:64,way:'flex',sp:'same',pv:900000,fall:{age:m.age+1,a:900000}};H.calmMarkets()}}]},
-/* ---- 53 three knocks ---- */
-...[['lantern','Lantern|supper|lan',''],['damp-street','Peg|street|sin|damp',''],['childs-boat','boat|shed',''],['keep-it','keep|mine|us','']].map(([id,a],i)=>({id:'knocks-'+id,legs:[
-  {gen:1,age:[48,53,48,48][i],turns:3,want:['KKS.knock','KKS.again'],answers:[a],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,2800000);m.home=m.home||300000;m.d.mort=0}},
+/* ---- 53 three knocks: the answers go by their small print, because the big print is only a name. Plenty put by, or a poor start on the markets means the money isn't safe and nobody knocks ---- */
+...[['lantern','full:accounts at the Lantern'],['damp-street','full:Thursday evening, helping'],['childs-boat','full:holding the other end'],['keep-it','None of them']].map(([id,a],i)=>({id:'knocks-'+id,legs:[
+  {gen:1,age:[48,53,48,48][i],turns:4,want:['KKS.knock','KKS.again'],answers:[a],set(F,m,H){H.only(0,'kk');H.noKids();H.kid(22);H.partner();H.money(60000,4500000);m.home=m.home||300000;m.d.mort=0}},
   ...(i<2?[{gen:1,age:78,turns:2,want:['KKS.ward'],set(F,m,H){H.only(1,'kk');H.need(F.kk&&F.kk.who,'nobody knocked');H.money(30000,900000)}},
-  {gen:2,age:28,turns:2,want:['KKS.kin'],set(F,m,H){H.only(0,'kk');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}}]:[])]})),
+  {gen:2,age:28,turns:3,want:['KKS.kin'],set(F,m,H){H.only(0,'kk');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}}]:[])]})),
 {id:'knocks-later',legs:[{gen:2,age:58,turns:4,want:['KKS.knock','KKS.late'],answers:['Nobody yet','None of them'],set(F,m,H){H.only(0,'kk');F.work='steady';jrOf(m).got=m.age-1;H.noKids();H.kid(22);H.partner();H.money(60000,3500000);m.d.mort=0}}]},
 {id:'knocks-another-family',legs:[{gen:1,age:23,turns:2,want:['KKS.town'],set(F,m,H){H.only(0,'kk');H.money(6000);store.set('pie-town',[{k:'lan',nm:'Kornstad Row',w:'me',by:'Constance',bn:'',reg:m.reg||'bright',lv:2,g:77,f:'x',sg:'me'}])}}]},
 /* ---- 55 what do you leave them ---- */
@@ -154,8 +154,8 @@ module.exports=[
   {gen:3,age:63,turns:2,want:['WTS.ask'],set(F,m,H){H.only(0,'wt');m.orphan=false;m.child=true;H.need(m.anc[0].name,'nobody');H.parentDied(20);F.hall={k:'take',A:1,K:40,y:[],me:{n:m.anc[0].name,fs:m.anc[0].fs},d:{after1:45,bo2:1}};H.noKids();H.kid(40);newGrand(m);m.grand.born=m.age-5;m.rt={look:58,end:62,way:'flex',sp:'same',yng:m.age,old:0};F.work='stop';H.money(30000,300000)}}]},
 /* ---- 65 all good ---- the letters or the loan, then the meeple's own bill years later, covered up or said out loud */
 ...[['Empty','Give me'],['Lend','do this one']].map(([a,b],i)=>({id:i?'all-good-lend':'all-good',legs:[
-  {gen:1,age:28,turns:3,want:['AGS.fri','AGS.sea','AGS.oven'],answers:[a],set(F,m,H){H.only(0,'ag');F.ag=undefined;H.noKids();H.money(3000)}},
-  {gen:1,age:43,turns:2,want:['AGS.mine'],answers:[b],set(F,m,H){H.only(1,'ag');H.need(F.ag&&F.ag.o,'the oven never opened');m.brA=m.brNo=0;H.noKids();H.money(150);m.d.card=6000}}]})),
+  {gen:1,age:28,turns:3,want:['AGS.fri','AGS.sea','AGS.oven'],answers:[a],set(F,m,H){H.only(0,'ag');F.ag=undefined;H.noKids();/* enough coming in that the bot isn't in debt before the friend is */H.job('office',2);H.money(6000)}},
+  {gen:1,age:43,turns:2,want:['AGS.mine'],answers:[b],set(F,m,H){H.only(1,'ag');H.need(F.ag&&F.ag.o,'the oven never opened');m.brA=m.brNo=0;m.en=null;m.hf={y:[],chip:1};/* one modest wage, so the card can't simply be cleared */H.job('care',1);m.pt=null;H.noKids();H.money(150);m.d.card=7500}}]})),
 /* ---- 63 Sol's hat ---- the boat bought or the money given, then what the next two lives do with the hat */
 ...[['Buy','Give it'],['Give the money','Take it']].map((a,i)=>({id:i?'sols-hat-gift':'sols-hat',legs:[
   {gen:1,age:28,turns:2,want:['HTS.buy'],answers:['Just buy'],set(F,m,H){H.only(0,'ht');F.hl=undefined;m.drDo={};H.noKids();H.partner();H.money(9000)}},

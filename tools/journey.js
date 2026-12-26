@@ -171,7 +171,7 @@ function look({chrome,overlap}){
   const ranges=plan&&!dlg?[...plan.querySelectorAll('input[type=range]')].filter(vis).length:0;
   return{phase:S&&S.phase,ch:S&&S.ch,gens:S&&S.gens,cur:S&&S.cur,age:m&&m.age,name:m&&m.name,alive:m&&m.alive,human:F&&F.human,card:S&&S.phase==='card'&&F?F.card:null,
     dlg:dlg?(typeof dlg.className==='string'?dlg.className:'dialog'):'',dtitle:(((dlg&&dlg.querySelector('h1,h2,h3'))||{}).textContent||dtxt.split('\n').find(l=>/[a-z].*[a-z].*[a-z]/i.test(l))||'').trim().replace(/\s+/g,' ').slice(0,80),dwords:dtxt?dtxt.split(/\s+/).length-/* v72.85: shop and road signs in a picture of the home are scenery (the emptied home stacks four copies of it) */[...dlg.querySelectorAll('.bkroom svg text,svg[aria-label$="home"] text')].reduce((n,t)=>n+(t.checkVisibility()&&t.textContent.trim()?t.textContent.trim().split(/\s+/).length:0),0):0,dbody:dtxt.slice(0,500),
-    btns:bs.map((e,i)=>({i,id:e.id,on:e.getAttribute('aria-pressed')==='true',cls:typeof e.className==='string'?e.className:'',lab:lab(e),inPlan:!!(plan&&plan.contains(e))})),ranges,
+    btns:bs.map((e,i)=>({i,id:e.id,on:e.getAttribute('aria-pressed')==='true',cls:typeof e.className==='string'?e.className:'',lab:lab(e),full:(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,300),inPlan:!!(plan&&plan.contains(e))})),ranges,
     wide:document.documentElement.scrollWidth-Math.min(innerWidth,screen.width),/* v72.28: on a phone innerWidth grows with a page that is too wide, so the old sum was always 0 there */
     bad:(txt.match(/\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-/g)||[]).slice(0,5),
     badCtx:(()=>{const mm=txt.match(/.{0,50}(\bNaN\b|\bundefined\b|\[object [A-Z]\w*\]|\bInfinity\b|\$\{|◕\s*-\d|−◕?\s*-).{0,50}/);return mm?mm[0].replace(/\s+/g,' '):''})(),
@@ -329,7 +329,7 @@ async function playGame(g,browser,o={}){
     const B=st.btns,fwd=B.filter(b=>FORWARD.includes(b.id));
     // Score each option the way this persona would see it.
     /* v72.14: a person doesn't tap an option that is already ticked ("✓ Halls" on Starting university); a story bot liked its words and tapped it 40 times */const choose=L=>{if(L.some(b=>!b.on))L=L.filter(b=>!b.on);/* v72.85: the line under the answers (stl) opens the meeple's year. One look a card is enough: a story bot liked "I keep meaning to ring people" and opened it 1,480 times */const seen=stat.stl===st.dtitle+st.age;if(seen&&L.some(b=>!/(^|\s)stl(\s|$)/.test(b.cls)))L=L.filter(b=>!/(^|\s)stl(\s|$)/.test(b.cls));let best=null,bs=-1e9;for(const b of L){let v=(/(^|\s)go(\s|$)/.test(b.cls)?P.go:0)+R()*P.noise;
-      for(const x of o.answers||[])if(new RegExp(x,'i').test(b.lab))v+=50;for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
+      /* a label is cut at 40 letters, so an answer known only by its small print is asked for with 'full:' in front */for(const x of o.answers||[])if(new RegExp(x.replace(/^full:/,''),'i').test(/^full:/.test(x)?b.full:b.lab))v+=50;for(const[re,w]of P.likes)if(re.test(b.lab))v+=w;if(P.skipHelp&&/(^|\s)(lnk|ghost2)(\s|$)/.test(b.cls))v+=1.5;if(v>bs){bs=v;best=b}}return best};
     let pick,fidPick=null;
     // Wills (coordinator, 20 Dec): the spender and the 10-year-old wave Mira's will question away ("Not now"),
     // so the no-will path (the sibling inherits first) gets played and seen at the funeral.
