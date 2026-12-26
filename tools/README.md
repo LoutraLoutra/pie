@@ -125,7 +125,7 @@ Whole bot games meet about half the game: six of them on v72.85 met 51 of 83 sto
   {gen:2,age:23,turns:3,want:['PTS.next'],set(F,m,H){H.only(0,'pot');H.money(3000)}}]}
 ```
 
-The second leg carries on from the first one's game, so it meets what was really answered. `H.only(0,'pot')` marks every other story as told, so nothing crowds this one out: a new story with its own memory on `F` or `m` should be added to `only()` in `tools/ff.js`. A missed scene gets a second life before it counts. Set up the life honestly, never call the scene: a start that forces a scene proves nothing about when it comes.
+The second leg carries on from the first one's game, so it meets what was really answered. `H.only(0,'pot')` marks every other story as told, so nothing crowds this one out: a new story with its own memory on `F` or `m` should be added to `only()` in `tools/ff.js`. A missed scene gets a second life before it counts. Set up the life honestly, never call the scene: a start that forces a scene proves nothing about when it comes. An answer is matched against the first 40 letters of a button, so an answer whose big print is only a name needs `full:` and words from its small print (`full:accounts at the Lantern`); without it the bot picks by luck and the story passes only sometimes.
 
 ## Natural lines
 
