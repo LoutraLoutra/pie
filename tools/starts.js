@@ -161,6 +161,12 @@ module.exports=[
   {gen:2,age:28,turns:2,want:['HTS.bye'],set(F,m,H){H.only(0,'ht');H.need(htG(F),'no hat');m.orphan=false;m.child=true;H.parentDied(0);H.money(9000)}},
   {gen:2,age:53,turns:2,want:['HTS.now'],answers:[a[1]],set(F,m,H){H.only(1,'ht');H.need(htG(F)&&F.hl.d.bye,'no farewell');H.noKids();H.kid(24);H.money(9000)}},
   {gen:3,age:33,turns:2,want:['HTS.wren'],set(F,m,H){H.only(0,'ht');H.need(htG(F)&&F.hl.d.bye,'no farewell');m.orphan=false;m.child=true;H.noKids();H.kid(4);H.money(9000)}}]})),
+/* ---- 64 mind your head: the goat, then the boat; the second family's first life has no small child, so the second hears it wrong ---- */
+...[['goat','off'],['boat','on']].map(([a,l],i)=>({id:'stairs-'+a,legs:[
+  {gen:1,age:33,want:['RHS.mis'],answers:[a==='goat'?'The goat':'boat, love'],set(F,m,H){H.only(0,'rh');hlStart(F,'rhyme',{});H.noKids();H.kid(3);H.money(9000)}},
+  {gen:2,age:33,want:['RHS.light'],answers:[l],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');H.parentDied(-15);H.noKids();H.kid(3);H.money(9000)}},
+  {gen:2,age:48,want:['RHS.arm'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the first life never said it to its child');Object.assign(H.parentDied(-6),{age:84,care:null});H.money(9000)}},
+  {gen:3,age:33,want:['RHS.end'],answers:[i?'Both':'for the goat'],set(F,m,H){H.only(0,'rh');H.need(F.hl&&F.hl.a&&m.child,'the rhyme got lost on the way');H.noKids();H.kid(3);H.money(9000)}}]})),
 ];
 // Lives where the event cards can come. reach.js looks for each card's own condition (ok or due) in these, in the life asked for, and shows it there,
 // so a new card needs a line here only when none of these lives fits it ("no life found" in the report).

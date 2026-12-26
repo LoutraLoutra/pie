@@ -1,0 +1,51 @@
+// Mind your head (prototype/js/64-stairs-rhyme.js): the rhyme on the stairs, from five years old to the third life. A real page on a phone, through every route. Fails when:
+//  - goat and boat don't both reach the third life, whatever was answered and whichever scenes were missed, or what the child sees differs from what was chosen;
+//  - it comes to a family with another handed-on thing (the hat above all), at the wrong age, twice in a life, in a crowded year, in an audit or to a computer family;
+//  - somebody who has died is on the stairs or the phone, or the family's light isn't on at home;
+//  - an answer moves money or a slice;
+//  - a card is over 90 words, taller than the phone or broken, or explains the light, the rhyme or whether he came back.
+// Usage (repo root): node tools/stairs-rhyme-check.js   (HTML=... for another build, SHOTS=folder to keep pictures, TXT=file for the words)
+require('./at-stake-probe');const {chromium,devices}=require('playwright'),path=require('path'),fs=require('fs');
+const HTML='file://'+path.resolve(process.env.HTML||path.join(__dirname,'..','prototype','index.html')),SH=process.env.SHOTS;
+let errs=0;const bad=(k,x)=>{errs++;console.log(`ERR ${k} | ${x??''}`)};
+(async()=>{if(SH)fs.mkdirSync(SH,{recursive:true});const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>bad('page error',e.message));let sn=0;
+  await p.exposeFunction('snap',async h=>{if(SH)await p.screenshot({path:path.join(SH,`${String(sn++).padStart(3,'0')}-${h.replace(/\W+/g,'_').slice(0,70)}.png`)})});
+  await p.addInitScript(()=>localStorage.setItem('pie-intro','1'));await p.goto(HTML);await p.waitForTimeout(500);
+  const r=await p.evaluate(async SH=>{const out=[],no=(k,x)=>out.push([k,x??'']),tick=ms=>new Promise(z=>setTimeout(z,ms)),seen=new Set(),txt=[];let n=0;
+    await startFromSeed('Stream · Pancake · Roll · Seal · Lotus · Pillow · 11');document.querySelector('#go').click();const F=S.fam.find(f=>f.human),base=JSON.stringify(F.m);S.phase='living';S.lived=0;S.gens=3;S.firstAll=1;
+    const FS=[1,2].map(q=>{let f=5000+q;while(hlToss(f)!=='rhyme')f+=2;return f}),HAT=(()=>{let f=5001;while(hlToss(f)!=='hat')f++;return f})();
+    /* the life g, at that age. kid: how old the first child is. el: years the parent still has (below nought: how long ago they died) */
+    const set=(g,age,o={})=>{S.ch=g*CPA;const m=F.m=JSON.parse(base);Object.assign(m,{hunt:null,noJob:0,study:0,onN:[],nmN:[],onLast:0,forced:false,pend:[],eol:null,sch2:1,hf:null,en:null,homeless:0,age,fs:o.fs??FS[g%2],onP:null,pt:null,friend:null,kids:[],grand:null,mentee:null,mentee0:null,kinRel:null,pet:null,sibs:[],orphan:false,child:true,reg:'bright',crg:null,cp:null,moments:{},once:[{id:'trip',ans:'cant',a:21,who:'X'},{id:'hollow'}],
+      anc:g?[{fs:o.pf??FS[(g+1)%2],age:88,name:'Odile',at:age+(o.el??9)},...(g>1?[{fs:FS[0],age:80,name:'Bram',at:age-20}]:[])]:[]});m.lv={h:60,r:60,p:60,f:60};setJob(m,'office',2);m.cash=20000;F.nc={gone:1,coat:0};F.wt=undefined;F.cs=newCS(m);S.y=1;
+      if(o.pt){newPartner(F);m.pt.on=true}if(o.kid!=null){m.next=null;newKid(m,age-o.kid)}m.next=null;F.moq=[];return m};
+    const play=async(w,pr,picks=[])=>{let on=1,all='',big=1;const left=picks.slice(),q=[];pr.then(()=>on=0);
+      for(let i=0;i<400&&on;i++){await tick(4);const M=[...document.querySelectorAll('.mo:not(.out):not(.swap)')].at(-1);if(!M||!on)continue;const c=M.querySelector('.mocard'),t=c.innerText,H=c.querySelector('h2').textContent,L=[...M.querySelectorAll('.fmdl')];n++;all+='## '+H+'\n'+t+'\n';
+        const words=[...c.querySelectorAll('.fmp p')].map(x=>x.innerText).join(' ').split(/\s+/).length;if(words>90)no('too many words',`${w}: ${H} ${words}`);if(c.scrollHeight>innerHeight)no('taller than the phone',`${w}: ${H} ${c.scrollHeight} of ${innerHeight}`);
+        if(/undefined|NaN|null|\[object/.test(c.innerHTML))no('something broken on a card',w+': '+H+' '+(c.innerHTML.match(/[^]{0,60}(undefined|NaN|null|\[object)[^]{0,20}/)||[''])[0]);if(/tradition|remember him|misheard|drown|never came (back|home)|he came back|lesson|nobody/i.test(t))no('a card explains too much',`${w}: ${H}`);if(/\bthe the\b|\.\.|“”|  \w/.test(t))no('a slip in the words',`${w}: ${H}`);
+        const key=H+t;if(!seen.has(key)){seen.add(key);txt.push('## '+w+' | '+t);if(SH){await tick(420);await snap(w+' '+H)}}
+        if(L.length){const T=L.map(x=>x.querySelector('span').firstChild.textContent),j=T.findIndex(x=>x.includes(left[0]));if(j<0)no('an answer was never offered',`${w}: ${left[0]} in ${T}`);left.shift();q.push(T);L[Math.max(0,j)].click()}else M.querySelector('.go').click()}
+      if(on)no('a scene never ends',w);if(left.length)no('no question came',`${w}: ${left}`);return{t:all,q}};
+    const state=()=>{const m=F.m;return JSON.stringify([m.lv,POTS.map(([k])=>m[k]||0),m.d,m.tmp,m.cmt,F.pips])};
+    const run=async(w,id,picks)=>{const d=rhDue(F);if(d!==id){no('the wrong scene is due',`${w}: ${d} not ${id}`);return{t:'',q:[]}}const s=state(),r=await play(w,rhYear(F),picks);if(state()!==s)no('money or a slice moves',w);if(F.m.onN.length!==1)no('not counted as a big scene',w);F.m.onN=[];F.m.onLast=0;if(rhDue(F)===id)no('due again in the same life',w+' '+id);return r};
+    const six=(t,a)=>['Up you go, and mind your head','You go to bed',a].every(x=>t.includes(x));
+    /* five years old: only when the toss says so, and then never the toast as well */
+    let kids=0;for(let i=0;i<8;i++){const so={...randomSO({}),name:NAMES.indexOf(i%2?'Bea':'Juno'),look:i,luck:4242+i*31},r=soMomStairs(so),want=hlToss(fmFs(so))==='rhyme';if(!!r!==want||!!so.rh!==want)no('the childhood does not follow the toss',i);if(!r)continue;kids++;const{t}=await play('five years old',r);if(!six(t,'One for the boat')||!/Who's him/.test(t))no('the childhood is missing a line','');
+      S.lived=1;S.su.so=so;set(0,19);F.m.fs=HAT;F.hl=undefined;await rhYear(F);if(F.hl.k!=='rhyme')no('the rhyme was said, and the family does not have it','');S.lived=0;S.su.so={}}if(!kids)no('no childhood had the rhyme','');
+    /* every route: childhood seen or not, the first or the second life has the small child, goat or boat, the light, the stairs, and each last answer */
+    let r1=0;for(const a of['goat','boat'])for(const first of[0,1])for(const pt of[0,1])for(const arm of first?[0]:[0,1])for(const el of[9,-3]){const saw=r1++%3?1:0;const w=`${saw?'childhood':'no childhood'}, ${a}, life ${first+1}${pt?', pair':''}${arm?', arm':''}${el<0?', parent gone':''}`,X=a==='goat'?'The goat':'boat, love';F.hl=undefined;S.lived=saw;S.su.so=saw?{rh:1}:{};let t;
+      if(!first){set(0,32,{kid:4,pt});({t}=await run(w,'mis',[X]));if(!saw!==/When I was five/.test(t))no('the childhood is told twice, or not at all',w)}else{set(0,32);await rhYear(F);if(!saw){hlStart(F,'rhyme',{})}set(1,32,{kid:4,pt});F.hl.ch=1;({t}=await run(w,'mis',[X]))}
+      if(F.hl.a!==a||!t.includes(`“One for the ${a} that isn't in,`))no('the child learns something else than was said',w);
+      if(!first){for(const L of['Turn it off','Leave it on']){delete F.hl.d.light1;set(1,32,{kid:4,pt});const q=await run(w+' light','light',[L]);if(!q.t.includes(a==='goat'?'goat':'man in the boat'))no('the child forgets who is out',w)}
+        if(arm){set(1,48,{pt,el:4});const q=await run(w+' arm','arm');if(!/goat/i.test(q.t)||!/boat/i.test(q.t))no('only one word comes out on the stairs',w)}
+        set(1,52,{pt,el:-1});F.hl.k='rhyme';if(!rhWake(F,F.m,{k:'kid',C:'Mum'}).length)no('nothing on the night of the funeral',w);else await play(w+' wake',hlPlay({age:52,before:rhWake(F,F.m,{k:'kid',C:'Mum'})}))}
+      const keep=JSON.stringify(F.hl);for(const[z,line]of[['the goat','One for the goat that'],['the boat','One for the boat that'],['Both','One for the goat, who went off in the boat']]){F.hl=JSON.parse(keep);set(2,33,{kid:4,pt,el});const q=await run(w+' end '+z,'end',[z]),t0=q.t.split('## I took')[0];if(!/goat/i.test(t0.split('“One for')[0])||!/boat/i.test(t0.split('“One for')[0]))no('goat and boat do not both reach the third life',w);if((q.q[0]||[]).length!==3||!six(q.t,line))no('the wrong rhyme on the stairs',w+' '+z);if(!/Does he come back/.test(q.t))no('the last question is missing',w);if(el<0&&/I rang/.test(q.t))no('somebody who has died answers the phone',w)}}
+    S.lived=0;S.su.so={};
+    /* who is asked */
+    const ok=()=>{F.hl=undefined;return set(0,32,{kid:4})},q=(w,f)=>{f();if(rhDue(F))no('it comes when it should not',w+': '+rhDue(F))};ok();if(rhDue(F)!=='mis')no('the plain case never comes','');
+    q('the toss said hat',()=>{F.hl=undefined;set(0,32,{kid:4,fs:HAT})});for(const k of['hat','tat','wall','boat'])q('the family has '+k,()=>{ok();hlStart(F,k,{})});q('a baby',()=>{F.hl=undefined;set(0,32,{kid:1})});q('a child of eight',()=>{F.hl=undefined;set(0,32,{kid:8})});q('crowded',()=>{ok().onN=[31,30]});q('homeless',()=>{ok().homeless=30});{F.hl=undefined;const m=set(0,32,{kid:5});m.onN=[31,30];if(rhDue(F)!=='mis')no('the last chance is lost','')}
+    q('never knew the parent',()=>{ok();hlStart(F,'rhyme',{});F.hl.a='goat';F.hl.d.mis0=32;const m=set(1,32,{kid:4});m.orphan=true;m.child=false});q('the parent has died',()=>{ok();hlStart(F,'rhyme',{});F.hl.a='goat';F.hl.d.mis0=32;F.hl.d.light1=30;set(1,48,{el:-1})});q('not the family of the one who heard it',()=>{ok();hlStart(F,'rhyme',{});F.hl.a='goat';F.hl.d.mis0=32;F.hl.ch=0;set(2,32,{kid:4})});
+    ok();hlStart(F,'rhyme',{});if(hlDue(F))no('the tattoo, the wall or the boat comes as well',hlDue(F));if(!rhLit(F)||!/data-lit1/.test(PIEHome.render(PIEHome.sceneState(F.m,{lit1:1}),{id:'t'})))no('no light on at home','');F.hl.k='hat';if(rhLit(F))no('a light for the wrong family','');
+    window.__audit=1;ok();if(rhYear(F))no('the audits are asked','');window.__audit=0;const B=S.fam.find(f=>!f.human);if(B&&rhYear(B))no('a computer family is asked','');
+    return{out,n,txt:txt.join('\n')}},!!SH);
+  if(process.env.TXT)fs.writeFileSync(process.env.TXT,r.txt);
+  const g={};r.out.forEach(([k,x])=>{(g[k]??=[]).push(x)});for(const k in g)bad(k,`${g[k].length} times, e.g. ${[...new Set(g[k])].slice(0,4).join('  //  ')}`);await b.close();console.log('games',r.n,'/',r.n,'errors',errs);process.exitCode=errs?1:0})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

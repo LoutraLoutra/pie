@@ -60,7 +60,7 @@ come(F,m){const J=jrOf(m),f=J.from,C=f.C,L=J.old.slice(J.old.findLastIndex(t=>t.
   const p=!L.length?[`I turned the lid over. ${n===1?'There was one tick':`There were ${onN(n)} ticks`}, from before ${C}'s time.`,`${C} hadn't added any, but had kept it all the same.`]
     :[L.length===1?`I turned the lid over. There was one tick under ${C}'s name, for a time the jar had got ${far?'somebody':'us'} through.`:`I turned the lid over. There were ${onN(L.length)} ticks under ${C}'s name, one for each time the jar had got ${far?'somebody':'us'} through.`,
       home.length?`${soCap1(jrSome(home,3))}. I was living there, and I never knew.`:`${soCap1(jrSome(L.slice(-3),3))}. ${far?'I\'d have liked to hear about it.':`${C} never said.`}`,smile];
-  return[...ncWake(F,m,f),
+  return[...ncWake(F,m,f),...rhWake(F,m,f),
   {h:far?'A parcel':'What I asked for',svg:onArt(fmRoom(m.reg||'bright',`${onMe(m,250,3.4,'worried',306)}${fmJar(292,212,1.05,0,1)}`,null)),p:far?[`A parcel came with the letter about ${C}'s will. It was a jar, wrapped in newspaper.`,`I never met ${C}. The jar had a chip in it, and it was empty.${jrTop(J)}`]:[`They asked if there was anything I wanted from ${C}'s kitchen. I said the jar.`,`It had been washed, and it was empty.${jrTop(J)}`],b:'Look inside the lid'},
   {h:'Inside the lid',svg:jrShow(J.old,m),p:p.filter(Boolean),b:was?'Find a pen':shelf},
   ...(was?[{h:'Inside the lid',svg:jrShow([...J.old,...J.t],m),p:[`I'd had ${onN(was)} of my own by then. I put ${was===1?'it':'them'} underneath.`],b:shelf}]:[])]}};
